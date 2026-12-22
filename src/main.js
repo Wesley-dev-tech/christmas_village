@@ -1108,75 +1108,141 @@ const POSE = {
   zit: [.78, 0, -.25, 0, 0, -1.45, .12, -.12, -1.45, .12, -.12, -1.4, .1, .1, -1.36, 2.16, .03],
   schroef: [-.04, 0, 0, 0, 0, -.85, .02, -2.05, -.85, .02, -2.05, -.42, .62, -.13, 0, .02, .01],
   schroefHoog: [-.1, 0, -.18, 0, 0, -.12, 2.86, -.25, -.12, 2.86, -.25, -.42, .62, -.13, 0, .02, .01],
+  achterover: [-.72, 0, -.75, 0, 0, -.5, 2.35, -.7, -.5, 2.35, -.7, .85, .95, .2, -.06, .12, .02],
+  biel: [.3, 0, -.45, 0, 0, .3, 2.7, -.5, .3, 2.7, -.5, 2.42, .78, .04, 0, .03, .02],
   spiraal: [1.12, 0, -.95, 0, 0, -.15, 1.45, -.08, .15, 1.6, -.08, 1.72, .05, .06, 0, .06, .02],
+  adelaar: [-.16, 0, -.18, .3, 0, -.12, 1.62, -.12, -.12, 1.62, -.12, .02, .06, .36, .02, .06, .36],
+  bauer: [-.6, 0, -.5, 0, 0, -.1, 1.75, -.15, -.1, 2.0, -.15, -.3, 1.0, .4, .08, .05, .62],
   aanzet: [.34, 0, -.2, 0, 0, .75, .5, -.15, .75, .5, -.15, .75, .5, .08, -.62, 1.12, .03],
+  prik: [.42, 0, -.35, 0, -.25, .35, 1.1, -.15, -.9, .9, -.15, -.72, 1.25, .03, .95, .1, .06],
   lucht: [0, 0, 0, 0, 0, -.8, .04, -2.0, -.8, .04, -2.0, .1, .22, -.07, -.1, .1, -.03],
+  spagaat: [.16, 0, -.2, 0, 0, -.35, 1.85, -.1, .1, 1.85, -.1, 1.38, .1, .06, -1.42, .08, .06],
   landing: [.24, 0, -.28, .1, 0, -.45, 1.35, -.1, .1, 1.45, -.1, -.5, .84, .02, 1.02, .12, .12],
-  slot: [-.08, 0, -.2, .35, .25, -.2, 1.35, -.15, -.15, 2.6, -.2, .3, .42, .16, 0, .04, .03]
+  slot: [-.08, 0, -.2, .35, .25, -.2, 1.35, -.15, -.15, 2.6, -.2, .3, .42, .16, 0, .04, .03],
+  buiging: [.85, 0, .25, 0, 0, -.55, .1, -1.5, .25, 1.35, -.15, .38, .5, .14, -.12, .22, .03],
+  pivot: [.42, 0, -.2, 0, 0, -1.1, .2, -.2, .35, 1.25, -.2, -1.22, 1.9, .16, .3, 1.35, .2],
+  boogterug: [-.42, 0, -.55, 0, 0, -.6, 2.3, -.1, -.1, 1.55, -.1, 0, .3, .02, -.62, .95, .04],
+  worpbij: [.3, 0, -.15, 0, 0, -.9, .2, -.5, -.9, .2, -.5, -.6, 1.05, .08, -.6, 1.05, .08],
+  worpna: [.12, 0, -.2, 0, 0, -1.7, .25, -.15, -1.7, .25, -.15, -.12, .22, .1, .3, .35, .1],
+  stil: [.02, 0, -.05, 0, 0, -.6, .3, -.6, -.6, .3, -.6, 0, .08, .05, 0, .08, .05]
 };
 function mengPose(p, w) {
   if (w <= 0) return; const l = (a, b) => a + (b - a) * w;
   H.buk = l(H.buk, p[0]); H.lz = l(H.lz, p[1]); H.hx = l(H.hx, p[2]); H.hy = l(H.hy, p[3]); H.romp = l(H.romp, p[4]);
   for (let k = 0; k < 2; k++) for (let i = 0; i < 3; i++) { H.a[k][i] = l(H.a[k][i], p[5 + k * 3 + i]); H.b[k][i] = l(H.b[k][i], p[11 + k * 3 + i]); }
 }
-const IJS = { C: 17.4, tijd: 0, t: -1, u: 0, n: 0, pir: -99, w: 0, hoek: 0, G: 5.2, R: 4.55, spin: [] };
+// De ijsshow duurt 40 seconden en loopt rond. Zeven groepjes (vier solisten, drie koppels) kruisen elkaar op vaste banen;
+// de banen zijn vooraf uitgerekend met minstens 40 cm vrije ruimte tussen ieders volle bereik. Volgorde = m.plek.
+const BANEN = [ // per groepje: x en z in cm, kijkrichting in honderdsten radiaal, en het aantal hele toeren per ronde
+  ['258 241 166 89 58 79 106 89 32 -65 -255 -393 -479 -525 -503 -428 -346 -296 -266 -260 -258 -266 -260 -260 -262 -255 -280 -247 -263 -257 -264 -255 -175 -179 -259 -368 -461 -498 -464 -384 -317 -308 -339 -319 -244 -163 -133 -172 -279 -371 -395 -335 -226 -122 -16 74 163 246 326 391 420 413 378 322 258 216 220 220 220 220 220 220 220 220 220 220 219 222 216 230', '424 472 501 462 359 254 155 42 -17 -18 35 0 15 86 170 212 186 112 32 -7 3 -3 1 -2 -3 7 -17 -19 6 -2 0 -4 79 174 259 310 280 202 126 107 157 252 347 430 473 445 367 290 252 189 95 1 -21 54 54 -24 -69 -91 -76 -24 53 134 217 292 352 384 381 381 381 381 381 381 381 381 381 381 381 382 379 385', '17 -85 -144 -231 -283 -308 -275 -225 -130 -51 -74 -99 -4 86 177 265 354 405 426 448 471 495 518 541 552 548 464 317 260 283 318 337 300 205 174 135 55 -20 -104 -186 -268 -331 -318 -225 -138 -39 49 158 186 140 57 -4 -101 -111 8 27 5 -15 -59 -102 -146 -176 -195 -207 -213 -209 -190 -169 -146 -123 -99 -76 -52 -29 -5 18 41 61 75 73', -1],
+  ['364 305 289 340 426 491 496 489 443 376 276 242 259 306 389 475 511 481 359 182 34 -14 -44 -171 -283 -347 -339 -274 -203 -135 -50 -6 9 39 34 11 -9 -3 3 -4 3 2 2 -3 -3 2 -2 2 1 -26 -73 -134 -202 -283 -314 -277 -169 -69 38 91 64 31 43 168 343 448 441 439 440 440 440 440 440 440 440 440 441 439 444 433', '-1 -37 -120 -190 -199 -144 -53 50 149 237 290 341 386 398 345 184 -5 -170 -270 -265 -146 36 172 249 250 319 417 465 449 495 475 402 313 240 154 97 72 0 -3 4 -27 29 0 1 5 -5 10 0 -6 46 125 207 251 279 355 434 472 505 474 372 299 221 124 24 -3 -1 0 0 0 0 0 0 0 0 0 0 0 0 0 2', '-177 -258 -335 -420 -497 -594 -632 -652 -682 -717 -737 -648 -543 -433 -378 -346 -321 -266 -185 -122 -54 -8 -56 -142 -137 -21 32 163 134 116 231 289 285 291 336 369 333 294 259 202 76 -73 -184 -194 -180 -152 -119 -85 -54 -48 -60 -72 -128 -90 3 101 126 144 228 302 369 332 252 192 162 154 136 115 92 70 47 24 1 -21 -44 -66 -89 -111 -133 -155', 0],
+  ['119 8 -87 -102 -52 41 165 288 398 492 542 504 414 317 209 155 207 193 122 39 1 34 123 236 338 410 423 370 275 72 -109 -295 -403 -424 -344 -154 -22 123 259 369 441 443 382 301 253 168 65 -66 -131 -116 -43 55 118 208 297 340 313 216 71 -21 4 108 229 302 266 216 220 220 220 220 220 220 220 220 220 220 221 218 225 213', '-322 -245 -174 -86 -20 -9 -92 -168 -173 -118 -19 92 133 95 127 235 384 481 528 507 430 351 320 374 401 356 278 219 219 170 235 259 189 73 -31 -96 -233 -368 -408 -380 -318 -235 -182 -197 -274 -344 -362 -361 -435 -509 -545 -504 -349 -277 -291 -360 -440 -483 -421 -256 -110 -43 -72 -200 -316 -388 -380 -381 -381 -381 -381 -381 -381 -381 -381 -381 -381 -380 -383 -377', '531 528 557 655 732 829 851 825 758 709 632 566 455 453 542 638 663 574 489 403 316 234 136 106 160 258 334 454 453 471 512 459 375 289 196 209 247 216 161 112 55 -45 -125 -235 -254 -199 -152 -181 -282 -383 -472 -573 -585 -503 -416 -324 -235 -146 -78 -24 52 141 225 302 365 377 392 401 413 423 434 444 455 465 476 487 498 507 518 522', 0],
+  ['-160 -85 -34 -47 -119 -203 -247 -229 -162 -76 -27 -44 -127 -185 -174 -86 90 286 443 490 437 292 112 -4 -15 -64 -163 -374 -505 -542 -484 -352 -187 -17 88 154 267 352 377 361 309 327 401 476 502 500 479 426 345 222 110 28 -2 -78 -158 -205 -295 -406 -481 -492 -447 -395 -320 -253 -225 -219 -220 -220 -220 -220 -220 -220 -220 -220 -220 -220 -220 -219 -222 -217', '-452 -450 -388 -301 -254 -276 -360 -458 -513 -502 -433 -344 -248 -127 -7 73 82 78 1 -118 -233 -283 -224 -69 85 184 215 215 145 8 -161 -295 -385 -418 -358 -237 -149 -65 21 102 178 259 294 259 173 93 14 -49 -77 -63 -32 -75 -174 -212 -182 -80 -20 -26 -112 -210 -276 -336 -377 -397 -391 -380 -381 -381 -381 -381 -381 -381 -381 -381 -381 -381 -380 -383 -376 -392', '206 115 42 -34 -109 -189 -255 -307 -380 -453 -530 -604 -600 -548 -478 -374 -346 -323 -257 -164 -67 14 77 147 184 107 48 47 -27 -98 -136 -165 -183 -212 -303 -287 -246 -282 -320 -377 -351 -233 -146 -37 23 51 93 151 217 253 249 130 147 254 362 376 308 244 185 124 86 78 54 42 3 3 14 31 49 69 89 109 129 150 170 191 211 230 243 246', -1],
+  ['18 55 121 208 291 350 367 326 246 122 -20 -152 -263 -313 -273 -170 -73 -2 146 345 475 530 473 317 143 17 -7 3 60 153 223 290 291 180 101 21 -59 -141 -171 -129 -45 30 107 187 266 333 400 415 364 279 214 205 151 65 1 0 61 159 247 316 334 279 177 76 12 -1 0 0 0 0 0 0 0 0 0 0 0 0 -1 0', '23 56 90 128 176 237 320 394 424 372 263 191 225 325 430 472 427 301 257 260 175 5 -168 -278 -272 -161 12 221 416 486 461 391 420 475 475 475 518 493 420 354 345 410 431 436 414 370 319 235 166 157 214 297 362 369 311 225 164 143 148 196 280 361 377 299 111 -4 -5 2 -1 0 0 0 0 0 0 0 0 0 -1 1', '-551 -520 -497 -492 -502 -535 -597 -656 -741 -775 -774 -723 -618 -534 -438 -358 -245 -261 -337 -305 -217 -149 -77 -7 66 154 207 223 267 349 485 456 112 146 85 160 149 61 -25 -109 -205 -212 -150 -130 -74 -63 -16 78 169 254 357 379 296 228 152 79 8 -14 -42 -105 -180 -250 -330 -400 -418 -422 -428 -439 -449 -461 -472 -483 -494 -506 -517 -528 -539 -549 -558 -562', -1],
+  ['-245 -270 -252 -184 -105 -26 23 59 99 144 207 303 417 455 402 296 202 176 198 262 267 254 258 263 257 264 278 250 267 260 261 261 312 362 360 263 85 -60 -153 -198 -177 -79 29 64 17 -63 -183 -308 -352 -325 -246 -168 -142 -114 -37 42 69 23 -118 -247 -390 -472 -450 -367 -275 -214 -220 -220 -220 -220 -220 -220 -220 -220 -220 -220 -220 -221 -218 -225', '342 373 450 501 517 491 422 329 223 106 -14 -107 -158 -262 -363 -391 -331 -197 -39 13 -3 1 3 1 0 3 -2 9 -43 2 6 3 -101 -242 -381 -471 -525 -532 -520 -454 -376 -328 -369 -466 -537 -545 -484 -444 -362 -282 -248 -284 -371 -468 -507 -475 -395 -311 -215 -80 41 160 268 340 374 382 381 381 381 381 381 381 381 381 381 381 382 379 386 370', '-141 -20 12 48 64 106 132 112 92 60 21 -55 -60 20 72 132 203 230 235 295 273 225 162 97 25 -49 -149 -280 -513 -670 -545 -451 -482 -489 -448 -393 -394 -404 -382 -304 -238 -184 -129 -62 6 83 50 41 119 176 236 305 334 263 144 37 -76 -182 -196 -212 -244 -210 -144 -122 -119 -130 -138 -148 -157 -166 -176 -185 -195 -205 -215 -226 -235 -246 -245 -237', 3],
+  ['-453 -422 -345 -307 -337 -407 -441 -408 -328 -242 -149 -92 -3 79 112 73 -7 -86 -155 -163 -102 -107 -173 -251 -324 -339 -287 -204 -103 5 64 34 -41 -131 -182 -217 -293 -370 -401 -422 -423 -414 -402 -388 -390 -430 -477 -496 -499 -498 -482 -451 -405 -363 -291 -200 -109 -16 5 -43 -129 -198 -272 -348 -410 -444 -440 -440 -440 -440 -440 -440 -440 -440 -440 -440 -440 -441 -437 -447', '52 75 52 -27 -106 -149 -227 -306 -337 -295 -207 -47 5 -21 -98 -173 -188 -160 -204 -286 -348 -428 -473 -450 -405 -326 -265 -264 -335 -313 -213 -120 -89 -128 -271 -365 -396 -360 -282 -206 -125 -53 15 70 118 148 134 90 24 -58 -145 -222 -286 -362 -398 -365 -218 -50 47 116 129 86 51 26 8 -1 0 0 0 0 0 0 0 0 0 0 -1 2 -4 10', '37 161 229 306 397 403 309 240 140 95 48 43 147 226 321 403 502 471 372 261 257 369 462 518 554 660 737 843 822 716 647 556 468 373 333 380 476 561 602 610 639 642 650 649 584 489 396 323 317 305 289 258 260 248 157 70 48 53 -13 -102 -185 -217 -191 -189 -184 -181 -172 -164 -155 -146 -137 -128 -120 -111 -102 -94 -84 -75 -58 -35', 0]
+].map(([x, z, k, w]) => ({ x: x.split(' ').map(v => v / 100), z: z.split(' ').map(v => v / 100), k: k.split(' ').map(v => v / 100), w }));
+const KUNSTEN = [ // wat elk groepje doet: kunst, begin, einde
+  [['axel', 2.4, 3.1], ['pir', 9.4, 15.4, 0], ['spiraal', 19.2, 22.2], ['dubbel', 26.0, 26.7], ['pir', 32.8, 38, 1], ['buig', 38, 39.8]],
+  [['lift', 3.0, 7.4], ['wals', 10.2, 13.8], ['dood', 18.4, 24.0], ['worp', 28.2, 29.0], ['naast', 32.8, 38], ['buig', 38, 39.8]],
+  [['spreid', 4.6, 5.2], ['adelaar', 11.0, 14.0], ['axel', 17.6, 18.3], ['dubbel', 22.8, 23.5], ['spreid', 29.4, 30.0], ['pir', 32.8, 38, 0], ['buig', 38, 39.8]],
+  [['spiraal', 4.6, 7.6], ['axel', 10.9, 11.6], ['spreid', 15.2, 15.8], ['bauer', 19.4, 22.4], ['dubbel', 28.0, 28.7], ['pir', 32.8, 38, 1], ['buig', 38, 39.8]],
+  [['worp', 6.2, 7.0], ['lift', 11.8, 16.0], ['wals', 19.4, 23.4], ['lift', 32.8, 38, 3], ['buig', 38, 39.8]],
+  [['axel', 6.6, 7.3], ['biel', 9.4, 15.4], ['dubbel', 20.6, 21.3], ['spiraal', 24.8, 27.6], ['spreid', 30.2, 30.8], ['biel', 32.8, 38], ['buig', 38, 39.8]],
+  [['wals', 1.2, 4.6], ['worp', 14.0, 14.8], ['lift', 19.8, 24.2], ['wals', 27.0, 30.4], ['paarspin', 32.8, 38], ['buig', 38, 39.8]]
+];
+const IJS = { C: 40, tijd: 0, t: -1, u: 0, n: 0, pir: -99, w: 0, spin: [] };
 { // verloop van een pirouette: rustig beginnen, versnellen als de armen naar binnen gaan, kort afremmen
   let s = 0; for (let i = 0; i <= 80; i++) { const v = i / 80; IJS.spin.push(s); s += (.5 + 1.9 * v ** 2.2) * glad(0, .07, v) * (1 - glad(.88, 1, v)); } IJS.spin = IJS.spin.map(x => x / IJS.spin[80]);
 }
 const spinHoek = v => { v = klem(v, 0, 1) * 80; const i = Math.min(79, Math.floor(v)); return meng(IJS.spin[i], IJS.spin[i + 1], v - i); };
-const glijt = u => glad(0, 9.7, u), vaart = u => u > 9.7 ? 0 : (u / 9.7) * (1 - u / 9.7) * 4; // 0 tot 1
+function kromme(p, u, d) { // gesloten kubische B-spline: waarde (d = 0) of snelheid (d = 1)
+  const n = p.length, D = IJS.C / n, s = u / D, i = Math.floor(s), f = s - i, a = p[(i - 1 + n) % n], b = p[i % n], c = p[(i + 1) % n], e = p[(i + 2) % n];
+  return d ? (-((1 - f) ** 2) / 2 * a + (9 * f * f - 12 * f) / 6 * b + (-9 * f * f + 6 * f + 3) / 6 * c + f * f / 2 * e) / D : ((1 - f) ** 3 * a + (3 * f ** 3 - 6 * f * f + 4) * b + (-3 * f ** 3 + 3 * f * f + 3 * f + 1) * c + f ** 3 * e) / 6;
+}
+for (const b of BANEN) { // afgelegde weg, omgezet in een heel aantal schaatsslagen per ronde
+  b.weg = [0]; for (let i = 1; i <= 800; i++) { const u = (i - .5) / 20; b.weg.push(b.weg[i - 1] + Math.hypot(kromme(b.x, u, 1), kromme(b.z, u, 1)) / 20); } const L = b.weg[800], s = Math.round(L / 3) * TAU / L; b.weg = b.weg.map(v => v * s);
+}
 function zetShow(t) {
   if (IJS.t < 0) IJS.t = t; const dt = klem(t - IJS.t, 0, .1); IJS.t = t; IJS.w = demp(t - IJS.pir, 0, .7, 4.1, 4.9);
-  IJS.tijd += dt * (1 - IJS.w); IJS.n = Math.floor(IJS.tijd / IJS.C); IJS.u = IJS.tijd - IJS.n * IJS.C; IJS.hoek = IJS.G * (IJS.n + glijt(IJS.u));
+  IJS.tijd += dt * (1 - IJS.w); IJS.n = Math.floor(IJS.tijd / IJS.C); IJS.u = IJS.tijd - IJS.n * IJS.C;
 }
-function slagen(weg, kracht) { // schaatsslagen: afzetten naar achter en opzij, glijden op een gebogen been
+function slagen(weg, kracht, bocht = 0) { // afzetten naar achter en opzij, glijden op een gebogen been; in een bocht kruisen de benen
   const s = Math.sin(weg); H.buk = .36 * kracht + .05; H.hx = -.3 * kracht; H.romp = s * .12 * kracht;
-  for (const k of [0, 1]) { const d = Math.max(0, k ? s : -s) ** .85 * kracht; H.b[k] = [meng(-.42 * kracht, .72, d), meng(.75 * kracht + .05, .16, d), meng(.03, .42, d)]; H.a[k] = [(k ? -s : s) * .55 * kracht - .1, .72 + .12 * Math.abs(s), -.28]; }
+  for (const k of [0, 1]) { const d = Math.max(0, k ? s : -s) ** .85 * kracht, kruis = Math.max(0, bocht * (k ? -1 : 1)) * Math.max(0, k ? -s : s) * kracht; H.b[k] = [meng(-.42 * kracht, .72, d) - kruis * .35, meng(.75 * kracht + .05, .16, d), meng(.03, .42, d) - kruis * .32]; H.a[k] = [(k ? -s : s) * .55 * kracht - .1, .72 + .12 * Math.abs(s), -.28]; }
 }
 const VOORUIT = new V3();
+function spat(m, n = 10) { if (IJS.w > .1) return; for (let i = 0; i < n; i++) schiet(new V3(m.px, .1, m.pz), willekeur(-1.4, 1.4), willekeur(.5, 1.6), willekeur(-1.4, 1.4), '#ffffff', .7, .12, 1); }
+function sprong(m, q, soort) { // q = tijd sinds het loskomen; geeft de draaiing om de eigen as terug
+  if (q < -1.7 || q > 2.5) return 0; const L = soort === 'spreid' ? .72 : .68, hoog = { axel: .56, dubbel: .62, spreid: .5 }[soort], h = klem(q / L, 0, 1), eind = `${IJS.n}${soort}`; let r = 0;
+  if (soort === 'dubbel') { // omdraaien, achterwaarts glijden, met de punt van de schaats in het ijs prikken
+    r += Math.PI * glad(-1.6, -1, q); mengPose(POSE.landing, demp(q, -1.35, -.95, -.6, -.35) * .8); mengPose(POSE.prik, demp(q, -.6, -.22, -.06, .08)); r += TAU * 2 * glad(-.05, L + .02, q) + Math.PI * glad(1.45, 2.3, q);
+  } else mengPose(POSE.aanzet, demp(q, -.8, -.25, -.08, .08));
+  if (soort === 'axel') r += Math.PI * 3 * glad(-.05, L + .02, q) + Math.PI * glad(1.5, 2.3, q);
+  if (soort === 'spreid') { mengPose(POSE.spagaat, demp(q, -.02, .26, L - .26, L + .02)); mengPose(POSE.landing, demp(q, L - .08, L + .12, 1.2, 1.9) * .85); }
+  else { mengPose(POSE.lucht, demp(q, -.02, .16, L - .14, L + .04)); mengPose(POSE.landing, demp(q, L - .06, L + .12, 1.6, 2.3)); if (q > 0 && q < L) m.spin = .7; }
+  H.y += 4 * h * (1 - h) * hoog * (1 - IJS.w); if (q >= L && q < L + .2 && m.land !== eind) { m.land = eind; spat(m); } return r;
+}
 function schaatsHouding(m, t) {
-  const u = IJS.u, W = IJS.w, midden = m.plek === 6, v = vaart(u); let cx, cz, kop, r;
-  if (midden) { const e = -TAU * (IJS.n + glijt(u)) * 1.5; r = 1.05 * demp(u, .2, 2.4, 7, 9.5); cx = Math.sin(e) * r; cz = Math.cos(e) * r; kop = e - Math.PI / 2; }
-  else { const a = IJS.hoek + m.plek * TAU / 6; r = IJS.R + Math.sin(IJS.hoek * 3 + m.plek * 1.3) * .3 * v; cx = Math.sin(a) * r; cz = Math.cos(a) * r; kop = a + Math.PI / 2 - Math.cos(IJS.hoek * 3 + m.plek * 1.3) * .16 * v; }
-  const weg = (midden ? -glijt(u) * 9.4 * 1.05 : IJS.hoek * IJS.R) / 1.45 * Math.PI; m.spin = 0; let hef = 0, x = 0, z = 0, ry = 0;
-  slagen(weg, glad(.02, .3, v)); H.lz = (midden ? .06 : -.17) * v;
-  const v1 = (u - 9.7) / 6, draaiW = demp(u, 9.5, 10.2, 15.2, 15.9), slot = demp(u, 15.5, 16.2, 16.9, IJS.C);
-  if (m.paar === undefined) { // ---- solist
-    const n = m.solo, ts = n % 2 ? .7 : 6.6; mengPose(POSE.spiraal, demp(u, ts, ts + .7, ts + 1.9, ts + 2.6));
-    const tj = 3.3 + n * .72, q = u - tj, LUCHT = .66; // axel: vooruit afzetten, achteruit landen
-    if (q > -.8 && q < 2.4) {
-      mengPose(POSE.aanzet, demp(q, -.8, -.25, -.08, .08)); mengPose(POSE.lucht, demp(q, -.02, .16, LUCHT - .14, LUCHT + .04)); mengPose(POSE.landing, demp(q, LUCHT - .06, LUCHT + .12, 1.7, 2.3));
-      const h = klem(q / LUCHT, 0, 1); H.y += 4 * h * (1 - h) * .56 * (1 - W); ry += Math.PI * 3 * glad(-.05, LUCHT + .02, q) + Math.PI * glad(1.55, 2.3, q); if (q > 0 && q < LUCHT) m.spin = .7;
-      if (q >= LUCHT && q < LUCHT + .2 && m.land !== IJS.n && W < .1) { m.land = IJS.n; for (let i = 0; i < 10; i++) schiet(new V3(m.px, .1, m.pz), willekeur(-1.4, 1.4), willekeur(.5, 1.6), willekeur(-1.4, 1.4), '#ffffff', .7, .12, 1); }
+  const u = IJS.u, W = IJS.w, B = BANEN[m.plek], cx = kromme(B.x, u, 0), cz = kromme(B.z, u, 0), v = Math.hypot(kromme(B.x, u, 1), kromme(B.z, u, 1)), draait = kromme(B.k, u, 1) + B.w * TAU / IJS.C, lean = Math.atan(v * draait / 9.8);
+  let kop = kromme(B.k, u, 0) + B.w * TAU * u / IJS.C, x = 0, z = 0, ry = 0, rust1 = 0; const i = Math.min(799, Math.floor(u * 20)), weg = meng(B.weg[i], B.weg[i + 1], u * 20 - i);
+  m.spin = 0; m.uit = 0; slagen(weg, glad(.35, 1.7, v), klem(draait / 1.2, -1, 1)); mengPose(POSE.stil, 1 - glad(.1, .8, v));
+  const solo = m.paar === undefined, K = KUNSTEN[m.plek];
+  if (solo) for (const [soort, a, b, o] of K) {
+    const q = u - a, D = b - a; if (q < -2 || u > b + 2.6) continue;
+    if (soort === 'axel' || soort === 'dubbel' || soort === 'spreid') ry += sprong(m, q, soort);
+    else if (soort === 'spiraal') mengPose(POSE.spiraal, demp(q, 0, .7, D - .6, D));
+    else if (soort === 'adelaar' || soort === 'bauer') { const w = demp(q, 0, .6, D - .6, D); mengPose(POSE[soort], w); ry += w * Math.PI / 2; m.uit = 1.5 * w; }
+    else if (soort === 'pir' || soort === 'biel') {
+      const w = demp(q, .2, .8, D - .5, D + .1), v1 = (q - .3) / (D - .6), N = Math.round(D * (soort === 'pir' ? 2 : 1.7)); rust1 = Math.max(rust1, w);
+      if (soort === 'pir') { const A = o ? POSE.zit : POSE.camel, C = o ? POSE.camel : POSE.zit; mengPose(A, w); mengPose(C, demp(v1, .32, .41, 1, 1.1) * w); mengPose(m.vrouw && m.plek ? POSE.schroefHoog : POSE.schroef, glad(.62, .74, v1) * w); }
+      else { // achterover, daarna het been met beide handen boven het hoofd trekken
+        const g = glad(.46, .62, v1) * (1 - glad(.9, .99, v1)); mengPose(POSE.achterover, w); mengPose(POSE.biel, g * w); if (g > 0) { reik(0, -.05, 1.6, -.36, g * w * (1 - W)); reik(1, .05, 1.6, -.36, g * w * (1 - W)); } mengPose(POSE.schroefHoog, glad(.9, .99, v1) * w);
+      }
+      ry += spinHoek(v1) * TAU * N; m.spin = Math.max(m.spin, Math.min(1, .35 + klem(v1, 0, 1)) * w); mengPose(POSE.slot, demp(q, D - .5, D, D + .3, D + 1.1));
+    } else if (soort === 'buig') { mengPose(POSE.slot, demp(q, -.3, .2, D - .5, D + .1)); mengPose(POSE.buiging, demp(q, .3, .8, 1.15, 1.6)); }
+  } else { // ---- koppel: hij links (x < 0), zij rechts in het gezamenlijke assenstelsel, z = vooruit
+    const zij = m.paar, s1 = zij ? 1 : -1, binnen = zij ? 0 : 1, los = 1 - W; let wals = 0, hef = 0, samen = 0, vrij = 0, dood = 0, naastx = .35, wz = 0, wx = 0, wv = 0, vast = 0;
+    for (const [soort, a, b, o = 0] of K) {
+      const q = u - a, D = b - a; if (q < -2 || u > b + 3) continue;
+      if (soort === 'wals') { wals = Math.max(wals, demp(q, 0, .8, D - .8, D)); kop += TAU * glad(.4, D - .4, q); }
+      else if (soort === 'lift') { wals = Math.max(wals, demp(q, 0, .8, D - .6, D)); hef = Math.max(hef, demp(q, .8, 2, D - 1.7, D - .5)); kop += TAU * (o || 2) * glad(.5, D - .4, q); }
+      else if (soort === 'paarspin') { wals = Math.max(wals, demp(q, 0, .8, D - .6, D)); samen = Math.max(samen, demp(q, .7, 1.5, D - 1, D - .4)); kop += TAU * Math.round(D * 1.4) * spinHoek((q - .3) / (D - .7)); }
+      else if (soort === 'naast') { // zij aan zij, precies gelijk
+        const w = demp(q, .3, 1, D - .5, D + .1), v1 = (q - .5) / (D - .9); vrij = Math.max(vrij, demp(q, 0, .5, D - .1, D + .5)); naastx = meng(.35, .74, demp(q, 0, .8, D - .3, D + .5)); mengPose(POSE.zit, w); mengPose(POSE.schroef, glad(.55, .68, v1) * w); ry += TAU * Math.round(D * 1.9) * spinHoek(v1); m.spin = Math.min(1, .3 + klem(v1, 0, 1)) * w;
+      } else if (soort === 'worp') { // hij gooit haar vooruit: 2,5 toer, ze landt achterwaarts en kijkt hem aan
+        const L = .86, voor = glad(-1.6, -.6, q), terug = glad(1.7, 2.9, q), w = voor * (1 - terug), h = klem(q / L, 0, 1); vrij = Math.max(vrij, w); wx = w; wv = Math.max(wv, w);
+        if (zij) {
+          wz = meng(.4, 1.42, glad(-.02, L + .1, q)) * w; mengPose(POSE.aanzet, demp(q, -.9, -.35, -.1, .04)); mengPose(POSE.lucht, demp(q, -.02, .16, L - .15, L + .02)); mengPose(POSE.landing, demp(q, L - .06, L + .12, 1.6, 2.2)); H.y += 4 * h * (1 - h) * .78 * los; ry += TAU * 2.5 * glad(-.04, L + .02, q) + Math.PI * glad(1.5, 2.3, q); if (q > 0 && q < L) m.spin = .8;
+          if (q >= L && q < L + .2 && m.land !== `${IJS.n}w${a}`) { m.land = `${IJS.n}w${a}`; spat(m, 14); }
+        } else { wz = -.06 * w; mengPose(POSE.worpbij, demp(q, -1, -.4, -.12, .08)); mengPose(POSE.worpna, demp(q, -.05, .16, .75, 1.4)); vast = demp(q, -1.1, -.6, .02, .12); wv = glad(-.02, L + .1, q); }
+      } else if (soort === 'dood') { dood = demp(q, .5, 1.7, D - 1.8, D - .5); vrij = Math.max(vrij, demp(q, .2, .8, D - .6, D)); kop += TAU * 2 * glad(.4, D - .3, q); }
+      else if (soort === 'buig') { mengPose(POSE.buiging, demp(q, .3, .8, 1.15, 1.6)); if (zij) { const w = demp(q, 0, .4, D - .4, D + .1); H.a[1] = [meng(H.a[1][0], -.15, w), meng(H.a[1][1], 1.5, w), meng(H.a[1][2], -.1, w)]; } }
     }
-    if (draaiW > 0) { // combinatiepirouette
-      const A = n % 2 ? POSE.zit : POSE.camel, B = n % 2 ? POSE.camel : POSE.zit; mengPose(A, draaiW); mengPose(B, demp(v1, .32, .4, 1, 1.1) * draaiW); mengPose(m.vrouw && n !== 1 ? POSE.schroefHoog : POSE.schroef, glad(.62, .74, v1) * draaiW); m.spin = Math.min(1, .35 + v1) * draaiW;
-    }
-    ry += spinHoek(v1) * TAU * 12; mengPose(POSE.slot, slot);
-  } else { // ---- koppel: hij links, zij rechts in het gezamenlijke assenstelsel
-    const zij = m.paar, q = zij ? 1 : -1, binnen = zij ? 0 : 1, buiten = 1 - binnen, lift = m.plek === 4 ? demp(u, 3.5, 5, 6.7, 8.1) : midden ? demp(u, 10.6, 12.1, 14.2, 15.4) : 0;
-    const wals = Math.max(m.plek === 1 ? demp(u, 2.9, 3.9, 6.6, 7.6) : m.plek === 4 ? demp(u, 2.6, 3.4, 8, 8.8) : demp(u, 3.2, 4.2, 7.8, 9), demp(u, 9.5, 10.3, 15.2, 16)) * (1 - W); hef = lift * (1 - W);
-    // draaien om elkaars as
-    const rond = (m.plek === 1 ? TAU * glad(3.4, 7.1, u) : m.plek === 4 ? TAU * glad(3.8, 7.8, u) : -TAU * 2 * glad(3.6, 8.6, u)) + (midden ? TAU * 3 * glad(10.2, 15.7, u) : TAU * 8 * spinHoek(v1));
-    kop += rond; x = q * meng(.35, meng(.25, 0, zij ? 0 : hef), wals); x = meng(x, q * .5, W); ry = -q * Math.PI / 2 * wals;
-    if (wals > 0) { const stil = [.02, 0, -.05, 0, 0, -.6, .3, -.6, -.6, .3, -.6, 0, .08, .05, 0, .08, .05]; mengPose(stil, wals); if (v > .2 && !lift) { const s = Math.sin(weg * .8); for (const k of [0, 1]) { const d = Math.max(0, (k ? s : -s) * q); H.b[k][0] += d * .5 * wals * v; H.b[k][1] += (.15 + d * .5) * wals * v; } } }
-    const samen = midden ? 0 : draaiW * (1 - W); // paarpirouette: vrij been naar achter, bovenlijf achterover
-    if (samen > 0) { H.b[0] = [meng(H.b[0][0], 1.05, samen), meng(H.b[0][1], .35, samen), .1]; H.b[1] = [meng(H.b[1][0], -.16, samen), meng(H.b[1][1], .3, samen), .02]; H.buk = meng(H.buk, .14, samen); H.hx = meng(H.hx, -.35, samen); m.spin = .8 * samen; }
-    mengPose(POSE.slot, slot); if (slot > 0 && zij) { H.a[0] = [H.a[1][0], H.a[1][1], H.a[1][2]].map((w, i) => meng(H.a[0][i], w, slot)); H.a[1] = [-.2, .5, -.2]; }
-    // handen: wereldpunten in het assenstelsel van het koppel
-    const los = 1 - W, punt = (k, px, py, pz, w) => { if (w <= 0) return; const c = Math.cos(kop), s = Math.sin(kop), d = HAND[k], X = VIJVER.x + cx + px * c + pz * s, Z = VIJVER.z + cz - px * s + pz * c; if (d.w > 0) d.p.lerp(VOORUIT.set(X, py, Z), w / (d.w + w)); else d.p.set(X, py, Z); d.w = Math.min(1, d.w + w); d.lok = false; };
-    const naast = (1 - wals) * los * (1 - slot * .4); punt(binnen, 0, .92, .16, naast);
-    const houd = wals * (1 - hef) * los;
+    wals *= los; hef *= los; dood *= los; x = s1 * meng(naastx, meng(.25, 0, zij ? 0 : hef), wals) * (1 - wx); z = wz; ry -= s1 * Math.PI / 2 * wals;
+    if (wals > 0) { mengPose(POSE.stil, wals); if (v > .2) { const s = Math.sin(weg * .8); for (const k of [0, 1]) { const d = Math.max(0, (k ? s : -s) * s1), g = wals * Math.min(1, v) * (1 - hef); H.b[k][0] += d * .5 * g; H.b[k][1] += (.15 + d * .5) * g; } } }
+    samen *= los; if (samen > 0) { H.b[0] = [meng(H.b[0][0], 1.05, samen), meng(H.b[0][1], .35, samen), .1]; H.b[1] = [meng(H.b[1][0], -.16, samen), meng(H.b[1][1], .3, samen), .02]; H.buk = meng(H.buk, .14, samen); H.hx = meng(H.hx, -.35, samen); m.spin = Math.max(m.spin, .8 * samen); }
+    // handen: punten in het assenstelsel van het koppel
+    const c = Math.cos(kop), sn = Math.sin(kop), punt = (k, px, py, pz, w) => { if (w <= 0) return; const d = HAND[k], X = VIJVER.x + cx + px * c + pz * sn, Z = VIJVER.z + cz - px * sn + pz * c; if (d.w > 0) d.p.lerp(VOORUIT.set(X, py, Z), w / (d.w + w)); else d.p.set(X, py, Z); d.w = Math.min(1, d.w + w); d.lok = false; };
+    punt(binnen, 0, .92, .16, (1 - wals) * los * (1 - vrij)); const houd = wals * (1 - hef);
     if (!zij) { punt(0, .3, 1.13, .13, houd); punt(1, .02, 1.28, -.52, houd); } else { punt(1, -.24, 1.4, .15, houd); punt(0, .02, 1.28, -.52, houd); }
+    if (vast > 0) { punt(0, -.13, 1.0, .36, vast * los); punt(1, .13, 1.0, .36, vast * los); }
     if (hef > 0) {
       const hy = meng(HEUP * m.s, 2.15, hef);
       if (zij) { // plank boven zijn hoofd, armen en benen gespreid
         const g = glad(.25, .95, hef); H.lx = 1.5 * g; H.buk = meng(H.buk, -.32, g); H.hx = meng(H.hx, -.75, g); H.lz *= 1 - g; H.a[0] = [.1, meng(H.a[0][1], 1.5, g), -.1]; H.a[1] = [.1, meng(H.a[1][1], 1.5, g), -.1]; H.b[0] = [meng(H.b[0][0], .3, g), .06, .34 * g]; H.b[1] = [meng(H.b[1][0], .12, g), meng(H.b[1][1], .9, glad(.7, 1, hef)), .1];
-        x = meng(.25, 0, hef) + Math.sin(H.lx) * HEUP * m.s; H.y = hy - HEUP * m.s * Math.cos(H.lx); m.los = hef; HAND[0].w *= 1 - g; HAND[1].w *= 1 - g; m.spin = .3 * hef;
+        x = meng(x, meng(.25, 0, hef) + Math.sin(H.lx) * HEUP * m.s, glad(0, .15, hef)); H.y = hy - HEUP * m.s * Math.cos(H.lx); m.los = hef; HAND[0].w *= 1 - g; HAND[1].w *= 1 - g; m.spin = .3 * hef;
       } else { const hx = meng(.25, 0, hef), G = hef; H.b[0][0] -= .12 * Math.sin(Math.PI * hef); punt(0, hx - .03, hy - .1, .12, G); punt(1, hx - .03, hy - .1, -.12, G); HAND[0].p.y = meng(HAND[0].p.y, hy - .1, G); HAND[1].p.y = meng(HAND[1].p.y, hy - .1, G); H.hx = meng(H.hx, -.35, hef); H.buk *= 1 - hef; }
     }
+    if (dood > 0) { // dodenspiraal: hij draait diep op zijn punt, zij cirkelt achterover met het hoofd vlak boven het ijs
+      const g = glad(.15, 1, dood); if (zij) { x = meng(x, 1.92, dood); H.lx = -1.2 * g; H.y += .04 * g; mengPose(POSE.boogterug, g); m.uit = 1.5 * g; m.spin = .25 * g; } else { x = meng(x, 0, dood); mengPose(POSE.pivot, g); }
+      ry += Math.PI / 2 * glad(0, .5, dood); punt(0, meng(zij ? .1 : 0, .47, dood), meng(.95, .7, g), .1, 1 - .999 * (1 - glad(0, .3, dood)));
+    }
+    x = meng(x, s1 * .5, W); z *= los;
   }
-  if (W > 0) { mengPose(m.vrouw ? POSE.schroefHoog : POSE.schroef, W); H.y *= 1 - W; ry += TAU * 9 * glad(0, 4.9, t - IJS.pir); m.spin = Math.max(m.spin, W); }
+  // in de bocht leunen, ook achterwaarts of zijwaarts
+  const lw = (1 - rust1) * (1 - m.los) * (H.lx ? 0 : 1) * (1 - W); H.lz -= lean * Math.cos(ry) * lw; H.lx += lean * Math.sin(ry) * lw * (Math.abs(H.lx) > .01 ? 0 : 1);
+  if (W > 0) { mengPose(m.vrouw ? POSE.schroefHoog : POSE.schroef, W); H.y *= 1 - W; H.lx *= 1 - W; m.uit *= 1 - W; m.los *= 1 - W; for (const d of HAND) d.w *= 1 - W; ry += TAU * 9 * glad(0, 4.9, t - IJS.pir); m.spin = Math.max(m.spin, W); }
   const c = Math.cos(kop), s = Math.sin(kop); H.x = VIJVER.x + cx + x * c + z * s; H.z = VIJVER.z + cz - x * s + z * c; H.ry = kop + ry;
 }
 // Rondje om de boom: samen wandelen, samen even stilstaan bij de kramen
@@ -1253,13 +1319,13 @@ function zetMensen(t) {
       // been, met een enkel die vlak staat of de tenen strekt
       maakM(mO, q * .088 * (schaats ? .8 : 1), HEUP, 0, b[0], 0, q * b[2]).premultiply(mB); zetIn(m.opDij, k, mP.copy(mO).scale(sH.set(dik, 1, dik)));
       maakM(mD, 0, -DIJ, 0, b[1], 0, 0); mO.multiply(mD); zetIn(m.opScheen, k, mP.copy(mO).scale(sH.set(dik, 1, dik)));
-      const vlak = (1 - glad(.015, .12, rm - (k ? r1 : r0))) * (1 - m.los) * (H.y > .05 && schaats ? 0 : 1); maakM(mD, 0, -SCHEEN, 0, meng(schaats ? .62 : .12, -(b[0] + b[1]), vlak), 0, -q * b[2] * vlak * .8); mO.multiply(mD); zetIn(m.opVoet, k, mO);
+      const vlak = (1 - glad(.05, .3, rm - (k ? r1 : r0))) * (1 - m.los) * (H.y > .05 && schaats ? 0 : 1); maakM(mD, 0, -SCHEEN, 0, meng(schaats ? .62 : .12, -(b[0] + b[1]), vlak), (m.uit || 0) * q, -q * b[2] * vlak * .8); mO.multiply(mD); zetIn(m.opVoet, k, mO);
       // arm: vrije houding of naar een doelpunt
       const sx = q * (schaats ? (m.vrouw ? .142 : .168) : .19); maakM(mO, sx, SCHOUDER, 0, a[0], H.romp, q * a[1]).premultiply(mT); aS.setFromMatrixPosition(mO); mP.copy(mO); maakM(mD, 0, -ARM1, 0, a[2], 0, 0); mD.premultiply(mO);
       if (d.w > .001) {
         aT.set(0, -ARM2 - .04, 0).applyMatrix4(mD); vH.copy(d.p); if (d.lok) vH.applyMatrix4(mT); aT.lerp(vH, Math.min(1, d.w));
         const L1 = ARM1 * s, L2 = (ARM2 + .04) * s; aD.subVectors(aT, aS); const l = klem(aD.length(), .06, L1 + L2 - .004); aD.normalize(); const u = (L1 * L1 - L2 * L2 + l * l) / (2 * l), h = Math.sqrt(Math.max(0, L1 * L1 - u * u));
-        aP.set(q * .55, -1, -.45).transformDirection(mT); aP.addScaledVector(aD, -aP.dot(aD)).normalize(); aE.copy(aS).addScaledVector(aD, u).addScaledVector(aP, h); aT.copy(aS).addScaledVector(aD, l);
+        { const op = glad(-.25, .55, aD.y); aP.set(q * (.55 + .75 * op), -1 + .85 * op, -.45 + .2 * op).transformDirection(mT); } /* elleboog omlaag, of naar buiten als de arm omhoog gaat */ aP.addScaledVector(aD, -aP.dot(aD)).normalize(); aE.copy(aS).addScaledVector(aD, u).addScaledVector(aP, h); aT.copy(aS).addScaledVector(aD, l);
         bot(mP, aS, aE, 1, s); bot(mD, aE, aT, 1, s);
       }
       zetIn(m.opArm, k, mP.scale(sH.set(dik, 1, dik))); mO.copy(mD); zetIn(m.opPols, k, mD.scale(sH.set(dik, 1, dik))); maakM(mD, 0, -ARM2, 0, 0, 0, 0).premultiply(mO); zetIn(m.opHand, k, mD);
@@ -2641,7 +2707,7 @@ function lus(nu) {
 meet(); pasSfeerToe(); kiesSfeer('schemer', true); uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); controls.autoRotate = !rustig; werkBij(.001);
 document.fonts?.ready.then(() => { bord.oud = ''; });
 clearTimeout(window.laadTimer);
-window.kerstdorp = { rondSlee, loop, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, wandel, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
+window.kerstdorp = { leefHouding, BANEN, KUNSTEN, kromme, H, VAK, vonk, rondSlee, loop, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, wandel, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
 if (!window.__stil) renderer.setAnimationLoop(lus);
 setTimeout(zetKlaar, 900);
 meld(matchMedia('(pointer: coarse)').matches ? 'Veeg omhoog en ga door het hele dorp. Veeg opzij om rond te kijken' : 'Scroll en ga door het hele dorp. Sleep opzij om rond te kijken', 8000);
