@@ -961,7 +961,7 @@ const vaartOp = (B, l, tempo) => Math.min(17.4 * tempo, Math.sqrt(2 * 5.2 * l) +
   let a = 0, t = 0, i = 0; while (a < SHOWVLUCHT.L && t < 200) { while (i < P.length - 2 && P[i + 1].l <= a) i++; if (!SHOWVLUCHT.midden && P[i].tempo < .5 && P[i].p.x > 1) SHOWVLUCHT.midden = P[i].l; a += vaartOp(SHOWVLUCHT, a, P[i].tempo ?? 1) / 60; t += 1 / 60; } SHOWVLUCHT.duur = t;
 }
 // De passage in de show loopt op de klok van de muziek: hij komt aanvliegen vanaf 38 s, hangt bijna stil vanaf 39,2 s, roept, en is weg bij de beeldwissel op 43,5 s
-const MOLENBEELD = 2.07, TREINHALTE = .6, PASSAGE = { op: 38, traag: [39.2, 43.5], af: 43.5, v: .7, l(t) {
+const MOLENBEELD = 2.07, TREINHALTE = .6, PASSAGE = { op: 38, traag: [39.2, 43.5], af: 43.5, v: .3, l(t) {
   const [a, b] = PASSAGE.traag, m = SHOWVLUCHT.midden, v = PASSAGE.v; if (t < 38) return PASSAGE.l(38) - 27 * (38 - t);
   if (t < a) return m - v * (b - a) / 2 - v * (a - t) - 1.2 * 26 / 2.3 * ((a - t) / 1.2) ** 2.3; const na = m + v * (t - (a + b) / 2); return t <= b ? na : na + 1.6 * 30 / 2.4 * ((t - b) / 1.6) ** 2.4;
 } };
@@ -4351,11 +4351,13 @@ document.querySelectorAll('[data-zicht]').forEach(b => b.onclick = () => { contr
 const SHOW = { eind: 64, telT: [4.5, 5.75, 7, 8.25], boom: [8.25, 11.4], golf: [11.5, 16.5], muziek: 12, tekst: 46.8 };
 const SHOWVUUR = [ // tijd van de knal, vorm, x (-1 tot 1 van de beeldbreedte), hoogte, kleur, grootte
   [28, 'goud', 0, 42, 4, 1.05], [29.5, 'bol', -.7, 36, 0, .9], [30, 'bol', .7, 38, 2, .9], [31, 'ring', 0, 41, 5, 1], [32, 'hart', 0, 38, 3, 1.05], [33.5, 'bol', -.75, 35, 1, .9], [34, 'bol', .75, 37, 4, .9], [35, 'palm', -.55, 38, 0, 1], [36, 'palm', .55, 40, 4, 1], [37, 'ster', 0, 41, 4, 1.05],
-  [38, 'komeet', 0, 34, 4, 1], [39, 'hart', -.6, 37, 0, .75], [40, 'hart', .6, 39, 3, .75], [41, 'ring', -.2, 42, 2, .9], [41.5, 'bol', .3, 37, 3, .8], [42, 'goud', -.6, 40, 4, .95], [43, 'goud', .6, 42, 4, .95], [44, 'bol', 0, 42, 4, 1.25], [46, 'komeet', 0, 30, 2, .8],
+  [38, 'komeet', 0, 34, 4, 1], [39, 'hart', -.6, 37, 0, .75], [40, 'hart', .6, 39, 3, .75], [41, 'ring', -.2, 42, 2, .9], [41.5, 'bol', .3, 37, 3, .8], [42, 'goud', -.6, 40, 4, .95], [43, 'goud', .6, 42, 4, .95], [44, 'bol', 0, 42, 4, 1.25],
   [48.5, 'bol', -1, 27, 2, .55], [51, 'bol', 1, 27, 0, .55], [55, 'ring', -.95, 28, 1, .7], [55.5, 'bol', .95, 29, 0, .7], [56, 'palm', -.9, 27, 4, .7], [56.5, 'palm', .9, 28, 4, .7], [57, 'bol', -1, 30, 3, .7], [57.5, 'goud', 1, 30, 4, .7], [58, 'goud', -1, 30, 4, .7], [58.5, 'bol', .9, 27, 2, .7], [59, 'ring', 0, 24, 5, .8],
   [60, 'goud', -.75, 41, 4, 1.15], [60, 'goud', .75, 41, 4, 1.15], [60, 'bol', 0, 47, 0, 1.1],
   [59.5, 'bol', -.8, 29, 1, .8], [60.5, 'palm', -.9, 28, 0, .9], [60.5, 'palm', .9, 28, 4, .9], [60.9, 'bol', 0, 26, 3, 1], [61.3, 'ring', .6, 28, 5, 1], [61.3, 'bol', -.6, 28, 2, .9], [61.7, 'goud', -.6, 41, 4, 1.15], [61.7, 'goud', .6, 41, 4, 1.15], [62.1, 'bol', 0, 42, 2, 1.25], [62.5, 'goud', 0, 42, 4, 1.45], [62.5, 'bol', -.85, 38, 0, 1], [62.5, 'bol', .85, 38, 1, 1]
 ];
+// Extra voor de finale van de kerstshow: grote knallen, gespreid links, rechts en in het midden
+const FINALEVUUR = [[45.3, 'goud', -.75, 40, 4, 1.1], [45.8, 'bol', .75, 38, 2, 1.05], [46.4, 'palm', -.4, 41, 0, 1.05], [47.8, 'goud', -.95, 30, 4, .9], [48.2, 'goud', .95, 30, 4, .9], [49, 'bol', -.55, 26, 0, 1], [49, 'bol', .55, 26, 1, 1], [49.6, 'palm', 0, 25, 4, 1], [50.3, 'goud', -.8, 29, 4, 1], [50.7, 'bol', .3, 26, 3, .95], [51.3, 'goud', .8, 29, 4, 1], [54.6, 'goud', .8, 40, 4, 1.1], [55.2, 'bol', -.8, 38, 3, 1.05], [58.3, 'goud', .7, 29, 4, 1], [58.8, 'palm', -.5, 27, 0, 1], [59.3, 'goud', .45, 28, 4, 1], [59.9, 'bol', 0, 26, 2, 1.1], [62.9, 'goud', -.5, 40, 4, 1.35], [62.9, 'goud', .5, 40, 4, 1.35]];
 // Klein vuurwerk rondom, ver achter de huizen en de heuvels: [tijd, x op het scherm, hoogte boven de heuvels, kleur], per twee gespiegeld en in een ketting
 const VERVUUR = [...[[29, .8, .1, 1], [30.5, .55, .06, 5], [32.5, .85, .08, 4], [34.5, .6, .05, 0], [40.5, .8, .07, 2], [43.5, .7, .1, 3], [45, .85, .05, 4], [47, .6, .04, 5], [50, .85, .06, 1], [52.5, .7, .04, 3], [54, .88, .06, 0], [28.5, .5, .04, 3], [31.5, .7, .12, 2], [33.5, .45, .05, 1], [35.5, .9, .1, 5], [39.5, .5, .04, 4], [42.5, .9, .1, 0], [44, .55, .06, 2], [46, .9, .1, 0]].flatMap(([t, x, h, k]) => [[t, -x, h, k], [t, x, h, k]]), ...Array.from({ length: 6 }, (_, i) => [36.25 + i * .25, -.9 + i * .36, .05 + .03 * Math.sin(i / 5 * Math.PI), i]), ...Array.from({ length: 14 }, (_, i) => [59.6 + i * .22, ((i * .618) % 1) * 1.9 - .95, .03 + ((i * .37) % 1) * .1, i % 6])];
 const TINTEN = [['#ffc45a', '#fff3d6'], ['#ff2f2f', '#35d06a'], ['#4fb4ff', '#eef8ff'], ['#ff3a3a', '#ffcf62'], ['#b45cff', '#5fe0ff'], ['#ffb23e', '#fff0c8']].map(p => p.map(k => new THREE.Color(k)));
@@ -4569,7 +4571,7 @@ function vuurOpScherm(t, vorm, x, y, kleur, s) { // in het vrije stuk lucht, en 
   const D = 96, w = dronen.vast, slot = welkeOpname(t).tekst && t < 61.6 && w, onder = slot ? luchtTot(t) : luchtTot('land', t), k = maatOp(D); let X, Y, ruimte;
   if (slot) { ruimte = Math.max(onder - w.y - w.h / 2, scherm.h * .13); const breed = scherm.w * (smalBeeld() ? .34 : .43); X = scherm.w / 2 + x * breed; Y = Math.max(w.y + w.h / 2, onder - ruimte) + ruimte * (.5 - (y - 28) / 60); if (!smalBeeld() && Math.abs(x) > .8) Y -= w.h * .6; ruimte *= t === 60 ? 1.25 : 1; }
   else { const v = vrijVak(1.2, scherm.w * .9, onder + scherm.h * .03); ruimte = Math.min(v.b - v.t, v.br * .85); X = v.x + x * (v.r - v.l) * (smalBeeld() ? .4 : .3); X = klem(X, v.l + ruimte * .22, v.r - ruimte * .22); Y = (v.t + v.b) / 2 - (y - 39) / 10 * ruimte * .35; }
-  lanceer(vorm, opPlek(showCam(t), X, Y, D), kleur, s * klem(ruimte * .62 / (9.5 * k), .55, 3), 1);
+  const S = s * klem(ruimte * .62 / (9.5 * k), .55, 3), P = opPlek(showCam(t), X, Y, D); if (P.y < 8) return; /* de camera kijkt naar beneden: daar is geen lucht */ if (t >= 44) pijlen.push({ t: uTijd.value + 1, p: P.clone(), vorm, kleur, s: S }); else lanceer(vorm, P, kleur, S, 1); // in de finale geen spoor van vonken dat opstijgt
 }
 function verVuur(t, x, hoog, kleur) { const D = 165; pijlen.push({ t: uTijd.value + .05, p: opPlek(showCam(t), scherm.w * (.5 + x * .5), luchtTot('land', t) - hoog * scherm.h, D), vorm: 'klein', kleur, s: smalBeeld() ? 1.7 : 1.9 }); }
 let watervalRest = 0;
@@ -4590,7 +4592,7 @@ const DRAAIBOEK = [
   [.2, () => meld(kshow.P.show[0], 4200)],
   [SHOW.telT[0] - .3, () => cijfer(3)], [SHOW.telT[1] - .2, () => cijfer(2)], [SHOW.telT[2] - .2, () => cijfer(1)], [SHOW.telT[3], () => { cijfer(0); dronenWeg(new V3(0, 12.5, 0)); }], [8.4, () => { dronen.doel = 0; }],
   [11.45, () => { for (let i = 0; i < 90; i++) { const h = willekeur(0, TAU), k = willekeur(3, 8), z = Math.cos(h) * k; schiet(ster.position, Math.sin(h) * k, willekeur(-1, 6), z > 0 && zicht === 'show' ? -z * .6 : z, pak(['#fff3c4', '#ffd77a', '#ffffff']), willekeur(1, 2.2), willekeur(.3, .6), 0); } flits.color.set('#ffe2a0'); flits.position.set(0, 13.5, 0); flits.intensity = 70; }],
-  ...vuurboek(SHOWVUUR, VERVUUR), ...slotboek(['#ffb638', '#ffe2a0'])
+  ...vuurboek([...SHOWVUUR, ...FINALEVUUR], VERVUUR), ...slotboek(['#ffb638', '#ffe2a0'])
 ].sort((a, b) => a[0] - b[0]);
 /* ---------- De nieuwjaarsshow: dezelfde motor en maat als de kerstshow, met een eigen script in goud, zilver en nachtblauw ---------- */
 // Een script zegt wanneer wat gebeurt: van = begin op de showklok, uit = de lichten doven, boom, golf en op = ze gaan weer aan, start = vanaf hier feest, boek = elk moment een keer
@@ -4857,7 +4859,7 @@ for (const o of [slee, ...Object.values(kudde)]) o.traverse?.(q => { if (q.isMes
 meet(); pasSfeerToe(); kiesSfeer('schemer', true); uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); controls.autoRotate = !rustig; werkBij(.001);
 document.fonts?.ready.then(() => { bord.oud = ''; });
 clearTimeout(window.laadTimer);
-window.kerstdorp = { IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR, OPNAMES, vrijVak, luchtTot }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, uTijd, wolkje, wandel, SHOWVLUCHT, menigte, drukte, opwarm, warmStap, warmShow, kman, publiek, stip, sneeuwman, raamLijst, meetKman };
+window.kerstdorp = { maakScript, IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR, OPNAMES, vrijVak, luchtTot }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, uTijd, wolkje, wandel, SHOWVLUCHT, menigte, drukte, opwarm, warmStap, warmShow, kman, publiek, stip, sneeuwman, raamLijst, meetKman };
 renderer.compile({ traverse() { /* enkel de lampen tellen */ }, traverseVisible() { /* idem */ } }, camera, scene); // zo krijgt de eerste schaduw meteen haar blijvende shader
 telLampen();
 if (!window.__stil) renderer.setAnimationLoop(lus);
