@@ -3,10 +3,10 @@
   const twee = n => String(n).padStart(2, '0');
   // naar = waar de klok naartoe telt, groet = op het cadeau, lucht = de tekst van lichtpunten (in een of meer regels), show = begin en einde van de show, slot = duur en lettergrepen van zijn laatste zin
   const PERIODES = {
-    winter: { naar: 'Kerstmis', groet: 'Een cadeau voor jou!', lucht: [['Welkom in het kerstdorp'], ['Welkom in', 'het kerstdorp']], show: ['De grote show begint', 'Nog even geduld tot Kerstmis'], naam: 'show', stempel: 'Winter', geluid: 'show-winter', slot: [1.37, 8] },
-    kerst: { naar: 'Kerstmis', groet: 'Vrolijk kerstfeest!', lucht: [['Vrolijk kerstfeest'], ['Vrolijk', 'kerstfeest']], show: ['De grote kerstshow begint', 'Vrolijk kerstfeest!'], naam: 'kerstshow', stempel: 'Kerstmis', geluid: 'show', slot: [2.09, 10] },
-    eindejaar: { naar: 'Nieuwjaar', groet: 'Fijne feestdagen!', lucht: [['Fijne feestdagen'], ['Fijne', 'feestdagen']], show: ['De grote show begint', 'Fijne feestdagen!'], naam: 'show', stempel: 'Eindejaar', geluid: 'show-eindejaar', slot: [2.09, 10] },
-    nieuwjaar: { naar: 'Kerstmis', groet: 'Gelukkig nieuwjaar!', lucht: [['Gelukkig nieuwjaar'], ['Gelukkig', 'nieuwjaar']], show: ['De nieuwjaarsshow begint', 'Gelukkig nieuwjaar!'], naam: 'nieuwjaarsshow', stempel: 'Nieuwjaar', geluid: 'show-nieuwjaar', slot: [1.59, 7] }
+    winter: { naar: 'Kerstmis', groet: 'Een cadeau voor jou!', lucht: [['Welkom in het kerstdorp'], ['Welkom in', 'het kerstdorp']], show: ['De grote show begint', 'Nog even geduld tot Kerstmis'], naam: 'show', stempel: 'Winter', geluid: 'show-winter', slot: [1.64, 8] },
+    kerst: { naar: 'Kerstmis', groet: 'Vrolijk kerstfeest!', lucht: [['Vrolijk kerstfeest'], ['Vrolijk', 'kerstfeest']], show: ['De grote kerstshow begint', 'Vrolijk kerstfeest!'], naam: 'kerstshow', stempel: 'Kerstmis', geluid: 'show', slot: [1.96, 10] },
+    eindejaar: { naar: 'Nieuwjaar', groet: 'Fijne feestdagen!', lucht: [['Fijne feestdagen'], ['Fijne', 'feestdagen']], show: ['De grote show begint', 'Fijne feestdagen!'], naam: 'show', stempel: 'Eindejaar', geluid: 'show-eindejaar', slot: [1.96, 10] },
+    nieuwjaar: { naar: 'Kerstmis', groet: 'Gelukkig nieuwjaar!', lucht: [['Gelukkig nieuwjaar'], ['Gelukkig', 'nieuwjaar']], show: ['De nieuwjaarsshow begint', 'Gelukkig nieuwjaar!'], naam: 'nieuwjaarsshow', stempel: 'Nieuwjaar', geluid: 'show-nieuwjaar', slot: [1.47, 7] }
   };
   // 1 tot 6 januari (Driekoningen) nieuwjaar, dan winter tot en met 30 november, 1 tot 26 december kerst, daarna eindejaar. Op feestdagen staat er een wens in plaats van de klok
   self.periode = (nu = new Date()) => {
