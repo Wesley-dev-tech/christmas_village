@@ -444,32 +444,237 @@ function zetKlok() {
 
 /* ---------- Kerstmarkt, lantaarns en decor ---------- */
 let kraamNr = 16;
-function kraam(b, x, z, ry, kleur, waar) {
-  b.spil = [x, z, kraamNr]; raakvlak('kraam', 3.6, 3.3, 2.8, x, 0, z, ry, { n: kraamNr++, waar });
+const zaadVoorMarkt = zaad; // de markt gebruikt een eigen toevalsreeks, zodat de rest van het dorp op zijn plaats blijft
+const PLANK = ['#8a5a38', '#7b4d30', '#966443', '#845434', '#6f452b'], KLATER = '#c9853c', borden = [], damp = [];
+const BORD = { bal: 'Kerstballen', beker: 'Glühwein', brood: 'Wafels', kaas: 'Kaas en worst', snoep: 'Snoepgoed', hout: 'Houten speelgoed' };
+// Kleur zoals ze in het warme lamplicht van de kraam oogt
+const lamp = (k, f = .8) => '#' + new THREE.Color(k).multiply(new THREE.Color('#ffd9a6')).multiplyScalar(f).getHexString();
+// Dun stuk tussen twee punten: takken, touwtjes, worstenlijnen
+function stok(b, [x1, y1, z1], [x2, y2, z2], r, k, laag, seg = 4) {
+  const a = new V3(x1, y1, z1), d = new V3(x2, y2, z2).sub(a), l = d.length(), g = new THREE.CylinderGeometry(r, r, l, seg, 1, true);
+  g.applyMatrix4(new THREE.Matrix4().compose(a.addScaledVector(d, .5), new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize()), new V3(1, 1, 1))); b.geo(g, k, 0, 0, 0, {}, laag);
+}
+// Eenvoudige bouwstenen met weinig driehoeken
+const kogel = (b, s, x, y, z, k, laag, schaal) => b.geo(new THREE.SphereGeometry(s, 8, 6), k, x, y, z, schaal ? { schaal } : {}, laag);
+const rol = (b, r1, r2, h, x, y, z, k, laag, r = {}, seg = 9) => b.geo(new THREE.CylinderGeometry(r1, r2, h, seg), k, x, y + h / 2, z, r, laag);
+const ring = (b, R, r, x, y, z, k, laag, ro = {}, boog = TAU, seg = 12) => b.geo(new THREE.TorusGeometry(R, r, 5, seg, boog), k, x, y, z, ro, laag);
+// Dennengroen langs een lijn, met af en toe een bal of bes
+function groen(b, van, tot, n, door = 0, dik = 1) {
+  const p = t => [meng(van[0], tot[0], t), meng(van[1], tot[1], t) - door * 4 * t * (1 - t), meng(van[2], tot[2], t)];
+  for (let i = 0; i < n; i++) {
+    const t = (i + .5) / n, [x, y, z] = p(t), h = i * 2.4;
+    b.geo(new THREE.ConeGeometry(.095 * dik, .26 * dik, 5), ['#1f5a3c', '#2a6d49', '#184a31'][i % 3], x, y, z, { rx: Math.sin(h) * 1.2 + 1.2, rz: Math.cos(h) * 1.3 + 1.2 });
+    b.geo(new THREE.ConeGeometry(.085 * dik, .24 * dik, 5), ['#2a6d49', '#1f5a3c'][i % 2], x, y, z + .03, { rx: -Math.sin(h) * 1.1, rz: Math.cos(h * 1.7) * 1.4 });
+    if (i % 4 === 1) kogel(b, .05 * dik, x, y - .05, z + .09, i % 8 === 1 ? '#d8263a' : GOUD);
+  }
+}
+function strik(b, x, y, z, s = 1, k = '#c81f34') {
+  for (const w of [-1, 1]) { kogel(b, .1 * s, x + w * .095 * s, y + .02 * s, z, k, 'vast', [1.15, .75, .45]); b.doos(.06 * s, .24 * s, .02, x + w * .06 * s, y - .25 * s, z, k, { rz: w * .3 }); }
+  kogel(b, .05 * s, x, y + .02 * s, z + .03, '#e8465a');
+}
+// Dik, ongelijk sneeuwpak op een dakvlak: (0,0) = nok, u loopt naar de goot
+function sneeuwdek(b, zijde, L, diep, hoek, x0, y0, z0, zaadje) {
+  const N = 9, M = 6, g = new THREE.PlaneGeometry(1, 1, N, M), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const u = .5 - p.getY(i), v = p.getX(i) + .5, rand = Math.min(1, Math.min(v, 1 - v) * 7) * Math.min(1, (1 - u) * 6), golf = Math.sin(v * 9 + zaadje) * .04 + Math.sin(u * 7 + v * 5 + zaadje * 2) * .035;
+    const uit = 1 + Math.sin(v * 13 + zaadje) * .03 * u, d = (.13 + golf) * rand ** .5 + (rand < .05 ? .012 : .055), l = u * L * uit;
+    p.setXYZ(i, zijde * (Math.cos(hoek) * l + Math.sin(hoek) * d), -Math.sin(hoek) * l + Math.cos(hoek) * d, (v - .5) * diep);
+  }
+  if (zijde > 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; }
+  g.computeVertexNormals(); if (new V3().fromBufferAttribute(g.attributes.normal, 30).y < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i], ix[i + 1]] = [ix[i + 1], ix[i]]; g.computeVertexNormals(); }
+  b.geo(g, WIT, x0, y0, z0);
+}
+const HART = s => { const v = new THREE.Shape(); v.moveTo(0, -s); v.bezierCurveTo(-s * 1.5, 0, -s * .9, s * 1.05, 0, s * .4); v.bezierCurveTo(s * .9, s * 1.05, s * 1.5, 0, 0, -s); return v; };
+const plat = (b, vorm, diep, k, x, y, z, r = {}, laag = 'vast') => b.geo(new THREE.ExtrudeGeometry(vorm, { depth: diep, bevelEnabled: false, curveSegments: 5 }), k, x, y, z, r, laag);
+function kist(b, x, y, z, w, d, ry, vul) { // schuin gezette houten kist, fn vult de inhoud
+  b.met(x, y, z, ry, () => { b.doos(w, .03, d, 0, 0, 0, PLANK[2]); for (const s of [-1, 1]) { b.doos(.025, .13, d, s * w / 2, 0, 0, PLANK[0]); b.doos(w, .13, .025, 0, 0, s * d / 2, PLANK[3]); } vul?.(b); }, .28);
+}
+function pop3(b, x, y, z, s, laag) { // notenkraker
+  const L = k => laag ? lamp(k, .95) : k;
+  b.met(x, y, z, 0, () => { rol(b, .1 * s, .1 * s, .04 * s, 0, 0, 0, L('#3a2a24'), laag); for (const w of [-1, 1]) { rol(b, .035 * s, .04 * s, .2 * s, w * .045 * s, .04 * s, 0, L('#f0ece2'), laag, {}, 6); rol(b, .03 * s, .03 * s, .2 * s, w * .125 * s, .26 * s, 0, L('#c0202f'), laag, {}, 6); kogel(b, .03 * s, w * .125 * s, .25 * s, 0, L('#f0bf9d'), laag); }
+    rol(b, .09 * s, .08 * s, .22 * s, 0, .24 * s, 0, L('#c0202f'), laag); rol(b, .092 * s, .092 * s, .03 * s, 0, .28 * s, 0, L(GOUD), laag); kogel(b, .075 * s, 0, .53 * s, 0, L('#f0bf9d'), laag); b.doos(.07 * s, .07 * s, .03 * s, 0, .44 * s, .06 * s, L('#f7f4ee'), {}, laag); rol(b, .078 * s, .07 * s, .15 * s, 0, .58 * s, 0, L('#22222c'), laag); rol(b, .08 * s, .08 * s, .025 * s, 0, .58 * s, 0, L(GOUD), laag); });
+}
+const BALLEN = ['#d8263a', '#e8b54a', '#3a7fc0', '#2f8f5a', '#e9eef8', '#a63d8f'];
+// De waren per kraam. Legplanken op y 1.12, 1.55 en 1.98 (z -1.1), toonbank op y 1.05 (z .5 tot 1.1), ophangbalk op y 2.3 (z .92)
+const LEG = [1.12, 1.55, 1.98], hang = (b, x, l, z = .92) => stok(b, [x, 2.3, z], [x, 2.16 - l, z], .008, '#e9dcc0', 'vast', 3);
+const WAREN = {
+  bal(b) {
+    LEG.forEach((y, j) => { for (let i = 0; i < 9; i++) { const x = -1.24 + i * .31, k = BALLEN[(i * 2 + j) % 6], s = j === 1 ? .115 : .1; if (j === 2 && i % 3 === 1) { b.geo(new THREE.ConeGeometry(.09, .3, 6), lamp(k), x, y + .15, -1.08, {}, 'licht'); kogel(b, .035, x, y + .31, -1.08, lamp(GOUD, 1), 'licht'); } else { kogel(b, s, x, y + s, -1.08, lamp(k, .9), 'licht'); rol(b, .03, .03, .04, x, y + s * 2 - .01, -1.08, lamp(GOUD, 1), 'licht', {}, 6); } } });
+    for (const [x, n] of [[-1.12, 0], [-.38, 3], [.38, 1]]) kist(b, x, 1.08, .8, .64, .5, 0, () => { for (let i = 0; i < 12; i++) kogel(b, .078, -.23 + i % 4 * .153, .1, -.16 + Math.floor(i / 4) * .16, BALLEN[(n + (i >> 2) + (i % 2 ? n : 0)) % 6]); });
+    b.met(1.12, 1.05, .82, 0, () => { rol(b, .03, .03, .5, 0, 0, 0, HOUT, 'vast', {}, 6); rol(b, .16, .18, .04, 0, 0, 0, HOUT); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, y = .3 + i % 2 * .17; stok(b, [0, y + .06, 0], [Math.sin(a) * .2, y, Math.cos(a) * .2], .012, HOUT); kogel(b, .066, Math.sin(a) * .2, y - .07, Math.cos(a) * .2, BALLEN[i]); } plat(b, sterVorm(.12, .05), .03, GOUD, 0, .6, 0); });
+    [-1.36, -1.08, -.8, .8, 1.08, 1.36].forEach((x, i) => { const l = .14 + i % 2 * .16; hang(b, x, l); kogel(b, .1, x, 2.06 - l, .92, BALLEN[i]); rol(b, .03, .03, .04, x, 2.14 - l, .92, GOUD, 'vast', {}, 6); });
+  },
+  beker(b) {
+    const mok = (x, y, z, k, laag) => { const c = laag ? lamp(k, .9) : k; rol(b, .062, .055, .13, x, y, z, c, laag, {}, 8); ring(b, .038, .012, x + .07, y + .065, z, c, laag, {}, TAU, 7); b.geo(new THREE.CircleGeometry(.05, 7), laag ? '#5a1420' : '#7a1426', x, y + .132, z, { rx: -Math.PI / 2 }, laag); };
+    LEG.forEach((y, j) => { for (let i = 0; i < 11; i++) { const x = -1.25 + i * .25; if (j === 0 || (j === 1 && i % 5 > 2)) mok(x, y, -1.08, i % 2 ? '#d8263a' : '#f2e9da', 'licht'); else { const k = lamp(['#5a1f2c', '#2f5a3a', '#6b3a1c'][(i + j) % 3], .95); rol(b, .055, .055, .19, x, y, -1.08, k, 'licht', {}, 7); rol(b, .02, .045, .1, x, y + .19, -1.08, k, 'licht', {}, 6); rol(b, .024, .024, .03, x, y + .28, -1.08, lamp(GOUD, 1), 'licht', {}, 6); b.doos(.09, .08, .01, x, y + .05, -1.02, lamp('#f3e6c8', 1), {}, 'licht'); } } });
+    for (const [x, s] of [[-1.08, 1], [-.36, .86]]) { // koperen ketels op een brander
+      rol(b, .2 * s, .22 * s, .06, x, 1.05, .78, '#2b2a30'); rol(b, .27 * s, .23 * s, .34 * s, x, 1.11, .78, '#c8713a', 'vast', {}, 14); b.geo(new THREE.SphereGeometry(.27 * s, 14, 5, 0, TAU, 0, Math.PI / 2), '#d98549', x, 1.11 + .34 * s, .78, { schaal: [1, .5, 1] }); ring(b, .272 * s, .02, x, 1.11 + .34 * s, .78, '#f0a565', 'vast', { rx: Math.PI / 2 }, TAU, 14); ring(b, .25 * s, .014, x, 1.16, .78, '#f0a565', 'vast', { rx: Math.PI / 2 }, TAU, 14);
+      kogel(b, .035, x, 1.13 + .5 * s, .78, '#3a2a24'); rol(b, .02, .02, .12, x, 1.17, 1.02, GOUD, 'vast', { rx: Math.PI / 2 }, 6); rol(b, .013, .013, .09, x, 1.2, 1.07, GOUD, 'vast', {}, 5); for (const w of [-1, 1]) ring(b, .055, .014, x + w * .28 * s, 1.11 + .22 * s, .78, '#8a4a24', 'vast', {}, TAU, 8);
+      damp.push([b.punt(x + .06, 1.13 + .5 * s, .78), 1]);
+    }
+    for (let i = 0; i < 9; i++) { mok(.2 + i % 5 * .2, 1.05, .66 + (i > 4 ? .22 : 0) + (i % 2) * .03, ['#d8263a', '#f2e9da', '#2f7d57'][i % 3]); if (i % 4 === 0) damp.push([b.punt(.2 + i % 5 * .2, 1.18, .8), .4]); }
+    [-1.38, -1.18, -.98, -.78, .78, .98, 1.18, 1.38].forEach((x, i) => { hang(b, x, .1); mok(x, 1.93, .92, i % 2 ? '#d8263a' : '#f2e9da'); });
+  },
+  brood(b) {
+    const wafel = (x, y, z, r, laag, ry = .2) => b.met(x, y, z, ry, () => { const c = k => laag ? lamp(k, .95) : k; b.doos(.2, .035, .2, 0, 0, 0, c('#d99a4a'), {}, laag); for (const w of [-.05, .05]) { b.doos(.2, .045, .014, 0, 0, w, c('#a86a2a'), {}, laag); b.doos(.014, .045, .2, w, 0, 0, c('#a86a2a'), {}, laag); } }, r);
+    const krakeling = (x, y, z, s, laag) => { const c = laag ? lamp('#b8702c', 1) : '#a8602a'; for (const w of [-1, 1]) ring(b, .062 * s, .022 * s, x + w * .058 * s, y + .02 * s, z, c, laag, {}, TAU, 9); ring(b, .1 * s, .024 * s, x, y + .01 * s, z, c, laag, { rz: Math.PI }, Math.PI, 8); };
+    const hart = (x, y, z, s, laag, k = '#d8263a') => { const c = q => laag ? lamp(q, 1) : q; plat(b, HART(s), .03, c('#8f4f22'), x, y, z, {}, laag); plat(b, HART(s * .84), .034, c('#fff3e0'), x, y + .004, z, {}, laag); plat(b, HART(s * .74), .038, c('#a35e2a'), x, y + .004, z, {}, laag); kogel(b, s * .16, x, y + s * .06, z + .035, c(k), laag); };
+    for (let i = 0; i < 8; i++) hart(-1.2 + i * .345, 1.3, -1.12, .13, 'licht', BALLEN[i % 4]);
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 3 + i % 3; j++) wafel(-1.15 + i * .46, 1.55 + j * .045, -1.07, 0, 'licht', j * .3);
+    for (let i = 0; i < 9; i++) if (i % 3 === 2) { rol(b, .08, .08, .2, -1.2 + i * .3, 1.98, -1.08, lamp('#e9dfcf', .9), 'licht'); rol(b, .085, .085, .04, -1.2 + i * .3, 2.17, -1.08, lamp('#c0202f', .9), 'licht'); } else krakeling(-1.2 + i * .3, 2.1, -1.1, 1.3, 'licht');
+    b.met(-1.05, 1.05, .76, .15, () => { // wafelijzer, open
+      rol(b, .24, .25, .1, 0, 0, 0, '#26262c', 'vast', {}, 14); rol(b, .2, .2, .02, 0, .1, 0, '#e0a24e', 'vast', {}, 14); for (let i = -2; i <= 2; i++) { b.doos(.36, .012, .012, 0, .118, i * .07, '#a86a2a'); b.doos(.012, .012, .36, i * .07, .118, 0, '#a86a2a'); }
+      rol(b, .24, .24, .07, 0, .2, -.27, '#33333b', 'vast', { rx: 1.15 }, 14); rol(b, .018, .018, .2, 0, .02, .28, HOUT, 'vast', { rx: Math.PI / 2 }, 6); });
+    damp.push([b.punt(-1.05, 1.25, .76), .7]);
+    for (const [x, n] of [[-.48, 6], [-.2, 4]]) { rol(b, .16, .13, .025, x, 1.05, .8, '#f4efe6', 'vast', {}, 12); for (let j = 0; j < n; j++) wafel(x, 1.075 + j * .042, .8, 0, undefined, j * .35); kogel(b, .07, x, 1.1 + n * .042, .8, '#fffaf0', 'vast', [1, .7, 1]); kogel(b, .03, x + .02, 1.15 + n * .042, .8, '#d8263a'); }
+    for (let i = 0; i < 5; i++) hart(.28 + i * .24, 1.21, .86, .13, undefined, BALLEN[i]); b.doos(1.25, .04, .12, .76, 1.05, .88, HOUT);
+    stok(b, [.3, 1.05, .62], [.3, 1.42, .62], .015, HOUT); stok(b, [1.3, 1.05, .62], [1.3, 1.42, .62], .015, HOUT); stok(b, [.26, 1.42, .62], [1.34, 1.42, .62], .015, HOUT); for (let i = 0; i < 5; i++) krakeling(.4 + i * .2, 1.33, .64, .85);
+    [-1.36, -1.02, .74, 1.05, 1.36].forEach((x, i) => { const l = .1 + i % 2 * .1; hang(b, x, l); hart(x, 2.03 - l, .9, .145, undefined, BALLEN[(i + 2) % 6]); });
+  },
+  kaas(b) {
+    const wiel = (x, y, z, r, k, laag, h = .13) => { rol(b, r, r, h, x, y, z, laag ? lamp(k, .95) : k, laag, {}, 14); b.doos(r * .7, .006, r * .5, x, y + h, z, laag ? lamp('#f6efdc', 1) : '#f6efdc', {}, laag); };
+    const punt = (x, y, z, ry) => { b.geo(new THREE.CylinderGeometry(.2, .2, .13, 5, 1, false, 0, .9), '#f2c44e', x, y + .065, z, { ry }); b.geo(new THREE.CylinderGeometry(.205, .205, .125, 5, 1, true, 0, .9), '#d8902e', x, y + .065, z, { ry }); };
+    const KAAS = ['#e9b23c', '#c9302c', '#f0cf6a', '#d8902e', '#5b4a3a'];
+    LEG.slice(0, 2).forEach((y, j) => { for (let i = 0; i < 7; i++) { const x = -1.17 + i * .39; for (let q = 0; q < (i + j) % 2 + 1; q++) wiel(x, y + q * .135, -1.07, .155, KAAS[(i + j * 2) % 5], 'licht'); } });
+    for (let i = 0; i < 6; i++) { rol(b, .07, .07, .17, -1.15 + i * .46, 1.98, -1.08, lamp(['#7a4a2a', '#e8d8a0', '#8a2a2a'][i % 3], .9), 'licht'); rol(b, .075, .075, .035, -1.15 + i * .46, 2.14, -1.08, lamp(GOUD, .9), 'licht'); }
+    wiel(-1.12, 1.05, .8, .26, '#e9b23c', undefined, .16); wiel(-1.1, 1.21, .8, .22, '#c9302c', undefined, .14); wiel(-.56, 1.05, .74, .2, '#f0cf6a'); punt(-.3, 1.05, .92, .4); punt(-.05, 1.05, .74, 2); b.doos(.5, .03, .34, -.2, 1.05, .86, '#b07a4c');
+    b.met(.78, 1.05, .78, 0, () => { // rooster met braadworsten
+      b.doos(.95, .13, .52, 0, 0, 0, '#26262c'); b.doos(.86, .02, .44, 0, .125, 0, '#ff6a2a', {}, 'licht'); for (let i = 0; i < 9; i++) b.doos(.02, .02, .5, -.4 + i * .1, .15, 0, '#6f7078');
+      for (let i = 0; i < 8; i++) b.geo(new THREE.CapsuleGeometry(.035, .2, 2, 6), ['#9a4a24', '#b86234', '#7f3a1c'][i % 3], -.33 + i % 4 * .22, .2, i < 4 ? -.12 : .12, { rx: Math.PI / 2, rz: .1 * (i % 3 - 1) }); });
+    damp.push([b.punt(.65, 1.25, .78), .8], [b.punt(.95, 1.25, .78), .6]);
+    [-1.38, -1.14, -.9, .84, 1.1, 1.36].forEach((x, i) => { const n = 1 + i % 2; hang(b, x, .08); if (i % 3 === 2) { kogel(b, .12, x, 1.9, .92, '#8f3a2c', 'vast', [.85, 1.35, .7]); rol(b, .02, .02, .1, x, 2.04, .92, '#f0e6d6', 'vast', {}, 5); } else for (let q = 0; q <= n; q++) b.geo(new THREE.CapsuleGeometry(.036, .12, 2, 6), q % 2 ? '#a84a30' : '#8c3424', x + (q % 2 ? .012 : -.012), 2.02 - q * .19 + (n === 2 ? .03 : 0), .92, { rz: q % 2 ? .14 : -.14 }); });
+  },
+  snoep(b) {
+    const S = ['#e8465a', '#f7c948', '#58b368', '#4a9fe0', '#f08cc0', '#f4efe6'];
+    const pot = (x, y, z, k, laag) => { const c = (q, f = .95) => laag ? lamp(q, f) : q; rol(b, .1, .1, .2, x, y, z, c(k), laag); for (let i = 0; i < 4; i++) kogel(b, .032, x + Math.sin(i * 1.6) * .055, y + .2, z + Math.cos(i * 1.6) * .055, c(S[(i + 2) % 6]), laag); rol(b, .102, .102, .02, x, y + .02, z, c('#ffffff', 1), laag); rol(b, .075, .1, .05, x, y + .23, z, c('#dfe9f2', 1), laag); kogel(b, .03, x, y + .3, z, c(GOUD, 1), laag); };
+    const lolly = (x, y, z, k, laag) => { const c = q => laag ? lamp(q, 1) : q; rol(b, .009, .009, .24, x, y - .24, z, c('#f4efe6'), laag, {}, 4); rol(b, .085, .085, .03, x, y - .015, z, c(k), laag, { rx: Math.PI / 2 }, 12); ring(b, .05, .011, x, y, z + .018, c('#fff'), laag, {}, 5, 9); };
+    const stokje = (x, y, z, s, laag, rz = 0) => b.met(x, y, z, 0, () => { for (let i = 0; i < 6; i++) rol(b, .018 * s, .018 * s, .05 * s, 0, i * .05 * s, 0, laag ? lamp(i % 2 ? '#fff' : '#d8263a', 1) : i % 2 ? '#ffffff' : '#d8263a', laag, {}, 6); ring(b, .05 * s, .018 * s, -.05 * s, .3 * s, 0, laag ? lamp('#d8263a', 1) : '#d8263a', laag, {}, Math.PI, 7); }, 0, rz);
+    for (let i = 0; i < 10; i++) { pot(-1.24 + i * .275, 1.12, -1.08, S[i % 6], 'licht'); if (i % 2) pot(-1.24 + i * .275, 1.98, -1.08, S[(i + 3) % 6], 'licht'); else stokje(-1.22 + i * .275, 1.98, -1.08, .8, 'licht'); lolly(-1.24 + i * .275, 1.8, -1.08, S[(i + 1) % 6], 'licht'); }
+    for (let i = 0; i < 4; i++) pot(-1.3 + i * .235, 1.05, .68, S[(i * 2 + 1) % 6]);
+    for (let i = 0; i < 3; i++) kist(b, -1.18 + i * .36, 1.07, .97, .32, .22, 0, () => { for (let q = 0; q < 8; q++) kogel(b, .034, -.11 + q % 4 * .073, .1, -.05 + (q >> 2) * .09, S[(q + i) % 6]); });
+    b.doos(.62, .1, .24, .2, 1.05, .84, HOUT); for (let i = 0; i < 9; i++) lolly(-.04 + i % 5 * .12, 1.42 + (i > 4 ? .1 : 0), .88 - (i > 4 ? .1 : 0), S[i % 6]);
+    b.met(1.05, 1.05, .8, -.25, () => { // peperkoekhuisje
+      b.doos(.5, .03, .42, 0, 0, 0, '#f4f1ea'); b.doos(.34, .22, .28, 0, .03, 0, '#a35e2a'); for (const s of [-1, 1]) { b.doos(.27, .03, .36, s * .105, .29, 0, '#8f4f22', { rz: -s * .75 }); b.doos(.27, .02, .32, s * .11, .315, 0, '#fff8ee', { rz: -s * .75 }); for (let i = 0; i < 3; i++) kogel(b, .024, s * (.05 + i * .055), .4 - i * .052, .17, S[i]); }
+      b.doos(.08, .13, .01, 0, .03, .142, '#fff3e0'); for (const s of [-1, 1]) b.doos(.06, .06, .01, s * .11, .12, .142, '#ffd27a', {}, 'licht'); plat(b, HART(.035), .01, '#d8263a', 0, .24, .145); });
+    [-1.36, -1.12, -.88, .88, 1.12, 1.36].forEach((x, i) => { hang(b, x, .1); if (i % 2) stokje(x + .03, 1.7, .92, 1.15); else lolly(x, 1.98, .92, S[i]); });
+  },
+  hout(b) {
+    const H1 = '#c08a52', trein = (x, y, z, s, laag) => b.met(x, y, z, 0, () => { const c = k => laag ? lamp(k, .95) : k; for (let w = 0; w < 3; w++) { const q = (w - 1) * .3 * s; b.doos(.24 * s, .05 * s, .14 * s, q, .04 * s, 0, c(H1), {}, laag); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) rol(b, .035 * s, .035 * s, .025 * s, q + i * .075 * s, .022 * s, j * .075 * s, c('#2f5f8f'), laag, { rx: Math.PI / 2 }, 7); if (w === 2) { rol(b, .05 * s, .05 * s, .15 * s, q + .03 * s, .065 * s, 0, c('#c0202f'), laag, { rz: Math.PI / 2 }, 8); b.doos(.08 * s, .15 * s, .12 * s, q - .08 * s, .09 * s, 0, c('#2f7d57'), {}, laag); rol(b, .025 * s, .018 * s, .07 * s, q + .07 * s, .18 * s, 0, c(GOUD), laag, {}, 6); } else b.doos(.2 * s, .08 * s, .12 * s, q, .09 * s, 0, c(w ? '#e8b54a' : '#3a7fc0'), {}, laag); } });
+    const huisje = (x, y, z, k, laag) => { const c = q => laag ? lamp(q, .95) : q; b.doos(.17, .15, .13, x, y, z, c(k), {}, laag); b.geo(new THREE.CylinderGeometry(.115, .115, .16, 3), c('#8a3a2c'), x, y + .185, z, { rx: Math.PI / 2, ry: Math.PI }, laag); b.doos(.035, .07, .006, x, y, z + .068, laag ? '#ffcf7a' : '#5b3a2a', {}, laag); };
+    for (let i = 0; i < 5; i++) pop3(b, -1.2 + i * .6, 1.12, -1.07, .52, 'licht'); for (let i = 0; i < 4; i++) kogel(b, .07, -.9 + i * .6, 1.19, -1.07, lamp(BALLEN[i], .9), 'licht');
+    trein(-.7, 1.55, -1.07, 1.2, 'licht'); for (let i = 0; i < 4; i++) huisje(.25 + i * .32, 1.55, -1.08, ['#d99a4a', '#e9dfcf', '#c0504a', '#6f8f7d'][i], 'licht');
+    for (let i = 0; i < 6; i++) { b.geo(new THREE.ConeGeometry(.09, .26, 6), lamp(['#2f7d57', '#e9dfcf'][i % 2], .95), -1.2 + i * .48, 2.13, -1.08, {}, 'licht'); plat(b, sterVorm(.045, .02), .015, lamp(GOUD, 1), -1.2 + i * .48, 2.29, -1.08, {}, 'licht'); }
+    trein(-.9, 1.05, .92, 1.15); pop3(b, -1.3, 1.05, .66, .62); pop3(b, -.98, 1.05, .62, .56); 
+    b.met(.2, 1.05, .8, .5, () => { // hobbelpaard
+      for (const q of [-1, 1]) ring(b, .3, .018, 0, .32, q * .1, '#c0202f', 'vast', { rz: Math.PI + .5 }, Math.PI - 1, 9); for (const [x, q] of [[-.12, -1], [-.12, 1], [.12, -1], [.12, 1]]) stok(b, [x * 1.3, .06, q * .1], [x, .25, q * .05], .018, H1, 'vast', 5);
+      b.geo(new THREE.CapsuleGeometry(.075, .2, 3, 8), '#d9a263', 0, .29, 0, { rz: Math.PI / 2 }); stok(b, [.12, .32, 0], [.22, .47, 0], .045, '#d9a263', 'vast', 7); b.geo(new THREE.CapsuleGeometry(.042, .09, 3, 7), '#d9a263', .26, .47, 0, { rz: 1.1 }); for (let i = 0; i < 4; i++) kogel(b, .032, .1 + i * .035, .38 + i * .047, 0, '#5b3a2a'); kogel(b, .05, -.2, .3, 0, '#5b3a2a', 'vast', [.7, 1.5, .7]); b.doos(.12, .03, .15, -.02, .36, 0, '#c0202f'); });
+    for (let i = 0; i < 6; i++) b.doos(.11, .11, .11, .68 + (i < 3 ? i * .125 : i < 5 ? .06 + (i - 3) * .125 : .125), 1.05 + (i < 3 ? 0 : i < 5 ? .11 : .22), .86, ['#d8263a', '#e8b54a', '#3a7fc0', '#2f8f5a', '#f4efe6', '#a63d8f'][i], { ry: i * .12 }); huisje(1.22, 1.05, .8, '#d99a4a'); huisje(1.4, 1.05, .95, '#c0504a');
+    [-1.36, -1.08, -.8, .8, 1.08, 1.36].forEach((x, i) => { const l = .12 + i % 2 * .14; hang(b, x, l); if (i % 3 === 1) huisje(x, 1.88 - l, .92, '#e9dfcf'); else plat(b, sterVorm(.12, .05), .025, i % 2 ? '#c0202f' : '#dcae6c', x, 2.04 - l, .91); });
+  }
+};
+function sterVorm(R, r, n = 5) { const s = new THREE.Shape(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI, q = i % 2 ? r : R; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * q, Math.cos(a) * q); } return s; }
+function kraam(b, x, z, ry, kleur, waar) { // chalet: 3,4 breed, toonbank vooraan (+z), verkoper op z -.35
+  b.spil = [x, z, kraamNr]; raakvlak('kraam', 3.7, 3.5, 2.6, x, 0, z, ry, { n: kraamNr++, waar });
+  const W = 1.62, ACHTER = -1.25, VOOR = .98, GOOT = 2.42, NOK = 3.32, OVER = 1.92, hoek = Math.atan2(NOK - GOOT, W + .12), L = OVER / Math.cos(hoek), pl = i => PLANK[(i * 7 + kraamNr * 3) % 5];
   b.met(x, 0, z, ry, () => {
-    b.doos(3.2, .95, 1.1, 0, 0, .45, '#8a5a38', { voet: .7 }); b.doos(3.4, .1, 1.3, 0, .95, .45, '#b07a4c');
-    b.doos(3.2, 2.4, .1, 0, 0, -1, '#7a4e32'); b.doos(2.9, 1.1, .05, 0, 1.15, -.92, '#ffbf6e', {}, 'licht');
-    for (const s of [-1, 1]) { b.doos(.12, 2.5, .12, s * 1.6, 0, .95, HOUT); b.doos(.1, 1.4, 1.9, s * 1.6, 1, 0, '#7a4e32'); }
-    for (let i = 0; i < 7; i++) {
-      const k = i % 2 ? '#f6ece0' : kleur, px = -1.62 + i * .54;
-      b.doos(.54, .09, 1.5, px, 2.72, .72, k, { rx: .42 }); b.doos(.54, .09, 1.35, px, 2.74, -.58, k, { rx: -.42 });
-      b.doos(.54, .34, .06, px, 2.08, 1.42, k);
+    // vloer, wanden van liggende planken, binnenwand in warm lamplicht
+    b.doos(3.4, .08, 2.35, 0, 0, -.12, '#5f3d28');
+    for (let i = 0; i < 8; i++) { const y = .08 + i * .295; for (const s of [-1, 1]) b.doos(.07, .285, VOOR - ACHTER, s * W, y, (VOOR + ACHTER) / 2, pl(i + (s > 0 ? 3 : 0)), { rz: s * .035 }); b.doos(W * 2, .285, .07, 0, y, ACHTER, pl(i + 1)); }
+    for (let i = 0; i < 12; i++) b.doos(.262, 1.36, .02, -1.44 + i * .262, 1.05, ACHTER + .05, lamp(['#9a6236', '#8a552e', '#a56c3e'][(i * 5 + kraamNr) % 3], .62 + (i % 3) * .05), {}, 'licht');
+    for (const s of [-1, 1]) for (let i = 0; i < 5; i++) b.doos(.02, .262, 1.2, s * (W - .05), 1.08 + i * .27, -.55, lamp('#9a6236', .46 + i * .04), {}, 'licht');
+    for (const y of LEG) b.doos(3.05, .035, .24, 0, y - .035, -1.1, lamp('#b9804c', .8), {}, 'licht');
+    for (const [px, pz] of [[-W, VOOR], [W, VOOR], [-W, ACHTER], [W, ACHTER]]) { b.doos(.15, GOOT + .05, .15, px, 0, pz, '#5f3a24'); b.doos(.2, .12, .2, px, 0, pz, '#4a2d1c'); }
+    // toonbank
+    for (let i = 0; i < 13; i++) b.doos(.238, .92, .06, -1.44 + i * .24, .06, 1.03, pl(i)); for (const y of [.16, .8]) b.doos(3.1, .09, .03, 0, y, 1.075, '#5f3a24');
+    b.doos(3.44, .06, .68, 0, .99, .8, '#b98353'); b.doos(3.44, .035, .03, 0, 1.0, 1.15, '#d9a56e');
+    b.doos(3.3, .16, .13, 0, 2.3, VOOR, '#5f3a24'); for (const s of [-1, 1]) stok(b, [s * W, 1.95, VOOR], [s * (W - .38), 2.32, VOOR], .045, '#6b4530');
+    // gevel van staande planken, met het bord
+    for (let i = 0; i < 14; i++) { const px = -1.58 + (i + .5) * .2257, h = NOK - .06 - Math.abs(px) * Math.tan(hoek) - GOOT; if (h > .05) b.doos(.22, h, .05, px, GOOT, VOOR, pl(i + 2)); }
+    b.vorm([[-W, GOOT], [W, GOOT], [0, NOK - .05]], .05, '#7b4d30', ACHTER - .03);
+    // dak: rijen houten leien, windveren, sneeuw en ijspegels
+    for (const s of [-1, 1]) {
+      for (let r = 0; r < 6; r++) { const l = (r + .5) / 6 * L, q = [Math.cos(hoek) * l * s, NOK - Math.sin(hoek) * l]; b.geo(new THREE.BoxGeometry(L / 6 + .07, .05, 2.72), pl(r + 2), q[0], q[1] + .03, -.13, { rz: -s * (hoek - .09) }); }
+      for (const pz of [1.24, -1.5]) b.geo(new THREE.BoxGeometry(L + .04, .17, .055), '#e9d9bd', s * Math.cos(hoek) * L / 2, NOK - Math.sin(hoek) * L / 2, pz, { rz: -s * hoek });
+      sneeuwdek(b, s, L * .97, 2.66, hoek, 0, NOK + .1, -.13, kraamNr * 1.7 + s);
+      for (let i = 0; i < 11; i++) { const l = .1 + Math.abs(Math.sin(i * 2.3 + kraamNr)) * .24, pz = -1.35 + i * .25; b.geo(new THREE.ConeGeometry(.032, l, 4), '#dbe9fb', s * (OVER + .0), NOK - Math.sin(hoek) * L - .02 - l / 2, pz, { rx: Math.PI }); }
+      for (let i = 0; i < 6; i++) { const u = .22 + i * .14, l = .07 + Math.abs(Math.sin(i * 3.1 + kraamNr * 2)) * .14; b.geo(new THREE.ConeGeometry(.024, l, 4), '#e6f0fd', s * Math.cos(hoek) * L * u, NOK - Math.sin(hoek) * L * u - .08 - l / 2, 1.25, { rx: Math.PI }); }
+      // groen en lichtjes langs de windveer
+      groen(b, [s * .1, NOK - .02, 1.3], [s * (OVER - .08), NOK - Math.sin(hoek) * L + .06, 1.3], 11);
+      slinger(b, [s * .12, NOK + .02, 1.4], [s * (OVER - .06), NOK - Math.sin(hoek) * L + .08, 1.4], 8, ['#ffdf9e', '#ffc873']);
     }
-    b.sneeuw(3.5, .24, 1.05, 0, 2.86, .5, { rx: .42 }); b.sneeuw(3.5, .24, 1.15, 0, 2.84, -.52, { rx: -.42 });
-    for (let i = 0; i < 9; i++) {
-      const gx = -1.35 + i * .335;
-      if (waar === 'bal') b.bol(.13, gx, 1.18, .45 + (i % 2) * .25, kies(['#d8263a', GOUD, '#3a7fc0', '#2f8f5a']));
-      else if (waar === 'brood') b.geo(new THREE.CapsuleGeometry(.1, .28, 3, 8), '#c98a45', gx, 1.16, .5 + (i % 2) * .22, { rz: Math.PI / 2, ry: .5 });
-      else b.cil(.1, .08, .22, gx, 1.05, .45 + (i % 2) * .28, i % 2 ? '#d8263a' : '#f4ead8', 8);
-    }
-    slinger(b, [-1.65, 2.05, 1.48], [1.65, 2.05, 1.48], 10, BONT);
-    gloedPlekken.push([b.punt(0, 0, 1.9), 3.6, -1]);
+    b.geo(new THREE.CapsuleGeometry(.14, 2.42, 3, 8), WIT, 0, NOK + .17, -.13, { rx: Math.PI / 2, schaal: [1.35, 1, .8] });
+    // gestreepte luifel met schulprand
+    for (let i = 0; i < 10; i++) { const k = i % 2 ? '#f6ece0' : kleur, px = -1.53 + i * .34; b.doos(.342, .035, .62, px, 2.29, 1.3, k, { rx: .24 }); b.doos(.342, .09, .025, px, 2.13, 1.595, k); b.geo(new THREE.CircleGeometry(.17, 6, Math.PI, Math.PI), k, px, 2.13, 1.608, { schaal: [1, .55, 1] }); b.geo(new THREE.CircleGeometry(.17, 6, Math.PI, Math.PI), k, px, 2.13, 1.582, { ry: Math.PI, schaal: [1, .55, 1] }); }
+    slinger(b, [-1.65, 2.23, 1.64], [1.65, 2.23, 1.64], 13, BONT);
+    b.geo(new THREE.CapsuleGeometry(.05, 3.1, 2, 6), WIT, 0, 2.38, 1.12, { rz: Math.PI / 2, schaal: [1, 1, 1.5] });
+    // guirlande in bogen langs de toonbank
+    for (let i = 0; i < 3; i++) groen(b, [-1.66 + i * 1.107, .97, 1.17], [-.553 + i * 1.107, .97, 1.17], 9, .16, .9); for (let i = 0; i < 4; i++) strik(b, -1.66 + i * 1.107, .95, 1.24, .95);
+    for (let i = 0; i < 3; i++) slinger(b, [-1.6 + i * 1.107, .95, 1.27], [-.6 + i * 1.107, .95, 1.27], 5, ['#ffdf9e'], .16);
+    strik(b, 0, NOK - .02, 1.42, 1.35);
+    // lampen binnen
+    for (const s of [-1, 1]) { stok(b, [s * .8, 2.62, .2], [s * .8, 2.42, .2], .01, '#2b2a30'); rol(b, .03, .11, .1, s * .8, 2.33, .2, '#3a3a42', 'vast', {}, 8); kogel(b, .05, s * .8, 2.32, .2, '#ffe2a8', 'licht'); zetLamp(b, s * .8, 2.31, .2, '#ffcf8a'); }
+    WAREN[waar](b);
+    // ton en kist naast de kraam
+    const zij = kraamNr % 2 ? 1 : -1;
+    b.met(zij * 2.0, 0, .55, .3, () => { b.doos(.52, .06, .42, 0, 0, 0, PLANK[1]); for (const [w, h] of [[-1, 0], [1, 0]]) for (let i = 0; i < 3; i++) { b.doos(.03, .1, .42, w * .25, .05 + i * .13, 0, PLANK[(i + 2) % 5]); b.doos(.52, .1, .03, 0, .05 + i * .13, w * .2, PLANK[(i + 1) % 5]); } for (let i = 0; i < 9; i++) kogel(b, .085, -.15 + i % 3 * .15, .42, -.12 + Math.floor(i / 3) * .12, waar === 'kaas' ? '#e9b23c' : waar === 'bal' ? BALLEN[i % 6] : ['#d8353a', '#e07a2a', '#c92a34'][i % 3]); });
+    ton(b, zij * 2.02, -.45, .27, .74, .1);
+    // bord
+    borden.push({ m: b.m.clone(), waar, spil: [...b.spil], y: 2.74, z: VOOR + .115 }); b.doos(2.02, .5, .05, 0, 2.49, VOOR + .055, '#3d2417');
+    gloedPlekken.push([b.punt(0, 0, 1.9), 3.8, -1]);
   });
   b.spil = [0, 0, 0];
 }
-[[52, KERSTROOD, 'bal'], [88, '#2c6b49', 'beker'], [124, '#c77f22', 'brood'], [-52, '#2f5f8f', 'brood'], [-88, KERSTROOD, 'beker'], [-124, '#2c6b49', 'bal']].forEach(([a, k, w]) => {
+function ton(b, x, z, r, h, sneeuw = 0) { // houten ton met ijzeren hoepels
+  b.met(x, 0, z, x * 3, () => {
+    const p = [[.84, 0], [.97, .25], [1, .5], [.97, .75], [.84, 1]].map(([a, t]) => new THREE.Vector2(a * r, t * h)); b.geo(new THREE.LatheGeometry(p, 12), '#85552f', 0, 0, 0); b.geo(new THREE.CircleGeometry(r * .84, 12), '#a87446', 0, h - .005, 0, { rx: -Math.PI / 2 });
+    for (const t of [.12, .36, .64, .88]) ring(b, r * (t < .2 || t > .8 ? .915 : .995), .014, 0, t * h, 0, '#3a3a42', 'vast', { rx: Math.PI / 2 }, TAU, 12);
+    if (sneeuw) b.geo(new THREE.SphereGeometry(r * .8, 10, 4, 0, TAU, 0, Math.PI / 2), WIT, 0, h - .02, 0, { schaal: [1, sneeuw / (r * .8), 1] });
+  });
+}
+[[52, KERSTROOD, 'bal'], [88, '#2c6b49', 'beker'], [124, '#c77f22', 'brood'], [-52, '#2f5f8f', 'kaas'], [-88, KERSTROOD, 'snoep'], [-124, '#2c6b49', 'hout']].forEach(([a, k, w]) => {
   a *= Math.PI / 180; kraam(dorp, Math.sin(a) * 9.4, Math.cos(a) * 9.4, a + Math.PI, k, w);
 });
+for (const g of [70, 106, -70, -106]) { // statafels tussen de kramen, met een versierd sparretje erachter
+  const a = g * Math.PI / 180, b = dorp;
+  b.met(Math.sin(a) * 8.3, 0, Math.cos(a) * 8.3, a, () => {
+    ton(b, 0, 0, .3, .98); rol(b, .44, .44, .05, 0, .98, 0, '#b98353', 'vast', {}, 14); ring(b, .44, .018, 0, 1.005, 0, '#7b4d30', 'vast', { rx: Math.PI / 2 }, TAU, 14);
+    [[-.2, .12, '#d8263a'], [.18, .2, '#f2e9da'], [.05, -.22, '#2f7d57']].forEach(([x, z, k], i) => { rol(b, .06, .054, .13, x, 1.03, z, k, 'vast', {}, 8); ring(b, .036, .011, x + .07, 1.095, z, k, 'vast', {}, TAU, 7); b.geo(new THREE.CircleGeometry(.05, 7), '#6b1a22', x, 1.162, z, { rx: -Math.PI / 2 }); if (i < 2) damp.push([b.punt(x, 1.17, z), .4]); });
+    rol(b, .05, .05, .12, -.02, 1.03, .02, '#f7f0e0', 'vast', {}, 7); b.geo(new THREE.ConeGeometry(.018, .06, 5), '#ffc861', -.02, 1.19, .02, {}, 'licht'); zetLamp(b, -.02, 1.2, .02, '#ffc873');
+  });
+  b.met(Math.sin(a) * 10.3, 0, Math.cos(a) * 10.3, a, () => {
+    ton(b, 0, 0, .3, .42); for (let i = 0; i < 4; i++) { b.geo(new THREE.ConeGeometry(.62 - i * .13, .72, 9), ['#1e5a3c', '#266646', '#2c7350', '#32805a'][i], 0, .75 + i * .4, 0, { ry: i }); b.geo(new THREE.ConeGeometry(.42 - i * .09, .46, 9), WIT, 0, .93 + i * .4, 0, { ry: i + .4 }); }
+    for (let i = 0; i < 14; i++) { const t = i / 14, h = i * 2.4, r = .58 * (1 - t) + .06; (i % 2 ? zetLamp(b, Math.sin(h) * r, .55 + t * 1.55, Math.cos(h) * r, '#ffdf9e') : kogel(b, .055, Math.sin(h) * r, .5 + t * 1.5, Math.cos(h) * r, BALLEN[i % 5])); }
+    plat(b, sterVorm(.15, .065), .04, '#ffd27a', 0, 2.42, -.02, {}, 'licht');
+  });
+}
+{ // naamborden: één beeld met zes regels, wiegt mee met de kraam
+  const c = document.createElement('canvas'), R = 200; c.width = 1024; c.height = R * 6; const g = c.getContext('2d'), namen = Object.keys(BORD), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const teken = () => {
+    namen.forEach((n, i) => {
+      const y = i * R; g.fillStyle = '#5a1420'; g.fillRect(0, y, 1024, R); for (let q = 0; q < 5; q++) { g.fillStyle = q % 2 ? '#ffffff0a' : '#0000001c'; g.fillRect(0, y + q * 40, 1024, 40); }
+      g.strokeStyle = '#e8b54a'; g.lineWidth = 9; g.strokeRect(14, y + 14, 996, R - 28); g.lineWidth = 3; g.strokeRect(28, y + 28, 968, R - 56);
+      let m = 132; do { g.font = `600 ${m}px "Grenze Gotisch", "Alegreya Sans", serif`; m -= 4; } while (g.measureText(BORD[n]).width > 900); g.fillStyle = '#ffedc4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(BORD[n], 512, y + R / 2 + 6);
+    }); t.needsUpdate = true;
+  };
+  teken(); document.fonts?.load('600 120px "Grenze Gotisch"').then(teken).catch(() => {});
+  const delen = borden.map(o => {
+    const q = new THREE.PlaneGeometry(1.96, .383).translate(0, o.y, o.z).applyMatrix4(o.m), i = namen.indexOf(o.waar), uv = q.attributes.uv; for (let j = 0; j < 4; j++) uv.setY(j, 1 - (i + 1 - uv.getY(j)) / 6);
+    q.setAttribute('spil', new THREE.BufferAttribute(new Float32Array([...o.spil, ...o.spil, ...o.spil, ...o.spil]), 3)); return q;
+  });
+  scene.add(new THREE.Mesh(mergeGeometries(delen), dansbaar(new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .3, roughness: .6 }))));
+}
+{ // damp boven ketels, wafelijzer, rooster en mokken
+  const per = 7, n = damp.length * per, pos = new Float32Array(n * 3), d = new Float32Array(n * 2); damp.forEach(([p, s], j) => { for (let k = 0; k < per; k++) { pos.set([p.x, p.y, p.z], (j * per + k) * 3); d.set([(k + j * .37 % 1) / per, s], (j * per + k) * 2); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('d', new THREE.BufferAttribute(d, 2));
+  const p = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uTijd, uSchaal },
+    vertexShader: `attribute vec2 d; uniform float uTijd,uSchaal; varying float vA; void main(){ float u=fract(uTijd/2.6+d.x), m=d.y; vec3 p=position; p.y+=u*(.35+.6*m); p.x+=sin(u*5.+d.x*40.)*.07*u; p.z+=cos(u*4.+d.x*70.)*.06*u;
+      vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=min((.1+u*.42)*(.45+.55*m)*uSchaal/-mv.z,140.); vA=smoothstep(0.,.15,u)*pow(1.-u,1.4)*.3; }`,
+    fragmentShader: `varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2., a=smoothstep(1.,.1,d)*vA; if(a<.004) discard; gl_FragColor=vec4(1.,.96,.92,a);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      }` })); p.frustumCulled = false; p.renderOrder = 4; scene.add(p);
+}
+zaad = zaadVoorMarkt; for (let i = 0; i < 18; i++) rnd();
 function lantaarn(b, x, z, ry = 0) {
   b.met(x, 0, z, ry, () => {
     b.cil(.16, .24, .4, 0, 0, 0, '#2c3a3a', 8); b.cil(.06, .08, 3, 0, .3, 0, '#2c3a3a', 6); b.cil(.3, .16, .1, 0, 3.25, 0, '#2c3a3a', 6);
@@ -1506,7 +1711,7 @@ function tik(o, punt) {
   else if (n === 'molen') { extra.molenTot = uTijd.value + 5; geluid('wind'); meld('De wind steekt op', 1600); }
   else if (n === 'draaimolen') { if (voor.naam === 'draai') { meld('De draaimolen draait al', 1600); return; } geluid('draai'); meld('Alles instappen voor een ritje!', 2000); }
   else if (n === 'sneeuwman') { extra.sprong = 0; geluid('boing'); zeg('Joepie!', () => sneeuwman.position.clone().add(new V3(0, 3.9 * sneeuwman.scale.y, 0)), 1.6); }
-  else if (n === 'kraam') { stuiter(o.userData.n, .35); geluid('pling'); const p = o.position.clone().setY(3); regenVonken(p, 26, ['#ffd58a', '#d8263a', '#ffffff', '#3f8fdc']); zeg({ bal: 'Een kerstbal voor jou!', beker: 'Warme chocomelk!', brood: 'Verse broodjes!' }[o.userData.waar], () => p.clone().setY(3.9), 2.2); }
+  else if (n === 'kraam') { stuiter(o.userData.n, .35); geluid('pling'); const p = o.position.clone().setY(3.3); regenVonken(p, 26, ['#ffd58a', '#d8263a', '#ffffff', '#3f8fdc']); zeg({ bal: 'Een kerstbal voor jou!', beker: 'Een warme glühwein?', brood: 'Verse wafels!', kaas: 'Proef eens een blokje kaas!', snoep: 'Een zuurstok voor onderweg?', hout: 'Allemaal met de hand gemaakt!' }[o.userData.waar], () => p.clone().setY(3.9), 2.2); }
   else if (n === 'vijver') { mensen.forEach((m, i) => { if (m.soort === 'schaats') m.pir = uTijd.value + (i % 4) * .12; }); geluid('tover'); meld('Pirouette!', 1600); }
 }
 const straal = new THREE.Raycaster(), muis = new THREE.Vector2(), grond = new THREE.Plane(new V3(0, 1, 0), 0), kT = new V3(); let neer = null;
