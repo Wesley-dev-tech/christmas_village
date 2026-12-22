@@ -1,0 +1,47 @@
+/* ---------- Lettertypes ---------- */
+@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(fonts/alegreya-sans-500.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(fonts/alegreya-sans-700.woff2) format("woff2")}
+@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(fonts/grenze-gotisch-600.woff2) format("woff2")}
+
+/* ---------- Basis ---------- */
+:root{color-scheme:dark;--rood:#a51c30;--rood2:#7d1022;--wit:#fff8f2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#4a4a80;color:var(--wit);font:500 16px/1.35 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+canvas{background:#8d7bb0;position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Titel en aftelklok ---------- */
+header{position:fixed;z-index:2;left:18px;top:14px;pointer-events:none;paint-order:stroke fill;-webkit-text-stroke:7px var(--rood2);stroke-linejoin:round}
+h1{margin:0;font:600 clamp(42px,8vw,64px)/.95 "Grenze Gotisch",Georgia,serif}
+#klok{display:flex;gap:5px;margin-top:8px}
+#klok div{width:min(54px,calc((100vw - 124px)/4));padding:5px 0 4px;border-radius:10px;background:var(--rood);box-shadow:inset 0 -3px 0 var(--rood2),0 4px 14px #14143a55;text-align:center;font-size:13px;line-height:1.1;-webkit-text-stroke-width:0}
+#klok b{display:block;font:700 25px/1 "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+header p{margin:6px 0 0;font-size:17px;font-weight:700;-webkit-text-stroke-width:5px}
+
+/* ---------- Knoppen rechts ---------- */
+#knoppen{position:fixed;z-index:2;right:12px;top:14px;display:grid;gap:8px}
+#knoppen button{width:70px;padding:7px 0 5px;border-radius:14px;background:var(--rood);box-shadow:inset 0 -3px 0 var(--rood2),0 4px 14px #14143a66;display:grid;justify-items:center;gap:2px;font-size:13px;line-height:1.1}
+#knoppen button:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 var(--rood2)}
+#knoppen button[aria-pressed=true]{background:var(--wit);color:var(--rood2);box-shadow:inset 0 -3px 0 #e2cfc6,0 4px 14px #14143a66}
+#knoppen svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Navigatie, meldingen en keuzemenu ---------- */
+nav{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px;border-radius:16px;background:var(--rood);box-shadow:inset 0 -3px 0 var(--rood2),0 6px 20px #14143a77}
+nav button{min-height:44px;border-radius:12px;font-weight:700}
+nav button[aria-pressed=true]{background:var(--wit);color:var(--rood2)}
+#melding{position:fixed;z-index:2;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:12px;background:#1d1d48e6;text-align:center;transition:opacity .4s;pointer-events:none}
+#melding.weg{opacity:0}
+#wolk{position:fixed;z-index:1;left:0;top:0;max-width:210px;padding:8px 12px;border-radius:14px;background:var(--wit);color:#4a1020;font-weight:700;text-align:center;pointer-events:none;box-shadow:0 4px 16px #14143a66}
+#wolk::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--wit);border-bottom:0}
+#keuze{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;padding:8px;border-radius:16px;background:var(--wit);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;box-shadow:0 6px 24px #14143a88}
+#keuze[hidden],#wolk[hidden]{display:none}
+#keuze button{padding:2px;font-size:clamp(14px,4.1vw,16px);line-height:1.1;min-height:48px;border-radius:11px;background:var(--rood);box-shadow:inset 0 -3px 0 var(--rood2);font-weight:700}
+#keuze button:active{transform:translateY(2px)}
+
+/* ---------- Als app: rekening houden met de inkeping en de streep onderaan ---------- */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+header{top:calc(14px + env(safe-area-inset-top,0px));left:calc(18px + env(safe-area-inset-left,0px))}
+#knoppen{top:calc(14px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
