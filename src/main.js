@@ -83,7 +83,9 @@ function dansbaar(m) {
   m.customProgramCacheKey = () => 'dansbaar'; return m;
 }
 // Warm licht op de slee, de kerstman en de rendieren als ze 's nachts vliegen: zachte gloed schuin van voren, zonder extra lamp
-const uWarm = { value: 0 }, warmMat = new Map();
+const uWarm = { value: 0 }, uHaard = { value: 0 }, warmMat = new Map();
+// Gloed van het haardvuur op de kerstman en de kerstvrouw als ze een verhaal vertellen: gezicht, baard en jas blijven goed zichtbaar, zonder extra lamp
+const haard = s => { s.uniforms.uHaard = uHaard; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uHaard;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.72,.46)*uHaard*(.16+.9*pow(max(dot(normal,normalize(vec3(.12,.25,.95))),0.),1.5));'); };
 function warm(m) {
   if (!m.isMeshStandardMaterial) return m; if (warmMat.has(m)) return warmMat.get(m); const c = m.clone(), eerst = m.onBeforeCompile, sleutel = m.customProgramCacheKey();
   c.onBeforeCompile = (s, r) => { eerst.call(m, s, r); s.uniforms.uWarm = uWarm; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uWarm;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.74,.5)*uWarm*(.2+.95*pow(max(dot(normal,normalize(vec3(-.35,.5,.8))),0.),1.3));'); };
@@ -2093,7 +2095,7 @@ const bijStoel = (i, x, z) => { const S = STOEL[i], c = Math.cos(S.ry), n = Math
   }
 
   // ---- bouwstenen voor het kerstpaar: gebogen vlakken, vacht, haarlokken en een gevormd gezicht
-  const fluweel = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .78, sheen: .8, sheenRoughness: .45, sheenColor: new THREE.Color('#ff9a90') }), hoofdMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62 }), handMat = hoofdMat.clone();
+  const fluweel = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .78, sheen: .8, sheenRoughness: .45, sheenColor: new THREE.Color('#ff9a90') }), hoofdMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62 }), handMat = hoofdMat.clone(); for (const m of [fluweel, hoofdMat, handMat]) { m.onBeforeCompile = haard; m.customProgramCacheKey = () => 'haard'; }
   const BONT_ = '#f8f4ee', ROOD_ = '#a3111f', DIEP_ = '#7c0b17', HUID_ = '#f0bd9c', WITHAAR = '#f4f2ee', ZWART_ = '#1b181d';
   const kA = new THREE.Color(), kB = new THREE.Color(), g1 = (v, s) => Math.exp(-(v * v) / (s * s));
   const ruis3 = (x, y, z) => Math.sin(x * 91 + y * 47) * .5 + Math.sin(y * 113 - z * 67) * .5 + Math.sin(z * 131 + x * 59) * .5;
@@ -2167,7 +2169,7 @@ const bijStoel = (i, x, z) => { const S = STOEL[i], c = Math.cos(S.ry), n = Math
         else { float t=.9-p.y; if(t<0.) return n>.5?vec3(0.):p; float r=length(vec2(p.x,p.z/.8)), f=smoothstep(-.05,.5,p.z/max(r*.8,.001)), m=min(t,.42), d=max(t-.42,0.), k=smoothstep(.06,.5,t); if(n>.5) return vec3(z*f*smoothstep(0.,.08,t)*(1.-smoothstep(.36,.5,t)),0.,0.); float g=max(f,smoothstep(.4,.56,t)); q.x*=1.-.36*k; q.z=p.z*(1.-(p.z<0.?.72:.42)*k)+m*.93*g; q.y=.9-mix(min(t,.13),m*.16+d*1.1-.05*smoothstep(0.,.08,t),g)+(n<-.5?.02*f*smoothstep(0.,.08,t):0.); }
         return mix(p,q,z); }
       vec3 buigR(vec3 v,float w){ vec3 a=uBuig.xyz*w; float c=cos(a.y),s=sin(a.y); v=vec3(c*v.x+s*v.z,v.y,c*v.z-s*v.x); c=cos(a.x); s=sin(a.x); v=vec3(v.x,c*v.y-s*v.z,s*v.y+c*v.z); c=cos(a.z); s=sin(a.z); return vec3(c*v.x-s*v.y,s*v.x+c*v.y,v.z); }\n`;
-  const buigbaar = (mat, u) => { const m = mat.clone(); m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + buigCode).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n { float a=plooi(position,1.).x*1.4, c=cos(a), n=sin(a); objectNormal=vec3(objectNormal.x,c*objectNormal.y+n*objectNormal.z,c*objectNormal.z-n*objectNormal.y); }\n objectNormal=buigR(objectNormal,smoothstep(.84,1.26,position.y));')
+  const buigbaar = (mat, u) => { const m = mat.clone(); m.onBeforeCompile = s => { haard(s); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + buigCode).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n { float a=plooi(position,1.).x*1.4, c=cos(a), n=sin(a); objectNormal=vec3(objectNormal.x,c*objectNormal.y+n*objectNormal.z,c*objectNormal.z-n*objectNormal.y); }\n objectNormal=buigR(objectNormal,smoothstep(.84,1.26,position.y));')
     .replace('#include <begin_vertex>', `#include <begin_vertex>
       { float y=position.y, bo=exp(-pow((y-1.2)/.2,2.)), bu=exp(-pow((y-.97)/.19,2.))*smoothstep(-.05,.3,position.z), zo=1.-smoothstep(.08,.92,y); transformed.xz*=1.+uLijf.x*bo; transformed.y+=uLijf.y*bu; transformed.z+=uLijf.z*bu;
         float d=uLijf.w*zo, c=cos(d), s=sin(d); transformed.xz=vec2(c*transformed.x+s*transformed.z,c*transformed.z-s*transformed.x);
@@ -3737,7 +3739,7 @@ function openKerstman() {
   zeg(tekst, boven(paar.man), STEM[stem].vrouw);
   wolk.straks = { tekst: antwoord, plek: boven(paar.vrouw), duur: STEM[stem].duur - STEM[stem].vrouw + 1.3, tot: performance.now() + STEM[stem].vrouw * 1000, stem }; // eerst hij, dan zij
 }
-function sluitKeuze() { keuze.hidden = true; $('k-kerstman').setAttribute('aria-expanded', 'false'); }
+function sluitKeuze() { keuze.hidden = true; keuze.classList.remove('verhalen'); keuze.setAttribute('aria-label', 'Wat doet de kerstman?'); $('k-kerstman').setAttribute('aria-expanded', 'false'); }
 const ACTIES = {
   dansen() { // de muziek bepaalt alles: maat, duur en buiging, zie POLKA
     const D = paar.dans; if (D) { const eind = ((D.w > 0 ? D.tel % 24 : 0) + 61) % 24, erbij = eind >= 13 && eind <= 21 || !D.w ? 0 : eind < 13 ? 13 - eind : 21 - eind; D.f = 1 + (Math.abs(erbij) > 8 ? 0 : erbij / 61); } // was er nog een dans bezig? Dan komen ze toch op tijd weer vooraan uit
@@ -3918,12 +3920,12 @@ function zetKman(dt) {
   renderer.toneMappingExposure = sfeer.belicht * (1 - .2 * dk - .06 * m); gloedMat.color.set('#ff9a45').multiplyScalar(sfeer.gloed * (1 - .45 * m)); hemi.intensity = sfeer.hi * 1.6 * (1 - .4 * dk); zon.intensity = sfeer.zi * 1.5 * (1 - .5 * dk);
   puntLichten.forEach((l, i) => { const I = l.userData.i * sfeer.punt; if (l === lampA || l === lampB) return; l.intensity = I * meng(1, i === 5 ? .5 + .08 * fakkel : dorpL, m); });
   const lamp_ = (l, p, k, I) => { if (m < .5) { l.position.copy(l.userData.thuis); l.intensity = l.userData.i * sfeer.punt * (1 - 2 * m); l.color.copy(l.userData.k || l.color); } else { l.userData.k ||= l.color.clone(); l.position.copy(p); l.color.set(k); l.intensity = I * (2 * m - 1); } };
-  lamp_(lampA, L2W(0, -1.25, 1.05), '#ff7a2c', 15 * fakkel); lamp_(lampB, K.lichtB.p, K.lichtB.k, K.lichtB.I);
+  uHaard.value = m * (.42 + .4 * sfeer.ster) * (.9 + .1 * fakkel); lamp_(lampA, L2W(0, .35, 1.45), '#ff8a3c', 13 * fakkel); lamp_(lampB, K.lichtB.p, K.lichtB.k, K.lichtB.I);
   paar.vuurgloed.material.uniforms.uMaat.value *= 1 + .55 * m; for (const o of paar.vuur) o.scale.multiplyScalar(1 + .22 * m);
   ster.children[0].material.color.copy(kSter).multiplyScalar(meng(1, K.ster, m)); sterStraal.visible = K.straal > .01; sterStraal.position.copy(ster.position); sterStraal.material.uniforms.uK.value = K.straal * m * (rustig ? 1 : .94 + .06 * Math.sin(t * 2.3)); sterStraal.material.uniforms.uM.value = 3 + 6.5 * glad(0, 1.4, K.straal);
 }
 function herstelKman() {
-  kman.vuil = false; uT1.value.set(0, 0, 0, 0); uT2.value.set(0, 0, 0, 0); for (const l of [lampA, lampB]) { l.position.copy(l.userData.thuis); if (l.userData.k) l.color.copy(l.userData.k); }
+  kman.vuil = false; uHaard.value = 0; uT1.value.set(0, 0, 0, 0); uT2.value.set(0, 0, 0, 0); for (const l of [lampA, lampB]) { l.position.copy(l.userData.thuis); if (l.userData.k) l.color.copy(l.userData.k); }
   ster.children[0].material.color.copy(kSter); sterStraal.visible = sterWolk.visible = kaarsje.visible = hartgloed.visible = false; for (const o of [sneeuwman.sjaal, sneeuwman.hoed, sneeuwman.wortel]) { o.visible = true; o.scale.setScalar(1); } sneeuwman.sjaalMat.emissiveIntensity = 0; sneeuwman.rotation.x = 0; pasSfeerToe();
 }
 const LEEG_ = new V3(0, 6, 0), kLB = { p: new V3(), k: '#ffffff', I: 0 };
@@ -3981,19 +3983,22 @@ function kader(ps, vakken, w, h, fov, aspect, yaw, hoog, ruim, uitP, uitD, keus)
 }
 function stelPunten(kids, breed = .5) { const l = [], zit = kman.soort === 'verhaal'; for (const i of [0, 1]) for (const q of [-1, 1]) { const x = zit ? STOEL[i].x + q * .52 : (i ? .64 : -.64) + q * breed, z = zit ? STOEL[i].z : .1; l.push(ptP(x, .5, z), ptP(x, zit ? kids ? 2.75 : 2.5 : 2.75, z)); } if (kids) l.push(ptP(-1.85, .1, 4.4), ptP(1.5, .1, 4.2), ptP(-1.8, 1.2, 4.6)); return l; }
 function beeldVan() { // welk beeld hoort bij dit moment: naam, punten, richting, hoogte en ruimte
-  kn = 0; const K = kman, d = klem(K.t / Math.max(1, K.duur), 0, 1), nader = 1.16 - .14 * glad(0, .9, d), staand = camera.aspect < 1; // rechtop blijft de camera links van de lantaarns langs de weg
+  kn = 0; const K = kman, d = klem(K.t / Math.max(1, K.duur), 0, 1), nader = 1.12 - .1 * glad(0, .8, d), staand = camera.aspect < 1; // rechtop blijft de camera links van de lantaarns langs de weg
   if (K.soort === 'foto') return ['foto', stelPunten(false, .85), [.2, .32, .1][K.foto % 3], .19, 1.08 - .06 * glad(0, 4, K.t)];
   if (K.soort === 'brief') { const l = stelPunten(false, .55); l.push(ptP(2.2, .4, 1.9), ptP(2.2, 1.4, 1.9)); return ['brief', l, .2, .14, 1.05 - .03 * glad(0, 8, K.t)]; }
   if (K.verhaal === 0) {
-    if (na(11) > 1.2) { const l = stelPunten(true); if (stip.d > .4) { const p = stip.p, v = glad(.4, 2.5, stip.d); if (stip.d > 5.4 || camera.aspect > 1.2) l.push(pt(p.x + .75 * v, .1, p.z), pt(p.x + .75 * v, 1.4, p.z)); } l.push(ptP(2.75, .1, 3.7)); return ['stip', l, staand ? -.2 : .12, .19, 1.04]; }
-    if (na(10) > -.3) { const l = stelPunten(false); l.push(pt(-13, 7.4, 13), pt(.6, 13.6, 0)); return ['dorp', l, staand ? -.06 : .04, .16, 1.02]; }
+    if (na(11) > 1.2 && !(staand && na(13) > 1.2)) { const l = stelPunten(true); if (stip.d > .4) { const p = stip.p, v = glad(.4, 2.5, stip.d); if (stip.d > 5.4 || camera.aspect > 1.2) l.push(pt(p.x + .75 * v, .1, p.z), pt(p.x + .75 * v, 1.4, p.z)); } l.push(ptP(2.75, .1, 3.7)); return ['stip', l, staand ? -.2 : .12, .19, 1.04]; }
+    if (na(10) > -.3 && na(11) < 1.3) { const l = stelPunten(false); l.push(pt(-13, 7.4, 13), pt(.6, 13.6, 0)); return ['dorp', l, staand ? -.06 : .04, .16, 1.02]; }
     if (na(6) > .6) { const l = [ptP(-1.5, 2.5, -.6), ptP(2.5, 2.5, -.7)]; l.push(pt(RAAM.x - 1, RAAM.y + 1.1, RAAM.z), ptP(1, .2, 2), ptP(-1.5, .2, 4)); return ['raam', l, staand ? -.02 : .1, .13, 1.04]; }
   } else if (K.verhaal === 1) {
     if (na(2) > .4 && na(5) < -.6 || na(7) > -.8 && na(12) < 2.2) { const l = stelPunten(false); l.push(pt(-1.3, 13.8, 0), pt(1.5, 13.8, 0), ptP(-.4, .35, 4.1)); return ['ster', l, staand ? -.19 : -.04, .1, 1.04]; }
   } else if (na(2) > -.3 && na(10) < .2) {
     const p = sneeuwman.position, wijd = glad(-1, 2, na(7)), b = meng(meng(1.15, 1.75, glad(.2, 2, na(4))), 2.65, wijd), l = []; for (const q of [-1, 1]) l.push(pt(p.x + q * b * .98, .1, p.z + 1 + wijd * .6 - q * b * .1), pt(p.x + q * b * .98, 3.8, p.z)); return ['sneeuwman', l, -.07, .1, meng(1.4, 1.06, glad(0, 9, na(2))) + .1 * wijd];
   }
-  return ['stel', stelPunten(true), staand ? .04 : .17, .18, nader];
+  if (staand) { // op een staand scherm zo dicht mogelijk: het paar, het vuur en de kinderen die zitten
+    const l = []; for (const i of [0, 1]) for (const q of [-1, 1]) l.push(ptP(STOEL[i].x + q * .34, .4, STOEL[i].z), ptP(STOEL[i].x + q * .34, 2.3, STOEL[i].z)); l.push(ptP(-1.3, .1, 4), ptP(1, .1, 4)); if (K.verhaal === 0 && na(12) > 0) l.push(ptP(2.3, .1, 3.7)); return ['dicht', l, .08, .15, 1.05 - .05 * glad(0, .7, d)];
+  }
+  return ['stel', stelPunten(true), .17, .18, nader];
 }
 function zetKcam(dt, direct) {
   if (kc.maat !== [scherm.w, scherm.h].join()) meetKman(); const [naam, l, yaw, hoog, ruim] = beeldVan(), P = kD, D = kE, i = kader(l, kc.vak, scherm.w, scherm.h, basisHoek, camera.aspect, yaw, hoog, ruim, P, D, kman.keus[naam]); kman.keus[naam] = i; kman.beeld = naam;
@@ -4126,9 +4131,14 @@ function zetPost(dt, t) { // de brief in hun handen en de brievenbus die opveert
     document.activeElement?.blur(); kman.briefNr = (kman.briefNr + 1) % 3; startKman('brief', `brief${kman.briefNr + 1}`, window.__stil); Object.assign(kman, { brief: { tekst, naam: N.value.replace(/\s+/g, ' ').trim() }, zegt: null }); if (N.value.trim()) onthoudNaam(N.value); gaKman(); brief.leeg = true; brief.classList.add('vouw'); });
 }
 function gaKman() { Object.assign(kc, { a: 0, h: 0, z: 1, rust: 9, maat: '' }); zetKcam(0, true); gaNaar('kman'); }
-const volgendVerhaal = () => { for (let i = 1; i <= 3; i++) { const n = (kman.vorig + i) % 3; if (!STEM[VERHALEN[n].stem].stil) return n; } return (kman.vorig + 1) % 3; }; // om de beurt, enkel verhalen met een stem
 Object.assign(ACTIES, {
-  verhaal(nr, film) { const n = kman.verhaal = typeof nr === 'number' ? nr % 3 : volgendVerhaal(); kman.vorig = n; startKman('verhaal', VERHALEN[n].stem, film ?? window.__stil); kman.sfeer = sfeerNaam === 'nacht' ? null : sfeerNaam; if (kman.sfeer) kiesSfeer('nacht', rustig); regel.hidden = false; regel.setAttribute('aria-label', `Kerstverhaal: ${VERHALEN[n].titel}`); $('t-regel').textContent = VERHALEN[n].zinnen[0]; document.body.classList.add('verhaal'); gaKman(); $('v-stop').focus({ preventScroll: true }); },
+  verhaal(nr, film) {
+    if (typeof nr !== 'number') { // eerst kiezen: drie titels in hetzelfde menu
+      const er = VERHALEN.map((V, i) => i).filter(i => !STEM[VERHALEN[i].stem].stil); if (er.length < 2) return ACTIES.verhaal(er[0] ?? 0, film);
+      keuze.querySelectorAll('.v[data-actie]').forEach((b, i) => { b.hidden = !er.includes(i); }); keuze.classList.add('verhalen'); keuze.setAttribute('aria-label', 'Welk verhaal wil je horen?'); keuze.hidden = false; $('k-kerstman').setAttribute('aria-expanded', 'true'); keuze.querySelector('.v[data-actie]:not([hidden])').focus({ preventScroll: true }); return;
+    }
+    const n = kman.verhaal = nr % 3; kman.vorig = n; startKman('verhaal', VERHALEN[n].stem, film ?? window.__stil); kman.sfeer = sfeerNaam === 'nacht' ? null : sfeerNaam; if (kman.sfeer) kiesSfeer('nacht', rustig); regel.hidden = false; regel.setAttribute('aria-label', `Kerstverhaal: ${VERHALEN[n].titel}`); $('t-regel').textContent = VERHALEN[n].zinnen[0]; document.body.classList.add('verhaal'); gaKman(); $('v-stop').focus({ preventScroll: true }); },
+  verhaal1: () => ACTIES.verhaal(0), verhaal2: () => ACTIES.verhaal(1), verhaal3: () => ACTIES.verhaal(2),
   foto(nr, film) { kman.foto = typeof nr === 'number' ? nr : kman.foto + 1; startKman('foto', 'foto', film ?? window.__stil); stand_(''); gaKman(); document.fonts?.load('600 90px "Grenze Gotisch"'); },
   brief() { sluitKeuze(); gaNaar('kerstman'); brief.classList.remove('vouw'); if (brief.leeg) { brief.leeg = false; brief.maak(); } opent(brief); $('b-tekst').focus({ preventScroll: true }); }
 });
