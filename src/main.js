@@ -1372,7 +1372,7 @@ function planBanen(X, vast, n, van = 0, tot = 130, minA = .98, minP = .62, ronde
   for (let ronde = van; ronde < tot; ronde++) {
     duw.forEach(d => d.fill(0)); let raak = 0; for (let k = 0; k < n; k++) for (let a = 0; a < R; a++) for (let b = a + 1; b < R; b++) { const va = vast[a][k], vb = vast[b][k]; if (va && vb) continue; const dx = X[a][2 * k] - X[b][2 * k], dz = X[a][2 * k + 1] - X[b][2 * k + 1], m = (a < 6 && b === a + 1 && a % 2 === 0 ? minP : minA) + .06, d2 = dx * dx + dz * dz; if (d2 >= m * m) continue; raak++; const d = Math.sqrt(d2) || .01, f = (m - d) / d * .5, wa = va ? 0 : vb ? 2 : 1, wb = vb ? 0 : va ? 2 : 1;
       for (let j = -6; j <= 6; j++) { const i = k + j; if (i < 0 || i >= n) continue; const g = G[Math.abs(j)] * f * .3; duw[a][2 * i] += dx * g * wa; duw[a][2 * i + 1] += dz * g * wa; duw[b][2 * i] -= dx * g * wb; duw[b][2 * i + 1] -= dz * g * wb; } }
-    for (let r = 0; r < R; r++) for (let k = 0; k < n; k++) if (!vast[r][k]) { const i = 2 * k; let dx = duw[r][i], dz = duw[r][i + 1]; const l = Math.hypot(dx, dz); if (l > .12) { dx *= .12 / l; dz *= .12 / l; } X[r][i] += dx; X[r][i + 1] += dz; const q = Math.hypot(X[r][i], X[r][i + 1]); if (q > DANS_R) { X[r][i] *= DANS_R / q; X[r][i + 1] *= DANS_R / q; } }
+    for (let r = 0; r < R; r++) for (let k = 0; k < n; k++) if (!vast[r][k]) { const i = 2 * k; let dx = duw[r][i], dz = duw[r][i + 1]; if (dx * dx + dz * dz > .0143) { const l = Math.hypot(dx, dz); if (l > .12) { dx *= .12 / l; dz *= .12 / l; } } X[r][i] += dx; X[r][i + 1] += dz; if (X[r][i] ** 2 + X[r][i + 1] ** 2 < DANS_R * DANS_R - .01) continue; const q = Math.hypot(X[r][i], X[r][i + 1]); if (q > DANS_R) { X[r][i] *= DANS_R / q; X[r][i + 1] *= DANS_R / q; } }
     if (!raak && ronde > 3) return 0; glij(ronde < rondes - 12 ? 3 : 1);
   }
   return tot < rondes ? tot : 0;
@@ -3954,7 +3954,7 @@ function werkBij(dt) {
 /* ---------- Opwarmen: wat pas later in beeld komt, ligt vooraf al klaar op de grafische kaart ---------- */
 // In kleine stapjes, vlak voor het gewone beeld: shaders op de achtergrond laten vertalen en elk verborgen ding een keer tekenen op 1 punt van het scherm.
 // Het gewone beeld gaat er meteen overheen. Werkt voor alles wat in de scene staat, dus ook voor wat er later nog bij komt
-const opwarm = { rij: null, taken: [], gehad: new WeakMap(), progs: new WeakSet(), cam: new THREE.PerspectiveCamera(), begin: 0, af: false }, WARMLAAG = 30;
+const opwarm = { rij: null, taken: [], gehad: new WeakMap(), progs: new WeakSet(), cam: new THREE.PerspectiveCamera(), begin: 0, wacht: 0, tik: 0, af: false }, WARMLAAG = 30;
 const SHOWTEKST = [['3'], ['2'], ['1'], ['Vrolijk kerstfeest'], ['Vrolijk', 'kerstfeest']]; // teksten van de lichtpunten, enkel om ze vooraf uit te rekenen
 const tekenbaar = o => o.isMesh || o.isPoints || o.isLine || o.isSprite, inBeeld = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
 const warmProg = o => [].concat(o.material).every(m => { const p = renderer.properties.get(m).currentProgram; return !p || p.isReady(); });
@@ -3976,13 +3976,14 @@ function warmTeken(dingen) {
 }
 function warmStap(ms) { // werkt hooguit ongeveer ms milliseconden; waar als alles klaar is
   const O = opwarm, t0 = performance.now(), op = () => performance.now() - t0 >= ms; if (O.af || renderer.getContext().isContextLost()) return O.af;
-  if (!O.rij) { O.rij = warmLijst(); O.taal = [...O.rij]; O.begin = t0; O.taken = [() => dansKlaar(false), dansKop, ...SHOWTEKST.map(r => () => { if (document.fonts?.check('700 40px "Alegreya Sans"') !== false) dronenPunten(r); else return performance.now() - O.begin > 10000; })]; if (op()) return false; }
+  if (!O.rij) { O.rij = warmLijst(); O.taal = [...O.rij]; O.begin = t0; O.taken = [() => dansKlaar(false), dansKop, () => { if (!O.geoefend) { O.geoefend = true; kopVan(IJSDANS.X, () => NAAR_BOOM); } }, ...SHOWTEKST.map(r => () => { if (document.fonts?.check('700 40px "Alegreya Sans"') !== false) dronenPunten(r); else return performance.now() - O.begin > 10000; })]; if (op()) return false; }
   if (O.taal.length) { // eerst alles laten vertalen: dat gebeurt naast het gewone werk. Tot het klaar is, houdt een ding zich even buiten beeld in plaats van het beeld op te houden
     const nep = { traverse: f => f(O.taal[0]), traverseVisible() { /* geen eigen lampen */ } }; do { const o = O.taal[0]; warmMet(() => renderer.compile(nep, camera, scene)); if (o.layers.isEnabled(0) && !warmProg(o)) { o.layers.disable(0); (O.uit ||= []).push(o); } O.taal.shift(); } while (O.taal.length && !op()); return false;
   }
-  while (O.rij.length && !op()) { // dan tekenen: hooguit een nieuwe shader per keer, en wat al eens getekend is met zes tegelijk
-    const klaar = performance.now() - O.begin > 15000 ? O.rij : O.rij.filter(warmProg); if (!klaar.length) break; const p = o => renderer.properties.get([].concat(o.material)[0]).currentProgram, nieuw = klaar.find(o => !O.progs.has(p(o))), deel = nieuw ? [nieuw] : klaar.slice(0, 6);
-    warmTeken(deel); for (const o of deel) { O.progs.add(p(o) || o); O.gehad.set(o, o.material); if (O.uit?.includes(o)) { o.layers.enable(0); O.uit.splice(O.uit.indexOf(o), 1); } } O.rij = O.rij.filter(o => !deel.includes(o)); if (nieuw) return false;
+  if (O.rij.length && t0 > O.wacht) { // dan tekenen: hooguit een nieuwe shader per keer, en wat al eens getekend is met zes tegelijk. Niet te vaak vragen of een shader klaar is, ook dat kost tijd
+    const p = o => renderer.properties.get([].concat(o.material)[0]).currentProgram, weet = new Map(), af = o => { const q = p(o); if (!weet.has(q)) weet.set(q, warmProg(o)); return weet.get(q); }; let klaar = t0 - O.begin > 15000 ? O.rij : O.rij.filter(af); if (!klaar.length) O.wacht = t0 + 80;
+    while (klaar.length && !op()) { const nieuw = klaar.find(o => !O.progs.has(p(o))), deel = nieuw ? [nieuw] : klaar.slice(0, 6);
+      warmTeken(deel); for (const o of deel) { O.progs.add(p(o) || o); O.gehad.set(o, o.material); if (O.uit?.includes(o)) { o.layers.enable(0); O.uit.splice(O.uit.indexOf(o), 1); } } O.rij = O.rij.filter(o => !deel.includes(o)); klaar = klaar.filter(o => !deel.includes(o)); if (nieuw) return false; }
   }
   if (O.taken.length && !op()) { let af = true; try { af = O.taken[0](); } catch { /* wordt in de show opnieuw geprobeerd */ } if (af !== false) O.taken.shift(); return false; } // rekenwerk: de banen op het ijs en de letters van lichtpunten
   return O.af = !O.rij.length && !O.taken.length;
@@ -3991,13 +3992,17 @@ function warmOpnieuw(alles) { // alles: het toestel is zijn grafische geheugen k
   const O = opwarm; for (const o of O.uit || []) o.layers.enable(0); O.uit = []; O.rij = null; O.af = false; if (alles) { O.gehad = new WeakMap(); O.progs = new WeakSet(); }
 }
 doek.addEventListener('webglcontextrestored', () => warmOpnieuw(true));
+function warmBeeld(nu) { // vanuit de lus: rustig als er niets op komst is, vlugger onder het cadeau. Gaat er iets mis, dan doet de show het zoals vroeger
+  const haast = !cadeau.hidden || kshow.aan || kshow.straks; if (opwarm.af || !haast && (nu < 1200 || ++opwarm.tik % 3)) return;
+  try { warmStap(kshow.aan || !haast ? 3 : 10); } catch { warmOpnieuw(false); opwarm.af = true; }
+}
 async function warmShow(ms = 8) { const S = { stappen: 0, langst: 0, begin: performance.now() }; warmOpnieuw(false); for (let af = false; !af;) { const a = performance.now(); af = warmStap(ms); S.stappen++; S.langst = Math.max(S.langst, performance.now() - a); if (!af) await new Promise(r => setTimeout(r, 4)); } S.duur = performance.now() - S.begin; return S; } // in een keer, voor film en proef
 
 // De kwaliteit past zich hooguit twee keer aan, en altijd vlak voor het tekenen
 let duur = 0, beelden = 0, vorige = 0, stappen = 0, laadTijd = 0;
 function lus(nu) {
   const echt = (nu - vorige) / 1000; vorige = nu; if (moetMeten) meet();
-  werkBij(Math.min(echt, .05)); laadTijd ||= nu; if (!opwarm.af && (nu - laadTijd > 1200 || !cadeau.hidden || kshow.aan)) warmStap(cadeau.hidden || kshow.aan ? 3 : 10); teken(); // onder het cadeau mag het wat sneller
+  werkBij(Math.min(echt, .05)); laadTijd ||= nu; warmBeeld(nu - laadTijd); teken();
   if (stappen < 2 && nu > 5000 && echt < .3 && opwarm.af) { duur += echt; if (++beelden === 90) { if (duur / beelden > .027 && pr > 1.25) { pr = Math.max(1.25, pr * .8); moetMeten = true; } stappen++; duur = beelden = 0; } }
 }
 for (const o of [slee, ...Object.values(kudde)]) o.traverse?.(q => { if (q.isMesh) q.material = Array.isArray(q.material) ? q.material.map(warm) : warm(q.material); });
