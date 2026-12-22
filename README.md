@@ -17,7 +17,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 - **The elves:** they load the sleigh, wrap presents and take care of the reindeer.
 - **Santa and Mrs. Claus:** Santa talks, and his mouth and beard move along with his voice.
 - **Installable:** add it to the home screen of an iPhone or Android phone and it opens full screen like an app, also without internet.
-- **A Christmas surprise:** on 25 and 26 December the village opens with the show, sound and picture together. If your browser wants a touch before it plays sound, you unwrap a present first.
+- **A Christmas surprise:** on 25 and 26 December the village opens with a present on your screen. Unwrap it and the grand show starts, sound and picture together.
 - **Day, dusk and night:** with northern lights after dark. The church clock shows your local time.
 
 ## Things to try
@@ -32,7 +32,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 | Tap the snow | Throw a snowball, and yes, you can knock people over |
 | Tap the train, the church, the carousel or the snowman | Find out for yourself |
 | Button "Kerstman" | Santa and Mrs. Claus dance a Christmas polka, the sleigh takes off with you beside it, or presents fall from the sky |
-| Button "Feest" | The grand Christmas show, about a minute: countdown, the tree lights up, a light show on the music, fireworks, a sleigh fly-past and a greeting in the sky. Tap again to stop |
+| Button "Feest" | Unwrap the present for the grand Christmas show, about a minute: countdown, the tree lights up, a light show on the music, fireworks, a sleigh fly-past and a greeting in the sky. Tap again to stop |
 
 The interface and Santa's lines are in Dutch.
 
