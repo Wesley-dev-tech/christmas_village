@@ -2466,7 +2466,7 @@ function meet() {
   const w = scherm.w = doek.clientWidth, h = scherm.h = doek.clientHeight; scherm.kop = $('aftellen').getBoundingClientRect().bottom + 8; scherm.knop = $('knoppen').getBoundingClientRect().bottom + 12;
   const f = [w, h, pr].join(); if (!w || !h || f === vorigFormaat) return; vorigFormaat = f;
   const oud = camera.aspect, a = w / h;
-  camera.aspect = a; basisHoek = a < .8 ? 50 : 38; if (zicht !== 'markt') camera.fov = basisHoek; camera.updateProjectionMatrix();
+  camera.aspect = a; basisHoek = a < .8 ? 50 : 38; if (zicht !== 'markt') camera.fov = basisHoek; camera.updateProjectionMatrix(); if (loop.aan) zetOverzicht();
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
   uSchaal.value = h * pr / (2 * Math.tan(camera.fov * Math.PI / 360));
   if (gestart && zicht === 'dorp' && Math.abs(oud - a) > .2) gaNaar('dorp', true);
@@ -2487,6 +2487,7 @@ const treinPunt = () => { const a = trein.hoek - .08; return new V3(Math.sin(a) 
 function standpunt(naam) {
   const smal = klem(1.15 / camera.aspect, 1, 2.1);
   if (naam === 'show') return showBeeld();
+  if (naam === 'vijver') return heleVijver(.62, 0);
   if (naam === 'markt') { const s = Math.sin(wandel.h), c = Math.cos(wandel.h); return [new V3(s * 9.2, 1.72, c * 9.2), new V3(s * WANDEL_R, 2.62, c * WANDEL_R)]; }
   if (naam === 'trein') { const a = trein.hoek - .08, doel = treinPunt(), k = Math.min(smal, 1.45); return [doel, doel.clone().add(new V3(Math.sin(a) * 9 - Math.cos(a) * 9, 6, Math.cos(a) * 9 + Math.sin(a) * 9).multiplyScalar(k))]; }
   if (naam === 'slee') { // schuin achter de slee, en met je vinger draai je er helemaal rond
@@ -2510,9 +2511,9 @@ function zetWandel(dt) {
   const [d, p] = standpunt('markt'); controls.target.copy(d); camera.position.copy(p);
 }
 // Op een smal scherm kijken we breder, zodat een hele kraam in beeld past
-let basisHoek = 40;
+let basisHoek = 40; const wijdeHoek = () => klem(2 * Math.atan(2 / 4.1 / camera.aspect) * 180 / Math.PI, 50, 80);
 function zetHoek(dt) {
-  const wijd = klem(2 * Math.atan(2 / 4.1 / camera.aspect) * 180 / Math.PI, 50, 80), wil = zicht === 'show' ? showHoek() : zicht === 'markt' ? wijd * wandel.zoom : loop.aan ? meng(basisHoek, wijd, loop.breed) * loop.zoom : basisHoek;
+  const wijd = wijdeHoek(), wil = zicht === 'show' ? showHoek() : zicht === 'markt' ? wijd * wandel.zoom : loop.aan ? meng(basisHoek, wijd, loop.breed) * loop.zoom : basisHoek;
   if (Math.abs(camera.fov - wil) < .02) return; camera.fov += (wil - camera.fov) * (dt > 0 ? 1 - Math.exp(-dt * 4) : 1); if (Math.abs(camera.fov - wil) < .05) camera.fov = wil;
   uSchaal.value = scherm.h * pr / (2 * Math.tan(camera.fov * Math.PI / 360));
 }
@@ -2531,7 +2532,7 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
   const zet = (stap, p, d, breed = 0) => ROUTE.push({ stap, p, d, breed }), kring = (stap, g, d, breed = 1, R = 4.75, y = 2.5) => { const h = g * Math.PI / 180; zet(stap, [Math.sin(h) * R, y, Math.cos(h) * R], d || [Math.sin(h) * 9.2, 1.72, Math.cos(h) * 9.2], breed); };
   zet(0, null, null); // overzicht, hangt af van het scherm
   zet(1, [-8, 11, 67], [-11, 2.5, 40]); zet(.9, [-14.4, 3.5, 50], [-15, 1.75, 40.8]); zet(.8, [-8.6, 3.1, 50.6], [-9.2, 1.7, 41.8]); zet(.8, [.2, 3, 47.5], [-.4, 3, 26]); // langs de slee en de rendieren
-  zet(.8, [.2, 3, 36], [-1, 2.6, 17]); zet(.8, [-.6, 2.9, 29], [-13, 1.2, 25]); zet(.8, [-5.6, 2.6, 28], [-15, 1.15, 23.6]); // over het spoor, naar de schaatsers
+  zet(1.1, null, null, .6); ROUTE.vijver = [ROUTE.length - 1, ROUTE.length]; zet(1, null, null, .6); zet(1.1, [-2.6, 4.2, 30.4], [-12.6, 1.3, 23.6], .2); // over het spoor, met de hele vijver in beeld, en dan dichterbij
   zet(.8, [-5, 2.55, 23.9], [-6.4, 1.85, 17.1]); zet(.7, [-2.6, 2.7, 21.6], [-5.4, 2, 17]); // kerstman en kerstvrouw
   zet(.7, [0, 2.8, 18.6], [0, 3.6, 2]); zet(.8, [-.2, 2.75, 11], [-5, 2.7, 1.5], .3); // door de poort
   kring(1, -26, [-9.6, 1.9, 3.4], .8); kring(.8, -52); kring(1, -88); kring(1, -124); // braadworst, snoep, speelgoed
@@ -2544,6 +2545,10 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
 }
 let som = 0; for (const k of ROUTE) k.u = som += k.stap; const RONDE = som + 1.3; // en terug naar het overzicht
 const kV2 = new V3(), rP = new V3(), rD = new V3(), rT = new V3(), rE = new V3();
+function heleVijver(h, breed) { // zo ver weg dat de vijver in de breedte op elk scherm past
+  const f = meng(basisHoek, wijdeHoek(), breed) * Math.PI / 360, ver = klem(8.1 / (Math.tan(f) * Math.min(camera.aspect, 1.15)), 15, 40), op = .6;
+  return [new V3(VIJVER.x, .4, VIJVER.z), new V3(VIJVER.x + Math.sin(h) * Math.cos(op) * ver, .4 + Math.sin(op) * ver, VIJVER.z + Math.cos(h) * Math.cos(op) * ver)];
+}
 function routePunt(u, uitP, uitD) { // vloeiende kromme door alle punten, geeft de beeldbreedte terug
   const n = ROUTE.length; u = ((u % RONDE) + RONDE) % RONDE; let i = n - 1; while (ROUTE[i].u > u) i--;
   const K = j => ROUTE[(j + n) % n], U = j => ROUTE[(j + n) % n].u + Math.floor(j / n) * RONDE, u0 = U(i), u1 = U(i + 1), h = u1 - u0, t = (u - u0) / h, t2 = t * t, t3 = t2 * t;
@@ -2551,7 +2556,10 @@ function routePunt(u, uitP, uitD) { // vloeiende kromme door alle punten, geeft 
   const reken = f => a * f(K(i)) + b * helling(i, f) + c * f(K(i + 1)) + d * helling(i + 1, f);
   uitP.set(reken(k => k.p[0]), reken(k => k.p[1]), reken(k => k.p[2])); uitD.set(reken(k => k.d[0]), reken(k => k.d[1]), reken(k => k.d[2])); return klem(reken(k => k.breed), 0, 1);
 }
-function zetOverzicht() { const [d, p] = standpunt('dorp'); ROUTE[0].p = p.toArray(); ROUTE[0].d = d.toArray(); }
+function zetOverzicht() {
+  const [d, p] = standpunt('dorp'); ROUTE[0].p = p.toArray(); ROUTE[0].d = d.toArray();
+  ROUTE.vijver.forEach((i, q) => { const [d, p] = heleVijver(q ? .95 : .3, .6); ROUTE[i].p = p.toArray(); ROUTE[i].d = d.toArray(); });
+}
 function startLoop(plek) { // begin op het punt van de route dat het dichtst bij je huidige beeld ligt en glijd er zacht naartoe
   if (loop.aan) return; zetOverzicht(); let best = 0, score = 1e9; if (kshow.aan && zicht === 'show') plek = 0; // tijdens de show blijf je eerst waar je bent
   const kijk = rT.copy(controls.target).sub(camera.position).normalize().clone();
