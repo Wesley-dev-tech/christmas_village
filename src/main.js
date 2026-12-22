@@ -2231,9 +2231,9 @@ function routePunt(u, uitP, uitD) { // vloeiende kromme door alle punten, geeft 
   uitP.set(reken(k => k.p[0]), reken(k => k.p[1]), reken(k => k.p[2])); uitD.set(reken(k => k.d[0]), reken(k => k.d[1]), reken(k => k.d[2])); return klem(reken(k => k.breed), 0, 1);
 }
 function zetOverzicht() { const [d, p] = standpunt('dorp'); ROUTE[0].p = p.toArray(); ROUTE[0].d = d.toArray(); }
-function startLoop() { // begin op het punt van de route dat het dichtst bij je huidige beeld ligt en glijd er zacht naartoe
+function startLoop(plek) { // begin op het punt van de route dat het dichtst bij je huidige beeld ligt en glijd er zacht naartoe
   if (loop.aan) return; zetOverzicht(); let best = 0, score = 1e9; const kijk = rT.copy(controls.target).sub(camera.position).normalize().clone();
-  for (let u = 0; u < RONDE; u += .1) { routePunt(u, rP, rD); const s = rP.distanceTo(camera.position) + (1 - rD.sub(rP).normalize().dot(kijk)) * 7; if (s < score) { score = s; best = u; } }
+  if (typeof plek === 'number') best = plek; else for (let u = 0; u < RONDE; u += .1) { routePunt(u, rP, rD); const s = rP.distanceTo(camera.position) + (1 - rD.sub(rP).normalize().dot(kijk)) * 7; if (s < score) { score = s; best = u; } }
   loop.u = loop.doel = best; loop.v = loop.kijk = loop.kijkV = 0; loop.zoom = 1; loop.til = 0; loop.breed = routePunt(best, rP, rD); loop.mengP.copy(camera.position).sub(rP); const ver = rD.distanceTo(rP); loop.mengD.copy(camera.position).addScaledVector(kijk, ver).sub(rD); loop.m = 1;
   loop.aan = true; vlucht = null; controls.enabled = false; if (zicht !== 'dorp') { zicht = 'dorp'; $('kraambalk').hidden = true; document.body.classList.remove('markt'); } document.querySelectorAll('[data-zicht]').forEach(b => b.setAttribute('aria-pressed', false)); $('hint').hidden = true;
 }
@@ -2243,11 +2243,11 @@ function zetLoop(dt) {
   if (!loop.sleep) { loop.doel += loop.v * dt; loop.v *= Math.exp(-dt * 2.4); loop.kijk += loop.kijkV * dt; loop.kijkV *= Math.exp(-dt * 3.5); }
   const vorig = loop.u; loop.u += (loop.doel - loop.u) * (1 - Math.exp(-dt * 10)); const weg = Math.abs(loop.u - vorig);
   if (!w) loop.kijk *= Math.exp(-weg * 3.2); loop.zoom += (1 - loop.zoom) * (1 - Math.exp(-weg * 3)); // wie verder gaat, kijkt vanzelf weer vooruit
-  loop.breed = routePunt(loop.u, rP, rD); loop.m = Math.max(0, loop.m - dt / 1.1 - weg * .4); const m = glad(0, 1, loop.m); rP.addScaledVector(loop.mengP, m); rD.addScaledVector(loop.mengD, m);
+  loop.breed = routePunt(loop.u, rP, rD); loop.m = Math.max(0, loop.m - dt / (loop.traag ? 3.2 : 1.1) - weg * .4); if (!loop.m) loop.traag = 0; const m = glad(0, 1, loop.m); rP.addScaledVector(loop.mengP, m); rD.addScaledVector(loop.mengD, m);
   let til = 0; for (const d of trein.delen) til = Math.max(til, 6.3 * (1 - glad(3.4, 8, Math.hypot(d.g.position.x - rP.x, d.g.position.z - rP.z))) - rP.y); loop.til += (Math.max(0, til) - loop.til) * (1 - Math.exp(-dt * 3.5)); rP.y += loop.til; // over de trein heen
   camera.position.copy(rP); rE.copy(rD).sub(rP); if (Math.abs(loop.kijk) > 1e-4) rE.applyAxisAngle(OP, loop.kijk); controls.target.copy(rP).add(rE); camera.lookAt(controls.target);
 }
-function blijfBijSlee() { startLoop(); } // na de landing blijf je bij de slee, je kunt meteen verder
+function blijfBijSlee() { startLoop(ROUTE[2].u); loop.traag = 1; } // na de landing blijf je bij de slee, je kunt meteen verder
 function zetCamera(dt) {
   if (vlucht) {
     vlucht.t = Math.min(1, vlucht.t + dt / 1.9); const u = glad(0, 1, vlucht.t), [d, p] = standpunt(zicht);
