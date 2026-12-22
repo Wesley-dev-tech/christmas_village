@@ -2822,7 +2822,7 @@ const DRAAIBOEK = [
   [61.6, () => { dronenWeg(); }], [62.4, () => { dronen.doel = 0; }]
 ].sort((a, b) => a[0] - b[0]);
 function startShow(film) {
-  if (kshow.aan) return; sluitKeuze(); Object.assign(kshow, { aan: true, t: 0, nr: 0, wacht: 0, tel: 0, klok: film ? 0 : null, sfeer: sfeerNaam, m: 0 }); $('k-feest').setAttribute('aria-pressed', true); controls.autoRotate = false;
+  if (kshow.aan) return; sluitKeuze(); Object.assign(kshow, { aan: true, t: 0, nr: 0, wacht: 0, tel: 0, klok: film ? 0 : null, sfeer: sfeerNaam, m: 0 }); $('k-feest').setAttribute('aria-pressed', true); $('hint').hidden = true; controls.autoRotate = false;
   if (!film) speelVoor('show', STEM.show.url || 'stem/show.mp3'); kiesSfeer('nacht'); gaNaar('show', !!film);
 }
 function stopShow(klaar) {
@@ -2860,7 +2860,7 @@ function zetKerstshow(dt) {
 }
 const kLicht = new THREE.Color(), bundels = new THREE.Group(), bundelMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uS: { value: 0 }, uK: { value: new THREE.Color() } },
   vertexShader: 'varying float vH,vR; void main(){ vH=position.y/64.; vec4 mv=modelViewMatrix*vec4(position,1.); vR=abs(dot(normalize(normalMatrix*normal),normalize(mv.xyz))); gl_Position=projectionMatrix*mv; }',
-  fragmentShader: 'varying float vH,vR; uniform float uS; uniform vec3 uK; void main(){ float a=pow(vR,2.2)*pow(1.-vH,1.5)*smoothstep(0.,.04,vH)*uS*.2; gl_FragColor=vec4(uK*a,1.);\n#include <colorspace_fragment>\n gl_FragColor=vec4(gl_FragColor.rgb*smoothstep(0.,.1,a+.02),1.); }' });
+  fragmentShader: 'varying float vH,vR; uniform float uS; uniform vec3 uK; void main(){ float a=pow(vR,2.2)*pow(1.-vH,1.5)*smoothstep(0.,.04,vH)*uS*.1; gl_FragColor=vec4(uK*a,1.);\n#include <colorspace_fragment>\n gl_FragColor=vec4(gl_FragColor.rgb*smoothstep(0.,.1,a+.02),1.); }' });
 { const g = new THREE.CylinderGeometry(5.2, .35, 64, 24, 8, true).translate(0, 32, 0); for (let i = 0; i < 8; i++) { const m = bundelMat.clone(); m.uniforms = { uS: { value: 0 }, uK: { value: new THREE.Color() } }; const b = new THREE.Mesh(g, m); b.position.set((i < 4 ? -1 : 1) * (7 + (i % 4) * 5), 1, -24 - (i % 2) * 5); b.frustumCulled = false; b.renderOrder = 5; bundels.add(b); } bundels.visible = false; scene.add(bundels); }
 const kGoud = new THREE.Color('#ffd877');
 
