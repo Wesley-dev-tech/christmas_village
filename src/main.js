@@ -967,7 +967,7 @@ lampjes(lampLijst, scene, .15);
 // Eén herbruikbaar houdingsobject. Hoeken in radialen, negatief = naar voren
 const H = {};
 function rust() {
-  H.x = H.z = H.y = H.ry = H.lx = H.lz = 0; H.hx = H.hy = H.hz = 0; H.romp = 0; H.buk = 0; // buk = buigen vanuit de heupen
+  H.x = H.z = H.y = H.ry = H.lx = H.lz = 0; H.hx = H.hy = H.hz = 0; H.romp = 0; H.buk = 0; H.zij = 0; // zij = romp opzij, buk = buigen vanuit de heupen
   H.b = [[0, .04, .03], [0, .04, .03]]; // been: heup, knie, spreiding (links, rechts)
   H.a = [[0, .16, -.25], [0, .16, -.25]]; // arm: zwaai, spreiding, elleboog
 }
@@ -1130,8 +1130,9 @@ const alleMensen = []; // alle InstancedMeshes, om ze in één keer bij te werke
   maak('lolly', met('lolly'), 1, b => { b.geo(new THREE.CylinderGeometry(.005, .005, .2, 5), '#f7f1e4', 0, .03, 0); for (let i = 0; i < 4; i++) b.geo(new THREE.CylinderGeometry(.058 - i * .0145, .058 - i * .0145, .02 + i * .003, 14), i % 2 ? '#fbf6ee' : '#d01c33', 0, .175, 0, { rx: Math.PI / 2 }); for (const q of [-1, 1]) b.geo(new THREE.ConeGeometry(.017, .034, 5), '#1f6b46', q * .017, .105, .006, { rz: q * Math.PI / 2 }); }, null, 'opDing');
   maak('lampion', met('lampion'), 1, b => { b.geo(new THREE.CylinderGeometry(.0065, .0065, .42, 5), '#8a5732', 0, .13, 0); b.geo(sterVorm(.105, .035), '#ffd87a', 0, .42, 0); b.geo(sterVorm(.06, .045), '#fff6d2', 0, .42, 0); }, null, 'opDing', lichtMat);
   mensen.forEach((m, i) => { // ieder loopt, staat en gebaart op een eigen manier
-    const h = n => { const x = Math.sin((i + 1) * n) * 43758.5453; return x - Math.floor(x); }; m.gang = { pas: meng(.93, 1.05, h(12.9)), arm: meng(.7, 1.2, h(78.2)), fase: h(37.7), veer: meng(.8, 1.2, h(4.1)), wijd: meng(.015, .05, h(9.7)), buk: meng(.0, .06, h(5.3)) }; m.elleboog = [new V3(), new V3()]; m.palm = [0, 0];
+    const h = n => { const x = Math.sin((i + 1) * n) * 43758.5453; return x - Math.floor(x); }; m.gang = { pas: meng(.93, 1.05, h(12.9)), arm: meng(.7, 1.2, h(78.2)), fase: h(37.7), veer: meng(.8, 1.2, h(4.1)), wijd: meng(.015, .05, h(9.7)), buk: meng(.0, .06, h(5.3)) }; m.elleboog = [new V3(), new V3()]; m.armr = [new V3(), new V3()]; m.palm = [0, 0];
   });
+  mensen[27].kindBij = mensen[28]; mensen[28].ouderBij = mensen[27]; // houden elkaars hand vast tijdens de show
   { const p = mensen.filter(m => m.soort === 'praat'); for (let i = 0; i + 1 < p.length; i += 2) { p[i].maat = p[i + 1]; p[i + 1].maat = p[i]; } }
   const vlek = figuur.vlek = new THREE.InstancedMesh(new THREE.CircleGeometry(.36, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#2b2b55', transparent: true, opacity: .28, depthWrite: false }), mensen.length); vlek.frustumCulled = false; scene.add(vlek); alleMensen.push(vlek);
 }
@@ -1321,15 +1322,15 @@ function staat(m, t, rust = 1) { // op één been leunen, af en toe wisselen, ad
   H.hy = klem(ruis1(t * .33 + m.f, m.stijl + 31) * 1.7, -1, 1) * .42 * rust; H.hx = .05 * ruis1(t * .45 + m.f, m.stijl + 77);
 }
 function grijp(k, x, y, z, w = 1) { // zoals reik, maar vloeit over uit wat de hand al deed
-  const d = HAND[k]; if (w <= 0 || d.w > 0 && !d.lok) return; if (d.w > 0) { d.p.lerp(vH.set(x, y, z), w); d.w = Math.max(d.w, w); } else reik(k, x, y, z, w);
+  const d = HAND[k]; if (w <= 0 || d.w > 0 && !d.lok) return; if (d.w > 0) { d.p.lerp(vH.set(x, y, z), w / (w + d.w * (1 - w))); d.w += w * (1 - d.w); } else reik(k, x, y, z, w);
 }
 function rustArmen(m, t, vrij = [1, 1]) { // hangen, in de zakken, gevouwen of over elkaar. Elke tien tot vijftien seconden iets anders
   const T = 12 + (m.stijl % 5), n = Math.floor(t / T + m.f), u = (t / T + m.f - n) * T, w = demp(u, .5, 1.5, T - 1.6, T - .5), pose = (n * 5 + m.stijl * 3) % 7, adem = .004 * Math.sin(t * 1.55 + m.f);
-  for (const k of [0, 1]) if (vrij[k]) {
-    const q = k ? 1 : -1; H.a[k] = [-.05 + .04 * ruis1(t * .5, m.stijl + k * 13), .14 + m.gang.wijd, -.26 - .05 * ruis1(t * .4, m.stijl + 5 + k)];
+  for (const k of [0, 1]) if (vrij[k] > 0) {
+    const q = k ? 1 : -1; const A = [-.05 + .04 * ruis1(t * .5, m.stijl + k * 13), .14 + m.gang.wijd, -.26 - .05 * ruis1(t * .4, m.stijl + 5 + k)]; for (let j = 0; j < 3; j++) H.a[k][j] = meng(H.a[k][j], A[j], vrij[k]);
     if (pose === 1 || pose === 4 || pose === 5 && k === m.stijl % 2) grijp(k, q * .172, .935 + adem, .07, w * vrij[k]); // hand in de jaszak
-    else if (pose === 2 && vrij[1 - k]) grijp(k, q * .022, 1.0 + adem + (k ? .015 : 0), .2, w); // handen gevouwen voor de buik
-    else if (pose === 3 && vrij[1 - k]) grijp(k, k ? -.1 : .115, (k ? 1.16 : 1.2) + adem, k ? .185 : .15, w); // armen over elkaar
+    else if (pose === 2 && vrij[1 - k]) grijp(k, q * .022, 1.0 + adem + (k ? .015 : 0), .2, w * Math.min(vrij[k], vrij[1 - k])); // handen gevouwen voor de buik
+    else if (pose === 3 && vrij[1 - k]) grijp(k, k ? -.1 : .115, (k ? 1.16 : 1.2) + adem, k ? .185 : .15, w * Math.min(vrij[k], vrij[1 - k])); // armen over elkaar
   }
 }
 function wuif(m, t, k, w) { // onderarm zwaait vanuit de elleboog, handpalm naar voren, met korte pauzes
@@ -1340,16 +1341,102 @@ function gebaar(m, t, k, w) { // praten met de handen: losse, korte gebaren met 
   if (w <= 0) return; const q = k ? 1 : -1, n = m.stijl * 7 + k * 41, druk = glad(-.15, .35, ruis1(t * .55 + m.f, n)) * w; if (druk <= 0) return;
   grijp(k, q * (.15 + .07 * ruis1(t * 1.5, n + 1)), 1.12 + .09 * ruis1(t * 1.8, n + 2), .27 + .05 * ruis1(t * 1.4, n + 3), druk); m.palm[k] = -q * .5 * druk;
 }
-function feestdans(m, t, w) { // zes manieren om te vieren, elk met een eigen vertraging en uitbundigheid
-  const s = (uSlag.value + (m.f * .37 % 1 - .5) * .14) * Math.PI, S = Math.sin(s), op = Math.abs(S), G = m.gang.veer, soort = m.stijl % 6, houdt = k => m.ding[k] && m.ding[k] !== 'tas', arm = (k, x, y, z, v = 1) => { if (!houdt(k)) grijp(k, x, y, z, w * v); };
-  for (const k of [0, 1]) for (let i = 0; i < 3; i++) H.b[k][i] = meng(H.b[k][i], [-.2 * G * (1 - op), .4 * G * (1 - op), .06][i], w);
-  H.buk = meng(H.buk, .05, w); H.hy *= 1 - w * .5; H.hx += .1 * (1 - op) * w; H.lz *= 1 - w;
-  if (soort === 0) { const o = .5 + .5 * Math.cos(s * 2), h = 1.24 + .05 * ruis1(t * .5, m.stijl); for (const k of [0, 1]) { const q = k ? 1 : -1; arm(k, q * (.028 + .13 * o), h, .29); m.palm[k] = 0; } H.lz += S * .05 * w; }
-  else if (soort === 1) { for (const k of [0, 1]) { const q = k ? 1 : -1; arm(k, q * .34 + S * .1, 1.82 - Math.abs(S) * .04, .08); if (!houdt(k)) m.palm[k] = q * 1.2 * w; } H.lz -= S * .07 * w; H.hz -= S * .1 * w; }
-  else if (soort === 2) { H.y += op * .15 * G * w; for (const k of [0, 1]) arm(k, (k ? 1 : -1) * (.25 + .09 * op), 1.3 + op * .46, .22 - op * .12); }
-  else if (soort === 3) { for (const k of [0, 1]) { const d = Math.max(0, k ? S : -S); H.b[k][2] += d * .24 * w; H.b[k][1] += d * .3 * w; H.b[k][0] -= d * .14 * w; if (!houdt(k)) { arm(k, (k ? 1 : -1) * .2 + S * .1, 1.1 + .07 * op, .25 + (k ? S : -S) * .09); } } H.lz -= S * .06 * w; H.romp += S * .18 * w; }
-  else if (soort === 4) { H.ry += S * .28 * w; H.romp -= S * .5 * w; for (const k of [0, 1]) arm(k, (k ? 1 : -1) * .19, 1.08, .24 + (k ? -S : S) * .12); }
-  else { const k = m.ding[0] ? 1 : 0, q = k ? 1 : -1; arm(k, q * (.31 + .04 * op), 1.6 + op * .22, .17); arm(1 - k, -q * .195, .985, .015); H.lz += q * S * .04 * w; }
+/* ---------- Kijken, klappen, wijzen en dansen ---------- */
+const koersNaar = (x, z, ry) => { const d = Math.atan2(x - H.x, z - H.z) - ry; return Math.atan2(Math.sin(d), Math.cos(d)); };
+function blik(m, x, y, z, w = 1, draai = .35) { // echt iemand aankijken: heupen, schouders en hoofd delen de draai, het hoofd kantelt mee
+  if (w <= 0) return; const d = koersNaar(x, z, H.ry), rest = d * (1 - draai), r = klem(rest * .38, -.6, .6); H.ry += d * draai * w; H.romp = meng(H.romp, r, w); H.hy = meng(H.hy, klem(rest, -1.15 - Math.abs(r), 1.15 + Math.abs(r)), w); H.hx = meng(H.hx, klem(-Math.atan2(y - H.y - 1.62 * m.s, Math.hypot(x - H.x, z - H.z)) - H.buk, -.75, .7), w);
+}
+const lacht = (t, m, w) => { const s = Math.sin(t * 10.5 + m.f) * w; H.buk += s * .014; H.hx += -.07 * w + s * .025; H.lz += Math.sin(t * 5.2 + m.f) * .008 * w; };
+function wijst(m, k, x, y, z, w) { const d = klem(koersNaar(x, z, H.ry), -1.3, 1.3), e = klem(Math.atan2(y - H.y - 1.34 * m.s, Math.hypot(x - H.x, z - H.z)), -.6, 1), q = k ? 1 : -1; grijp(k, q * .17 + Math.sin(d) * .51 * Math.cos(e), 1.335 + .51 * Math.sin(e), Math.cos(d) * .51 * Math.cos(e), w); }
+// Waar iedereen naar opkijkt tijdens de show: de slee die overvliegt of de volgende vuurpijl
+const opkijk = { t: -1, x: 0, y: 20, z: -14, w: 0, vx: 0, vy: 0, vz: 0, vw: 0 };
+function zetOpkijk(t) {
+  if (opkijk.t === t) return; const dt = klem(t - opkijk.t, 0, .1), O = opkijk; O.t = t; let x = O.x, y = O.y, z = O.z, w = 0;
+  if (kshow.aan) { for (const v of SHOWVUUR) { const q = kshow.t - v[0]; if (q > -.75 && q < 1.9) { x = v[2] * 24; y = v[3] - 4; z = -17; w = demp(q, -.75, -.2, 1.1, 1.9); } } if (slee.t >= 0 && w < .3) { x = slee.position.x; y = slee.position.y; z = slee.position.z; w = .9; } }
+  for (const [k, v, doel] of [['x', 'vx', x], ['y', 'vy', y], ['z', 'vz', z], ['w', 'vw', w]]) { O[v] += ((doel - O[k]) * 20 - O[v] * 8.9) * dt; O[k] += O[v] * dt; } // zachte veer: hoofden draaien mee, ze schieten niet
+}
+// Een danspas is een rij getallen: heupen (opzij, voor), knieën, draai, romp opzij, schouders, buiging, hoofd (3), sprong, voeten (x, z, hoogte, kanteling), handen (x, y, z, gewicht, palm) en blik
+const hash = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const golf1 = x => .94 * (Math.sin(x) + .1 * Math.sin(3 * x)), kant = p => golf1((p + .5) * Math.PI); // gewicht van links naar rechts, met even rust op elk been
+const veert = p => .5 + .5 * Math.cos((p - .13) * TAU); // knieën vangen op net na de tel
+const DLEEG = [0, 0, .008, 0, 0, 0, .02, 0, 0, 0, 0, -.1, 0, 0, 0, .1, 0, 0, 0, -.2, 1, .1, 0, 0, .2, 1, .1, 0, 0, -.2, .35];
+// hoe hoog het hoofd staat en hoe vaak er naar de lucht gekeken wordt, per pas
+const HOOFD = { stap: [-.18, .5], wieg: [-.2, .8], klap: [-.18, .7], zwaai: [-.22, .6], draai: [-.1, .3], juich: [-.24, .8], oud: [-.08, .7], rust: [-.08, .4], wijs: [-.2, 1], spring: [-.1, 0], paar: [.02, .3], hand: [-.2, .8] };
+const zetHand = (P, k, x, y, z, w = 1, palm = 0) => { const i = 19 + k * 5; P[i] = x; P[i + 1] = y; P[i + 2] = z; P[i + 3] = w; P[i + 4] = palm; };
+const zetVoet = (P, k, x, z, y = 0, p = 0) => { const i = 11 + k * 4; P[i] = x; P[i + 1] = z; P[i + 2] = y; P[i + 3] = p; };
+function pasjes(P, p, pad) { // kleine passen op de tel: de voet blijft staan waar hij neerkomt, het lichaam gaat verder
+  for (const k of [0, 1]) { const n = Math.floor((p - k) / 2), u = p - k - 2 * n, plek = j => { const [x, z, a] = pad(2 * j + k + 1.3), q = k ? .1 : -.1; return [x + Math.cos(a) * q, z - Math.sin(a) * q]; }, b = plek(n), e = glad(0, .86, u), s = u < .86 ? Math.sin(u / .86 * Math.PI) ** 2 : 0; if (e < 1) { const a = plek(n - 1); b[0] = meng(a[0], b[0], e); b[1] = meng(a[1], b[1], e); } zetVoet(P, k, b[0], b[1], s * .045, s * .28 * (1 - e * 1.4)); }
+}
+const DANS = {
+  stap(P, p, A) { // zijpas, aansluiten, en terug: de armen zwaaien los na
+    const d = .1 * A, q = ((p % 4) + 4) % 4, X = d * Math.cos(p * Math.PI / 2), sn = Math.sin((p - .3) * Math.PI / 2), R = q < 2 ? meng(d, -d, glad(0, .8, q)) : meng(-d, d, glad(3, 3.8, q)), L = q < 2 ? meng(d, -d, glad(1, 1.8, q)) : meng(-d, d, glad(2, 2.8, q)), til = a => { const u = (q - a) / .8; return u > 0 && u < 1 ? Math.sin(u * Math.PI) ** 2 : 0; };
+    P[0] = X; P[2] = .014 + .03 * A * veert(p); P[4] = .055 * A * sn; P[5] = .13 * A * Math.sin((p - .55) * Math.PI / 2); P[3] = -.06 * A * sn; P[8] = -.1 * A * Math.sin((p - .85) * Math.PI / 2); P[9] = -.05 * A * Math.sin((p - 1) * Math.PI / 2); P[7] = .03 * veert(p - .35);
+    const r = til(0) + til(3), l = til(1) + til(2); zetVoet(P, 0, R - .095, 0, r * .04, r * .2); zetVoet(P, 1, L + .095, 0, l * .04, l * .2);
+    for (const k of [0, 1]) { const z = k ? 1 : -1, sw = Math.sin((p - .55) * Math.PI) * z, op = Math.cos((p - .8) * Math.PI / 2); zetHand(P, k, z * .215 + .055 * op * A, 1.07 + .035 * sw * A, .2 + .075 * sw * A); }
+  },
+  wieg(P, p, A, m, nr) { // rustig wiegen, handen gevouwen of los naast het lichaam
+    const c = kant(p / 2), l = kant(p / 2 - .14), h = kant(p / 2 - .3); P[0] = .042 * A * c; P[2] = .012 + .012 * (1 - Math.abs(c)); P[4] = .05 * A * l; P[5] = -.06 * A * l; P[9] = -.05 * A * h; P[8] = .06 * h; if (nr % 2) { zetHand(P, 0, -.02 + .015 * l, 1.0, .205); zetHand(P, 1, .024 + .015 * l, 1.018, .2); }
+  },
+  klap(P, p, A, m, nr) { // meeklappen op twee en vier, het gewicht wiegt mee, een voet tikt
+    const c = kant(p), l = kant(p - .16), dicht = (.5 + .5 * Math.cos((p - 1) * Math.PI)) ** 2.4, na = (.5 + .5 * Math.cos((p - 1.2) * Math.PI)) ** 2, hoog = 1.2 + (nr % 3) * .045; P[0] = .034 * A * c; P[2] = .012 + .022 * A * veert(p); P[4] = .035 * A * l; P[5] = -.05 * A * l; P[7] = .05 * na; P[9] = -.03 * kant(p - .35);
+    for (const k of [0, 1]) { const z = k ? 1 : -1; zetHand(P, k, z * (.026 + .115 * (1 - dicht)) + .014 * l, hoog + .03 * (k ? na : 1 - na) - .02 * dicht, .285 - .02 * (1 - na)); } if (nr % 2) { const u = Math.max(0, Math.cos((p - .1) * Math.PI)) ** 2; zetVoet(P, nr % 4 < 2 ? 1 : 0, nr % 4 < 2 ? .11 : -.11, .03, 0, -.2 * u * A); }
+  },
+  zwaai(P, p, A, m, nr) { // armen omhoog, samen van links naar rechts zoals op een concert
+    const c = kant(p / 2), l = kant(p / 2 - .16), h = kant(p / 2 - .32), een = nr % 3 === 0; P[0] = .05 * A * c; P[2] = .012 + .014 * (1 - Math.abs(c)); P[4] = -.045 * A * l; P[5] = -.05 * A * l; P[9] = -.05 * h; P[7] = -.04; for (const k of [0, 1]) { const z = k ? 1 : -1; if (een && k === m.stijl % 2) zetHand(P, k, z * .19, .97, .08, .8); else zetHand(P, k, z * .3 + .125 * A * h, 1.75 - .03 * Math.abs(h) + .012 * Math.sin(p * 2.1 + k), .1, 1, z * 1.1); }
+  },
+  draai(P, p, A) { // heupen draaien, schouders gaan de andere kant op, langzaam door de knieën en weer omhoog
+    const c = Math.sin(p * Math.PI), l = Math.sin((p - .17) * Math.PI), h = Math.sin((p - .4) * Math.PI), laag = .5 - .5 * Math.cos(p * Math.PI / 8); P[0] = .022 * A * Math.sin((p + .25) * Math.PI); P[2] = .025 + .045 * laag * A + .008 * veert(p); P[3] = .24 * A * c; P[5] = -.36 * A * l; P[8] = .16 * A * h - .24 * A * c; P[6] = .04 + .05 * laag; P[7] = -.03;
+    for (const k of [0, 1]) { const z = k ? 1 : -1; zetVoet(P, k, z * .115, k ? .02 : -.02, 0, .12 * Math.max(0, z * c) * A); zetHand(P, k, z * .185 - .04 * h * A, 1.1 + .03 * z * h, .235 - .075 * z * h * A); }
+  },
+  juich(P, p, A, m, nr) { // één arm losjes in de lucht, de andere hangt of zit in de zak
+    const c = kant(p), l = kant(p - .18), h = Math.sin((p - .42) * Math.PI), k = nr % 2, z = k ? 1 : -1; P[0] = .03 * A * c; P[2] = .014 + .03 * A * veert(p); P[4] = .04 * A * l; P[5] = -.07 * A * l; P[7] = -.05 + .03 * veert(p - .3); P[9] = -.04 * h; zetHand(P, k, z * (.31 + .035 * h), 1.66 + .075 * A * Math.sin((p - .3) * TAU / 2 + 1), .12, 1, z * .9); zetHand(P, 1 - k, -z * .172, .935, .07, .9);
+  },
+  oud(P, p, A, m, nr) { // knikken, met de voet tikken en af en toe zachtjes klappen
+    const c = kant(p / 4), tik = Math.max(0, Math.cos(p * Math.PI)) ** 2, na = (.5 + .5 * Math.cos((p - .2) * Math.PI)); P[0] = .03 * c; P[2] = .012; P[4] = .02 * kant(p / 4 - .1); P[7] = .055 * na * A; zetVoet(P, 1, .115, .05, 0, -.24 * tik); if (nr % 2) { const d = (.5 + .5 * Math.cos((p - 1) * Math.PI)) ** 2; for (const k of [0, 1]) zetHand(P, k, (k ? 1 : -1) * (.027 + .06 * (1 - d)), 1.09 + (k ? .012 : 0), .25); } else { zetHand(P, 0, -.02, 1.0, .205); zetHand(P, 1, .024, 1.018, .2); }
+  },
+  rust(P, p, A, m) { const c = kant(p / 6); P[0] = .035 * c; P[2] = .012 + .008 * veert(p / 2); P[4] = .03 * kant(p / 6 - .1); }, // even op adem komen
+  wijs(P, p, A, m) { const c = kant(p / 5 + .3); P[0] = .03 * c; P[2] = .012; P[4] = .025 * c; P[6] = -.02; },
+  spring(P, p, A, m, nr, u) { // kind: hurken, springen met een kwartdraai, zacht landen
+    const q = ((p % 2) + 2) % 2, hoog = q < .95 ? Math.sin(q / .95 * Math.PI) : 0, hurk = Math.max(demp(q, 1.4, 1.85, 2, 2.5), 1 - glad(0, .22, q)), land = demp(q, .9, 1.08, 1.12, 1.5), lag = Math.sin(klem((q - .15) / 1.35, 0, 1) * Math.PI) ** 2, z = nr % 2 ? 1 : -1, g = Math.max(0, u * .5), n = Math.floor(g), a = klem(n + glad(0, .48, g - n), 0, 4) * TAU / 4; P[10] = .13 * A * hoog; P[2] = .014 + .085 * A * hurk + .07 * A * land; P[6] = .03 + .1 * (hurk + land) * A; P[3] = Math.atan2(Math.sin(a * z), Math.cos(a * z)); P[7] = -.1 * hoog + .06 * land;
+    for (const k of [0, 1]) { const w = k ? 1 : -1; zetVoet(P, k, w * .1, 0, P[10] * .97, .35 * demp(q, .02, .2, .6, .9)); zetHand(P, k, w * (.23 + .1 * lag), 1.12 + .5 * lag, .2 - .08 * lag); }
+  }
+};
+const DEEL = [ // per deel van de show: dansers, klappers, kijkers, kinderen en ouderen. Jingle Bells is levendig, Joy to the World rustig met de armen omhoog
+  [['stap', 'draai', 'klap', 'stap', 'juich', 'rust'], ['klap', 'wieg', 'klap', 'rust'], ['wieg', 'wijs', 'rust', 'klap'], ['spring', 'stap', 'spring', 'klap', 'rust'], ['oud', 'wieg', 'oud', 'rust']],
+  [['stap', 'wijs', 'klap', 'wieg', 'juich'], ['wijs', 'klap', 'wieg'], ['wijs'], ['spring', 'wijs', 'juich', 'wijs'], ['wijs', 'oud']],
+  [['zwaai', 'wieg', 'zwaai', 'stap'], ['wieg', 'zwaai', 'rust'], ['wijs', 'wieg'], ['zwaai', 'spring', 'wieg'], ['wieg', 'oud']]];
+function kiesDans(m, b) { // welke pas in dit blok van 8 tot 16 tellen
+  const D = m.feest ||= (() => { const h = n => hash(m.stijl * 3.17 + n), r = h(1), grijs = /^#(8f8f92|d8d6d2)$/.test(m.haar), kind = m.soort === 'kind' || m.kind; const rol = kind ? 3 : grijs ? 4 : r < .52 ? 0 : r < .8 ? 1 : 2; return { L: kind ? 8 : [8, 12, 16][Math.floor(h(2) * 3)], van: h(3) * 8, fase: (h(4) - .5) * .24, half: h(5) < .22 ? .5 : 1, maat: meng(.75, 1.05, h(6)) * [1.3, 1, .9, 1.15, .85][rol], rol, nr: Math.floor(h(7) * 90) }; })();
+  const x = b + D.van, n = Math.floor(x / D.L), u = x - n * D.L, naam = j => { const s = j * D.L - D.van + 2, L = DEEL[s < 31 ? 0 : s < 63 ? 1 : 2][D.rol]; const w = L[((j + D.nr) % L.length + L.length) % L.length]; return w === 'spring' && s + D.L > 96 ? 'wieg' : w === 'klap' && (m.ding[0] || m.ding[1]) ? 'stap' : w; }; return { D, n, u, naam };
+}
+const PA = [...DLEEG], PB = [...DLEEG];
+function pasVan(P, naam, m, D, b, n, u) { // één pas met eigen tempo, fase en uitslag, uitdovend op het einde zodat de voeten thuis zijn
+  for (let i = 0; i < DLEEG.length; i++) P[i] = DLEEG[i]; const e = glad(0, 1.5, u) * (1 - glad(D.L - 1.5, D.L, u)), half = naam === 'klap' || naam === 'spring' ? 1 : D.half, p = (naam === 'spring' ? u : b + D.fase + .05 * ruis1(b * .13, m.stijl)) * half, A = D.maat * (.86 + .2 * ruis1(b * .11, m.stijl + 40)) * (rustig ? .4 : 1); DANS[naam](P, p, A * meng(.25, 1, e), m, D.nr + n * 7, u);
+  [P[29], P[30]] = HOOFD[naam]; for (const i of [0, 1, 11, 12, 13, 14, 15, 16, 17, 18]) P[i] = meng(DLEEG[i], P[i], e); return P;
+}
+const rond3 = a => Math.atan2(Math.sin(a), Math.cos(a));
+function feestdans(m, t, w) { // blokken van passen die in één seconde in elkaar overvloeien
+  zetOpkijk(t); const d = glad(0, .4, w), b = (kshow.t - SHOW.muziek) * 2, houdt = k => m.ding[k], { D, n, u, naam } = kiesDans(m, b); let P, soort = naam(n); m.pas = soort;
+  const paarDans = m.maat && m.maat.maat === m && !m.tel && !m.maat.tel && m.soort === 'praat', hand = m.kindBij || m.ouderBij; let wereld = null;
+  if (paarDans || hand) { // koppels en ouder met kind delen hun ritme
+    const M = m.maat || hand, baas = m.stijl < M.stijl ? m : M, DB = kiesDans(baas, b).D, L = 16, x = b + 2, nr = Math.floor(x / L), v = x - nr * L, rustig3 = b > 63 || hand, los = nr % 3 === 2 && !hand, e = los ? 0 : glad(0, 2, v) * (1 - glad(L - 2, L, v)), p = b + DB.fase; P = PA; for (let i = 0; i < DLEEG.length; i++) P[i] = DLEEG[i];
+    const mx = (m.x + M.x) / 2, mz = (m.z + M.z) / 2, zelf = m === baas ? 1 : -1, c = kant(hand || rustig3 ? p / 2 : p) * zelf * (hand ? zelf : 1), l = kant((hand || rustig3 ? p / 2 : p) - .16) * zelf * (hand ? zelf : 1); P[2] = .012 + .022 * veert(p); P[9] = -.04 * l; P[4] = .045 * l; P[5] = -.06 * l; soort = 'paar'; [P[29], P[30]] = HOOFD[hand ? 'hand' : 'paar'];
+    if (hand) { P[0] = .04 * c * .9; wereld = [[m.kindBij ? 1 : 0, meng(m.kindBij ? m.x : M.x, m.kindBij ? M.x : m.x, .56), .74 + .02 * Math.abs(l), meng(m.kindBij ? m.z : M.z, m.kindBij ? M.z : m.z, .56), Math.sin((p / 2 - .2) * Math.PI) * .1]]; }
+    else {
+      const draait = nr % 2 === 0 && !rustig3 && nr >= 0 && nr * L + L - 2 < 62, hoek = g => draait ? TAU * glad(2, L - 2, g) : .28 * Math.sin(g * Math.PI / 8) * e, th = hoek(v), naar = rond3(Math.atan2(M.x - m.x, M.z - m.z) - H.ry), dx = m.x - mx, dz = m.z - mz, cy = Math.cos(H.ry), sy = Math.sin(H.ry), pad = q => { const a = hoek(v + q - p), ca = Math.cos(a), sa = Math.sin(a), X = mx + dx * ca + dz * sa - m.x, Z = mz - dx * sa + dz * ca - m.z; return [(X * cy - Z * sy) / m.s, (X * sy + Z * cy) / m.s, naar * e + a]; }, nu = pad(p);
+      pasjes(P, p, pad); P[0] = nu[0] + .03 * c * Math.cos(nu[2]) * e; P[1] = nu[1] - .03 * c * Math.sin(nu[2]) * e; P[3] = rond3(nu[2]); P[8] = 0; const as = Math.atan2(M.x - m.x, M.z - m.z) + th, zw = .05 * Math.sin((p / (rustig3 ? 2 : 1) - .25) * Math.PI) * zelf; wereld = e > 0 ? [0, 1].filter(k => !houdt(k) && !M.ding[1 - k]).map(k => { const q = (k ? .17 : -.17) + zw; return [k, mx + Math.cos(as) * q, .97 + .03 * Math.sin((p - .3) * Math.PI) * (k ? zelf : -zelf), mz - Math.sin(as) * q, 0, e]; }) : null;
+    }
+  } else { const v = glad(0, 2, u); P = pasVan(PA, soort, m, D, b, n, u); if (v < 1) { const V = pasVan(PB, naam(n - 1), m, D, b, n - 1, u + D.L); P[3] = meng(V[3], P[3], v); for (const k of [0, 1]) { const i = 19 + k * 5; if (P[i + 3] < .01) for (let j = 0; j < 3; j++) P[i + j] = V[i + j]; else if (V[i + 3] < .01) for (let j = 0; j < 3; j++) V[i + j] = P[i + j]; } for (let i = 0; i < DLEEG.length; i++) if (i !== 3) P[i] = meng(V[i], P[i], v); } }
+  // ---- toepassen: het bekken beweegt, de voeten blijven staan en de knieën vangen het verschil op
+  const c = Math.cos(H.ry), s = Math.sin(H.ry), yaw = P[3], cy = Math.cos(yaw), sy = Math.sin(yaw); H.lz *= 1 - d; H.y *= 1 - d; let hoog = .764 - P[2] + P[10]; const B = [];
+  for (const k of [0, 1]) { const i = 11 + k * 4, q = k ? 1 : -1, ax = P[i] - P[0], az = P[i + 1] - P[1], pk = P[i + 3], x = ax * cy - az * sy - q * .088, z = ax * sy + az * cy + kantZ(pk), y = P[i + 2] + kantY(pk); B.push([x, z, y, pk]); if (P[i + 2] < .02) hoog = Math.min(hoog, Math.sqrt(Math.max(.3, .6 - z * z - x * x)) + y); }
+  for (const k of [0, 1]) { const [x, z, y, pk] = B[k], q = k ? 1 : -1, oud = [...H.b[k]], h = hoog - y; zetBeen(k, z, y, Math.hypot(h, x) + y, q * Math.atan2(x, h)); for (let j = 0; j < 3; j++) H.b[k][j] = meng(oud[j], H.b[k][j], d); VOET[k] = pk * d; }
+  H.grond = Math.max(H.grond, d); H.hoog = hoog; H.x += (P[0] * c + P[1] * s) * m.s * d; H.z += (P[1] * c - P[0] * s) * m.s * d; H.ry += yaw * d; H.zij = P[4] * d; H.romp = meng(H.romp, P[5], d); H.buk = meng(H.buk, P[6], d);
+  const O = opkijk, kijkt = P[30] * meng(glad(-.3, .2, ruis1(t * .23 + m.f, m.stijl + 60)), 1, glad(.75, 1, P[30])), vast = soort === 'paar' && !hand ? 0 : 1; H.hy = meng(H.hy, H.hy * .4 + vast * ruis1(t * .3 + m.f, m.stijl + 8) * .35 + P[8], d); H.hx = meng(H.hx, P[29] + P[7], d); H.hz = P[9] * d;
+  if (soort === 'rust' && m.maat) blik(m, m.maat.px, 1.55, m.maat.pz, d * glad(1, 3, u) * (1 - glad(D.L - 2, D.L, u)), .25); m.vw = (m.vw || 0) + (O.w * kijkt - (m.vw || 0)) * (1 - Math.exp(-klem(t - (m.vt ?? t), 0, .1) * (3 + m.gang.arm * 2))); m.vt = t; const op = m.vw * d * (1 - glad(1.5, 2.2, Math.abs(koersNaar(O.x, O.z, H.ry)))) * glad(3, 10, Math.hypot(O.x - H.x, O.z - H.z)); blik(m, O.x, O.y, O.z, op, 0);
+  for (const k of [0, 1]) { const i = 19 + k * 5; if (P[i + 3] > .01 && !houdt(k)) { grijp(k, P[i], P[i + 1], P[i + 2], P[i + 3] * d); m.palm[k] = P[i + 4] * P[i + 3] * d; } }
+  if (soort === 'wijs') { const g = glad(.05, .35, ruis1(t * .28 + m.f, m.stijl + 21)) * op * glad(0, 2, u) * (1 - glad(D.L - 1.5, D.L, u)), k = m.stijl % 2, a = glad(.1, .4, ruis1(t * .3 + m.f, m.stijl + 90)) * op * (1 - g); H.buk -= .05 * op * glad(0, 2, u) * (1 - glad(D.L - 1.5, D.L, u)); if (!houdt(k)) wijst(m, k, O.x, O.y, O.z, g); if (a > 0 && !houdt(0) && !houdt(1)) for (const j of [0, 1]) grijp(j, (j ? 1 : -1) * .085, 1.47, .15, a * glad(0, 2, u) * (1 - glad(D.L - 1.5, D.L, u))); } // wijzen of met de handen aan de wangen: aah
+  if (wereld) { const ch = Math.cos(H.ry), sh = Math.sin(H.ry); for (const [k, x, y, z, sw, e = 1] of wereld) { const X = (x - H.x) / m.s, Z = (z - H.z) / m.s; grijp(k, X * ch - Z * sh, y / m.s, X * sh + Z * ch + sw / m.s, e * d); } }
 }
 
 function leefHouding(m, i, t) {
@@ -1409,14 +1496,14 @@ function leefHouding(m, i, t) {
       const q = (t + f) % 6.5, p = demp(q, 0, .15, 1.75, 1.95), s = Math.abs(Math.sin(q * Math.PI / .65)), n = 1 - s; H.y += s * .16 * p; for (const k of [0, 1]) for (let j = 0; j < 3; j++) H.b[k][j] = meng(H.b[k][j], [-.3 * n, .56 * n, .05][j], p); H.buk = meng(H.buk, .1 * n, p); rustArmen(m, t, [1 - p, 1 - p]); for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * (.22 + .03 * s), 1.18 + s * .5, .2, p);
     }
   }
-  if (kshow.kijk > .01 && !bezig && !m.buggy && m.soort !== 'loopt' && m.soort !== 'kuiert') { // tijdens de show: naar de boom kijken, meetellen en juichen
+  if ((kshow.kijk > .01 || m.jarm > .01) && !bezig && !m.buggy && m.soort !== 'loopt' && m.soort !== 'kuiert') { // tijdens de show: naar de boom kijken, meetellen en juichen
     const k = kshow.kijk, naarBoom = Math.atan2(-H.x, -H.z); H.ry += Math.atan2(Math.sin(naarBoom - H.ry), Math.cos(naarBoom - H.ry)) * k; H.buk *= 1 - k; H.hy *= 1 - k * .7; H.hx = meng(H.hx, -.32 + ruis1(t * .5, i) * .06, k); for (const d of HAND) d.w *= 1 - k * (m.ding.some(Boolean) ? .4 : 1);
-    const p = kshow.arm * (.7 + .3 * Math.sin(f * 5)), beide = i % 3 === 0; for (const q of [0, 1]) if ((beide || q === i % 2) && !m.ding[q]) { const z = q ? 1 : -1, zw = Math.sin(t * (6.6 + i % 5 * .5) + f * 3); grijp(q, z * (.33 + .03 * (i % 4)) + zw * .06, 1.78 + .035 * (i % 5), .08 + .03 * (i % 3), p); m.palm[q] = z * 1.2 * p; } H.y += kshow.hop * (m.soort === 'kind' ? .2 : .06);
+    const dtj = klem(t - (m.jt ?? t), 0, .1), vj = 1 - Math.exp(-dtj * (4.5 + 5 * (f * .37 % 1))), oj = 8 + 5 * (f * .37 % 1); m.jt = t; m.jv = (m.jv || 0) + ((kshow.arm - (m.jarm || 0)) * oj * oj - 1.8 * oj * (m.jv || 0)) * dtj; m.jarm = klem((m.jarm || 0) + m.jv * dtj, 0, 1.1); m.jhop = (m.jhop || 0) + (kshow.hop - (m.jhop || 0)) * vj * 1.6; const p = glad(0, 1, m.jarm) * (.7 + .3 * Math.sin(f * 5)), beide = i % 3 === 0; for (const q of [0, 1]) if ((beide || q === i % 2) && !m.ding[q]) { const z = q ? 1 : -1, zw = Math.sin(t * (6.6 + i % 5 * .5) + f * 3); grijp(q, z * (.33 + .03 * (i % 4)) + zw * .06, 1.78 + .035 * (i % 5), .08 + .03 * (i % 3), p); m.palm[q] = z * 1.2 * p; } H.y += m.jhop * (m.soort === 'kind' ? .2 : i % 3 ? 0 : .06);
   }
   const hou = m.ding[1]; if (hou && hou !== 'tas' && m.soort !== 'schaats') { // snoep of lampion rechtop, en af en toe een hapje
     const hop = m.soort === 'kind' ? H.y : 0, lamp = hou === 'lampion', hap = lamp ? 0 : demp((t + f * 2) % (9 + i % 4), 2, 2.7, 4.2, 4.9), dy = hou === 'lolly' ? .14 : .11; reik(1, meng(lamp ? .27 : .15, .045, hap), meng(lamp ? 1.18 : 1.13, 1.52 - dy * 1.0, hap) + hop * .4 + ruis1(t * .9, i) * .012, meng(.25, .2, hap)); H.hx += .08 * hap;
   }
-  if (w > .01 && !m.los && !m.buggy && !bezig) { if (m.soort === 'loopt' || m.soort === 'kuiert') { H.lz += Math.sin(uSlag.value * Math.PI + f) * .05 * w; H.hz += Math.sin(uSlag.value * Math.PI + f) * .08 * w; } else { VOET[0] = VOET[1] = null; feestdans(m, t, w); } }
+  if (w > .01 && !m.los && !m.buggy && !bezig) { if (m.soort === 'loopt' || m.soort === 'kuiert') { const p = uSlag.value / 2 + f; H.zij += kant(p) * .035 * w; H.hz -= kant(p - .2) * .05 * w; H.romp += kant(p - .1) * .05 * w; } else feestdans(m, t, w); }
   if (m.actie) { // reactie op een tik of een sneeuwbal
     const q = t - m.actie.t; if (q > 3 || m.los > .05) m.actie = null;
     else {
@@ -1439,7 +1526,7 @@ function zetMensen(t) {
     // het laagste been raakt altijd de grond
     const reikt = k => { const b = H.b[k]; return (DIJ * Math.cos(b[0]) + SCHEEN * Math.cos(b[0] + b[1])) * Math.cos(b[2]) + m.zool; }, r0 = reikt(0), r1 = reikt(1), rm = Math.max(r0, r1), zak = (meng(rm, H.hoog + m.zool, H.grond) - HEUP) * (1 - m.los);
     maakM(mB, H.x, H.y + (schaats ? .055 : .04), H.z, H.lx, H.ry, H.lz, s); mB.multiply(mD.makeTranslation(0, zak, 0));
-    maakM(mT, 0, HEUP, 0, H.buk, 0, 0).premultiply(mB).multiply(mD.makeTranslation(0, -HEUP, 0));
+    maakM(mT, 0, HEUP, 0, H.buk, 0, H.zij).premultiply(mB).multiply(mD.makeTranslation(0, -HEUP, 0));
     maakM(mD, 0, 0, 0, 0, H.romp, 0).premultiply(mT); zetIn(m.opRomp, 0, mD);
     if (m.opRok) { const rok = m.spin * (1 - .6 * klem(H.buk, 0, 1)); maakM(mD, 0, .965, 0, H.buk * .55, H.romp * .5, 0).premultiply(mB); mD.scale(sH.set(1 + rok * .42, 1 - rok * .62, 1 + rok * .42)); zetIn(m.opRok, 0, mD); }
     maakM(mD, 0, NEK - .035, .006, H.hx - H.lx * .4 * (1 - m.los), H.hy, H.hz, m.kop).premultiply(mT); zetIn(m.opKop, 0, mD);
@@ -1462,7 +1549,7 @@ function zetMensen(t) {
         const L1 = ARM1 * s, L2 = (ARM2 + .04) * s; aD.subVectors(aT, aS); const l = klem(aD.length(), .06, L1 + L2 - .004); aD.normalize(); const u = (L1 * L1 - L2 * L2 + l * l) / (2 * l), h = Math.sqrt(Math.max(0, L1 * L1 - u * u));
         // elleboog omlaag en naar achter, of naar buiten als de arm omhoog gaat. Hij volgt vloeiend en klapt nooit om
         const op = glad(.15, .95, aD.dot(mY)), e = m.elleboog[k]; aQ.set(q * (.42 + .95 * op), -1 + .8 * op, -.5 + .28 * op).transformDirection(mT); aQ.addScaledVector(aD, -aQ.dot(aD));
-        if (e.lengthSq() < .1) { aP.copy(aE).addScaledVector(aD, -aE.dot(aD)); if (aP.lengthSq() > 1e-4) { aP.normalize(); e.set(aP.dot(mX), aP.dot(mY), aP.dot(aZ)); } } /* begin vanuit de losse arm */ if (e.lengthSq() > .1 && dtm > 0) { aP.set(0, 0, 0).addScaledVector(mX, e.x).addScaledVector(mY, e.y).addScaledVector(aZ, e.z); aP.addScaledVector(aD, -aP.dot(aD)); if (aP.lengthSq() > 1e-4) { aP.normalize(); aQ.multiplyScalar(volg).addScaledVector(aP, 1 - volg); } }
+        if (e.lengthSq() < .1) { aP.copy(aE).addScaledVector(aD, -aE.dot(aD)); if (aP.lengthSq() > 1e-4) { aP.normalize(); e.set(aP.dot(mX), aP.dot(mY), aP.dot(aZ)); } } /* begin vanuit de losse arm */ else if (dtm > 0) { const o = m.armr[k], n1 = aD.dot(mX), n2 = aD.dot(mY), n3 = aD.dot(aZ), f = (e.x * n1 + e.y * n2 + e.z * n3) / Math.max(.05, 1 + o.x * n1 + o.y * n2 + o.z * n3); e.set(e.x - f * (o.x + n1), e.y - f * (o.y + n2), e.z - f * (o.z + n3)); /* de vorige elleboog draait mee met de arm */ aP.set(0, 0, 0).addScaledVector(mX, e.x).addScaledVector(mY, e.y).addScaledVector(aZ, e.z); aQ.multiplyScalar(volg).addScaledVector(aP, 1 - volg); } m.armr[k].set(aD.dot(mX), aD.dot(mY), aD.dot(aZ));
         aP.copy(aQ).addScaledVector(aD, -aQ.dot(aD)).normalize(); e.set(aP.dot(mX), aP.dot(mY), aP.dot(aZ)); aE.copy(aS).addScaledVector(aD, u).addScaledVector(aP, h); aT.copy(aS).addScaledVector(aD, l);
         bot(mP, aS, aE, 1, s); bot(mD, aE, aT, 1, s);
       } else m.elleboog[k].set(0, 0, 0);
