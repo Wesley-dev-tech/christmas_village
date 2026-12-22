@@ -14,6 +14,8 @@ async function herlaad() {
   try { if (stand()?.gezien) sessionStorage.setItem('kerstdorp-gezien', '1'); } catch { /* opslag niet beschikbaar */ }
   location.reload();
 }
+// De liedjes komen pas na het opstarten in de cache, zodat ze de rest niet ophouden
+setTimeout(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.active?.postMessage('liedjes')); }, 12000);
 let bezig = false;
 async function controleer() {
   if (bezig || document.hidden) return; bezig = true;
