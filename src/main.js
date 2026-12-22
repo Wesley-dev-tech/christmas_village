@@ -3714,8 +3714,8 @@ const OPNAMES = [
   O(18.5, 'het kerstpaar danst', [...podiumOpname(2.6, 1.9, 6, 0, 1.75, 0), 40, ...podiumOpname(.2, 1.8, 5.2, 0, 1.75, 0), 38], [...podiumOpname(2, 1.9, 7.4, 0, 1.7, 0), 48, ...podiumOpname(-.4, 1.8, 6.6, 0, 1.75, 0), 46], { licht: 1.35 }),
   O(20, 'ijsballet van boven', [[-23, 11.5, 34.5], [-15, 0, 23.2], 46, [-17.5, 12, 36], [-15, 0, 23.2], 46], [[-19, 19, 35], [-15, 0, 23.4], 58, [-13.5, 19.5, 35.5], [-15, 0, 23.4], 58]),
   O(22, 'feesttrein', [[12.4, 1.7, 31.4], [5.6, 1.9, 37.8], 48, [13, 1.8, 31], [12.6, 1.9, 36.2], 54], [[12.6, 1.7, 31], [7, 2, 37.8], 58, [13, 1.8, 30.8], [12.8, 2, 36.4], 62]),
-  O(24, 'draaimolen', [[11.6, 2.3, 33], [14.4, 2.9, 23.5], 46, [15.4, 2.1, 32.4], [14.6, 2.9, 23.5], 46], [[11.4, 2.3, 33.6], [14.4, 3.4, 23.5], 62, [15.2, 2.1, 32.6], [14.6, 3.4, 23.5], 60], { licht: 1.7 }),
-  O(26, 'schaatser van dichtbij', volgSchaatser(37, .5, 4.3, 1.15, .95, 42), volgSchaatser(37, .5, 4.9, 1.15, .95, 48)),
+  O(24, 'draaimolen', [[11.6, 2.3, 33], [14.4, 2.9, 23.5], 46, [15.4, 2.1, 32.4], [14.6, 2.9, 23.5], 46], [[11.4, 2.3, 33.6], [14.4, 3.4, 23.5], 62, [15.2, 2.1, 32.6], [14.6, 3.4, 23.5], 60], { licht: 1.15, lamp: [13.6, 3.6, 28.6, 95] }),
+  O(26, 'schaatser van dichtbij', volgSchaatser(37, 3.3, 4.3, 1.15, .95, 42), volgSchaatser(37, 3.3, 4.9, 1.15, .95, 48)),
   O(28, 'vuurwerk boven het publiek', [[1, 1.75, 33.4], [.3, 11, -6], 56, [-.4, 1.95, 31.6], [0, 12.5, -6], 56], [[.7, 1.75, 34], [.2, 13, -6], 66, [-.4, 1.95, 32.2], [0, 14.5, -6], 66]),
   O(31, 'feest achter de ramen', [], [], { raam: 1 }),
   O(33, 'lichtshow op de kerk', [[-11.6, 8.2, 6.6], [-.8, 10.8, -17.5], 48, [-10.4, 9.2, 5.6], [-.6, 11.4, -17.5], 46], [[-9.6, 7, 9.6], [-.2, 12.2, -17.5], 60, [-8, 8.4, 10.2], [0, 12.6, -17.5], 58]),
@@ -3725,7 +3725,7 @@ const OPNAMES = [
   O(44, 'wensballonnen en de kerk', [[7.6, 9.2, 15.4], [.6, 11.8, -17.5], 54, [5.6, 12, 18], [0, 13, -17.5], 52], [[6.4, 9.6, 16.4], [.2, 12.8, -17.5], 64, [4.8, 12.4, 19], [-.2, 13.6, -17.5], 62], { glijd: 1 }),
   O(47, 'vrolijk kerstfeest', [[-5, 20, 66], [0, 23.5, -14], 48, [0, 21.5, 71], [0, 24, -14], 48], [[-3, 22, 72], [0, 27, -14], 62, [0, 24, 77], [0, 28, -14], 62], { tekst: 1 }),
   O(52, 'zee van lichtjes', [[-8, 5.2, 36.5], [0, 1.2, 22], 46, [5, 4.6, 35.5], [.5, 1.3, 20], 46], [[-4.5, 7.4, 39.5], [0, 1.2, 23], 58, [3.4, 6.8, 38.5], [.4, 1.3, 21], 58], { glijd: 1 }),
-  O(54, 'elfen met sterretjes', [[-13.2, 1.3, 40.4], [-15.7, .95, 44], 44, [-14.4, 1.25, 40.2], [-15.9, .95, 44], 42], [[-13.4, 1.35, 39.4], [-15.7, 1.05, 44], 50, [-14.6, 1.3, 39.2], [-15.9, 1.05, 44], 48], { licht: 1.5 }),
+  O(54, 'elfen met sterretjes', [[-13.2, 1.3, 40.4], [-15.7, .95, 44], 44, [-14.4, 1.25, 40.2], [-15.9, .95, 44], 42], [[-13.4, 1.35, 39.4], [-15.7, 1.05, 44], 50, [-14.6, 1.3, 39.2], [-15.9, 1.05, 44], 48], { licht: 1.1, lamp: [-14.6, 2.6, 41.4, 42] }),
   O(56, 'gouden regen op de kerk', [[-8, 5, 8], [-.4, 11.4, -17.5], 56, [-6.6, 9.4, 9.6], [0, 12.4, -17.5], 54], [[-7, 5, 9.6], [-.3, 11.6, -17.5], 66, [-5.8, 9.4, 11], [0, 12.6, -17.5], 64], { glijd: 1 }),
   O(58, 'groot slot', [[0, 13, 50], [0, 19.5, -14], 50, [0, 29, 88], [0, 25, -14], 48], [[0, 15, 54], [0, 22.5, -14], 64, [0, 31, 94], [0, 28.5, -14], 62], { tekst: 1, glijd: 1 })
 ], RUSTOPNAMES = [0, 4, 8.1, 12.5, 28, 38, 44, 47]; // wie minder beweging wil, krijgt enkele stille beelden
@@ -3981,6 +3981,8 @@ function zetKerstshow(dt) {
   renderer.toneMappingExposure = sfeer.belicht * (1 - .34 * donker - .1 * vuurT); { const fl = Math.min(1, flits.intensity / 900) * k.m; hemi.intensity = sfeer.hi * 1.6 * (1 - .3 * donker) * (1 + .3 * fl); hemi.color.copy(sfeer.hs).lerp(flits.color, .5 * fl); } // de sneeuw, de daken en het publiek kleuren mee met het vuurwerk
   puntLichten.forEach((l, i) => { const d = Math.hypot(l.position.x, l.position.z), uit = 1 - glad(.4 + i * .5, 1.1 + i * .5, t), aan = glad(0, 1, (golf * 74 - d) / 4), f = Math.max(uit, aan) * (1 + (t > 12 ? slagP * .28 * zacht * sterk : 0)); l.intensity = l.userData.i * sfeer.punt * meng(1, f, k.m) * (1 - .52 * sterk * k.m);
     l.userData.k ||= l.color.clone(); l.color.copy(l.userData.k).lerp(kLicht.copy(tint[0]).lerp(tint[1], .5 + .5 * Math.cos(Math.PI * tel * .5 + i * 1.7)), Math.min(1, sterk * .72) * k.m); });
+  { // filmlamp: een bestaande lamp schuift voor deze opname naar het onderwerp
+    const l = puntLichten[4], L = kshow.aan && zicht === 'show' && opnameNu?.lamp; l.userData.p ??= l.position.clone(); if (L) { l.position.set(L[0], L[1], L[2]); l.color.set('#ffd9a8'); l.intensity = L[3]; } else if (l.userData.filmt) l.position.copy(l.userData.p); l.userData.filmt = !!L; }
   if (zicht === 'show' && opnameNu?.licht) renderer.toneMappingExposure *= meng(1, opnameNu.licht, k.m);
   hemel.uPool.value = (sfeer.ster > .5 ? (sfeer.ster - .5) * 2 : 0) * meng(1, t < 12 ? 1 - .8 * glad(1, 5, t) : meng(1, .3, glad(27, 31, t)) * (.8 + .2 * Math.cos(tel * Math.PI / 4)) + glad(61, 64, t) * .7, k.m);
   const straal = glad(12, 14, t) * (1 - glad(59.5, 62, t)) * k.m * (t < 28 ? 1 : t < 46 ? .5 : .3) * (rustig ? .5 : 1) * sfeer.ster; bundels.visible = straal > .01; // zoeklichten achter het dorp zwaaien traag mee
