@@ -3501,12 +3501,12 @@ const hz = n => 261.63 * 2 ** (n / 12);
 // Noten voor het draaiorgel, in halve tonen vanaf do, lengte in tellen
 const leesNoten = s => s.trim().split(/\s+/).map(x => { const [n, d] = x.split(':'); return [n === '-' ? null : { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]] + (n.includes("'") ? 12 : 0) - (n.includes(',') ? 12 : 0), +(d || 1)]; });
 const DRIE = { C: [0, 4, 7], F: [5, 9, 12], G: [7, 11, 14], D: [2, 6, 9] };
-// De liedjes achter de knop Muziek: traditionele kerstliedjes, vooraf ingespeeld. tel = lengte van een danstel in seconden
+// De liedjes achter de knop Muziek: twee traditionele en twee eigen kerstliedjes, vooraf ingespeeld. tel = lengte van een danstel in seconden
 const LIEDJES = [
   { naam: 'Jingle Bells', id: 'jingle', tel: .5 },
   { naam: 'We Wish You a Merry Christmas', id: 'wish', tel: .46 },
-  { naam: 'O dennenboom', id: 'dennenboom', tel: .6 },
-  { naam: 'Stille nacht', id: 'stille', tel: .6 }
+  { naam: 'Christmas in the Village', id: 'village', tel: .47 },
+  { naam: 'Dancing in the Snow', id: 'snow', tel: .4 }
 ], INZET = .06; // de eerste tel valt in elk bestand op .06 s
 const leeg = s => new Float32Array(Math.floor(s * SR));
 const EFFECT = {
