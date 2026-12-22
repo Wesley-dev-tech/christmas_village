@@ -2448,7 +2448,7 @@ function zetWaar(dt) { // na de camera, vlak voor het tekenen
   toonHem(); camera.updateMatrixWorld(); const nu = { podium: pxVan('podium', camera), slee: pxVan('slee', camera) }, oud = paar.px || nu, sprong = (paar.cam ||= camera.position.clone()).distanceTo(camera.position) > 5; paar.cam.copy(camera.position); paar.px = nu; zetWolkje(dt);
   const [wil, nood] = waarHeen(nu), w = paar.waar; if (wil === w && wolkje.t < 0) return;
   if (wolkje.t >= 0) { if (wolkje.naar && wolkje.t > .34) { if (wolkje.naar !== paar.waar) plaats(wolkje.naar); wolkje.naar = null; } return; }
-  if (sprong && (kshow.aan || !nu[w]) || !nu[w] && !oud[wil] || !nu[w] && !nu[wil]) plaats(wil); else if (nood) { wolkje.t = 0; wolkje.naar = wil; }
+  if (sprong && !loop.aan && !kaart.aan && (kshow.aan || !nu[w]) || !nu[w] && !oud[wil] || !nu[w] && !nu[wil]) plaats(wil); else if (nood) { wolkje.t = 0; wolkje.naar = wil; }
 }
 // Gebaren bij de ingesproken zinnen: [vanaf seconde, rechterarm, linkerarm]. Bij haar tellen de seconden vanaf haar eigen zin
 const GEBAAR = {
