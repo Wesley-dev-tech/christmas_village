@@ -4555,11 +4555,9 @@ function maakScript(soort) { // de nieuwjaarsshow wordt pas gemaakt als ze in de
     : [[12, 'goud', -.95, 30, 4, .85], [12, 'goud', .95, 30, 4, .85], [12.5, 'chrysant', 0, 22, 6, .55], [13.5, 'bol', -.9, 27, 7, .7], [14, 'bol', .9, 27, 2, .7], [14.7, 'chrysant', -.95, 28, 4, .7], [15.2, 'chrysant', .95, 28, 6, .7]];
   vuur.push(...eerste, [44.4, 'goud', -.7, 40, 4, 1.05], [44.8, 'chrysant', .7, 39, 6, 1.05], [45.2, 'bol', -.3, 37, 2, .95], [45.6, 'chrysant', -.8, 38, 7, 1], [46, 'goud', .75, 40, 4, 1], [46.4, 'ring', .2, 41, 6, 1], [53, 'chrysant', -.6, 38, 6, 1], [54.5, 'goud', .6, 40, 4, 1], [55.2, 'chrysant', -.7, 39, 7, 1], [48, 'chrysant', .95, 28, 6, .7], [49.5, 'chrysant', -.95, 28, 4, .7], [50.5, 'ring', .95, 28, 6, .7], [59.8, 'chrysant', .85, 30, 6, .9], [61, 'chrysant', -.85, 30, 6, 1], [61.9, 'chrysant', .85, 30, 7, 1], [62.3, 'chrysant', -.5, 36, 6, 1.1], [62.8, 'goud', .5, 40, 4, 1.2]);
   for (let i = 0; i < (nacht ? 22 : 8); i++) ver.push([(nacht ? .1 : 11.6) + i * .5, ((i * .618) % 1) * 1.9 - .95, .03 + ((i * .37) % 1) * .1, [4, 6, 2, 7][i % 4]]);
-  // waaiers van vonken uit alle daken tegelijk: tijd en richting
-  const waaiers = [...(nacht ? [[0, 0], [.5, -1], [1, 1], [1.5, 0], [3, -1], [3.5, 1], [11, -1], [11.5, 1]] : [[11.45, 0], [12.5, -1], [13, 1], [14, 0]]), [36.6, -1], [37, 1], [37.4, 0], [44, 0], [47, -1], [47.5, 1], [49, 0], [51, -1], [51.5, 1], [59, -1], [59.5, 1], [60, 0], [60.5, -1], [61, 1], [61.5, -1], [62, 1], [62.5, 0]];
   const zend = [.2, () => meld(kshow.P.show[0], 4200)], klap = [nacht ? 0 : 11.45, () => { for (let i = 0; i < 90; i++) { const h = willekeur(0, TAU), k = willekeur(3, 8), z = Math.cos(h) * k; schiet(ster.position, Math.sin(h) * k, willekeur(-1, 6), z > 0 ? -z * .6 : z, pak(['#fff3c4', '#ffd77a', '#ffffff']), willekeur(1, 2.2), willekeur(.3, .6), 0); } }];
-  const boek = [klap, ...vuurboek(vuur, ver), ...waaiers.map(([t, r]) => [t, () => waaier(r)]), ...slotboek(GOUD_), ...(nacht ? [...[-29.9, -10.4].map(t => [t, () => melding.classList.add('weg')]), [-.4, () => wens(GOUD_, 1.1, .1, 2, 4.9)], [5.4, () => dronenWeg()], [6.2, () => { dronen.doel = 0; }]]
-    : [zend, [10.6, () => wens(GOUD_, 1.5, 11.3, 13, 15.4)], [15.7, () => dronenWeg()], [16.5, () => { dronen.doel = 0; }]])].sort((a, b) => a[0] - b[0]);
+  const boek = [klap, ...vuurboek(vuur, ver), ...slotboek(GOUD_), ...(nacht ? [...[-29.9, -10.4].map(t => [t, () => melding.classList.add('weg')]), [-.4, () => wens(GOUD_, 1.1, .1, 2, 4.9)], [5.2, () => { dronen.doel = 0; }]]
+    : [zend, [10.6, () => wens(GOUD_, 1.5, 11.3, 13, 15.4)], [15.5, () => { dronen.doel = 0; }]])].sort((a, b) => a[0] - b[0]);
   const naar16 = [...later(16), toren(54, 'het jaartal op de toren', .1, .8)].sort((a, b) => a.t - b.t);
   const S = SCRIPT[soort] = { nieuw: true, tint: [['#ffc24a', '#fff3d6'], ['#dfe8ff', '#4f7dff'], ['#ffb52e', '#e9efff'], ['#6f9bff', '#ffd46a'], ['#ffd27a', '#8fb4ff'], ['#ffb832', '#fff2cc']].map(p => p.map(k => new THREE.Color(k))), vuur, boek,
     ...(nacht ? { van: -30, uit: -14, boom: [0, 1.4], golf: [0, 2.6], op: [0, 1.6], start: 0, ster: 0, roep: [.1, 49, 60.6],
@@ -4569,9 +4567,6 @@ function maakScript(soort) { // de nieuwjaarsshow wordt pas gemaakt als ze in de
       opnames: [opname('dorp van boven', 0), toren(3, 'de torenklok slaat', 0, .5), achterPubliek(6.4, 'het dorp luistert'), toren(9, 'twaalf uur', .55, 1), O(11.2, 'gelukkig nieuwjaar', ...wijd, { tekst: 1 }), ...naar16], rust: [0, 3, 11.2, 28, 38, 44, 47],
       kerk: [[0, 0], [.3, 12], [11.45, 13], [16, 16], [20, 15]], juich: JUICH.filter(q => q[0] > 8), sprong: SPRONG.filter(q => q[0] > 8) }) };
   S.kerk.push([24, 17], [28, 18], [32.9, 14], [36, 15], [40, 16], [44, 17], [47, 13], [50.5, 14], [53.6, 13], [64, 13]); return S;
-}
-function waaier(r) { // een waaier van gouden en zilveren vonken uit elk dak, evenwijdig met het beeld
-  vR.setFromMatrixColumn(camera.matrixWorld, 0); const n = mobiel ? 5 : 7; for (const h of HUIZEN) { vP.set(h.x, h.h + h.g + .5, h.z); for (let i = 0; i < n; i++) { const a = (i / (n - 1) - .5) * 1.5 + r * .45, v = 15; vV.copy(vR).multiplyScalar(Math.sin(a) * v); vV.y = Math.cos(a) * v; for (let j = 0; j < 5; j++) schiet(vP, vV.x, vV.y, vV.z, (i + h.id) % 3 ? '#ffce6a' : '#eef3ff', 1.15 - j * .06, .62 - j * .09, 2, j * .05); } }
 }
 /* Eigen taferelen op de toren: 12 grote klok met cijfers, 13 jaartal, 14 klinkende glazen, 15 zonnestralen, 16 kleurbalken, 17 vuurpijlen, 18 gouden regen */
 function maakTorenbeeld() {
