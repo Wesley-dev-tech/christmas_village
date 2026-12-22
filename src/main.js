@@ -4515,7 +4515,7 @@ function stopShow(klaar) {
 /* Weigert de browser geluid voor de eerste aanraking? Dan wacht de show in een cadeau: openen start beeld en muziek samen */
 const cadeau = $('cadeau');
 function toonCadeau() { if (!cadeau.hidden) return; if (opwarm.af) warmOpnieuw(false); clearTimeout(cadeau.weg); cadeau.zelf = false; zetWens(periode()); cadeau.classList.remove('open'); cadeau.querySelectorAll('i').forEach(q => q.remove()); cadeau.hidden = false; document.body.classList.add('cadeau'); cadeau.focus({ preventScroll: true }); }
-function zetWens(P) { const nacht = magAftellen(); cadeau.classList.toggle('goud', nacht || P.soort === 'nieuwjaar'); cadeau.querySelector('.groet').textContent = nacht ? 'Klaar voor middernacht?' : P.groet; cadeau.querySelector('.open').textContent = nacht ? 'Tik hier' : 'Open je cadeau';
+function zetWens(P) { const nacht = magAftellen(); cadeau.classList.toggle('goud', nacht || P.soort === 'nieuwjaar'); cadeau.classList.toggle('lang', nacht); cadeau.querySelector('.groet').textContent = nacht ? 'Klaar voor middernacht?' : P.groet; cadeau.querySelector('.open').textContent = nacht ? 'Tik hier' : 'Open je cadeau';
   cadeau.setAttribute('aria-label', nacht ? 'Klaar voor middernacht? Tik hier en tel mee af naar het nieuwe jaar' : `${P.groet} Open je cadeau, de ${P.naam} start met muziek`); $('k-stop').setAttribute('aria-label', `Stop de ${P.naam}`); }
 function openCadeau() {
   if (cadeau.hidden || cadeau.classList.contains('open')) return; document.body.classList.remove('cadeau'); if (document.activeElement === cadeau) { if (cadeau.toets) $('k-feest').focus({ preventScroll: true }); else cadeau.blur(); } if (rustig) { cadeau.hidden = true; return; }

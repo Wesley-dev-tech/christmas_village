@@ -89,6 +89,7 @@ html.app #cadeau{bottom:auto;height:var(--vol,100%)}
 .deksel{transform-box:fill-box;transform-origin:85% 100%}
 .doos i{position:absolute;left:50%;top:42%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);background:var(--k);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:spat .95s cubic-bezier(.1,.7,.3,1) both}
 #cadeau.goud .groet{-webkit-text-stroke-color:#14204f}
+#cadeau.lang .groet{white-space:normal;max-width:min(94%,7.5em);text-align:center;font-size:clamp(30px,min(12vw,9.5vh),84px)}
 #cadeau.goud [fill="#a51c30"]{fill:#26398a}#cadeau.goud [fill="#7d1022"]{fill:#1a2866}#cadeau.goud [fill="#c02a3f"]{fill:#3149a8}#cadeau.goud [fill="#93182b"]{fill:#1f2f78}#cadeau.goud [fill="#5a0a18"]{fill:#0c1438}
 #cadeau.open{background:none;pointer-events:none;animation:none}
 #cadeau.open .doos{animation:cadeau-uit .95s ease-in both}
