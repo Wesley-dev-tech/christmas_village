@@ -1,5 +1,29 @@
-// Installeren als app en werken zonder internet
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* de pagina werkt ook zonder */ });
+// Werken zonder internet, en altijd vanzelf de nieuwste versie
+// Bij elke publicatie krijgt index.html een nieuwe datum van de server. Bij het openen, en telkens als de app
+// terug op het scherm komt, vergelijken we die datum. Is ze veranderd, dan haalt de service worker alles
+// opnieuw binnen en herlaadt de app een keer. Opnieuw installeren is dus nooit nodig.
+const SLEUTEL = 'kerstdorp-versie';
+const registratie = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null) : Promise.resolve(null);
+const vernieuw = async () => {
+  const sw = (await registratie) && navigator.serviceWorker.controller; if (!sw) return true;
+  return new Promise(klaar => { const k = new MessageChannel(); k.port1.onmessage = e => klaar(e.data === 'klaar'); setTimeout(() => klaar(true), 20000); sw.postMessage('vernieuw', [k.port2]); });
+};
+let bezig = false;
+async function controleer() {
+  if (bezig || document.hidden) return; bezig = true;
+  try {
+    (await registratie)?.update().catch(() => {});
+    const a = await fetch('index.html', { method: 'HEAD', cache: 'no-store' }), nu = a.ok && (a.headers.get('last-modified') || a.headers.get('etag'));
+    if (nu) {
+      const vorige = localStorage.getItem(SLEUTEL);
+      if (!vorige) localStorage.setItem(SLEUTEL, nu);
+      else if (vorige !== nu && await vernieuw()) { localStorage.setItem(SLEUTEL, nu); if (localStorage.getItem(SLEUTEL) === nu) location.reload(); }
+    }
+  } catch { /* geen internet: we blijven bij de bewaarde versie */ }
+  bezig = false;
+}
+controleer();
+document.addEventListener('visibilitychange', controleer); addEventListener('pageshow', e => { if (e.persisted) controleer(); }); addEventListener('online', controleer); setInterval(controleer, 30 * 60 * 1000);
 
 // Safari op iPhone en iPad toont zelf geen installatieknop: daarom een keer een tip
 const iOS = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

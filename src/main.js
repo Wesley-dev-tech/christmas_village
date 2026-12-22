@@ -1124,6 +1124,7 @@ const SFEREN = {
 };
 const kleurSleutels = ['boven', 'midden', 'horizon', 'hs', 'hg', 'zon', 'vlok', 'rook'], getalSleutels = ['hi', 'zi', 'licht', 'lamp', 'gloed', 'punt', 'ster', 'maan', 'belicht'];
 const alsSfeer = s => { const u = { zp: new V3(...s.zp) }; kleurSleutels.forEach(k => u[k] = new THREE.Color(s[k])); getalSleutels.forEach(k => u[k] = s[k]); return u; };
+const SNEEUWKLEUR = { dag: '#dfdfe0', schemer: '#a893bb', nacht: '#6f83bd' };
 let sfeerNaam = 'schemer', sfeer = alsSfeer(SFEREN.schemer), van = null, naar = null, sfeerT = 1;
 function pasSfeerToe() {
   hemel.boven.value.copy(sfeer.boven); hemel.midden.value.copy(sfeer.midden); hemel.horizon.value.copy(sfeer.horizon);
@@ -1136,6 +1137,7 @@ function pasSfeerToe() {
   bergen[0].color.copy(sfeer.horizon).lerp(sfeer.midden, .62); bergen[1].color.copy(sfeer.horizon).lerp(sfeer.midden, .45).lerp(sfeer.boven, .22);
   hemel.uPool.value = sfeer.ster > .5 ? (sfeer.ster - .5) * 2 : 0;
   renderer.shadowMap.needsUpdate = true;
+  document.documentElement.style.setProperty('--sneeuw', SNEEUWKLEUR[sfeerNaam]);
 }
 function kiesSfeer(naam, direct) {
   sfeerNaam = naam; van = alsSfeer(SFEREN[naam]); kleurSleutels.forEach(k => van[k].copy(sfeer[k])); getalSleutels.forEach(k => van[k] = sfeer[k]); van.zp.copy(sfeer.zp);

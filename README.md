@@ -11,7 +11,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 ## What's in the village
 
 - **The village square:** a big Christmas tree, six market stalls and strings of lights, surrounded by stepped gables and half-timbered houses.
-- **A live countdown:** the days, hours, minutes and seconds until Christmas, at the top of the page and on a sign above the village gate. At midnight the fireworks start by themselves.
+- **A live countdown:** the days, hours, minutes and seconds until Christmas, at the top of the page and on a sign above the village gate. At midnight the fireworks start by themselves, and after Boxing Day the clock starts counting down to the next Christmas.
 - **The villagers:** they walk, chat, drink hot chocolate, stamp their feet against the cold and skate laps around the pond, with a pirouette now and then.
 - **Santa and Mrs. Claus:** Santa talks, and his mouth and beard move along with his voice.
 - **Installable:** add it to the home screen of an iPhone or Android phone and it opens full screen like an app, also without internet.
@@ -37,7 +37,7 @@ The interface and Santa's lines are in Dutch.
 2. Tap the Share button and choose **Add to Home Screen** (in Dutch: _Zet op beginscherm_).
 3. Open Kerstdorp from your home screen.
 
-An installed app updates itself the next time you open it with an internet connection.
+An installed app always fetches the newest version by itself, when you open it and when you come back to it. You never have to add it to your home screen again.
 
 ## Built with
 
@@ -73,7 +73,8 @@ sw.js                   Service worker for offline use
 src/
   main.js               The village: scene, figures, sound and interaction
   aftelklok.js          The countdown to Christmas
-  pwa.js                Registers the service worker, with an install tip on iPhone
+  pwa.js                Offline use, automatic updates and an install tip on iPhone
+  scherm.js             Uses the full screen height of an installed app on iPhone
 stem/                   Santa's voice lines (mp3)
 vendor/three/           Three.js and the three add-ons that are used
 fonts/, icons/          Fonts and app icons

@@ -42,6 +42,15 @@ nav button[aria-pressed=true]{background:var(--wit);color:var(--rood2)}
 #keuze button:active{transform:translateY(2px)}
 
 /* ---------- Als app: rekening houden met de inkeping en de streep onderaan ---------- */
+/* iOS meet een app op het beginscherm soms te laag. src/pwa.js zet daarom de echte schermhoogte in --vol
+   en het verschil in --tekort. De achtergrond krijgt de kleur van de sneeuw, zodat er nooit een balk zichtbaar is. */
+html{background:var(--sneeuw,#a893bb)}
+html.app{height:var(--vol,100%);min-height:calc(100% + env(safe-area-inset-top,0px))}
+html.app body{height:var(--vol,100%);background:transparent}
+html.app canvas{bottom:auto;height:var(--vol,100%)}
+html.app nav{bottom:max(14px,calc(14px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
+html.app #keuze{bottom:max(78px,calc(78px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
+html.app #melding{bottom:max(84px,calc(84px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 header{top:calc(14px + env(safe-area-inset-top,0px));left:calc(18px + env(safe-area-inset-left,0px))}
 #knoppen{top:calc(14px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}

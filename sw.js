@@ -1,6 +1,6 @@
 // Service worker: het dorp werkt ook zonder internet.
 // Eigen code komt eerst van het netwerk, zodat een update meteen zichtbaar is. De rest komt uit de cache.
-const CACHE = 'kerstdorp-1';
+const CACHE = 'kerstdorp-2';
 const BESTANDEN = [
   './',
   'index.html',
@@ -17,6 +17,7 @@ const BESTANDEN = [
   'src/aftelklok.js',
   'src/main.js',
   'src/pwa.js',
+  'src/scherm.js',
   'stem/cadeau.mp3',
   'stem/dans.mp3',
   'stem/groet1.mp3',
@@ -40,6 +41,12 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   // enkel eigen oude caches opruimen: op github.io delen alle projecten dezelfde opslag
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('kerstdorp-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim()));
+});
+
+// src/pwa.js vraagt dit als er een nieuwe versie online staat: alles opnieuw ophalen, of niets als er iets mislukt
+self.addEventListener('message', e => {
+  if (e.data !== 'vernieuw') return;
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BESTANDEN.map(b => new Request(b, { cache: 'reload' })))).then(() => e.ports[0].postMessage('klaar'), () => e.ports[0].postMessage('mislukt')));
 });
 
 const uitCache = async v => (await caches.open(CACHE)).match(v, { ignoreSearch: true });
