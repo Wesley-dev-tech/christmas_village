@@ -4432,7 +4432,7 @@ function gelijkMetKlok(e, van) { // de muziek volgt de klok: een groot verschil 
   e.playbackRate = Math.abs(mis) > .015 && wil < -.6 ? klem(1 - mis * .6, .9, 1.1) : 1; return Math.min(wil, SHOW.eind);
 }
 function zetTorenklok(k) { // de torenklok slaat twaalf, de eerste slag op 1,5 s en dan elke 0,75 s: wijzers, cijfer, hoeveel uren al geslagen zijn en de gloed van elke slag
-  const T = k.T, van = k.S.van, u = van ? klem(-T, 0, 30) : 10 * (1 - glad(.4, 1.5, T)), n = van && T < 0 && T > -10.05 ? Math.ceil(-T - .02) : 0, geslagen = klem(Math.floor((T - 1.5) / .75) + 1, 0, 12), sinds = T < 0 ? n ? 1 - ((-T) % 1) : 9 : T < 1.5 ? 9 : T < 10.5 ? (T - 1.5) % .75 : 9;
+  const T = k.T, van = k.S.van, u = van ? klem(-T, 0, 30) : 10 * (1 - glad(.4, 1.5, T)), n = van && T < 0 && T > -10.05 ? Math.min(10, Math.ceil(-T - .02)) : 0, geslagen = klem(Math.floor((T - 1.5) / .75) + 1, 0, 12), sinds = T < 0 ? n ? 1 - ((-T) % 1) : 9 : T < 1.5 ? 9 : T < 10.5 ? (T - 1.5) % .75 : 9;
   if (van && k.aan && k.tel !== n) { k.tel = n; bord.oud = ''; zetBord(); } // het bord aan de poort telt mee, ook als een beeld uitvalt
   const j = k.P.jaar; feest.uJ.value.set(Math.floor(j / 1000) % 10, Math.floor(j / 100) % 10, Math.floor(j / 10) % 10, j % 10); feest.uKl.value.set(u, n, van && T < 0 ? 12 : T > 10.5 ? 12 : geslagen, Math.exp(-sinds * 4) * (rustig ? .3 : 1));
 }
