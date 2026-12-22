@@ -75,7 +75,7 @@ src/
   aftelklok.js          The countdown to Christmas
   pwa.js                Offline use, automatic updates and an install tip on iPhone
   scherm.js             Uses the full screen height of an installed app on iPhone
-stem/                   Santa's voice lines (mp3)
+stem/                   Voice lines of Santa and Mrs. Claus (mp3)
 vendor/three/           Three.js and the three add-ons that are used
 fonts/, icons/          Fonts and app icons
 docs/                   Screenshot and link preview

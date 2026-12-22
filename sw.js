@@ -1,6 +1,6 @@
 // Service worker: het dorp werkt ook zonder internet.
 // Eigen code komt eerst van het netwerk, zodat een update meteen zichtbaar is. De rest komt uit de cache.
-const CACHE = 'kerstdorp-2';
+const CACHE = 'kerstdorp-3';
 const BESTANDEN = [
   './',
   'index.html',
@@ -20,13 +20,16 @@ const BESTANDEN = [
   'src/scherm.js',
   'stem/cadeau.mp3',
   'stem/dans.mp3',
-  'stem/groet1.mp3',
-  'stem/groet2.mp3',
-  'stem/groet3.mp3',
-  'stem/groet4.mp3',
   'stem/lucht.mp3',
   'stem/reus.mp3',
-  'stem/slee.mp3',
+  'stem/samen1.mp3',
+  'stem/samen2.mp3',
+  'stem/samen3.mp3',
+  'stem/samen4.mp3',
+  'stem/vlucht.mp3',
+  'stem/vrouw1.mp3',
+  'stem/vrouw2.mp3',
+  'stem/vrouw3.mp3',
   'vendor/three/addons/controls/OrbitControls.js',
   'vendor/three/addons/geometries/RoundedBoxGeometry.js',
   'vendor/three/addons/utils/BufferGeometryUtils.js',
