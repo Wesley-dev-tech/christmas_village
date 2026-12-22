@@ -67,7 +67,7 @@ An installed app always fetches the newest version by itself, when you open it a
 - Merged and instanced geometry, so the whole village stays under a hundred draw calls
 - Custom GLSL shaders for the bouncing houses, the lights, the snow, the smoke, the fireworks and the northern lights
 - A small pose system with hips, knees, shoulders and elbows for every figure
-- Background music and the dance: small big band arrangements of traditional songs (Jingle Bells, We Wish You a Merry Christmas, O Christmas Tree, Silent Night and Deck the Halls), rendered beforehand by a small sampler in Python. Every note is a recording of a real instrument, from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all CC0
+- Background music and the dance: small big band arrangements of traditional songs (Jingle Bells, We Wish You a Merry Christmas and Deck the Halls) and two songs written for this village, Christmas in the Village and Dancing in the Snow, rendered beforehand by a small sampler in Python. Every note is a recording of a real instrument, from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all CC0
 - Sound effects and the carousel organ calculated in the browser
 - Santa's voice: a computer voice, generated beforehand with [Supertonic 3](https://github.com/supertone-inc/supertonic)
 - A web app manifest and a small handwritten service worker for the PWA
