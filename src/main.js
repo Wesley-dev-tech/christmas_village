@@ -37,6 +37,8 @@ renderer.shadowMap.autoUpdate = false;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.debug.checkShaderErrors = /^(localhost|127\.)/.test(location.hostname); // foutmeldingen van shaders ophalen houdt het beeld op, dat doen we enkel bij het ontwikkelen
 document.body.prepend(renderer.domElement);
+// Wat dezelfde shader deelt, komt na elkaar: anders wisselt de kaart tientallen keren per beeld heen en weer tussen figuren met en zonder eigen kleur
+renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.material.id - b.material.id || a.materialVariant - b.materialVariant || !!a.object.instanceColor - !!b.object.instanceColor || a.z - b.z || a.id - b.id);
 const doek = renderer.domElement, scherm = { w: innerWidth, h: innerHeight, kop: 152, knop: 330 };
 doek.setAttribute('role', 'img');
 doek.setAttribute('aria-label', 'Draaibaar 3D-kerstdorp met kerstboom, kerk, markt, vijver en trein');
@@ -1244,7 +1246,7 @@ for (const b of BANEN) { // afgelegde weg, omgezet in een heel aantal schaatssla
 }
 function zetShow(t) {
   if (IJS.t < 0) IJS.t = t; const dt = klem(t - IJS.t, 0, .1); IJS.t = t;
-  const A = IJSDANS.aan; if (A || kshow.aan) { IJS.pir = -99; IJS.w = 0; if (kshow.aan && kshow.t > .02 && A?.soort !== 'show') { if (!A || A.t > 1.25 && A.t < A.duur - 1.25) startDans(dt); } else if (!kshow.aan && A?.soort === 'show' && A.t > A.t0 + 1.35) stopDans(); }
+  const A = IJSDANS.aan; if (A || kshow.aan) { IJS.pir = -99; IJS.w = 0; if (kshow.aan && kshow.t > .1 /* niet in het eerste beeld, dat heeft al werk genoeg */ && A?.soort !== 'show') { if (!A || A.t > 1.25 && A.t < A.duur - 1.25) startDans(dt); } else if (!kshow.aan && A?.soort === 'show' && A.t > A.t0 + 1.35) stopDans(); }
   if (IJSDANS.aan) { const d = IJSDANS.aan; if (d.soort === 'show') d.t = kshow.aan ? kshow.t : d.t + dt; else { d.t += dt; IJS.tijd = IJS.n * IJS.C + d.u1 + d.t; IJS.n = Math.floor(IJS.tijd / IJS.C); IJS.u = IJS.tijd - IJS.n * IJS.C; if (d.t >= d.duur) IJSDANS.aan = null; } return; }
   IJS.w = demp(t - IJS.pir, 0, .7, 4.1, 4.9);
   IJS.tijd += dt * (1 - IJS.w); IJS.n = Math.floor(IJS.tijd / IJS.C); IJS.u = IJS.tijd - IJS.n * IJS.C;
@@ -3969,7 +3971,7 @@ function warmLijst() { // alles wat nu niet getekend wordt en nog niet opgewarmd
 function warmTeken(dingen) {
   const terug = [], zet = (o, k, v) => { if (o[k] !== v) { const oud = o[k]; terug.push(() => { o[k] = oud; }); o[k] = v; } }, C = opwarm.cam.copy(camera, false), schaar = renderer.getScissorTest(), vak = renderer.getScissor(new THREE.Vector4()); C.layers.set(WARMLAAG);
   zet(renderer, 'sortObjects', false); zet(renderer.shadowMap, 'needsUpdate', false); zet(scene, 'matrixWorldAutoUpdate', false);
-  for (const o of dingen) { for (let q = o; q; q = q.parent) zet(q, 'visible', true); zet(o, 'frustumCulled', false); if (o.count === 0) zet(o, 'count', 1); const g = o.geometry; if (g.isInstancedBufferGeometry && g.instanceCount === 0) zet(g, 'instanceCount', 1); if (g.drawRange.count === 0) { const n = g.drawRange.start; g.setDrawRange(n, 3); terug.push(() => g.setDrawRange(n, 0)); } o.layers.enable(WARMLAAG); }
+  for (const o of dingen) { for (let q = o; q; q = q.parent) zet(q, 'visible', true); zet(o, 'frustumCulled', false); if (o.count === 0) zet(o, 'count', 1); const g = o.geometry; if (g.isInstancedBufferGeometry && g.instanceCount === 0) zet(g, 'instanceCount', 1); if (g.drawRange.count === 0) { const n = g.drawRange.start; g.setDrawRange(n, 3); terug.push(() => g.setDrawRange(n, 0)); } if (!g.boundingSphere && g.attributes.position?.version === 0) g.computeBoundingSphere(); o.layers.enable(WARMLAAG); }
   renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); try { warmMet(() => renderer.render(scene, C)); } finally { renderer.setScissorTest(schaar); renderer.setScissor(vak); terug.reverse().forEach(f => f()); dingen.forEach(o => o.layers.disable(WARMLAAG)); }
 }
 function warmStap(ms) { // werkt hooguit ongeveer ms milliseconden; waar als alles klaar is
