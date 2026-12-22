@@ -3765,6 +3765,7 @@ for (const V of VERHALEN) if (!STEM[V.stem]) { let t = 0; const merk = V.zinnen.
 const LUI = ['foto', 'brief1', 'brief2', 'brief3', 'verhaal1', 'verhaal2', 'verhaal3'].filter(n => STEM[n]), haalStem = n => STEM[n].haal ||= fetch(`stem/${n}.mp3`).then(a => a.ok ? a.blob() : Promise.reject()).then(b => { STEM[n].url = URL.createObjectURL(b); }).catch(() => { STEM[n].haal = null; });
 const haalAlles = async () => { for (const n of LUI) await haalStem(n); };
 setTimeout(haalAlles, 7000);
+setTimeout(() => { for (const o of [stip.groep, kussens, sterStraal, sterWolk, kaarsje, hartgloed, post.env, post.brief]) renderer.compileAsync(o, camera, scene).catch(() => { /* dan gebeurt het bij het eerste beeld */ }); }, 5200); // shaders op voorhand klaar, zodat het verhaal vlot begint
 GEBAAR.lach.brief1 = GEBAAR.lach.brief2 = GEBAAR.lach.brief3 = [0, .95];
 
 const regel = $('regel'), tel = $('tel'), kaartje = $('kaartje'), brief = $('brief');
@@ -3959,7 +3960,7 @@ function zetVerhaal(dt, t) {
 const vonkjes = (p, n, k) => { for (let i = 0; i < (rustig ? n / 3 : n); i++) { const a = willekeur(0, TAU); schiet(p, Math.sin(a) * willekeur(.2, 1) * k, willekeur(-.2, 1) * k, Math.cos(a) * willekeur(.2, 1) * k, pak(['#fff3c4', '#ffd77a', '#ffffff']), willekeur(1, 2.4), willekeur(.14, .34), 2); } };
 
 /* ---- Camera: past het beeld altijd in het vrije stuk van het scherm, tussen titel, knoppen en tekst ---- */
-const kc = { P: new V3(), D: new V3(), vP: new V3(), vD: new V3(), a: 0, h: 0, z: 1, sleep: false, rust: 9, vak: [], maat: '', onder: 0 }, kpool = Array.from({ length: 24 }, () => new V3()), kF = new V3(), kRe = new V3(), kU = new V3(), kMid = new V3(); let kn = 0;
+const kc = { P: new V3(), D: new V3(), vP: new V3(), vD: new V3(), qP: new V3(), qD: new V3(), a: 0, h: 0, z: 1, sleep: false, rust: 9, vak: [], maat: '', onder: 0 }, kpool = Array.from({ length: 24 }, () => new V3()), kF = new V3(), kRe = new V3(), kU = new V3(), kMid = new V3(); let kn = 0;
 const pt = (x, y, z) => kpool[kn++ % 24].set(x, y, z), ptP = (x, y, z) => podiumPunt(x, y, z, kpool[kn++ % 24]);
 function meetKman() { // vrije vlakken in schermpunten, gemeten met de langste zin
   const w = scherm.w, h = scherm.h, k = $('knoppen').getBoundingClientRect(), kop = document.querySelector('header').getBoundingClientRect(); let onder = document.querySelector('nav').getBoundingClientRect().top - 10;
@@ -3982,7 +3983,7 @@ function beeldVan() { // welk beeld hoort bij dit moment: naam, punten, richting
   if (K.soort === 'foto') return ['foto', stelPunten(false, .62), [.1, .22, -.02][K.foto % 3], .19, 1.08 - .06 * glad(0, 4, K.t)];
   if (K.soort === 'brief') { const l = stelPunten(false, .55); l.push(ptP(2.2, .4, 1.9), ptP(2.2, 1.4, 1.9)); return ['brief', l, .2, .14, 1.05 - .03 * glad(0, 8, K.t)]; }
   if (K.verhaal === 0) {
-    if (na(11) > 1.2) { const l = stelPunten(true); if (stip.d > .4) { const p = stip.p, v = glad(.4, 2.5, stip.d); if (stip.d > 5.4 || camera.aspect > 1.2) l.push(pt(p.x + .75 * v, .1, p.z), pt(p.x + .75 * v, 1.4, p.z)); } l.push(ptP(2.75, .1, 3.7)); return ['stip', l, staand ? -.04 : .12, .17, 1.05]; }
+    if (na(11) > 1.2) { const l = stelPunten(true); if (stip.d > .4) { const p = stip.p, v = glad(.4, 2.5, stip.d); if (stip.d > 5.4 || camera.aspect > 1.2) l.push(pt(p.x + .75 * v, .1, p.z), pt(p.x + .75 * v, 1.4, p.z)); } l.push(ptP(2.75, .1, 3.7)); return ['stip', l, staand ? -.2 : .12, .19, 1.04]; }
     if (na(10) > -.3) { const l = stelPunten(false); l.push(pt(-13, 7.4, 13), pt(.6, 13.6, 0)); return ['dorp', l, staand ? -.06 : .04, .16, 1.02]; }
     if (na(6) > .6) { const l = [ptP(-1.5, 2.5, -.6), ptP(2.5, 2.5, -.7)]; l.push(pt(RAAM.x - 1, RAAM.y + 1.1, RAAM.z), ptP(1, .2, 2), ptP(-1.5, .2, 4)); return ['raam', l, staand ? -.02 : .1, .13, 1.04]; }
   } else if (K.verhaal === 1) {
@@ -3994,8 +3995,8 @@ function beeldVan() { // welk beeld hoort bij dit moment: naam, punten, richting
 }
 function zetKcam(dt, direct) {
   if (kc.maat !== [scherm.w, scherm.h].join()) meetKman(); const [naam, l, yaw, hoog, ruim] = beeldVan(), P = kD, D = kE, i = kader(l, kc.vak, scherm.w, scherm.h, basisHoek, camera.aspect, yaw, hoog, ruim, P, D, kman.keus[naam]); kman.keus[naam] = i; kman.beeld = naam;
-  if (direct || rustig) { kc.P.copy(P); kc.D.copy(D); kc.vP.set(0, 0, 0); kc.vD.set(0, 0, 0); return; }
-  const w = 1.55, n = Math.max(1, Math.ceil(dt * 30)), h = dt / n; for (let j = 0; j < n; j++) for (const [x, v, doel] of [[kc.P, kc.vP, P], [kc.D, kc.vD, D]]) { v.x += ((doel.x - x.x) * w * w - 2 * w * v.x) * h; v.y += ((doel.y - x.y) * w * w - 2 * w * v.y) * h; v.z += ((doel.z - x.z) * w * w - 2 * w * v.z) * h; x.addScaledVector(v, h); } // trage, gedempte beweging
+  if (direct || rustig) { kc.P.copy(P); kc.D.copy(D); kc.qP.copy(P); kc.qD.copy(D); kc.vP.set(0, 0, 0); kc.vD.set(0, 0, 0); return; }
+  const w = 2.1, n = Math.max(1, Math.ceil(dt * 30)), h = dt / n; for (let j = 0; j < n; j++) { const f = 1 - Math.exp(-h * 1.7); kc.qP.lerp(P, f); kc.qD.lerp(D, f); for (const [x, v, doel] of [[kc.P, kc.vP, kc.qP], [kc.D, kc.vD, kc.qD]]) { v.x += ((doel.x - x.x) * w * w - 2 * w * v.x) * h; v.y += ((doel.y - x.y) * w * w - 2 * w * v.y) * h; v.z += ((doel.z - x.z) * w * w - 2 * w * v.z) * h; x.addScaledVector(v, h); } } // trage, gedempte beweging
 }
 const kbP = new V3(), kbD = new V3();
 function kmanBeeld() { // met je vinger draai je rond, na enkele seconden glijdt het beeld zacht terug
