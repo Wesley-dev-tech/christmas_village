@@ -2142,9 +2142,9 @@ function tikOp(e) {
   const c = dichtbij(cadeaus, (o, v) => v.copy(o.p), .75, ver + 3);
   if (c) { cadeaus.splice(cadeaus.indexOf(c), 1); gevangen++; geluid('pling'); regenVonken(c.p, 60, [...CADEAUKLEUR, '#ffe9a8'], 8); meld(gevangen === 1 ? 'Je eerste cadeau!' : `${gevangen} cadeaus gevangen`, 1500); return; }
   if (slee.t < 0 || paar.vrouw) { const p = dichtbij([paar.man, paar.vrouw].filter(q => q.anker.visible), (o, v) => v.copy(o.anker.position).add(new V3(0, o.anker.scale.y, 0)), .8 * (paar.reus > 2.5 ? 3 : 1), ver); if (p === paar.man) { openKerstman(); return; } if (p) { paar.actie = 'groet'; paar.t0 = t; for (let i = 0; i < 26; i++) schiet(p.anker.position.clone().add(new V3(willekeur(-.5, .5), 2.4, .4)), willekeur(-1.6, 1.6), willekeur(2, 5), willekeur(-1, 1.6), pak(['#ff5a7a', '#ff9ab0', '#ffd0dc']), 2.2, .3, 1); const nr = Math.floor(Math.random() * 3); spreek(`vrouw${nr + 1}`); zeg(['Een kushandje van mij!', 'Koekje erbij, schat?', 'Vergeet je muts niet!'][nr], boven(p), 3); return; } }
-  if (elf) { elf.actie = t; geluid('pling'); zeg(pak(['Alles op tijd voor Kerstmis!', 'Nog zoveel pakjes te strikken!', 'Heb jij ook een belletje aan je muts?', 'De rendieren zijn er klaar voor!', 'Wij elfen slapen pas na Kerstmis', 'Vrolijk kerstfeest!']), () => elf.p.clone().add(new V3(0, .95, 0)), 2.6); return; }
   if (slee.t < 0 && dichtbij([slee, ...rijP], (o, v) => v.copy(o.p || o.position).add(new V3(0, 1.4, 0)), 1.8, ver + 2)) { ACTIES.mee(); return; }
   const elf = dichtbij(elfen, (o, v) => v.copy(o.p), .5, ver + 1);
+  if (elf) { elf.actie = t; geluid('pling'); zeg(pak(['Alles op tijd voor Kerstmis!', 'Nog zoveel pakjes te strikken!', 'Heb jij ook een belletje aan je muts?', 'De rendieren zijn er klaar voor!', 'Wij elfen slapen pas na Kerstmis', 'Vrolijk kerstfeest!']), () => elf.p.clone().add(new V3(0, .95, 0)), 2.6); return; }
   const m = dichtbij(mensen, (o, v) => v.set(o.px, .95 * o.s, o.pz), .55, ver);
   if (m) { m.actie = { soort: 'groet', t, ry: Math.atan2(camera.position.x - m.px, camera.position.z - m.pz) }; geluid('hoi'); zeg(pak(GROETEN), () => new V3(m.px, 2.3 * m.s, m.pz), 2.8); return; }
   const w = dichtbij(trein.delen, (o, v) => v.copy(o.g.position).add(new V3(0, 1.4, 0)), 1.7, ver + 2);
@@ -2254,4 +2254,4 @@ clearTimeout(window.laadTimer);
 window.kerstdorp = { wandel, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
 if (!window.__stil) renderer.setAnimationLoop(lus);
 setTimeout(zetKlaar, 900);
-meld('Tik op alles: huizen, mensen, kramen, trein, sneeuw. Of roep de kerstman', 6500);
+meld(matchMedia('(pointer: coarse)').matches ? 'Veeg om door het dorp te schuiven, draai en zoom met twee vingers. En tik op alles!' : 'Sleep om door het dorp te schuiven, draai met de rechtermuisknop, zoom met het wiel. En klik op alles!', 8000);
