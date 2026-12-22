@@ -11,14 +11,28 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 ## What's in the village
 
 - **The village square:** a big Christmas tree, six market stalls and strings of lights, surrounded by stepped gables and half-timbered houses.
-- **A live countdown:** the days, hours, minutes and seconds until Christmas, at the top of the page and on a sign above the village gate. At midnight the grand Christmas show starts by itself, and after Boxing Day the clock starts counting down to the next Christmas.
+- **A live countdown:** the days, hours, minutes and seconds until Christmas, at the top of the page and on a sign above the village gate. After Boxing Day it counts down to New Year, and after Epiphany to the next Christmas. See [The calendar](#the-calendar).
 - **The villagers:** they walk, chat, drink hot chocolate, stamp their feet against the cold and film it all with their phones. Children ride the carousel while their parents wave at them.
 - **The ice show:** figure skaters, alone and in pairs, cross the pond with jumps, spins, lifts and a death spiral, without ever bumping into each other.
 - **The elves:** they load the sleigh, wrap presents and take care of the reindeer.
 - **Santa and Mrs. Claus:** Santa talks, and his mouth and beard move along with his voice.
 - **Installable:** add it to the home screen of an iPhone or Android phone and it opens full screen like an app, also without internet.
-- **A Christmas surprise:** on 25 and 26 December the village opens with a present on your screen. Unwrap it and the grand show starts, sound and picture together.
+- **A surprise on the big days:** on 25 and 26 December and from 1 to 6 January the village opens with a present on your screen. Unwrap it and the grand show starts, sound and picture together.
 - **Day, dusk and night:** with northern lights after dark. The church clock shows your local time.
+
+## The calendar
+
+The village follows the date on your device, every year again. One function, `periode()` in `src/aftelklok.js`, decides everything:
+
+| When | Clock | Show |
+| --- | --- | --- |
+| 1 - 24 December | Counts down to Christmas | "Vrolijk kerstfeest" |
+| 25 and 26 December | A Christmas wish instead of the clock | Opens with a present and the Christmas show |
+| 27 - 31 December | Counts down to New Year | "Fijne feestdagen" |
+| 1 - 6 January | A New Year wish instead of the clock | Opens with a present and the New Year show |
+| 7 January - 30 November | Counts down to Christmas | "Welkom in het kerstdorp" |
+
+Santa's lines in the show, the sign above the gate, the greetings and the stamp on the postcard change along. The browser only downloads the soundtrack of the current period.
 
 ## Things to try
 
@@ -51,7 +65,7 @@ An installed app always fetches the newest version by itself, when you open it a
 - Merged and instanced geometry, so the whole village stays under a hundred draw calls
 - Custom GLSL shaders for the bouncing houses, the lights, the snow, the smoke, the fireworks and the northern lights
 - A small pose system with hips, knees, shoulders and elbows for every figure
-- Background music and the dance: small big band arrangements of traditional songs (Jingle Bells, We Wish You a Merry Christmas, O Christmas Tree, Silent Night and Deck the Halls), rendered beforehand by a small sampler in Python. Every note is a recording of a real instrument, from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all CC0
+- Background music and the dance: small big band arrangements of traditional songs (Jingle Bells, We Wish You a Merry Christmas and Deck the Halls) and two songs written for this village, Christmas in the Village and Dancing in the Snow, rendered beforehand by a small sampler in Python. Every note is a recording of a real instrument, from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all CC0
 - Sound effects and the carousel organ calculated in the browser
 - Santa's voice: a computer voice, generated beforehand with [Supertonic 3](https://github.com/supertone-inc/supertonic)
 - A web app manifest and a small handwritten service worker for the PWA
@@ -78,7 +92,7 @@ manifest.webmanifest    Name, colours and icons of the installed app
 sw.js                   Service worker for offline use
 src/
   main.js               The village: scene, figures, sound and interaction
-  aftelklok.js          The countdown to Christmas
+  aftelklok.js          The calendar and the countdown
   pwa.js                Offline use, automatic updates and an install tip on iPhone
   scherm.js             Uses the full screen height of an installed app on iPhone
 stem/                   Voice lines of Santa and Mrs. Claus (mp3)
