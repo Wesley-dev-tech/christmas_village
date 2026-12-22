@@ -1,6 +1,7 @@
 // Service worker: het dorp werkt ook zonder internet.
 // Eigen code komt eerst van het netwerk, zodat een update meteen zichtbaar is. De rest komt uit de cache.
-const CACHE = 'kerstdorp-6';
+importScripts('src/aftelklok.js'); // de kalender: welke showmuziek hoort bij vandaag
+const CACHE = 'kerstdorp-8';
 const BESTANDEN = [
   './',
   'index.html',
@@ -41,6 +42,13 @@ const BESTANDEN = [
   'vendor/three/three.core.js',
   'vendor/three/three.module.js'
 ];
+// De muziek van de show verschilt per periode: enkel die van nu en wat al eens gebruikt is, wordt bewaard. Zonder internet is show.mp3 de reserve
+const SHOW = /\/stem\/show-[a-z]+\.mp3$/;
+async function vul(c) {
+  const oud = (await c.keys()).map(v => v.url), nu = new URL(`stem/${self.periode().geluid}.mp3`, self.registration.scope).href;
+  await c.addAll(BESTANDEN.map(b => new Request(b, { cache: 'reload' })));
+  await Promise.all([...new Set([nu, ...oud])].filter(u => SHOW.test(u)).map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+}
 const VAST = /\/(vendor|fonts|icons|stem|muziek)\//;
 // De liedjes (samen zo'n 4 MB) horen niet bij de installatie: src/pwa.js laat ze nadien in alle rust ophalen, een voor een.
 // Zo staat het dorp snel klaar, en mislukt een update nooit door een liedje
@@ -51,7 +59,7 @@ async function haalLiedjes(opnieuw) {
 }
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BESTANDEN.map(b => new Request(b, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(vul).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   // enkel eigen oude caches opruimen: op github.io delen alle projecten dezelfde opslag
@@ -62,7 +70,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('message', e => {
   if (e.data === 'liedjes') e.waitUntil(haalLiedjes(false));
   if (e.data !== 'vernieuw') return;
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BESTANDEN.map(b => new Request(b, { cache: 'reload' })))).then(() => { e.ports[0].postMessage('klaar'); return haalLiedjes(true); }, () => e.ports[0].postMessage('mislukt')));
+  e.waitUntil(caches.open(CACHE).then(vul).then(() => { e.ports[0].postMessage('klaar'); return haalLiedjes(true); }, () => e.ports[0].postMessage('mislukt')));
 });
 
 const uitCache = async v => (await caches.open(CACHE)).match(v, { ignoreSearch: true });
