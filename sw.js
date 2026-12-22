@@ -29,6 +29,7 @@ const BESTANDEN = [
   'stem/samen3.mp3',
   'stem/samen4.mp3',
   'stem/show.mp3',
+  'stem/verhaal1.mp3',
   'stem/vlucht.mp3',
   'stem/vrouw1.mp3',
   'stem/vrouw2.mp3',
