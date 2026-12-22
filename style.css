@@ -55,6 +55,11 @@ body.markt #melding{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 #hint svg{width:34px;height:34px;fill:none;stroke:var(--wit);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 @keyframes hint{0%,100%{transform:translateY(8px);opacity:.75}50%{transform:translateY(-10px);opacity:1}}
 
+/* ---------- Rondgang of vrij bewegen: een knop in de rij rechts ---------- */
+#k-wijze .vrij,#k-wijze.vrij .route{display:none}
+#k-wijze.vrij .vrij{display:inline}
+@media (max-height:470px){#knoppen{gap:5px}#knoppen button{padding:4px 0 3px}#knoppen svg{width:23px;height:23px}}
+
 /* ---------- Als app: rekening houden met de inkeping en de streep onderaan ---------- */
 /* iOS meet een app op het beginscherm soms te laag. src/pwa.js zet daarom de echte schermhoogte in --vol
    en het verschil in --tekort. De achtergrond krijgt de kleur van de sneeuw, zodat er nooit een balk zichtbaar is. */
