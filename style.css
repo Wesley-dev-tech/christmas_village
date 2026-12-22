@@ -98,3 +98,85 @@ body.cadeau>header,body.cadeau>nav,body.cadeau>div,body.cadeau>#melding{visibili
 @keyframes deksel{to{transform:translate(34px,-150px) rotate(48deg);opacity:0}}
 @keyframes cadeau-uit{0%{transform:none;opacity:1}18%{transform:scale(1.08,.92)}40%{transform:scale(1);opacity:1}100%{transform:scale(.7) translateY(60%);opacity:0}}
 @keyframes spat{0%{transform:scale(.2);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(160deg) scale(1);opacity:0}}
+
+/* ---------- Kerstverhaal: de zin van dit moment, onderaan ---------- */
+#regel{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));margin:auto;max-width:560px;padding:6px 6px 6px 18px;border-radius:16px;background:var(--wit);color:#4a1020;box-shadow:inset 0 -3px 0 #e2cfc6,0 6px 24px #14143a88;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;animation:regel .5s ease-out}
+#regel[hidden],#tel[hidden],#flits[hidden]{display:none}
+#regel p{margin:0;padding:6px 0 8px;font-size:clamp(17px,4.7vw,20px);line-height:1.28;font-weight:700;text-wrap:balance;overflow-wrap:break-word}
+#regel.haar p{color:var(--rood)}
+#regel button{width:44px;height:44px;border-radius:12px;color:var(--rood2);display:grid;place-items:center;align-self:end}
+#regel button:focus-visible{outline-color:var(--rood);outline-offset:-2px}
+#regel svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+@keyframes regel{from{transform:translateY(14px);opacity:0}}
+html.app #regel{bottom:max(76px,calc(76px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
+body.kman #hint{display:none}
+body.verhaal #melding{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px));right:96px}
+@media (max-height:470px){#regel{bottom:calc(70px + env(safe-area-inset-bottom,0px));padding:3px 4px 3px 16px;max-width:520px}#regel p{font-size:17px;padding:4px 0 5px}body.verhaal #melding{top:8px;left:270px}}
+
+/* ---------- Op de foto: aftellen en een zachte flits ---------- */
+#tel{position:fixed;z-index:3;left:0;right:0;top:calc(50% - .72em);text-align:center;font:600 clamp(150px,min(48vw,44vh),320px)/1.2 "Grenze Gotisch",Georgia,serif;color:var(--wit);paint-order:stroke fill;-webkit-text-stroke:.13em var(--rood2);stroke-linejoin:round;pointer-events:none}
+#tel.nieuw{animation:tel .85s cubic-bezier(.2,.9,.3,1) both}
+@keyframes tel{0%{transform:scale(1.5);opacity:0}25%{transform:none;opacity:1}75%{opacity:1}100%{transform:scale(.92);opacity:.0}}
+#flits{position:fixed;z-index:4;inset:0;background:#fff8f2;opacity:0;pointer-events:none}
+#flits.aan{animation:flits .85s ease-out both}
+@keyframes flits{0%{opacity:0}14%{opacity:.62}100%{opacity:0}}
+html.app #flits{bottom:auto;height:var(--vol,100%)}
+
+/* ---------- Vensters: kerstkaart en brief ---------- */
+.laag{position:fixed;inset:auto;left:0;top:var(--vt,0px);width:100%;height:var(--vh,100%);max-width:none;max-height:none;margin:0;padding:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));border:0;background:none;color:#4a1020;color-scheme:light;overflow:auto;overscroll-behavior:contain}
+.laag[open]{display:grid;place-items:center;animation:laag .35s ease-out}
+.laag::backdrop{background:#14143a9e;animation:cadeau-in .35s ease-out}
+.laag.krap{padding-top:6px;padding-bottom:6px}
+@keyframes laag{from{transform:translateY(18px);opacity:0}}
+.laag h2{margin:0;font:600 clamp(28px,7.6vw,36px)/1.05 "Grenze Gotisch",Georgia,serif;color:var(--rood)}
+.laag h2:focus{outline:0}
+.laag input,.laag textarea{-webkit-user-select:text;user-select:text;font:500 18px/1.3 "Alegreya Sans",system-ui,sans-serif;color:#4a1020;border:0;border-radius:10px;-webkit-appearance:none;appearance:none}
+.laag input::placeholder,.laag textarea::placeholder{color:#8f6a6e;opacity:1}
+.laag input:focus-visible,.laag textarea:focus-visible{outline:3px solid var(--rood);outline-offset:1px}
+.laag .rij{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.laag .rij button{min-height:48px;padding:4px 8px;border-radius:12px;font-weight:700;font-size:17px;line-height:1.1;color:var(--rood2);background:#f3e3da;box-shadow:inset 0 -3px 0 #dcc3b7}
+.laag .rij button.vol{color:var(--wit);background:var(--rood);box-shadow:inset 0 -3px 0 var(--rood2)}
+.laag .rij button:active{transform:translateY(2px)}
+.laag .rij button[hidden]{display:none}
+.laag .rij button:focus-visible{outline-color:#4a1020}
+.kaartvak{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;border-radius:16px;background:var(--wit);box-shadow:0 10px 40px #14143a99;max-width:100%}
+.laag #kaartbeeld{position:static;inset:auto;display:block;width:min(100%,calc((var(--vh,100vh) - 330px)*.8));height:auto;aspect-ratio:4/5;border-radius:8px;background:#fffaf5;box-shadow:0 0 0 1px #e2cfc6,0 5px 18px #4a102033;transform:rotate(-1deg);touch-action:auto}
+.zij{width:100%;display:grid;gap:6px}
+.zij label{font-weight:700}
+.zij input{width:100%;min-height:46px;padding:8px 12px;background:#fff;box-shadow:inset 0 0 0 2px #dcc3b7}
+.zij .rij{margin-top:4px}
+#f-deel[hidden]+#f-bewaar{grid-column:1/-1}
+#f-stand{margin:0;min-height:1.35em;font-size:16px;text-align:center}
+#f-stand:empty{display:none}
+@media (min-aspect-ratio:1/1){
+  .kaartvak{display:grid;grid-template-columns:auto minmax(240px,320px);column-gap:24px;row-gap:10px;padding:18px 22px}
+  .kaartvak h2{grid-column:2;align-self:end}
+  .laag #kaartbeeld{grid-row:1/3;grid-column:1;width:auto;height:min(calc(var(--vh,100vh) - 66px),760px)}
+  .kaartvak .zij{align-self:start}
+}
+.krap #kaartbeeld{box-shadow:0 0 0 1px #e2cfc6}
+.blad{position:relative;width:min(100%,440px);padding:18px 22px 14px;border-radius:14px;background:#fffaf3 linear-gradient(90deg,transparent 0,transparent 100%);box-shadow:inset 0 0 0 6px #fffaf3,inset 0 0 0 8px #e3b4b0,0 10px 40px #14143a99;display:grid;gap:4px;transform-origin:50% 50%}
+.blad .aanhef{margin-top:6px;font-size:20px;font-weight:700}
+.blad textarea{display:block;width:100%;height:158px;padding:0 4px;resize:none;font-size:19px;line-height:30px;background:repeating-linear-gradient(#0000 0 28px,#c9b8d0 28px 29px,#0000 29px 30px) local}
+.stand{display:flex;justify-content:space-between;gap:10px;margin:2px 0 0;font-size:15px;min-height:1.35em}
+#b-hint{color:var(--rood);font-weight:700}
+#b-tel{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+.groetjes{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;font-size:20px;font-weight:700;margin-bottom:10px}
+.groetjes input{min-height:44px;padding:6px 10px;font-size:19px;background:#fff;box-shadow:inset 0 0 0 2px #dcc3b7}
+.klein{margin:6px 0 0;font-size:15px;text-align:center;color:#6d4a50}
+/* Toetsenbord open: enkel wat je nodig hebt om te schrijven en te versturen */
+.krap .blad{padding:12px 16px 10px;width:min(100%,640px)}
+.krap .blad h2,.krap .klein{display:none}
+.krap .blad .aanhef{margin-top:0;line-height:1.15}
+.krap .blad textarea{height:94px}
+.krap .groetjes{margin-bottom:6px}
+@media (min-aspect-ratio:1/1){.krap .blad{grid-template-columns:minmax(0,1fr) 220px;column-gap:16px;width:min(100%,720px)}.krap .blad .aanhef{grid-column:1}.krap .blad textarea{grid-row:2/5;grid-column:1;height:100%;min-height:94px}.krap .stand{grid-column:2;grid-row:1}.krap .groetjes{grid-column:2;grid-row:2}.krap .blad .rij{grid-column:2;grid-row:3}.krap .blad .rij button{font-size:16px;min-height:44px}}
+/* De brief vouwt dicht en gaat in de envelop */
+.omslag{position:absolute;left:50%;top:50%;width:min(62vw,240px);margin-left:calc(min(62vw,240px)/-2);margin-top:calc(min(62vw,240px)*-.317);opacity:0;pointer-events:none}
+.omslag svg{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 20px #14143a88)}
+.vouw .omslag{animation:omslag .75s ease-out both}
+.vouw .blad{animation:vouw .5s ease-in both;pointer-events:none}
+.vouw::backdrop{background:none;transition:background-color .7s}
+@keyframes vouw{45%{transform:scaleY(.42);opacity:1}100%{transform:scale(.45,.12);opacity:0}}
+@keyframes omslag{0%,42%{opacity:0;transform:scale(1.25)}66%,100%{opacity:1;transform:none}}
+body.kman #wolk{max-width:250px;overflow-wrap:anywhere;line-height:1.25}
