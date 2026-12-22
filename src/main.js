@@ -4395,7 +4395,7 @@ const dronen = { n: 960, groep: new THREE.Group(), m: 1, duur: 1, a: 0, doel: 0,
   const n = dronen.n, g = new THREE.BufferGeometry(), nul = () => new THREE.BufferAttribute(new Float32Array(n * 4), 4); dronen.van = nul(); dronen.naar = nul(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('van', dronen.van); g.setAttribute('naar', dronen.naar); g.setAttribute('zaad', new THREE.BufferAttribute(new Float32Array(n).map((_, i) => (i * .61803) % 1), 1));
   dronen.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTijd, uSchaal, uM: { value: 1 }, uA: { value: 0 }, uG: { value: .6 }, uMaatje: { value: 1 }, uK1: { value: new THREE.Color('#ffd27a') }, uK2: { value: new THREE.Color('#fff6e0') } },
     vertexShader: `attribute vec4 van,naar; attribute float zaad; uniform float uTijd,uSchaal,uM,uA,uG,uMaatje; uniform vec3 uK1,uK2; varying vec3 vK; varying float vA;
-      void main(){ float m=smoothstep(zaad*.35,.65+zaad*.35,uM), b=sin(m*3.1416); vec3 p=mix(van.xyz,naar.xyz,m)+b*vec3(sin(zaad*40.)*3.,cos(zaad*57.)*2.+1.2,sin(zaad*91.)*4.); p.y+=sin(uTijd*1.3+zaad*20.)*.06;
+      void main(){ float m=smoothstep(zaad*.35,.65+zaad*.35,uM), b=sin(m*3.1416)*min(1.,length(van.xyz-naar.xyz)); vec3 p=mix(van.xyz,naar.xyz,m)+b*vec3(sin(zaad*40.)*3.,cos(zaad*57.)*2.+1.2,sin(zaad*91.)*4.); p.y+=sin(uTijd*1.3+zaad*20.)*.06;
       vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(uG*uMaatje*length(modelMatrix[0].xyz)*uSchaal/-mv.z,2.,uSchaal*.05); vA=uA*mix(van.w,naar.w,m)*(.82+.18*sin(uTijd*2.2+zaad*30.)); vK=mix(uK1,uK2,.3+.3*sin(zaad*9.+p.x*.12)); }`,
     fragmentShader: `varying vec3 vK; varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; if(d>1.||vA<.004) discard; gl_FragColor=vec4((vK*(smoothstep(.75,.45,d)*1.15+pow(1.-d,2.4)*.3)+vec3(smoothstep(.3,.1,d)*.1))*vA,1.);
       #include <tonemapping_fragment>
@@ -4412,8 +4412,9 @@ function dronenPunten(regels) { // tekst als raster van lichtpunten, breedte 1
 }
 function dronenVorm(regels, breedte, plek, duur, k1, k2) {
   const P = dronenPunten(regels).map((p, i) => [p[0], p[1], (i * .37) % 1]), n = dronen.n, a = dronen.van.array, b = dronen.naar.array; P.sort((p, q) => p[0] + p[2] * .25 - q[0] - q[2] * .25);
-  if (dronen.a < .02) for (let i = 0; i < n; i++) { const h = i * 2.4; a.set([Math.sin(h) * (4 + i % 17), -plek.y + 3 + (i % 7), Math.cos(h) * 6, 0], i * 4); } else a.set(b);
+  const donker = dronen.a < .02; if (!donker) a.set(b); // was de lucht leeg, dan lichten de letters op hun plaats op: er vliegt niets omhoog
   for (let i = 0; i < n; i++) { const p = P[Math.floor(i * P.length / n)], extra_ = i > 0 && Math.floor(i * P.length / n) === Math.floor((i - 1) * P.length / n); b.set([p[0] * breedte, p[1] * breedte, 0, extra_ ? 0 : 1], i * 4); }
+  if (donker) for (let i = 0; i < n; i++) a.set([b[i * 4], b[i * 4 + 1], b[i * 4 + 2], 0], i * 4);
   dronen.van.needsUpdate = dronen.naar.needsUpdate = true; dronen.m = 0; dronen.duur = duur; dronen.doel = 1; dronen.plek.copy(plek); dronen.mat.uniforms.uG.value = klem(breedte * dronenPunten(regels).stap * 1.3, .25, 1.4); dronen.mat.uniforms.uK1.value.set(k1); dronen.mat.uniforms.uK2.value.set(k2);
 }
 function dronenOpScherm(keuzes, deel, hoogte_, zak, D, duur, kl, ...tijden) { // zoekt de beste schikking en houdt de tekst op die plek van het scherm
