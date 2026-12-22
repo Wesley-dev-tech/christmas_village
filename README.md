@@ -4,7 +4,7 @@ I used to balance the books. Now I balance a train on a roller coaster.
 
 An interactive 3D Christmas village as an installable web app (PWA). It runs straight in your browser, on desktop and on your phone, and it also works offline. A snowy village with a Christmas market, a skating pond, a carousel, a steam train, and Santa and Mrs. Claus on their own stage. No 3D models, no image textures and no build step: every house, tree and reindeer is built from shapes in code.
 
-**[Open the live demo](https://wesley-dev-tech.github.io/kerstdorp/)**
+**[Open the live demo](https://wesley-dev-tech.github.io/christmas_village/)**
 
 ![The Christmas village at dusk, with the lit tree, the church, the carousel and the steam train](docs/screenshot.webp)
 
@@ -33,7 +33,7 @@ The interface and Santa's lines are in Dutch.
 
 ## Install it on your iPhone
 
-1. Open the [live demo](https://wesley-dev-tech.github.io/kerstdorp/) in Safari.
+1. Open the [live demo](https://wesley-dev-tech.github.io/christmas_village/) in Safari.
 2. Tap the Share button and choose **Add to Home Screen** (in Dutch: _Zet op beginscherm_).
 3. Open Kerstdorp from your home screen.
 
@@ -56,8 +56,8 @@ An installed app updates itself the next time you open it with an internet conne
 ES modules don't load from `file://`, so serve the folder with any static web server:
 
 ```bash
-git clone https://github.com/Wesley-dev-tech/kerstdorp.git
-cd kerstdorp
+git clone https://github.com/Wesley-dev-tech/christmas_village.git
+cd christmas_village
 python3 -m http.server 8000
 ```
 
