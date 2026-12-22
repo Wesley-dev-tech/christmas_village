@@ -111,7 +111,7 @@ body.cadeau>header,body.cadeau>nav,body.cadeau>div,body.cadeau>#melding{visibili
 #keuze .kop button{justify-self:start;display:flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 4px;background:none;box-shadow:none;color:var(--rood2);font-size:16px}
 #keuze .kop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #keuze button.v{font-size:17px}
-@media (max-height:470px){#keuze.verhalen{gap:5px;padding:6px 8px 8px;left:268px;right:96px}#keuze.verhalen button.v{min-height:44px}#keuze .kop button{min-height:36px;position:relative}#keuze .kop button::before{content:"";position:absolute;inset:-6px 0 -3px}}
+@media (max-height:470px) and (orientation:landscape){#keuze{left:calc(12px + env(safe-area-inset-left,0px));right:auto;width:252px;margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px;bottom:calc(74px + env(safe-area-inset-bottom,0px))}#keuze button{min-height:44px}#keuze.verhalen{grid-template-columns:minmax(0,1fr);gap:4px}#keuze.verhalen button.v{min-height:40px;font-size:15px}#keuze .kop button{min-height:32px;position:relative}#keuze .kop button::before{content:"";position:absolute;inset:-6px 0}}
 
 /* ---------- Kerstverhaal: de zin van dit moment, onderaan ---------- */
 #regel{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));margin:auto;max-width:560px;padding:6px 6px 6px 18px;border-radius:16px;background:var(--wit);color:#4a1020;box-shadow:inset 0 -3px 0 #e2cfc6,0 6px 24px #14143a88;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;animation:regel .5s ease-out}
@@ -214,3 +214,5 @@ html.app #titel{bottom:auto;height:var(--vol,100%)}
 #titel.uit{opacity:0;transition:opacity .7s}
 @keyframes titel-in{from{background-color:#0b0c26}to{background-color:#0b0c2600}}
 @keyframes titel-op{from{transform:scale(.8);opacity:0}}
+@media (max-height:470px) and (orientation:landscape){#keuze:not([hidden])~#melding,body:has(#keuze:not([hidden])) #melding{visibility:hidden}}
+@media (max-height:470px) and (orientation:landscape){#keuze.verhalen .kop:not([hidden]){grid-template-columns:auto minmax(0,1fr);gap:12px}#keuze .kop b{font-size:15px;text-align:right;padding-right:6px}#keuze .kop button{font-size:15px}}

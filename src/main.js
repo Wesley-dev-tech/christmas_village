@@ -3460,10 +3460,17 @@ const ZICHT = {
 let zicht = 'dorp', vlucht = null, treinVorig = null;
 const treinPunt = () => { const a = trein.hoek - .08; return new V3(Math.sin(a) * SPOOR, 2.2, Math.cos(a) * SPOOR); };
 let zitM = 0; const paarBreed = () => .42 * (1 - glad(.7, 1.1, camera.aspect));
-function paarBeeld(h) { // zo dicht mogelijk, met allebei volledig in beeld. Zitten ze, dan gaat de camera achteruit
-  const f = meng(basisHoek, wijdeHoek(), paarBreed()) * Math.PI / 360, half = meng(1.75, 2.75, zitM), smal = camera.aspect < 1 && scherm.h, hoofd = smal ? Math.min(1 - 2 * (scherm.knop + 4) / scherm.h, .3) : 0, ver = Math.max(smal ? 3 / (Math.tan(f) * (hoofd + 1 - 156 / scherm.h)) : 0, half / (Math.tan(f) * camera.aspect * .92), meng(1.75, 1.6, zitM) / Math.tan(f), 6.4) + .9, d = new V3(PODIUM.x + .05, PODIUM.y + 1.35, PODIUM.z);
-  const y = 2.35 + ver * .085; if (smal) { const z = ver - .6; d.y = y + Math.tan(Math.atan((meng(3.05, 2.75, zitM) - y) / z) - Math.atan(hoofd * Math.tan(f))) * ver; } // op een staand scherm staan ze onder de rij knoppen
-  return [d, new V3(d.x + Math.sin(h) * ver, y, d.z + Math.cos(h) * ver)];
+let paarVakT = -1, paarVakM = null; // het vrije stuk van het scherm: links van de knoppen, onder de klok en boven het menu
+function paarVak() {
+  if (paarVakM && Math.abs(performance.now() - paarVakT) < 250) return paarVakM; paarVakT = performance.now();
+  const W = scherm.w || 1, H = scherm.h || 1, menu = $('keuze').hidden ? null : $('keuze').getBoundingClientRect(), nav = document.querySelector('nav').getBoundingClientRect(), kn = $('knoppen').getBoundingClientRect(), onder = nav.height ? nav.top : H - 60;
+  const x1 = kn.width ? kn.left - 6 : W - 8; return paarVakM = W < H ? { x0: 6, x1, y0: scherm.kop + 44, y1: (menu ? menu.top : onder) - 8 } : { x0: Math.max(scherm.kopB, menu && menu.left < 60 ? menu.right + 8 : 0), x1, y0: 52, y1: (menu && menu.left >= 60 ? menu.top : onder) - 6 };
+}
+function paarBeeld(h) { // zo dicht mogelijk, met allebei volledig in het vrije stuk van het beeld. Zitten ze, dan gaat de camera achteruit
+  const V = paarVak(), f = Math.tan(meng(basisHoek, wijdeHoek(), paarBreed()) * Math.PI / 360), W = scherm.w || 1, H = scherm.h || 1, a = camera.aspect, half = meng(1.7, 2.7, zitM), top = PODIUM.y + meng(2.8, 2.6, zitM), voet = PODIUM.y - .12;
+  const bw = (V.x1 - V.x0) / W, bh = Math.max(.2, (V.y1 - V.y0) / H), cx = (V.x0 + V.x1) / W - 1, cy = 1 - (V.y0 + V.y1) / H, ver = Math.max((top - voet) / (2 * f * bh), half / (f * a * bw), 6.4) + .9, y = 2.35 + ver * .085;
+  const mid = (top + voet) / 2, op = Math.atan((mid - y) / ver) - Math.atan(cy * f), opzij = -cx * f * a * ver, d = new V3(PODIUM.x + .05, 0, PODIUM.z), p = new V3(d.x + Math.sin(h) * ver, y, d.z + Math.cos(h) * ver);
+  d.x += Math.cos(h) * opzij; d.z -= Math.sin(h) * opzij; d.y = y + Math.tan(op) * ver; return [d, p];
 }
 function standpunt(naam) {
   if (naam === 'kerstman') return paarBeeld(camera.aspect < 1 ? .1 : .3);
