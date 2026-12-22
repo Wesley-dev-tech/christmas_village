@@ -50,6 +50,11 @@ nav button[aria-pressed=true]{background:var(--wit);color:var(--rood2)}
 #kraambalk svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 body.markt #melding{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 
+#hint{position:fixed;z-index:1;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));margin-left:-28px;width:56px;height:56px;border-radius:50%;background:#a51c30d9;box-shadow:0 4px 16px #14143a66;display:grid;place-items:center;pointer-events:none;animation:hint 1.6s ease-in-out infinite}
+#hint[hidden],body.markt #hint{display:none}
+#hint svg{width:34px;height:34px;fill:none;stroke:var(--wit);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes hint{0%,100%{transform:translateY(8px);opacity:.75}50%{transform:translateY(-10px);opacity:1}}
+
 /* ---------- Als app: rekening houden met de inkeping en de streep onderaan ---------- */
 /* iOS meet een app op het beginscherm soms te laag. src/pwa.js zet daarom de echte schermhoogte in --vol
    en het verschil in --tekort. De achtergrond krijgt de kleur van de sneeuw, zodat er nooit een balk zichtbaar is. */

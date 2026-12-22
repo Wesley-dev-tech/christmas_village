@@ -2110,7 +2110,7 @@ function zetWandel(dt) {
 // Op een smal scherm kijken we breder, zodat een hele kraam in beeld past
 let basisHoek = 40;
 function zetHoek(dt) {
-  const wil = zicht === 'markt' ? klem(2 * Math.atan(2 / 4.1 / camera.aspect) * 180 / Math.PI, 50, 80) * wandel.zoom : basisHoek;
+  const wijd = klem(2 * Math.atan(2 / 4.1 / camera.aspect) * 180 / Math.PI, 50, 80), wil = zicht === 'markt' ? wijd * wandel.zoom : loop.aan ? meng(basisHoek, wijd, loop.breed) * loop.zoom : basisHoek;
   if (Math.abs(camera.fov - wil) < .02) return; camera.fov += (wil - camera.fov) * (dt > 0 ? 1 - Math.exp(-dt * 4) : 1); if (Math.abs(camera.fov - wil) < .05) camera.fov = wil;
   uSchaal.value = scherm.h * pr / (2 * Math.tan(camera.fov * Math.PI / 360));
 }
@@ -2122,55 +2122,50 @@ function gaNaar(naam, direct) {
   if (direct || rustig) { controls.target.copy(doel); camera.position.copy(plek); vlucht = null; }
   else vlucht = { t: 0, d0: controls.target.clone(), p0: camera.position.clone() };
 }
-/* ---------- Vrij door het dorp gaan: omhoog vegen = vooruit, opzij = draaien. Van ver zweven we, in het dorp lopen we door de straten ---------- */
-const loop = { aan: false, x: 0, z: 0, y: 30, kop: 0, blik: 0, hoog: 0, vv: 0, vd: 0, kijk: 0, sleep: false };
-const VAK = [ // waar je niet door kunt: middelpunt, halve breedte en diepte, hoek, hoogte. Met alleen een straal is het rond
-  ...HUIZEN.map(h => ({ x: h.x, z: h.z, b: h.w / 2 + 1.45, d: h.d / 2 + 1.45, ry: h.ry, h: h.h + h.g + 1.5 })), ...[52, 88, 124, -52, -88, -124].map(g => { const a = g * Math.PI / 180; return { x: Math.sin(a) * 9.4, z: Math.cos(a) * 9.4, b: 2.3, d: 1.75, ry: a + Math.PI, h: 4.4 }; }),
-  { x: 0, z: -17.5, b: 3.8, d: 3.8, ry: 0, h: 26 }, { x: 0, z: -27, b: 5.3, d: 7.8, ry: 0, h: 12 }, { x: 0, z: 0, r: 4.6, h: 13.5 }, { x: CAROUSEL.x, z: CAROUSEL.z, r: 5.6, h: 7.5 }, { x: PODIUM.x, z: PODIUM.z, r: 3.5, h: 5 }, { x: 6.2, z: 17.6, r: 1.9, h: 5 }, { x: -2.7, z: 14.2, r: .85, h: 5.5 }, { x: 2.7, z: 14.2, r: .85, h: 5.5 }, { x: MOLEN[0], z: MOLEN[1], r: 5, h: 25 },
-  ...SIER.map(([x, z, s]) => ({ x, z, r: 1.7 * s + .5, h: 5.6 * s }))];
-const basisHoogte = (x, z) => { // op straat iets boven ooghoogte, buiten het dorp steeds hoger over de bomen
-  const r = Math.hypot(x, z), voor = 1 - glad(18, 40, Math.abs(Math.atan2(x, z)) * 57.3); return hoogte(x, z) + Math.max(meng(2.45, 33, glad(42, 106, r)), (1 - voor) * meng(2.45, 17, glad(32, 46, r)));
-};
-function startLoop() { // vertrek vanuit het beeld dat je nu ziet
-  if (loop.aan) return; const d = kV2.copy(controls.target).sub(camera.position); loop.x = camera.position.x; loop.z = camera.position.z; loop.y = camera.position.y; loop.kop = Math.atan2(d.x, d.z); loop.blik = Math.atan2(d.y, Math.hypot(d.x, d.z));
-  loop.hoog = 0; loop.vv = loop.vd = 0; loop.kijk = 0; loop.aan = true; vlucht = null; controls.enabled = false; document.querySelectorAll('[data-zicht]').forEach(b => b.setAttribute('aria-pressed', false)); if (zicht !== 'dorp') zicht = 'dorp';
+/* ---------- Rondgang: een vloeiende route door het hele dorp. Omhoog vegen of scrollen = verder, opzij vegen = rondkijken ---------- */
+const loop = { aan: false, u: 0, doel: 0, v: 0, kijk: 0, kijkV: 0, zoom: 1, breed: 0, til: 0, sleep: false, mengP: new V3(), mengD: new V3(), m: 0 };
+const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats van de camera, waar ze naar kijkt, breed = wijd beeld voor de kramen
+  const zet = (stap, p, d, breed = 0) => ROUTE.push({ stap, p, d, breed }), kring = (stap, g, d, breed = 1, R = 4.75, y = 2.5) => { const h = g * Math.PI / 180; zet(stap, [Math.sin(h) * R, y, Math.cos(h) * R], d || [Math.sin(h) * 9.2, 1.72, Math.cos(h) * 9.2], breed); };
+  zet(0, null, null); // overzicht, hangt af van het scherm
+  zet(1, [0, 12, 66], [-5, 2.5, 38]); zet(.9, [-7, 3.4, 53.5], [-10.5, 1.6, 41.5]); zet(.7, [-3.2, 3, 51], [-5, 2, 40.5]); zet(.7, [.3, 3, 46], [0, 3.1, 24]); // langs de slee en de rendieren
+  zet(.8, [.2, 3, 36], [-1, 2.6, 17]); zet(.8, [-.6, 2.9, 29], [-13, 1.2, 25]); zet(.8, [-5.6, 2.6, 28], [-15, 1.15, 23.6]); // over het spoor, naar de schaatsers
+  zet(.8, [-5, 2.55, 23.9], [-6.4, 1.85, 17.1]); zet(.7, [-2.6, 2.7, 21.6], [-5.4, 2, 17]); // kerstman en kerstvrouw
+  zet(.7, [0, 2.8, 18.6], [0, 3.6, 2]); zet(.8, [-.2, 2.75, 11], [-5, 2.7, 1.5], .3); // door de poort
+  kring(1, -26, [-9.6, 1.9, 3.4], .8); kring(.8, -52); kring(1, -88); kring(1, -124); // braadworst, snoep, speelgoed
+  kring(.7, -156, [-2.6, 4.2, -14], .5); kring(.7, -180, [.4, 6.8, -17.5], .2); kring(.7, -206, [4.6, 3, -11], .6); // de kerk
+  kring(.8, -236); kring(1, -272); kring(1, -308); // wafels, glühwein, kerstballen
+  kring(.8, -338, [3.2, 2.6, 13]); zet(.8, [.6, 2.75, 12], [1.6, 2.4, 22], .3); // terug naar de poort
+  zet(.8, [.9, 2.8, 19.6], [7, 1.9, 18.2]); zet(.9, [4.4, 2.8, 23], [13.5, 2.4, 23.4]); zet(.9, [5.6, 3.4, 29.6], [14, 2.4, 23.5]); // sneeuwman en draaimolen
+  zet(1, [17, 9, 37.5], [12, 2.5, 20]); zet(1.1, [38, 15, 24], [6, 3, 6]); zet(1.2, [41, 19, -16], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8]); // opstijgen en rond het dorp
+  zet(1.2, [-17, 25, -57], [-27, 10, -30]); zet(1.2, [-47, 22, -20], [-8, 4, -6]); zet(1.2, [-45, 19, 30], [-4, 3, 14]);
 }
-const kV2 = new V3();
-const sleeVak = { x: 0, z: 0, b: 1, d: 2, ry: 0, h: -9 }; VAK.push(sleeVak);
-function zetSleeVak() { // de wachtende slee met haar span staat ook in de weg, tijdens de vlucht niet
-  if (slee.t >= 0) { sleeVak.h = -9; return; } const a = slee.position, b = rijP[2].p, dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1; Object.assign(sleeVak, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, b: l / 2 + 2.4, d: 2.1, ry: Math.atan2(-dz, dx), h: 4 });
+let som = 0; for (const k of ROUTE) k.u = som += k.stap; const RONDE = som + 1.3; // en terug naar het overzicht
+const kV2 = new V3(), rP = new V3(), rD = new V3(), rT = new V3(), rE = new V3();
+function routePunt(u, uitP, uitD) { // vloeiende kromme door alle punten, geeft de beeldbreedte terug
+  const n = ROUTE.length; u = ((u % RONDE) + RONDE) % RONDE; let i = n - 1; while (ROUTE[i].u > u) i--;
+  const K = j => ROUTE[(j + n) % n], U = j => ROUTE[(j + n) % n].u + Math.floor(j / n) * RONDE, u0 = U(i), u1 = U(i + 1), h = u1 - u0, t = (u - u0) / h, t2 = t * t, t3 = t2 * t;
+  const a = 2 * t3 - 3 * t2 + 1, b = (t3 - 2 * t2 + t) * h, c = -2 * t3 + 3 * t2, d = (t3 - t2) * h, helling = (j, f) => { const l = (f(K(j)) - f(K(j - 1))) / (U(j) - U(j - 1)), r = (f(K(j + 1)) - f(K(j))) / (U(j + 1) - U(j)), w1 = U(j) - U(j - 1), w2 = U(j + 1) - U(j); return (l * w2 + r * w1) / (w1 + w2); };
+  const reken = f => a * f(K(i)) + b * helling(i, f) + c * f(K(i + 1)) + d * helling(i + 1, f);
+  uitP.set(reken(k => k.p[0]), reken(k => k.p[1]), reken(k => k.p[2])); uitD.set(reken(k => k.d[0]), reken(k => k.d[1]), reken(k => k.d[2])); return klem(reken(k => k.breed), 0, 1);
 }
-function blijfBijSlee() { // na de landing blijf je bij de slee staan, je kunt meteen verder bewegen
-  startLoop(); loop.hoog = klem(loop.y - basisHoogte(loop.x, loop.z), 0, 42);
+function zetOverzicht() { const [d, p] = standpunt('dorp'); ROUTE[0].p = p.toArray(); ROUTE[0].d = d.toArray(); }
+function startLoop() { // begin op het punt van de route dat het dichtst bij je huidige beeld ligt en glijd er zacht naartoe
+  if (loop.aan) return; zetOverzicht(); let best = 0, score = 1e9; const kijk = rT.copy(controls.target).sub(camera.position).normalize().clone();
+  for (let u = 0; u < RONDE; u += .1) { routePunt(u, rP, rD); const s = rP.distanceTo(camera.position) + (1 - rD.sub(rP).normalize().dot(kijk)) * 7; if (s < score) { score = s; best = u; } }
+  loop.u = loop.doel = best; loop.v = loop.kijk = loop.kijkV = 0; loop.zoom = 1; loop.til = 0; loop.breed = routePunt(best, rP, rD); loop.mengP.copy(camera.position).sub(rP); const ver = rD.distanceTo(rP); loop.mengD.copy(camera.position).addScaledVector(kijk, ver).sub(rD); loop.m = 1;
+  loop.aan = true; vlucht = null; controls.enabled = false; if (zicht !== 'dorp') { zicht = 'dorp'; $('kraambalk').hidden = true; document.body.classList.remove('markt'); } document.querySelectorAll('[data-zicht]').forEach(b => b.setAttribute('aria-pressed', false)); $('hint').hidden = true;
 }
-const bezet = (x, z) => VAK.some(o => { if (loop.y > o.h + 1) return false; const dx = x - o.x, dz = z - o.z; if (o.r) return Math.hypot(dx, dz) < o.r; const c = Math.cos(o.ry), s = Math.sin(o.ry); return Math.abs(dx * c - dz * s) < o.b && Math.abs(dx * s + dz * c) < o.d; });
-function vrijeKant() { // zoek de kleinste draai waarmee je weer verder kunt
-  const vrij = h => [1.2, 2.6, 4.2].every(l => !bezet(loop.x + Math.sin(h) * l, loop.z + Math.cos(h) * l)); if (vrij(loop.kop)) return 0;
-  for (let a = .2; a < 2.8; a += .2) { const l = vrij(loop.kop + a), n = vrij(loop.kop - a); if (l && n) return loop.kant || 1; if (l) return 1; if (n) return -1; } return loop.kant || 1;
-}
-const loopSchaal = () => meng(.85, 4.2, glad(3, 34, loop.y)); // hoe hoger, hoe sneller je vooruitgaat
 function zetLoop(dt) {
-  zetSleeVak();
-  let v = 0, w = 0; for (const t of toetsen) { if (t === 'ArrowUp' || t === 'w' || t === 'z') v += 1; if (t === 'ArrowDown' || t === 's') v -= 1; if (t === 'ArrowLeft' || t === 'a' || t === 'q') w += 1; if (t === 'ArrowRight' || t === 'd') w -= 1; }
-  if (v) loop.vv += (v * 8 * loopSchaal() - loop.vv) * Math.min(1, dt * 6); if (w) loop.vd += (w * 1.3 - loop.vd) * Math.min(1, dt * 7);
-  if (loop.vv > .5 && Math.abs(loop.vd) < .12 && loop.z > 15 && loop.z > Math.abs(loop.x) * .55 && Math.cos(loop.kop) < -.3) { // van buitenaf kom je vanzelf op de weg naar de poort
-    const naarX = 0 - loop.x, naarZ = Math.min(-9, (loop.z > 52 ? 46 : loop.z - 12) - loop.z), wil = Math.atan2(naarX, naarZ), e = Math.atan2(Math.sin(wil - loop.kop), Math.cos(wil - loop.kop)); if (Math.abs(loop.x) < 6 || loop.z > 42) loop.kop += e * Math.min(1, dt * loop.vv * .09);
-  }
-  const f = loop.vv * dt; loop.kop += loop.vd * dt; let nx = loop.x + Math.sin(loop.kop) * f, nz = loop.z + Math.cos(loop.kop) * f;
-  if (loop.vv > .4 && loop.y < 12) { const k = vrijeKant(); loop.kant = k; if (k) { loop.stuur = Math.min(1, (loop.stuur || 0) + dt * 5); loop.kop += k * loop.stuur * dt * klem(loop.vv * .42, .9, 2.4); } else loop.stuur = 0; } else { loop.stuur = 0; loop.kant = 0; }
-  const rem = Math.exp(-dt * (loop.sleep ? 14 : loop.stuur ? 1.3 : 2.2)); loop.vv *= rem; loop.vd *= Math.exp(-dt * (loop.sleep ? 14 : 4));
-  for (let n = 0; n < 2; n++) for (const o of VAK) { // zacht langs muren, kramen en bomen glijden
-    if (loop.y > o.h + 1) continue; const dx = nx - o.x, dz = nz - o.z;
-    if (o.r) { const l = Math.hypot(dx, dz) || .01; if (l < o.r) { nx = o.x + dx / l * o.r; nz = o.z + dz / l * o.r; const zij = Math.sign(dx * Math.cos(loop.kop) - dz * Math.sin(loop.kop)) || 1; nx += Math.cos(loop.kop) * zij * Math.abs(f) * .6; nz -= Math.sin(loop.kop) * zij * Math.abs(f) * .6; } continue; }
-    const c = Math.cos(o.ry), s = Math.sin(o.ry), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) >= o.b || Math.abs(lz) >= o.d) continue;
-    let ux = lx, uz = lz; if (o.b - Math.abs(lx) < o.d - Math.abs(lz)) { ux = Math.sign(lx || 1) * o.b; uz += Math.sign(lz || 1) * Math.abs(f) * .5; } else { uz = Math.sign(lz || 1) * o.d; ux += Math.sign(lx || 1) * Math.abs(f) * .5; } nx = o.x + ux * c + uz * s; nz = o.z - ux * s + uz * c;
-  }
-  const l = Math.hypot(nx, nz); if (l > 108) { nx *= 108 / l; nz *= 108 / l; loop.vv *= .8; } loop.x = nx; loop.z = nz;
-  let wil = basisHoogte(nx, nz) + loop.hoog; for (const d of trein.delen) { const a = Math.hypot(d.g.position.x - nx, d.g.position.z - nz); wil = Math.max(wil, 6.2 * (1 - glad(3.5, 8.5, a))); } // over de trein heen
-  loop.y += (wil - loop.y) * (1 - Math.exp(-dt * 3.2)); const hoog = Math.max(0, loop.y - hoogte(nx, nz) - 2.45), blik = -.03 - Math.atan(hoog / (24 + hoog * 1.55)) + loop.kijk; loop.blik += (klem(blik, -1.2, .5) - loop.blik) * (1 - Math.exp(-dt * 3.2));
-  if (!loop.sleep) loop.kijk *= Math.exp(-dt * .35);
-  camera.position.set(nx, loop.y, nz); const c = Math.cos(loop.blik), ver = meng(12, 105, glad(3, 34, loop.y)); controls.target.set(nx + Math.sin(loop.kop) * c * ver, loop.y + Math.sin(loop.blik) * ver, nz + Math.cos(loop.kop) * c * ver); camera.lookAt(controls.target);
+  const t = toetsen, s = (t.has('ArrowUp') || t.has('w') || t.has('z') ? 1 : 0) - (t.has('ArrowDown') || t.has('s') ? 1 : 0), w = (t.has('ArrowLeft') || t.has('a') || t.has('q') ? 1 : 0) - (t.has('ArrowRight') || t.has('d') ? 1 : 0);
+  if (s) loop.v += (s * 1.15 - loop.v) * Math.min(1, dt * 5); if (w) loop.kijkV += (w * 1.3 - loop.kijkV) * Math.min(1, dt * 6);
+  if (!loop.sleep) { loop.doel += loop.v * dt; loop.v *= Math.exp(-dt * 2.4); loop.kijk += loop.kijkV * dt; loop.kijkV *= Math.exp(-dt * 3.5); }
+  const vorig = loop.u; loop.u += (loop.doel - loop.u) * (1 - Math.exp(-dt * 10)); const weg = Math.abs(loop.u - vorig);
+  if (!w) loop.kijk *= Math.exp(-weg * 3.2); loop.zoom += (1 - loop.zoom) * (1 - Math.exp(-weg * 3)); // wie verder gaat, kijkt vanzelf weer vooruit
+  loop.breed = routePunt(loop.u, rP, rD); loop.m = Math.max(0, loop.m - dt / 1.1 - weg * .4); const m = glad(0, 1, loop.m); rP.addScaledVector(loop.mengP, m); rD.addScaledVector(loop.mengD, m);
+  let til = 0; for (const d of trein.delen) til = Math.max(til, 6.3 * (1 - glad(3.4, 8, Math.hypot(d.g.position.x - rP.x, d.g.position.z - rP.z))) - rP.y); loop.til += (Math.max(0, til) - loop.til) * (1 - Math.exp(-dt * 3.5)); rP.y += loop.til; // over de trein heen
+  camera.position.copy(rP); rE.copy(rD).sub(rP); if (Math.abs(loop.kijk) > 1e-4) rE.applyAxisAngle(OP, loop.kijk); controls.target.copy(rP).add(rE); camera.lookAt(controls.target);
 }
+function blijfBijSlee() { startLoop(); } // na de landing blijf je bij de slee, je kunt meteen verder
 function zetCamera(dt) {
   if (vlucht) {
     vlucht.t = Math.min(1, vlucht.t + dt / 1.9); const u = glad(0, 1, vlucht.t), [d, p] = standpunt(zicht);
@@ -2350,38 +2345,32 @@ function tikOp(e) {
 const vingers = new Set(), plekken = new Map();
 function pakMarkt(e) { // vegen = wandelen, knijpen = dichterbij kijken
   plekken.set(e.pointerId, [e.clientX, e.clientY]); wandel.knijp = 0;
-  wandel.sleep = plekken.size === 1 ? { x: e.clientX, x0: e.clientX, t: performance.now(), v: 0, nr: dichtsteKraam(wandel.h) } : null; if (plekken.size === 1) wandel.v = 0;
+  wandel.sleep = plekken.size === 1 ? { x: e.clientX, x0: e.clientX, y0: e.clientY, as: '', t: performance.now(), v: 0, nr: dichtsteKraam(wandel.h) } : null; if (plekken.size === 1) wandel.v = 0;
 }
 addEventListener('pointermove', e => {
   if (zicht !== 'markt' || !plekken.has(e.pointerId)) return; plekken.set(e.pointerId, [e.clientX, e.clientY]);
   if (plekken.size === 2) { const [a, b] = [...plekken.values()], l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (wandel.knijp) wandel.zoom = klem(wandel.zoom * wandel.knijp / l, .5, 1.1); wandel.knijp = l; return; }
-  const s = wandel.sleep; if (!s || vlucht) return; const nu = performance.now(), dh = (e.clientX - s.x) / Math.min(scherm.w, 700) * .95;
+  const s = wandel.sleep; if (!s || vlucht) return; if (!s.as) { const a = Math.abs(e.clientX - s.x0), b = Math.abs(e.clientY - s.y0); if (Math.hypot(a, b) < 9) return; s.as = b > a * 1.4 ? 'op' : 'opzij'; if (s.as === 'op') { plekken.clear(); wandel.sleep = null; startLoop(); pakLoop(e); return; } }
+  const nu = performance.now(), dh = (e.clientX - s.x) / Math.min(scherm.w, 700) * .95;
   s.v = meng(s.v, dh / Math.max(.008, (nu - s.t) / 1000), .35); s.x = e.clientX; s.t = nu; wandel.h += dh;
 });
-/* Vrij bewegen: vinger, muis, wiel en toetsen */
-const toetsen = new Set(), vrij = new Map(); let duo = null;
-function pakLoop(e) { vrij.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), knop: e.button, los: false }); duo = null; if (loop.aan) loop.vv = loop.vd = 0; }
+/* Rondgang bedienen met vinger, muis, wiel en toetsen */
+const toetsen = new Set(), vrij = new Map(); let knijp = 0;
+function pakLoop(e) { vrij.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), as: '' }); knijp = 0; if (loop.aan) { loop.v = loop.kijkV = 0; loop.doel = loop.u; } }
 addEventListener('pointermove', e => {
-  const p = vrij.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y, nu = performance.now(), dt = Math.max(.006, (nu - p.t) / 1000);
-  if (!p.los && Math.hypot(e.clientX - p.x0, e.clientY - p.y0) < 8) return; if (!p.los) { p.los = true; startLoop(); loop.sleep = true; p.x = e.clientX; p.y = e.clientY; p.t = nu; return; }
-  p.x = e.clientX; p.y = e.clientY; p.t = nu; const maat = Math.min(scherm.w, scherm.h, 760);
-  if (vrij.size === 1) {
-    const schuin = Math.abs(dy) > Math.abs(dx) * 2 ? .35 : 1; loop.vd = dx / maat * 2 * schuin / dt; // opzij: het dorp draait met je vinger mee
-    if (p.knop === 2) loop.kijk = klem(loop.kijk + dy / maat * 1.2, -.9, .5); else loop.vv = -dy / maat * 17 * loopSchaal() / dt; // omhoog vegen: vooruit
-    loop.vv = klem(loop.vv, -75, 75); loop.vd = klem(loop.vd, -7, 7);
-  } else if (vrij.size === 2) { // knijpen: hoger of dichter, twee vingers op en neer: omhoog en omlaag kijken, draaien met een draai
-    const [a, b] = [...vrij.values()], l = Math.hypot(a.x - b.x, a.y - b.y), h = Math.atan2(b.y - a.y, b.x - a.x), m = (a.y + b.y) / 2;
-    if (duo) { const z = Math.log(l / duo.l); if (z < 0 || loop.hoog > .3) loop.hoog = klem(loop.hoog - z * (14 + loop.hoog * .8), 0, 42); else loop.vv = klem(z * 26 * loopSchaal() / dt, -70, 70); let dh = h - duo.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); loop.kop += dh; loop.kijk = klem(loop.kijk + (m - duo.m) / maat * 1.1, -.9, .5); }
-    duo = { l, h, m };
-  }
+  const p = vrij.get(e.pointerId); if (!p) return; const nu = performance.now(), maat = Math.min(scherm.h, 900);
+  if (vrij.size === 2) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...vrij.values()], l = Math.hypot(a.x - b.x, a.y - b.y); if (!knijp) startLoop(); else loop.zoom = klem(loop.zoom * knijp / l, .4, 1.25); knijp = l; loop.sleep = true; a.as = b.as = 'twee'; return; }
+  if (!p.as) { const dx = Math.abs(e.clientX - p.x0), dy = Math.abs(e.clientY - p.y0); if (Math.hypot(dx, dy) < 9) return; p.as = dy > dx * .8 ? 'verder' : 'kijk'; startLoop(); loop.sleep = true; p.x = e.clientX; p.y = e.clientY; p.t = nu; return; }
+  if (p.as === 'twee') return; const dt = Math.max(.008, (nu - p.t) / 1000), dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; p.t = nu;
+  if (p.as === 'verder') { const d = -dy / maat * 3; loop.doel += d; loop.v = meng(loop.v, d / dt, .4); } else { const d = dx / Math.min(scherm.w, 900) * 1.9; loop.kijk += d; loop.kijkV = meng(loop.kijkV, d / dt, .4); }
 });
-for (const soort of ['pointerup', 'pointercancel']) addEventListener(soort, e => { const p = vrij.get(e.pointerId); if (!p) return; vrij.delete(e.pointerId); duo = null; if (!vrij.size) loop.sleep = false; if (performance.now() - p.t > 110) loop.vv = loop.vd = 0; else { loop.vv = klem(loop.vv, -8 * loopSchaal(), 8 * loopSchaal()); loop.vd = klem(loop.vd, -2.4, 2.4); } });
+for (const soort of ['pointerup', 'pointercancel']) addEventListener(soort, e => { const p = vrij.get(e.pointerId); if (!p) return; vrij.delete(e.pointerId); knijp = 0; if (vrij.size) return; loop.sleep = false; if (performance.now() - p.t > 90 || p.as === 'twee') loop.v = loop.kijkV = 0; loop.v = klem(loop.v, -3.4, 3.4); loop.kijkV = klem(loop.kijkV, -4, 4); });
 doek.addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('keydown', e => { if (zicht === 'markt' || zicht === 'slee' || zicht === 'trein' || e.metaKey || e.ctrlKey || e.altKey) return; const t = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (!/^(Arrow(Up|Down|Left|Right)|[wasdzq])$/.test(t)) return; controls.autoRotate = false; startLoop(); toetsen.add(t); e.preventDefault(); });
 addEventListener('keyup', e => toetsen.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key)); addEventListener('blur', () => toetsen.clear());
-function wielLoop(e) { // wiel naar voor: vooruit. Met Ctrl (knijpen op een touchpad): hoger of lager. Opzij scrollen: draaien
-  startLoop(); const k = e.deltaMode === 1 ? 18 : 1; if (e.ctrlKey) { e.preventDefault(); loop.hoog = klem(loop.hoog + e.deltaY * .12, 0, 42); return; }
-  loop.vv = klem(loop.vv - e.deltaY * k * .055 * loopSchaal(), -13 * loopSchaal(), 13 * loopSchaal()); if (Math.abs(e.deltaX) > 1) loop.vd = klem(loop.vd - e.deltaX * k * .006, -1.8, 1.8);
+function wielLoop(e) { // scrollen zoals op een webpagina: naar beneden = verder
+  startLoop(); const k = e.deltaMode === 1 ? 18 : 1; if (e.ctrlKey) { e.preventDefault(); loop.zoom = klem(loop.zoom * Math.exp(e.deltaY * .006), .4, 1.25); return; }
+  loop.v = 0; loop.doel += klem(e.deltaY * k, -160, 160) * .0024; if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) loop.kijk -= e.deltaX * k * .0022;
 }
 function losMarkt(e) {
   if (!plekken.delete(e.pointerId)) return; const s = wandel.sleep; wandel.sleep = null; if (!s || zicht !== 'markt') return;
@@ -2471,7 +2460,7 @@ function lus(nu) {
 meet(); pasSfeerToe(); kiesSfeer('schemer', true); uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); controls.autoRotate = !rustig; werkBij(.001);
 document.fonts?.ready.then(() => { bord.oud = ''; });
 clearTimeout(window.laadTimer);
-window.kerstdorp = { loop, startLoop, VAK, controls, wandel, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
+window.kerstdorp = { loop, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, wandel, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
 if (!window.__stil) renderer.setAnimationLoop(lus);
 setTimeout(zetKlaar, 900);
-meld(matchMedia('(pointer: coarse)').matches ? 'Veeg omhoog om door het dorp te gaan, veeg opzij om te draaien. Knijp om hoger te zweven' : 'Scroll of sleep omhoog om door het dorp te gaan, sleep opzij om te draaien. De pijltjestoetsen werken ook', 8000);
+meld(matchMedia('(pointer: coarse)').matches ? 'Veeg omhoog en ga door het hele dorp. Veeg opzij om rond te kijken' : 'Scroll en ga door het hele dorp. Sleep opzij om rond te kijken', 8000);
