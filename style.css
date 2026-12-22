@@ -75,3 +75,26 @@ html.app body.markt #melding{bottom:max(144px,calc(144px + env(safe-area-inset-b
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 header{top:calc(14px + env(safe-area-inset-top,0px));left:calc(18px + env(safe-area-inset-left,0px))}
 #knoppen{top:calc(14px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+
+/* ---------- Kerstcadeau: opent de show met beeld en muziek samen ---------- */
+#cadeau{position:fixed;z-index:6;inset:0;width:100%;height:100%;padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.6vh,26px);background:radial-gradient(circle at 50% 52%,#14143a4d,#14143ab8);touch-action:none;transition:background-color .5s;animation:cadeau-in .5s ease-out}
+#cadeau[hidden]{display:none}
+#cadeau:focus-visible{outline:0}
+#cadeau:focus-visible .open{outline:3px solid #fff;outline-offset:3px}
+html.app #cadeau{bottom:auto;height:var(--vol,100%)}
+.groet{font:600 clamp(34px,min(12vw,12.5vh),92px)/1 "Grenze Gotisch",Georgia,serif;white-space:nowrap;padding:.08em .12em;paint-order:stroke fill;-webkit-text-stroke:.16em var(--rood2);stroke-linejoin:round}
+.doos{position:relative;width:min(66vw,46vh,360px);animation:wiebel 2.8s ease-in-out infinite;transform-origin:50% 94%}
+.doos svg{display:block;width:100%;height:auto;overflow:visible}
+.open{padding:.45em 1.1em .5em;border-radius:16px;background:var(--wit);color:var(--rood2);font-weight:700;font-size:clamp(20px,min(6vw,6.4vh),30px);line-height:1.1;box-shadow:inset 0 -3px 0 #e2cfc6,0 6px 20px #14143a77}
+.deksel{transform-box:fill-box;transform-origin:85% 100%}
+.doos i{position:absolute;left:50%;top:42%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);background:var(--k);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:spat .95s cubic-bezier(.1,.7,.3,1) both}
+#cadeau.open{background:none;pointer-events:none;animation:none}
+#cadeau.open .doos{animation:cadeau-uit .95s ease-in both}
+#cadeau.open .deksel{animation:deksel .8s cubic-bezier(.2,.7,.4,1) both}
+#cadeau.open .groet,#cadeau.open .open{opacity:0;transition:opacity .25s}
+body.cadeau>header,body.cadeau>nav,body.cadeau>div,body.cadeau>#melding{visibility:hidden}
+@keyframes cadeau-in{from{opacity:0}}
+@keyframes wiebel{0%,56%,100%{transform:none}62%{transform:rotate(-3.5deg) scale(1.02)}70%{transform:rotate(3deg) scale(1.03,.99)}78%{transform:rotate(-2deg)}86%{transform:rotate(1.2deg)}}
+@keyframes deksel{to{transform:translate(34px,-150px) rotate(48deg);opacity:0}}
+@keyframes cadeau-uit{0%{transform:none;opacity:1}18%{transform:scale(1.08,.92)}40%{transform:scale(1);opacity:1}100%{transform:scale(.7) translateY(60%);opacity:0}}
+@keyframes spat{0%{transform:scale(.2);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(160deg) scale(1);opacity:0}}
