@@ -4119,7 +4119,7 @@ function kader(ps, vakken, w, h, fov, aspect, yaw, hoog, ruim, uitP, uitD, keus)
   uitP.set(0, 0, 0).addScaledVector(kRe, best.x).addScaledVector(kU, best.y).addScaledVector(kF, best.z); kMid.set(0, 0, 0); for (const p of ps) kMid.addScaledVector(p, 1 / ps.length); uitP.sub(kMid).multiplyScalar(ruim).add(kMid); uitD.copy(uitP).addScaledVector(kF, kMid.sub(uitP).dot(kF)); return bi;
 }
 /* ---- De film: zie src/verhalen.js ---- */
-const film = maakFilm({ THREE, V3, Bouw, mergeGeometries, plat, HART, scene, camera, kudde, vastMat, popMat, schaduwMat: sleeSchaduw.material, meng, glad, klem, demp, TAU, hoogte, PODIUM, L2W, ster, sneeuwman, paar, cast: publiek.lijst.filter(m => m.groep === 2), publiek, schiet, pak, willekeur, toeval, rustig, kader, lampjes, raamLijst, draaimolen, uTijd, ruis1, H, HAND, houding: { grijp, reik, blik }, smal: () => camera.aspect < 1, hinder: () => { if (!hinder) kaartHinder(); return hinder; } });
+const film = maakFilm({ THREE, V3, Bouw, mergeGeometries, plat, HART, scene, camera, kudde, vastMat, popMat, schaduwMat: sleeSchaduw.material, meng, glad, klem, demp, TAU, hoogte, PODIUM, L2W, ster, sneeuwman, paar, cast: publiek.lijst.filter(m => m.groep === 2), publiek, schiet, pak, willekeur, toeval, rustig, kader, lampjes, raamLijst, draaimolen, uTijd, ruis1, H, HAND, houding: { grijp, reik, blik }, smal: () => camera.aspect < 1, maat: () => [scherm.w, scherm.h], hinder: () => { if (!hinder) kaartHinder(); return hinder; } });
 function stelPunten(breed = .5) { const l = []; for (const i of [0, 1]) for (const q of [-1, 1]) { const x = (i ? .64 : -.64) + q * breed; l.push(ptP(x, .5, .1), ptP(x, 2.75, .1)); } return l; }
 function beeldVan() { // foto en brief: naam, punten, richting, hoogte en ruimte
   kn = 0; const K = kman; if (K.soort === 'foto') return ['foto', stelPunten(.85), [.2, .32, .1][K.foto % 3], .19, 1.08 - .06 * glad(0, 4, K.t)];
@@ -4259,7 +4259,7 @@ function gaKman(direct) { Object.assign(kc, { a: 0, h: 0, z: 1, rust: 9, maat: '
 const keer = { uit: null, na(a) { if (/^(dansen|vliegen|cadeaus)$/.test(a)) this.uit = a; } };
 function toonMenu(verhalen, van_) {
   keer.uit = null; if (kshow.aan || kshow.straks || !cadeau.hidden) return; if (zicht !== 'kerstman') gaNaar('kerstman'); melding.classList.add('weg'); $('hint').hidden = true;
-  if (verhalen) ACTIES.verhaal(); else { sluitKeuze(); keuze.hidden = false; $('k-kerstman').setAttribute('aria-expanded', 'true'); keuze.querySelector(`[data-actie=${van_ || 'dansen'}]`)?.focus({ preventScroll: true }); }
+  if (verhalen && [1, 2, 3].filter(i => !STEM[`verhaal${i}`].stil).length > 1) ACTIES.verhaal(); else { sluitKeuze(); keuze.hidden = false; $('k-kerstman').setAttribute('aria-expanded', 'true'); keuze.querySelector(`[data-actie=${van_ || 'dansen'}]`)?.focus({ preventScroll: true }); }
 }
 function zetKeer(t) { // wie zelf ergens anders naartoe gaat, blijft daar
   const a = keer.uit; if (!a) return; if (loop.aan || kaart.aan || kshow.aan || kman.soort || !keuze.hidden || zicht !== { dansen: 'kerstman', vliegen: 'slee', cadeaus: 'dorp' }[a]) { keer.uit = null; return; }
@@ -4618,7 +4618,7 @@ function maakTorenbeeld() {
 // Beeld en geluid starten altijd samen: eerst speelt de muziek, pas dan begint het beeld te lopen
 // film: op eigen klok, voor een opname of een proef. soort: 'kerst', 'nieuwjaar' of 'middernacht', anders beslist de kalender
 function startShow(film, soort) {
-  if (kshow.aan || kshow.straks) return; sluitKeuze(); const nacht = soort ? soort === 'middernacht' : magAftellen(), P = nacht || soort === 'nieuwjaar' && periode().soort !== 'nieuwjaar' ? periode(new Date(new Date().getFullYear() + 1, 0, 1)) : periode(new Date(Date.now() + 500));
+  if (kshow.aan || kshow.straks) return; if (kman.soort) stopKman(true); sluitKeuze(); const nacht = soort ? soort === 'middernacht' : magAftellen(), P = nacht || soort === 'nieuwjaar' && periode().soort !== 'nieuwjaar' ? periode(new Date(new Date().getFullYear() + 1, 0, 1)) : periode(new Date(Date.now() + 500));
   if (nacht) kshow.nul = Date.now() + totMiddernacht() * 1000; // middernacht op de echte klok
   kshow.P = nacht ? { ...P, geluid: 'show-middernacht' } : P; kshow.S = maakScript(nacht ? 'middernacht' : P.soort === 'nieuwjaar' ? 'nieuwjaar' : 'kerst'); if (P.feest) feestWacht = false; $('k-feest').setAttribute('aria-pressed', true); if (film) return beginShow(true);
   kshow.straks = performance.now(); const nr = ++voor.nr, e = voor.el, los = () => { if (nr === voor.nr && voor.naam) { voor.naam = null; hervat(); } };
