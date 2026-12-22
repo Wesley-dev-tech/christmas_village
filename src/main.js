@@ -37,6 +37,8 @@ renderer.shadowMap.autoUpdate = false;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.debug.checkShaderErrors = /^(localhost|127\.)/.test(location.hostname); // foutmeldingen van shaders ophalen houdt het beeld op, dat doen we enkel bij het ontwikkelen
 document.body.prepend(renderer.domElement);
+// Wat dezelfde shader deelt, komt na elkaar: anders wisselt de kaart tientallen keren per beeld heen en weer tussen figuren met en zonder eigen kleur
+renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.material.id - b.material.id || a.materialVariant - b.materialVariant || !!a.object.instanceColor - !!b.object.instanceColor || a.z - b.z || a.id - b.id);
 const doek = renderer.domElement, scherm = { w: innerWidth, h: innerHeight, kop: 152, kopB: 270, knop: 330 };
 doek.setAttribute('role', 'img');
 doek.setAttribute('aria-label', 'Draaibaar 3D-kerstdorp met kerstboom, kerk, markt, vijver en trein');
@@ -1261,7 +1263,7 @@ for (const b of BANEN) { // afgelegde weg, omgezet in een heel aantal schaatssla
 }
 function zetShow(t) {
   if (IJS.t < 0) IJS.t = t; const dt = klem(t - IJS.t, 0, .1); IJS.t = t;
-  const A = IJSDANS.aan; if (A || kshow.aan) { IJS.pir = -99; IJS.w = 0; if (kshow.aan && kshow.t > .02 && A?.soort !== 'show') { if (!A || A.t > 1.25 && A.t < A.duur - 1.25) startDans(dt); } else if (!kshow.aan && A?.soort === 'show' && A.t > A.t0 + 1.35) stopDans(); }
+  const A = IJSDANS.aan; if (A || kshow.aan) { IJS.pir = -99; IJS.w = 0; if (kshow.aan && kshow.t > .1 /* niet in het eerste beeld, dat heeft al werk genoeg */ && A?.soort !== 'show') { if (!A || A.t > 1.25 && A.t < A.duur - 1.25) startDans(dt); } else if (!kshow.aan && A?.soort === 'show' && A.t > A.t0 + 1.35) stopDans(); }
   if (IJSDANS.aan) { const d = IJSDANS.aan; if (d.soort === 'show') d.t = kshow.aan ? kshow.t : d.t + dt; else { d.t += dt; IJS.tijd = IJS.n * IJS.C + d.u1 + d.t; IJS.n = Math.floor(IJS.tijd / IJS.C); IJS.u = IJS.tijd - IJS.n * IJS.C; if (d.t >= d.duur) IJSDANS.aan = null; } return; }
   IJS.w = demp(t - IJS.pir, 0, .7, 4.1, 4.9);
   IJS.tijd += dt * (1 - IJS.w); IJS.n = Math.floor(IJS.tijd / IJS.C); IJS.u = IJS.tijd - IJS.n * IJS.C;
@@ -1387,7 +1389,7 @@ function planBanen(X, vast, n, van = 0, tot = 130, minA = .98, minP = .62, ronde
   for (let ronde = van; ronde < tot; ronde++) {
     duw.forEach(d => d.fill(0)); let raak = 0; for (let k = 0; k < n; k++) for (let a = 0; a < R; a++) for (let b = a + 1; b < R; b++) { const va = vast[a][k], vb = vast[b][k]; if (va && vb) continue; const dx = X[a][2 * k] - X[b][2 * k], dz = X[a][2 * k + 1] - X[b][2 * k + 1], m = (a < 6 && b === a + 1 && a % 2 === 0 ? minP : minA) + .06, d2 = dx * dx + dz * dz; if (d2 >= m * m) continue; raak++; const d = Math.sqrt(d2) || .01, f = (m - d) / d * .5, wa = va ? 0 : vb ? 2 : 1, wb = vb ? 0 : va ? 2 : 1;
       for (let j = -6; j <= 6; j++) { const i = k + j; if (i < 0 || i >= n) continue; const g = G[Math.abs(j)] * f * .3; duw[a][2 * i] += dx * g * wa; duw[a][2 * i + 1] += dz * g * wa; duw[b][2 * i] -= dx * g * wb; duw[b][2 * i + 1] -= dz * g * wb; } }
-    for (let r = 0; r < R; r++) for (let k = 0; k < n; k++) if (!vast[r][k]) { const i = 2 * k; let dx = duw[r][i], dz = duw[r][i + 1]; const l = Math.hypot(dx, dz); if (l > .12) { dx *= .12 / l; dz *= .12 / l; } X[r][i] += dx; X[r][i + 1] += dz; const q = Math.hypot(X[r][i], X[r][i + 1]); if (q > DANS_R) { X[r][i] *= DANS_R / q; X[r][i + 1] *= DANS_R / q; } }
+    for (let r = 0; r < R; r++) for (let k = 0; k < n; k++) if (!vast[r][k]) { const i = 2 * k; let dx = duw[r][i], dz = duw[r][i + 1]; if (dx * dx + dz * dz > .0143) { const l = Math.hypot(dx, dz); if (l > .12) { dx *= .12 / l; dz *= .12 / l; } } X[r][i] += dx; X[r][i + 1] += dz; if (X[r][i] ** 2 + X[r][i + 1] ** 2 < DANS_R * DANS_R - .01) continue; const q = Math.hypot(X[r][i], X[r][i + 1]); if (q > DANS_R) { X[r][i] *= DANS_R / q; X[r][i + 1] *= DANS_R / q; } }
     if (!raak && ronde > 3) return 0; glij(ronde < rondes - 12 ? 3 : 1);
   }
   return tot < rondes ? tot : 0;
@@ -2442,7 +2444,7 @@ function zetBrei(p, dt) { // het breiwerk hangt tussen haar handen
   const g = paar.brei, aan = p.arm[0].naam === 'brei' && p.arm[1].naam === 'brei' ? glad(.45, .8, p.arm[0].t) : 0; g.w = klem((g.w || 0) + (aan > (g.w || 0) ? dt / .4 : -dt / .35), 0, Math.max(aan, (g.w || 0) - dt / .35)); g.visible = g.w > .01; if (!g.visible) return;
   const a = pP.set(.02, -.06, 0).applyMatrix4(p.h[0].matrixWorld).applyMatrix4(p.inv), b = pQ.set(-.02, -.06, 0).applyMatrix4(p.h[1].matrixWorld).applyMatrix4(p.inv); g.position.addVectors(a, b).multiplyScalar(.5); g.rotation.set(0, Math.atan2(-(b.z - a.z), b.x - a.x), Math.asin(klem((b.y - a.y) / Math.max(.05, a.distanceTo(b)), -.6, .6)) * .8); g.scale.setScalar(g.w);
 }
-const hoRoep = () => { if (!kshow.aan || kshow.t < 39.8 || kshow.t > 42.1) return -1; let o = 0; for (const [q, m] of [[39.9, 1], [40.2, 1], [40.5, 1], [41.3, .6], [41.5, .6], [41.7, .6]]) o = Math.max(o, m * demp(kshow.t - q, -.03, .06, .15, m < 1 ? .2 : .27)); return o; }; // drie korte ho's in de show, en dan nog eens zachter
+const hoRoep = () => { const t = kshow.t; if (!kshow.aan) return -1; if (t > 60.35 && t < 62.6) return demp(t, 60.41, 60.5, 62.35, 62.51) * (.22 + .62 * Math.abs(Math.sin((t - 60.41) * Math.PI * 4.76))); if (t < 39.8 || t > 41) return -1; let o = 0; for (const q of [39.9, 40.2, 40.5]) o = Math.max(o, demp(t - q, -.03, .06, .15, .27)); return o; }; // drie korte ho's in de show, en in het slot de kerstwens van tien lettergrepen
 function zetPaar(t, dt) {
   zetWaar();
   const { zetArm, zetVoeten, zetLijf, veer } = paar, q = t - paar.t0, danst = paar.actie === 'dansen' && voor.naam === 'dans' ? voor.el.currentTime : -1, feest = Math.max(uDans.value, danst >= 0 && danst < POLKA.uit ? 1 : 0), buig = danst < 0 ? 0 : demp(danst, ...POLKA.buig), slag = uSlag.value; paar.publiek = feest;
@@ -2452,7 +2454,7 @@ function zetPaar(t, dt) {
   const zin = voor.naam && voor.naam !== 'show' && !(voor.el.currentTime > STEM[voor.naam]?.zin) && STEM[voor.naam], nu = zin && !voor.el.paused ? voor.el.currentTime : -1, mond = m => nu >= 0 && m ? +(m[Math.floor(nu * 15)] ?? 0) / 9 : 0, zij = zin && zin.vrouw !== undefined && nu >= zin.vrouw - .1;
   paar.praat += (mond(zin?.mond) - paar.praat) * Math.min(1, dt * 22); paar.spreekt += ((zin && !zij ? 1 : 0) - paar.spreekt) * Math.min(1, dt * 4);
   paar.praatV += (mond(zin?.mondV) - paar.praatV) * Math.min(1, dt * 22); paar.spreektV += ((zij ? 1 : 0) - paar.spreektV) * Math.min(1, dt * 4);
-  const ho = hoRoep(); if (ho >= 0) paar.praat = ho; const inSlee = voor.naam === 'vlucht' || ho >= 0; for (const m of [paar.man, paar.rijder]) { const o = (m === paar.rijder) === inSlee ? paar.praat : 0; m.mond.scale.set(1 + o * .06, .1 + o, 1); m.baard.position.y = -o * .021; } // enkel wie spreekt, beweegt zijn mond
+  const ho = hoRoep(); if (ho >= 0) paar.praat = ho; const inSlee = voor.naam === 'vlucht' || ho >= 0; for (const m of [paar.man, paar.rijder]) { const o = (m === paar.rijder) === inSlee || ho >= 0 && kshow.t > 60 ? paar.praat : 0; m.mond.scale.set(1 + o * .06, .1 + o, 1); m.baard.position.y = -o * .021; } // enkel wie spreekt, beweegt zijn mond
   paar.vuur.forEach((o, i) => { o.scale.set(1 + Math.sin(t * 7.3 + i * 2) * .12, 1 + Math.sin(t * 11 + i * 1.7) * .18 + Math.sin(t * 6.1 + i) * .12, 1); o.rotation.z = Math.sin(t * 5 + i * 2.2) * .09; }); paar.vuurgloed.material.uniforms.uMaat.value = 1.5 + Math.sin(t * 9) * .1 + Math.sin(t * 14.3) * .07; // het haardvuur flakkert
   paar.vrouw.mond.scale.set(1, .06 + paar.praatV * .95, 1); paar.vrouw.lip.position.y = -paar.praatV * .0195;
   const lt = GEBAAR.lach[voor.naam], lach = ho >= 0 || lt && nu >= lt[0] && nu < lt[1] ? 1 : 0; paar.lach = lach;
@@ -2463,7 +2465,7 @@ function zetPaar(t, dt) {
   const wil = feest > .12 && samen && !vliegt, D = paar.dans ||= { w: 0, tel: 0, slag };
   let stapTel = klem(slag - D.slag, 0, .4); D.slag = slag; const rond = D.tel % 24, klaarOm = paar.man.zetel?.w > .35 || paar.vrouw.zetel?.w > .35 ? 0 : 1, bezig = wil && klaarOm || samen && !vliegt && D.w > .3 && rond > .4 && rond < 12.4; D.w = klem(D.w + (bezig ? dt / 1.1 : -dt / 1.3), 0, 1); if (D.w <= 0) D.tel = 0; else D.tel += stapTel * (wil ? D.f || 1 : 1.5) * glad(.15, .8, D.w); paar.dansT = D.tel;
   const dw = vloei_(D.w), c = D.tel % 24, u = klem(c / 12, 0, 1), h = TAU * (u - Math.sin(u * TAU) / TAU * .4), open = glad(12, 14, c) * (1 - glad(22, 24, c)), wieg = Math.sin(D.tel * Math.PI), Ux = Math.cos(h), Uz = -Math.sin(h), dicht = DANSMAAT / 2;
-  zetZetels(t, dt, wil || vliegt || kshow.aan || buig > 0, groet || stemM >= 0 || stemV >= 0);
+  zetZetels(t, dt, wil || vliegt || kshow.aan || buig > 0, kman.soort !== 'verhaal' && (groet || stemM >= 0 || stemV >= 0)); // voor een verhaal gaan ze al pratend zitten
 
   const figuren = [paar.man, paar.vrouw];
   for (const [i, p] of figuren.entries()) { // eerst staan ze allebei, daarna pas zoeken de handen elkaar
@@ -3769,7 +3771,8 @@ Object.assign(STEM, {
   foto: { duur: 6.84, vrouw: 5.73, merk: [0.0, 1.53, 2.46, 3.37, 4.14, 5.73], mond: '8746864977776633200000066886300000000498652000000038775200000089367664320000000000000000000000000000000', mondV: '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000058379977069154100' },
   brief1: { duur: 10.26, vrouw: 8.52, merk: [0.0, 2.26, 5.26, 8.52], mond: '5877675465420028868711657553000000782876554430000000000000000000000000000000000737886665554321000000847897882762533656321000000000000000000000000000000000', mondV: '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060891587951786770445413000' },
   brief2: { duur: 10.63, vrouw: 8.97, merk: [0.0, 2.34, 5.31, 8.97], mond: '7776987366421002986871157664310000098497753431000000000000000000000000000000000197768545386683554200000049975876641019927277642200000000000000000000000000000000', mondV: '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000034383487954773641124132000' },
-  brief3: { duur: 9.39, vrouw: 7.53, merk: [0.0, 2.43, 5.44, 7.53], mond: '597449886532100089588211868644200000586787664431000000000000000000000000000000000188598733772885597643554320000000000000000000000000000000000', mondV: '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005059429999637865752134222000' }
+  brief3: { duur: 9.39, vrouw: 7.53, merk: [0.0, 2.43, 5.44, 7.53], mond: '597449886532100089588211868644200000586787664431000000000000000000000000000000000188598733772885597643554320000000000000000000000000000000000', mondV: '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005059429999637865752134222000' },
+  verhaal1: { duur: 59.96, vrouw: 58.83, merk: [0.0, 1.87, 8.68, 12.99, 18.04, 22.36, 28.98, 32.2, 33.57, 34.84, 36.37, 38.96, 47.58, 53.71, 58.83], mond: '868566667641354310000000000066673666553541000026374577652723564336631000003753610878852486796875657510276551277533775432000000000063376163265101000000696166218671078721168776735323173100000000000666522288993269624836778500000048664777101387733265531475443253100000000000021840753484420000004987365312752117981176446649742100000000000004666300078750105875274562676788766422633543310000000000028539717796076643634753665466543331000000000565329876385525541100089676785237420320000000000886212765420000000003877156432000000000275776864111000000000003549674861325766563856743201000000000001319411129643114878711673269635730142000001318410198833166114797965765278216627444300000187676588166645473165445541210000000000000278412867400556779412763365117535640100000277850899985615720028420663215155543010000000000027767715653111000000651176640667884006733886661477674115526543431000000000000000000000000000000', mondV: '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000085499981315520000' }
 });
 for (const V of VERHALEN) if (!STEM[V.stem]) { let t = 0; const merk = V.zinnen.map(z => { const b = t; t += z.length * .068 + .9; return +b.toFixed(2); }); STEM[V.stem] = { duur: t, merk, vrouw: merk.at(-1), mond: '', mondV: '', stil: true }; } // zonder opname loopt het verhaal op zijn eigen klok
 const LUI = ['foto', 'brief1', 'brief2', 'brief3', 'verhaal1', 'verhaal2', 'verhaal3'].filter(n => !STEM[n].stil), haalStem = n => STEM[n].haal ||= fetch(`stem/${n}.mp3`).then(a => a.ok ? a.blob() : Promise.reject()).then(b => { STEM[n].url = URL.createObjectURL(b); }).catch(() => { STEM[n].haal = null; });
@@ -3789,8 +3792,8 @@ const publiek = { niv: 0, aan: 0, lijst: mensen.filter(m => m.groep), grens: new
   for (const m of publiek.lijst) for (const k in m) if (/^op[A-Z]/.test(k) && Array.isArray(m[k])) for (const [mesh, i] of m[k]) { const g = publiek.grens.get(mesh); if (!g) continue; g[0] = Math.min(g[0], i); if (m.groep === 2) g[1] = Math.min(g[1], i); }
   publiek.grens.set(figuur.vlek, [N - n1 - n2, N - n2, N]);
   const pad = (...p) => { const c = new THREE.CatmullRomCurve3(p, false, 'centripetal'); c.arcLengthDivisions = 60; c.lang = c.getLength(); return c; };
-  // [x, z, zit, begin x, begin z, wacht]: plaatsen in een boog voor de trap
-  const PLEK1 = [[-1.28, 3.88, 1, 5.6, 7.2, .1], [-.64, 3.8, 1, 4.6, 8.2, .5], [.0, 3.8, 1, 6.6, 3.2, .2], [.64, 3.9, 1, 6.6, 4.4, .7], [-1.72, 4.5, 0, 3.6, 9.4, .3], [-.98, 4.62, 0, 4.4, 9.8, .9], [1.22, 4.14, 0, 7, 2.2, 1], [4.05, 1.55, 0, 7.4, .4, .4], [2.62, 4.72, 0, 7.4, 5.2, .2], [3.35, 2.5, 0, 7.2, 1.6, .9]];
+  // [x, z, zit, begin x, begin z, wacht]: kinderen in een boog voor de trap, ouders rechts achteraan zodat Stip altijd te zien is
+  const PLEK1 = [[-1.28, 3.88, 1, 5.6, 7.2, .1], [-.64, 3.8, 1, 4.6, 8.2, .5], [.0, 3.8, 1, 6.6, 3.2, .2], [.64, 3.9, 1, 6.6, 4.4, .7], [-1.72, 4.5, 0, 3.6, 9.4, .3], [-.98, 4.62, 0, 4.4, 9.8, .9], [1.22, 4.14, 0, 7, 2.2, 1], [3.25, -.15, 0, 7.4, -1.4, .4], [4, .4, 0, 7.6, .6, .2], [2.78, 1.75, 0, 7.2, 2.6, .9]];
   publiek.lijst.slice(0, n1).forEach((m, i) => {
     const [x, z, zit, bx, bz, w] = PLEK1[i], links = x < 1, eind = L2W(x, z), begin = L2W(bx, bz); // wie links zit, loopt achter de stapel pakjes door
     m.pad = links ? pad(begin, L2W(meng(bx, .3, .62), Math.max(5.75, z + 1.5)), L2W(meng(x, -.4, .5), 5.55 - (zit ? .25 : 0)), eind) : pad(begin, L2W(meng(bx, x, .55), meng(bz, z, .5)), eind);
@@ -4133,8 +4136,9 @@ function zetPost(dt, t) { // de brief in hun handen en de brievenbus die opveert
     document.activeElement?.blur(); kman.briefNr = (kman.briefNr + 1) % 3; startKman('brief', `brief${kman.briefNr + 1}`, window.__stil); Object.assign(kman, { brief: { tekst, naam: N.value.replace(/\s+/g, ' ').trim() }, zegt: null }); if (N.value.trim()) onthoudNaam(N.value); gaKman(); brief.leeg = true; brief.classList.add('vouw'); });
 }
 function gaKman() { Object.assign(kc, { a: 0, h: 0, z: 1, rust: 9, maat: '' }); zetKcam(0, true); gaNaar('kman'); }
+const volgendVerhaal = () => { for (let i = 1; i <= 3; i++) { const n = (kman.vorig + i) % 3; if (!STEM[VERHALEN[n].stem].stil) return n; } return (kman.vorig + 1) % 3; }; // om de beurt, enkel verhalen met een stem
 Object.assign(ACTIES, {
-  verhaal(nr, film) { const n = kman.verhaal = typeof nr === 'number' ? nr % 3 : (kman.vorig + 1) % 3; kman.vorig = n; startKman('verhaal', VERHALEN[n].stem, film ?? window.__stil); kman.sfeer = sfeerNaam === 'nacht' ? null : sfeerNaam; if (kman.sfeer) kiesSfeer('nacht', rustig); regel.hidden = false; regel.setAttribute('aria-label', `Kerstverhaal: ${VERHALEN[n].titel}`); $('t-regel').textContent = VERHALEN[n].zinnen[0]; document.body.classList.add('verhaal'); gaKman(); $('v-stop').focus({ preventScroll: true }); },
+  verhaal(nr, film) { const n = kman.verhaal = typeof nr === 'number' ? nr % 3 : volgendVerhaal(); kman.vorig = n; startKman('verhaal', VERHALEN[n].stem, film ?? window.__stil); kman.sfeer = sfeerNaam === 'nacht' ? null : sfeerNaam; if (kman.sfeer) kiesSfeer('nacht', rustig); regel.hidden = false; regel.setAttribute('aria-label', `Kerstverhaal: ${VERHALEN[n].titel}`); $('t-regel').textContent = VERHALEN[n].zinnen[0]; document.body.classList.add('verhaal'); gaKman(); $('v-stop').focus({ preventScroll: true }); },
   foto(nr, film) { kman.foto = typeof nr === 'number' ? nr : kman.foto + 1; startKman('foto', 'foto', film ?? window.__stil); stand_(''); gaKman(); document.fonts?.load('600 90px "Grenze Gotisch"'); },
   brief() { sluitKeuze(); gaNaar('kerstman'); brief.classList.remove('vouw'); if (brief.leeg) { brief.leeg = false; brief.maak(); } opent(brief); $('b-tekst').focus({ preventScroll: true }); }
 });
@@ -4199,7 +4203,7 @@ const OPNAMES = [
   O(30, 'feest achter de ramen', [[5.6, 5, -1.8], [17.5, 5, -6], 50, [6.9, 5.8, -2.3], [17.5, 5.5, -6], 50], [[5.6, 4.8, -1.8], [17.5, 5, -6], 60, [6.8, 5.8, -2.3], [17.5, 5.6, -6], 60], { lamp: [10, 6.5, -1, 44] }),
   O(31.5, 'dansende molen', [[-24.6, 6.5, -20.8], [-32.6, 11, -38], 50, [-26, 6.3, -22.4], [-33, 11, -38], 50], [[-24.6, 6, -20.6], [-33, 11.2, -38], 58, [-25.6, 6, -21.6], [-33, 11, -38], 58], { lamp: [-29, 7, -31, 60] }),
   O(33, 'lichtshow op de kerk', [[-11.6, 8.2, 6.6], [-.8, 10.8, -17.5], 48, [-10.4, 9.2, 5.6], [-.6, 11.4, -17.5], 46], [[-9.6, 7, 9.6], [-.2, 12.2, -17.5], 60, [-8, 8.4, 10.2], [0, 12.6, -17.5], 58]),
-  O(35, 'op mama haar schouders', [[-2.7, 2.3, 12.5], [-3.5, 1.95, 15], 46, [-3, 2.3, 12.9], [-3.6, 2, 15], 44], [[-2.8, 2.2, 12.4], [-3.55, 1.9, 15], 54, [-3, 2.25, 12.8], [-3.6, 1.95, 15], 52]),
+  O(35, 'op papa zijn schouders', [[5, 2.2, 12.9], [5.2, 1.95, 16], 42, [5.2, 2.2, 13.2], [5.3, 1.95, 16], 40], [[5, 2.2, 12.7], [5.4, 1.95, 16], 53, [5.2, 2.25, 13], [5.45, 1.95, 16], 51]),
   O(36.5, 'heel het dorp', [[25, 27, 64], [0, 17, -8], 46, [18, 25, 67], [0, 18, -8], 46], [[17, 28, 72], [0, 19, -8], 60, [12, 26.5, 75], [0, 20, -8], 60]),
   O(38, 'de kerstman wuift', passeert([[38, 8.5, 7.2, 1.8, 52, 1], [39.3, 3.4, 5.6, 1.5, 42, .3], [42.4, 2.2, 5.2, 1.35, 40, .3], [44, 2.6, 6.4, 1.2, 48, 0]]), passeert([[38, 8.5, 6.6, 2.2, 58, 1], [39.3, 4.8, 6.2, 1.8, 48, .5], [42.4, 3.8, 5.9, 1.6, 46, .5], [44, 3, 7, 1.2, 56, 0]])),
   O(44, 'wensballonnen en de kerk', [[7.6, 9.2, 15.4], [.6, 11.8, -17.5], 54, [5.6, 12, 18], [0, 13, -17.5], 52], [[6.4, 9.6, 16.4], [.2, 12.8, -17.5], 64, [4.8, 12.4, 19], [-.2, 13.6, -17.5], 62], { glijd: 1 }),
@@ -4516,8 +4520,8 @@ function werkBij(dt) {
 /* ---------- Opwarmen: wat pas later in beeld komt, ligt vooraf al klaar op de grafische kaart ---------- */
 // In kleine stapjes, vlak voor het gewone beeld: shaders op de achtergrond laten vertalen en elk verborgen ding een keer tekenen op 1 punt van het scherm.
 // Het gewone beeld gaat er meteen overheen. Werkt voor alles wat in de scene staat, dus ook voor wat er later nog bij komt
-const opwarm = { rij: null, taken: [], gehad: new WeakMap(), progs: new WeakSet(), cam: new THREE.PerspectiveCamera(), begin: 0, af: false }, WARMLAAG = 30;
-const SHOWTEKST = [['3'], ['2'], ['1'], ['Vrolijk kerstfeest'], ['Vrolijk', 'kerstfeest']]; // teksten van de lichtpunten, enkel om ze vooraf uit te rekenen
+const opwarm = { rij: null, taken: [], gehad: new WeakMap(), progs: new WeakSet(), cam: new THREE.PerspectiveCamera(), begin: 0, wacht: 0, tik: 0, af: false }, WARMLAAG = 30;
+const SHOWTEKST = [['3'], ...(rustig ? [['2'], ['1']] : []), ['Vrolijk kerstfeest'], ['Vrolijk', 'kerstfeest']]; // teksten van de lichtpunten, enkel om ze vooraf uit te rekenen
 const tekenbaar = o => o.isMesh || o.isPoints || o.isLine || o.isSprite, inBeeld = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
 const warmProg = o => [].concat(o.material).every(m => { const p = renderer.properties.get(m).currentProgram; return !p || p.isReady(); });
 function warmMet(doen) { // met alle lampen aan, net als in de show: het aantal lampen zit in elke shader
@@ -4533,18 +4537,19 @@ function warmLijst() { // alles wat nu niet getekend wordt en nog niet opgewarmd
 function warmTeken(dingen) {
   const terug = [], zet = (o, k, v) => { if (o[k] !== v) { const oud = o[k]; terug.push(() => { o[k] = oud; }); o[k] = v; } }, C = opwarm.cam.copy(camera, false), schaar = renderer.getScissorTest(), vak = renderer.getScissor(new THREE.Vector4()); C.layers.set(WARMLAAG);
   zet(renderer, 'sortObjects', false); zet(renderer.shadowMap, 'needsUpdate', false); zet(scene, 'matrixWorldAutoUpdate', false);
-  for (const o of dingen) { for (let q = o; q; q = q.parent) zet(q, 'visible', true); zet(o, 'frustumCulled', false); if (o.count === 0) zet(o, 'count', 1); const g = o.geometry; if (g.isInstancedBufferGeometry && g.instanceCount === 0) zet(g, 'instanceCount', 1); if (g.drawRange.count === 0) { const n = g.drawRange.start; g.setDrawRange(n, 3); terug.push(() => g.setDrawRange(n, 0)); } o.layers.enable(WARMLAAG); }
+  for (const o of dingen) { for (let q = o; q; q = q.parent) zet(q, 'visible', true); zet(o, 'frustumCulled', false); if (o.count === 0) zet(o, 'count', 1); const g = o.geometry; if (g.isInstancedBufferGeometry && g.instanceCount === 0) zet(g, 'instanceCount', 1); if (g.drawRange.count === 0) { const n = g.drawRange.start; g.setDrawRange(n, 3); terug.push(() => g.setDrawRange(n, 0)); } if (!g.boundingSphere && g.attributes.position?.version === 0) g.computeBoundingSphere(); o.layers.enable(WARMLAAG); }
   renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); try { warmMet(() => renderer.render(scene, C)); } finally { renderer.setScissorTest(schaar); renderer.setScissor(vak); terug.reverse().forEach(f => f()); dingen.forEach(o => o.layers.disable(WARMLAAG)); }
 }
 function warmStap(ms) { // werkt hooguit ongeveer ms milliseconden; waar als alles klaar is
   const O = opwarm, t0 = performance.now(), op = () => performance.now() - t0 >= ms; if (O.af || renderer.getContext().isContextLost()) return O.af;
-  if (!O.rij) { O.rij = warmLijst(); O.taal = [...O.rij]; O.begin = t0; O.taken = [() => dansKlaar(false), dansKop, ...SHOWTEKST.map(r => () => { if (document.fonts?.check('700 40px "Alegreya Sans"') !== false) dronenPunten(r); else return performance.now() - O.begin > 10000; })]; if (op()) return false; }
+  if (!O.rij) { O.rij = warmLijst(); O.taal = [...O.rij]; O.begin = t0; O.taken = [() => dansKlaar(false), dansKop, () => { if (!O.geoefend) { O.geoefend = true; kopVan(IJSDANS.X, () => NAAR_BOOM); } }, ...SHOWTEKST.map(r => () => { if (document.fonts?.check('700 40px "Alegreya Sans"') !== false) dronenPunten(r); else return performance.now() - O.begin > 10000; })]; if (op()) return false; }
   if (O.taal.length) { // eerst alles laten vertalen: dat gebeurt naast het gewone werk. Tot het klaar is, houdt een ding zich even buiten beeld in plaats van het beeld op te houden
     const nep = { traverse: f => f(O.taal[0]), traverseVisible() { /* geen eigen lampen */ } }; do { const o = O.taal[0]; warmMet(() => renderer.compile(nep, camera, scene)); if (o.layers.isEnabled(0) && !warmProg(o)) { o.layers.disable(0); (O.uit ||= []).push(o); } O.taal.shift(); } while (O.taal.length && !op()); return false;
   }
-  while (O.rij.length && !op()) { // dan tekenen: hooguit een nieuwe shader per keer, en wat al eens getekend is met zes tegelijk
-    const klaar = performance.now() - O.begin > 15000 ? O.rij : O.rij.filter(warmProg); if (!klaar.length) break; const p = o => renderer.properties.get([].concat(o.material)[0]).currentProgram, nieuw = klaar.find(o => !O.progs.has(p(o))), deel = nieuw ? [nieuw] : klaar.slice(0, 6);
-    warmTeken(deel); for (const o of deel) { O.progs.add(p(o) || o); O.gehad.set(o, o.material); if (O.uit?.includes(o)) { o.layers.enable(0); O.uit.splice(O.uit.indexOf(o), 1); } } O.rij = O.rij.filter(o => !deel.includes(o)); if (nieuw) return false;
+  if (O.rij.length && t0 > O.wacht) { // dan tekenen: hooguit een nieuwe shader per keer, en wat al eens getekend is met zes tegelijk. Niet te vaak vragen of een shader klaar is, ook dat kost tijd
+    const p = o => renderer.properties.get([].concat(o.material)[0]).currentProgram, weet = new Map(), af = o => { const q = p(o); if (!weet.has(q)) weet.set(q, warmProg(o)); return weet.get(q); }; let klaar = t0 - O.begin > 15000 ? O.rij : O.rij.filter(af); if (!klaar.length) O.wacht = t0 + 80;
+    while (klaar.length && !op()) { const nieuw = klaar.find(o => !O.progs.has(p(o))), deel = nieuw ? [nieuw] : klaar.slice(0, 6);
+      warmTeken(deel); for (const o of deel) { O.progs.add(p(o) || o); O.gehad.set(o, o.material); if (O.uit?.includes(o)) { o.layers.enable(0); O.uit.splice(O.uit.indexOf(o), 1); } } O.rij = O.rij.filter(o => !deel.includes(o)); klaar = klaar.filter(o => !deel.includes(o)); if (nieuw) return false; }
   }
   if (O.taken.length && !op()) { let af = true; try { af = O.taken[0](); } catch { /* wordt in de show opnieuw geprobeerd */ } if (af !== false) O.taken.shift(); return false; } // rekenwerk: de banen op het ijs en de letters van lichtpunten
   return O.af = !O.rij.length && !O.taken.length;
@@ -4552,14 +4557,19 @@ function warmStap(ms) { // werkt hooguit ongeveer ms milliseconden; waar als all
 function warmOpnieuw(alles) { // alles: het toestel is zijn grafische geheugen kwijt. Anders enkel wat er sinds de vorige keer bij kwam
   const O = opwarm; for (const o of O.uit || []) o.layers.enable(0); O.uit = []; O.rij = null; O.af = false; if (alles) { O.gehad = new WeakMap(); O.progs = new WeakSet(); }
 }
-doek.addEventListener('webglcontextrestored', () => warmOpnieuw(true));
+const telLampen = () => renderer.compile({ traverse() { /* enkel de lampen tellen */ }, traverseVisible() { /* idem */ } }, camera, scene); // zo krijgt de eerste schaduw meteen haar blijvende shader
+doek.addEventListener('webglcontextrestored', () => { telLampen(); warmOpnieuw(true); });
+function warmBeeld(nu) { // vanuit de lus: rustig als er niets op komst is, vlugger onder het cadeau. Gaat er iets mis, dan doet de show het zoals vroeger
+  const haast = !cadeau.hidden || kshow.aan || kshow.straks; if (opwarm.af || !haast && (nu < 1200 || ++opwarm.tik % 3)) return;
+  try { warmStap(kshow.aan || !haast ? 3 : 10); } catch { warmOpnieuw(false); opwarm.af = true; }
+}
 async function warmShow(ms = 8) { const S = { stappen: 0, langst: 0, begin: performance.now() }; warmOpnieuw(false); for (let af = false; !af;) { const a = performance.now(); af = warmStap(ms); S.stappen++; S.langst = Math.max(S.langst, performance.now() - a); if (!af) await new Promise(r => setTimeout(r, 4)); } S.duur = performance.now() - S.begin; return S; } // in een keer, voor film en proef
 
 // De kwaliteit past zich hooguit twee keer aan, en altijd vlak voor het tekenen
 let duur = 0, beelden = 0, vorige = 0, stappen = 0, laadTijd = 0;
 function lus(nu) {
   const echt = (nu - vorige) / 1000; vorige = nu; if (moetMeten) meet();
-  werkBij(Math.min(echt, .05)); laadTijd ||= nu; if (!opwarm.af && (nu - laadTijd > 1200 || !cadeau.hidden || kshow.aan)) warmStap(cadeau.hidden || kshow.aan ? 3 : 10); teken(); // onder het cadeau mag het wat sneller
+  werkBij(Math.min(echt, .05)); laadTijd ||= nu; warmBeeld(nu - laadTijd); teken();
   if (stappen < 2 && nu > 5000 && echt < .3 && opwarm.af) { duur += echt; if (++beelden === 90) { if (duur / beelden > .027 && pr > 1.25) { pr = Math.max(1.25, pr * .8); moetMeten = true; } stappen++; duur = beelden = 0; } }
 }
 for (const o of [slee, ...Object.values(kudde)]) o.traverse?.(q => { if (q.isMesh) q.material = Array.isArray(q.material) ? q.material.map(warm) : warm(q.material); });
@@ -4568,6 +4578,7 @@ document.fonts?.ready.then(() => { bord.oud = ''; });
 clearTimeout(window.laadTimer);
 window.kerstdorp = { IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR, OPNAMES, vrijVak, luchtTot }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, wandel, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl, uTijd, SHOWVLUCHT, menigte, drukte, IJSDANS, dansKlaar, baanPunt, dansers, opwarm, warmStap, warmShow, kman, publiek, stip, sneeuwman, raamLijst, meetKman };
 renderer.compile({ traverse() { /* enkel de lampen tellen */ }, traverseVisible() { /* idem */ } }, camera, scene); // zo krijgt de eerste schaduw meteen haar blijvende shader
+telLampen();
 if (!window.__stil) renderer.setAnimationLoop(lus);
 setTimeout(zetKlaar, 900);
 let wijze = 'route'; try { wijze = localStorage.getItem('kerstdorp-wijze') || wijze; } catch { /* opslag niet beschikbaar */ }
