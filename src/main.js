@@ -2129,7 +2129,7 @@ const VAK = [ // waar je niet door kunt: middelpunt, halve breedte en diepte, ho
   { x: 0, z: -17.5, b: 3.8, d: 3.8, ry: 0, h: 26 }, { x: 0, z: -27, b: 5.3, d: 7.8, ry: 0, h: 12 }, { x: 0, z: 0, r: 4.6, h: 13.5 }, { x: CAROUSEL.x, z: CAROUSEL.z, r: 5.6, h: 7.5 }, { x: PODIUM.x, z: PODIUM.z, r: 3.5, h: 5 }, { x: 6.2, z: 17.6, r: 1.9, h: 5 }, { x: -2.7, z: 14.2, r: .85, h: 5.5 }, { x: 2.7, z: 14.2, r: .85, h: 5.5 }, { x: MOLEN[0], z: MOLEN[1], r: 5, h: 25 },
   ...SIER.map(([x, z, s]) => ({ x, z, r: 1.7 * s + .5, h: 5.6 * s }))];
 const basisHoogte = (x, z) => { // op straat iets boven ooghoogte, buiten het dorp steeds hoger over de bomen
-  const r = Math.hypot(x, z), voor = 1 - glad(18, 40, Math.abs(Math.atan2(x, z)) * 57.3); return hoogte(x, z) + Math.max(meng(2.45, 33, glad(42, 106, r)), (1 - voor) * meng(2.45, 17, glad(35, 52, r)));
+  const r = Math.hypot(x, z), voor = 1 - glad(18, 40, Math.abs(Math.atan2(x, z)) * 57.3); return hoogte(x, z) + Math.max(meng(2.45, 33, glad(42, 106, r)), (1 - voor) * meng(2.45, 17, glad(32, 46, r)));
 };
 function startLoop() { // vertrek vanuit het beeld dat je nu ziet
   if (loop.aan) return; const d = kV2.copy(controls.target).sub(camera.position); loop.x = camera.position.x; loop.z = camera.position.z; loop.y = camera.position.y; loop.kop = Math.atan2(d.x, d.z); loop.blik = Math.atan2(d.y, Math.hypot(d.x, d.z));
@@ -2153,6 +2153,9 @@ function zetLoop(dt) {
   zetSleeVak();
   let v = 0, w = 0; for (const t of toetsen) { if (t === 'ArrowUp' || t === 'w' || t === 'z') v += 1; if (t === 'ArrowDown' || t === 's') v -= 1; if (t === 'ArrowLeft' || t === 'a' || t === 'q') w += 1; if (t === 'ArrowRight' || t === 'd') w -= 1; }
   if (v) loop.vv += (v * 8 * loopSchaal() - loop.vv) * Math.min(1, dt * 6); if (w) loop.vd += (w * 1.3 - loop.vd) * Math.min(1, dt * 7);
+  if (loop.vv > .5 && Math.abs(loop.vd) < .12 && loop.z > 15 && loop.z > Math.abs(loop.x) * .55 && Math.cos(loop.kop) < -.3) { // van buitenaf kom je vanzelf op de weg naar de poort
+    const naarX = 0 - loop.x, naarZ = Math.min(-9, (loop.z > 52 ? 46 : loop.z - 12) - loop.z), wil = Math.atan2(naarX, naarZ), e = Math.atan2(Math.sin(wil - loop.kop), Math.cos(wil - loop.kop)); if (Math.abs(loop.x) < 6 || loop.z > 42) loop.kop += e * Math.min(1, dt * loop.vv * .09);
+  }
   const f = loop.vv * dt; loop.kop += loop.vd * dt; let nx = loop.x + Math.sin(loop.kop) * f, nz = loop.z + Math.cos(loop.kop) * f;
   if (loop.vv > .4 && loop.y < 12) { const k = vrijeKant(); loop.kant = k; if (k) { loop.stuur = Math.min(1, (loop.stuur || 0) + dt * 5); loop.kop += k * loop.stuur * dt * klem(loop.vv * .42, .9, 2.4); } else loop.stuur = 0; } else { loop.stuur = 0; loop.kant = 0; }
   const rem = Math.exp(-dt * (loop.sleep ? 14 : loop.stuur ? 1.3 : 2.2)); loop.vv *= rem; loop.vd *= Math.exp(-dt * (loop.sleep ? 14 : 4));
