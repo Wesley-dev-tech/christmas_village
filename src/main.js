@@ -3478,7 +3478,7 @@ $('k-sfeer').onclick = () => { const r = ['schemer', 'nacht', 'dag']; kiesSfeer(
 let sneeuwStand = 1; // 0 = droog, 1 = sneeuw, 2 = storm
 $('k-sneeuw').onclick = () => { sneeuwStand = (sneeuwStand + 1) % 3; $('k-sneeuw').setAttribute('aria-pressed', sneeuwStand > 0); if (sneeuwStand === 2) geluid('wind'); else geluid('plop'); meld(['Geen sneeuw', 'Het sneeuwt', 'Sneeuwstorm!'][sneeuwStand], 1500); };
 $('k-kerstman').onclick = () => keuze.hidden ? openKerstman() : sluitKeuze();
-$('k-feest').onclick = () => { if (kshow.aan || kshow.straks) { stopShow(); meld('De show is gestopt', 1800); } else startShow(); };
+$('k-feest').onclick = () => { if (kshow.aan || kshow.straks) { stopShow(); meld('De show is gestopt', 1800); } else { controls.autoRotate = false; sluitKeuze(); toonCadeau(); } }; // eerst het cadeau, openen start de show
 $('k-wijze').onclick = () => { controls.autoRotate = false; geluid('plop'); kiesWijze(kaart.modus ? 'route' : 'vrij'); };
 document.querySelectorAll('[data-zicht]').forEach(b => b.onclick = () => { controls.autoRotate = false; sluitKeuze(); gaNaar(b.dataset.zicht); });
 
@@ -3697,7 +3697,7 @@ const bezet = () => kshow.aan || kshow.straks || !cadeau.hidden || slee.t >= 0 |
 function zetFeestdag() {
   const nu = window.aftellen().feest; if (nu && !wasFeest) { feestWacht = true; if (bezet()) meld('Vrolijk kerstfeest! De grote kerstshow begint zo meteen', 6000); }
   if (!nu) { feestWacht = false; if (wasFeest && !cadeau.hidden) { cadeau.hidden = true; document.body.classList.remove('cadeau'); } } wasFeest = nu;
-  if (feestWacht && STEM.show.klaar && !document.hidden && !bezet()) { feestWacht = false; kshow.gezien = true; startShow(); }
+  if (feestWacht && STEM.show.klaar && !document.hidden && !bezet()) { feestWacht = false; kshow.gezien = true; toonCadeau(); }
 }
 const kSter = ster.children[0].material.color.clone();
 function zetKerstshow(dt) {
