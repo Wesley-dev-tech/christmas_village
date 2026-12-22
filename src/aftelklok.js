@@ -12,7 +12,7 @@
   window.toonKlok = () => {
     const k = window.aftellen();
     document.getElementById('klok').style.display = k.feest ? 'none' : '';
-    document.getElementById('aftellen').textContent = k.feest ? 'Zalig kerstfeest!' : 'tot Kerstmis';
+    document.getElementById('aftellen').textContent = k.feest ? 'Vrolijk kerstfeest!' : 'tot Kerstmis';
     for (const n of 'dums') { const e = document.getElementById('k-' + n); if (e.textContent !== String(k[n])) e.textContent = k[n]; }
     return k;
   };

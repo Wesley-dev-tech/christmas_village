@@ -11,10 +11,11 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 ## What's in the village
 
 - **The village square:** a big Christmas tree, six market stalls and strings of lights, surrounded by stepped gables and half-timbered houses.
-- **A live countdown:** the days, hours, minutes and seconds until Christmas, at the top of the page and on a sign above the village gate. At midnight the fireworks start by themselves, and after Boxing Day the clock starts counting down to the next Christmas.
+- **A live countdown:** the days, hours, minutes and seconds until Christmas, at the top of the page and on a sign above the village gate. At midnight the grand Christmas show starts by itself, and after Boxing Day the clock starts counting down to the next Christmas.
 - **The villagers:** they walk, chat, drink hot chocolate, stamp their feet against the cold and skate laps around the pond, with a pirouette now and then.
 - **Santa and Mrs. Claus:** Santa talks, and his mouth and beard move along with his voice.
 - **Installable:** add it to the home screen of an iPhone or Android phone and it opens full screen like an app, also without internet.
+- **A Christmas surprise:** on 25 and 26 December the village opens with the show, sound and picture together. If your browser wants a touch before it plays sound, you unwrap a present first.
 - **Day, dusk and night:** with northern lights after dark. The church clock shows your local time.
 
 ## Things to try
@@ -44,7 +45,7 @@ An installed app always fetches the newest version by itself, when you open it a
 - HTML, CSS and JavaScript (ES modules, no framework, no bundler)
 - [Three.js](https://threejs.org/) 0.187, loaded through an import map and hosted with the app
 - Merged and instanced geometry, so the whole village stays under a hundred draw calls
-- Custom GLSL shaders for the dancing houses, the lights, the snow, the smoke, the fireworks and the northern lights
+- Custom GLSL shaders for the bouncing houses, the lights, the snow, the smoke, the fireworks and the northern lights
 - A small pose system with hips, knees, shoulders and elbows for every figure
 - Music and sound effects calculated in the browser: Jingle Bells, Silent Night, O Christmas Tree and a carousel organ, all traditional tunes
 - Santa's voice: a computer voice, generated beforehand with [Supertonic 3](https://github.com/supertone-inc/supertonic)

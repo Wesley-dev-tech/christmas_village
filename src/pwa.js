@@ -8,6 +8,12 @@ const vernieuw = async () => {
   const sw = (await registratie) && navigator.serviceWorker.controller; if (!sw) return true;
   return new Promise(klaar => { const k = new MessageChannel(); k.port1.onmessage = e => klaar(e.data === 'klaar'); setTimeout(() => klaar(true), 20000); sw.postMessage('vernieuw', [k.port2]); });
 };
+// De kerstshow nooit onderbreken: eerst uitspelen, dan herladen. Wie ze net zag, krijgt ze na het herladen niet opnieuw
+async function herlaad() {
+  const stand = () => window.kerstdorp?.show.stand; while (stand()?.aan || stand()?.straks) await new Promise(k => setTimeout(k, 1000));
+  try { if (stand()?.gezien) sessionStorage.setItem('kerstdorp-gezien', '1'); } catch { /* opslag niet beschikbaar */ }
+  location.reload();
+}
 let bezig = false;
 async function controleer() {
   if (bezig || document.hidden) return; bezig = true;
@@ -17,7 +23,7 @@ async function controleer() {
     if (nu) {
       const vorige = localStorage.getItem(SLEUTEL);
       if (!vorige) localStorage.setItem(SLEUTEL, nu);
-      else if (vorige !== nu && await vernieuw()) { localStorage.setItem(SLEUTEL, nu); if (localStorage.getItem(SLEUTEL) === nu) location.reload(); }
+      else if (vorige !== nu && await vernieuw()) { localStorage.setItem(SLEUTEL, nu); if (localStorage.getItem(SLEUTEL) === nu) await herlaad(); }
     }
   } catch { /* geen internet: we blijven bij de bewaarde versie */ }
   bezig = false;
