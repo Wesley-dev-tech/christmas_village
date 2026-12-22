@@ -1558,7 +1558,9 @@ function standpunt(naam) {
   if (naam === 'trein') { const a = trein.hoek - .08, doel = treinPunt(), k = Math.min(smal, 1.45); return [doel, doel.clone().add(new V3(Math.sin(a) * 9 - Math.cos(a) * 9, 6, Math.cos(a) * 9 + Math.sin(a) * 9).multiplyScalar(k))]; }
   if (naam === 'slee') { const f = sleeRichting, k = Math.min(smal, 1.5); const c = new V3(-slee.position.x, 0, -slee.position.z).normalize(); return [slee.position.clone().addScaledVector(f, 5).addScaledVector(c, -.8).add(new V3(0, -1.2, 0)), slee.position.clone().addScaledVector(f, -9 * k).addScaledVector(c, -7.5 * k).add(new V3(0, 6 * k, 0))]; /* wat naar buiten, met zicht op het dorp */ }
   const [d, p] = ZICHT[naam].map(v => new V3(...v)), f = naam === 'dorp' ? 1 + (smal - 1) * .42 : naam === 'markt' ? 1 : naam === 'kerstman' ? 1 + (smal - 1) * .12 : 1 + (smal - 1) * .22;
-  if (naam === 'dorp' && smal > 1.3) d.y = 9; // op een smal scherm staat het dorp in het midden
+  if (naam === 'dorp' && smal > 1.3) { // smal scherm: dorp in het midden, van iets meer links bekeken zodat ook de slee helemaal in beeld staat
+    d.y = 9; const w = glad(1.3, 1.9, smal), v = p.clone().sub(new V3(0, 4.6, 0)).applyAxisAngle(new V3(0, 1, 0), -22 * Math.PI / 180 * w); p.set(v.x, v.y + 4.6, v.z); d.x -= 2.5 * w;
+  }
   return [d, d.clone().add(p.sub(d).multiplyScalar(f))];
 }
 function gaNaar(naam, direct) {
@@ -1733,9 +1735,9 @@ function tikOp(e) {
   const c = dichtbij(cadeaus, (o, v) => v.copy(o.p), .75, ver + 3);
   if (c) { cadeaus.splice(cadeaus.indexOf(c), 1); gevangen++; geluid('pling'); regenVonken(c.p, 60, [...CADEAUKLEUR, '#ffe9a8'], 8); meld(gevangen === 1 ? 'Je eerste cadeau!' : `${gevangen} cadeaus gevangen`, 1500); return; }
   if (slee.t < 0 || paar.vrouw) { const p = dichtbij([paar.man, paar.vrouw].filter(q => q.anker.visible), (o, v) => v.copy(o.anker.position).add(new V3(0, o.anker.scale.y, 0)), .8 * (paar.reus > 2.5 ? 3 : 1), ver); if (p === paar.man) { openKerstman(); return; } if (p) { paar.actie = 'groet'; paar.t0 = t; for (let i = 0; i < 26; i++) schiet(p.anker.position.clone().add(new V3(willekeur(-.5, .5), 2.4, .4)), willekeur(-1.6, 1.6), willekeur(2, 5), willekeur(-1, 1.6), pak(['#ff5a7a', '#ff9ab0', '#ffd0dc']), 2.2, .3, 1); const nr = Math.floor(Math.random() * 3); spreek(`vrouw${nr + 1}`); zeg(['Een kushandje van mij!', 'Koekje erbij, schat?', 'Vergeet je muts niet!'][nr], boven(p), 3); return; } }
-  if (elf) { elf.actie = t; geluid('pling'); zeg(pak(['Alles op tijd voor Kerstmis!', 'Nog zoveel pakjes te strikken!', 'Heb jij ook een belletje aan je muts?', 'De rendieren zijn er klaar voor!', 'Wij elfen slapen pas na Kerstmis', 'Vrolijk kerstfeest!']), () => elf.p.clone().add(new V3(0, .95, 0)), 2.6); return; }
   if (slee.t < 0 && dichtbij([slee, ...rijP], (o, v) => v.copy(o.p || o.position).add(new V3(0, 1.4, 0)), 1.8, ver + 2)) { ACTIES.mee(); return; }
   const elf = dichtbij(elfen, (o, v) => v.copy(o.p), .5, ver + 1);
+  if (elf) { elf.actie = t; geluid('pling'); zeg(pak(['Alles op tijd voor Kerstmis!', 'Nog zoveel pakjes te strikken!', 'Heb jij ook een belletje aan je muts?', 'De rendieren zijn er klaar voor!', 'Wij elfen slapen pas na Kerstmis', 'Vrolijk kerstfeest!']), () => elf.p.clone().add(new V3(0, .95, 0)), 2.6); return; }
   const m = dichtbij(mensen, (o, v) => v.set(o.px, .95 * o.s, o.pz), .55, ver);
   if (m) { m.actie = { soort: 'groet', t, ry: Math.atan2(camera.position.x - m.px, camera.position.z - m.pz) }; geluid('hoi'); zeg(pak(GROETEN), () => new V3(m.px, 2.3 * m.s, m.pz), 2.8); return; }
   const w = dichtbij(trein.delen, (o, v) => v.copy(o.g.position).add(new V3(0, 1.4, 0)), 1.7, ver + 2);
