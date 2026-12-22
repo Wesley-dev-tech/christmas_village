@@ -24,8 +24,6 @@ const BESTANDEN = [
   'stem/cadeau.mp3',
   'stem/dans.mp3',
   'stem/foto.mp3',
-  'stem/lucht.mp3',
-  'stem/reus.mp3',
   'stem/samen1.mp3',
   'stem/samen2.mp3',
   'stem/samen3.mp3',
