@@ -683,7 +683,7 @@ function lantaarn(b, x, z, ry = 0) {
   });
   gloedPlekken.push([new V3(x, 0, z), 4.6, -1]);
 }
-for (const z of [17, 24.5, 32]) for (const s of [-1, 1]) lantaarn(dorp, s * 2.9, z);
+for (const z of [17, 24.5, 31.2]) for (const s of [-1, 1]) lantaarn(dorp, s * 2.9, z);
 [[34, 24], [-47, 31], [78, 24], [-80, 24.2], [109, 24.5], [-109, 24.5]].forEach(([a, r]) => { a *= Math.PI / 180; lantaarn(dorp, Math.sin(a) * r, Math.cos(a) * r); });
 for (const s of [-1, 1]) lantaarn(dorp, s * 4, -13);
 { // palen met lichtslingers rond het plein
@@ -864,7 +864,7 @@ const trein = { hoek: .6, snelheid: .085, delen: [] };
     for (const s of [-1, 1]) for (let i = -2; i <= 2; i++) b.doos(.52, .72, .05, i * .72, 1.65, s * .84, '#ffc97c', {}, 'licht');
   }, 4.2);
   // overweg
-  for (const s of [-1, 1]) dorp.met(s * 2.8, 0, SPOOR + s * 2.2, 0, () => { dorp.cil(.08, .1, 2.6, 0, 0, 0, '#f6ece0', 8); for (const r of [.8, -.8]) dorp.doos(1.3, .17, .06, 0, 2.3, .1, r > 0 ? KERSTROOD : '#f6ece0', { rz: r }); });
+  for (const s of [-1, 1]) dorp.met(s * 2.8, 0, SPOOR + (s < 0 ? -1.75 : 2.2), 0, () => { dorp.cil(.08, .1, 2.6, 0, 0, 0, '#f6ece0', 8); for (const r of [.8, -.8]) dorp.doos(1.3, .17, .06, 0, 2.3, .1, r > 0 ? KERSTROOD : '#f6ece0', { rz: r }); });
 }
 function zetTrein() { // ook tijdens het feest blijft de trein gewoon op de rails
   for (const d of trein.delen) {
@@ -873,12 +873,14 @@ function zetTrein() { // ook tijdens het feest blijft de trein gewoon op de rail
   }
 }
 
-/* ---------- Vliegroute van de slee: startbaan buiten het spoor, twee ronden boven het dorp, landen op dezelfde plek ---------- */
-const VLUCHT = { start: 25, punten: [], L: 0, VAN: -6, TOT: 742, STAP: .25, S: 1.25 };
-{ // d = afgelegde hoek in graden. Laag en ver weg aan de grond, hoog en dicht bij het dorp in de lucht
+/* ---------- Vliegroute van de slee: vertrek vooraan in het dorp aan de toegangsweg, twee ronden, landen op dezelfde plek ---------- */
+const VLUCHT = { start: -14, R: 34, punten: [], L: 0, VAN: -6, TOT: 742, STAP: .25, S: 1.25 };
+{ // d = afgelegde hoek in graden. De baan ligt net binnen het spoor; bij de landing zwenkt ze ruim om de vijver heen
+  const helling = (x, m, s) => x <= 0 ? 0 : x < s ? m * x * x / (2 * s) : m * (x - s / 2), top = y => y - Math.max(8 - Math.abs(y - 20.5), 0) ** 2 / 32 + Math.min(0, 20.5 - y);
   const plek = d => {
-    const a = (VLUCHT.start + d) * Math.PI / 180, r = 54 - 21 * glad(45, 150, d) * (1 - glad(585, 700, d)), op = glad(15, 112, d) * (1 - glad(598, 706, d));
-    const x = Math.sin(a) * r, z = Math.cos(a) * r; return { p: new V3(x, meng(hoogte(x, z), 20.5 + Math.sin(d / 720 * TAU * 5) * 2.2, op), z), op, d };
+    const a = (VLUCHT.start + d) * Math.PI / 180, r = 34 - glad(35, 110, d) * (1 - glad(610, 668, d)) + 1.4 * glad(640, 680, d) * (1 - glad(703, 720, d));
+    const y = Math.min(top(helling((d - 21.5) * .593, .46, 10)), top(helling((718 - d) * .605, .5, 5))), op = klem(y / 20.5, 0, 1);
+    const x = Math.sin(a) * r, z = Math.cos(a) * r; return { p: new V3(x, hoogte(x, z) * (1 - op) + y + Math.sin(d / 720 * TAU * 5) * 2.2 * glad(.93, 1, op), z), op, d };
   };
   let vorig = null, l = 0;
   for (let d = VLUCHT.VAN; d <= VLUCHT.TOT; d += VLUCHT.STAP) { const q = plek(d); if (vorig) l += q.p.distanceTo(vorig.p); q.l = l; VLUCHT.punten.push(q); vorig = q; }
@@ -893,7 +895,7 @@ const opVliegroute = (x, z, straal, top) => VLUCHT.punten.some((q, i) => i % 4 =
 
 /* ---------- Dennenbos ---------- */
 // x, z, grootte en kleur van de lichtjes
-const SIER = [[-28.5, 19.5, .8, 'warm'], [-32.5, 5.5, .9, 'bont'], [9, 32, .7, 'warm'], [23, 24.5, .7, 'ijs'], [27.5, 20, .75, 'bont'], [32.5, 4.5, .9, 'warm'], [11, -30.5, 1.1, 'rood'], [15.5, -28, .9, 'ijs'], [-10.5, -31, 1.1, 'warm'], [-15, -28.5, .9, 'bont'], [8.5, -22.5, .8, 'warm'], [-8.5, -22.5, .8, 'ijs'],
+const SIER = [[-28.5, 19.5, .8, 'warm'], [-32.5, 5.5, .9, 'bont'], [9.4, 28.9, .7, 'warm'], [21.2, 22.6, .7, 'ijs'], [27.5, 20, .75, 'bont'], [32.5, 4.5, .9, 'warm'], [11, -30.5, 1.1, 'rood'], [15.5, -28, .9, 'ijs'], [-10.5, -31, 1.1, 'warm'], [-15, -28.5, .9, 'bont'], [8.5, -22.5, .8, 'warm'], [-8.5, -22.5, .8, 'ijs'],
   ...[[62, 'warm'], [82, 'rood'], [102, 'bont'], [122, 'warm'], [142, 'ijs'], [162, 'warm'], [198, 'bont'], [242, 'warm'], [262, 'ijs'], [282, 'rood'], [302, 'warm']].map(([g, kl]) => [Math.sin(g * Math.PI / 180) * 43, Math.cos(g * Math.PI / 180) * 43, 1.15, kl])];
 const SIERKLEUR = { warm: ['#ffd58a'], bont: BONT, ijs: ['#8fd0ff', '#f2f9ff'], rood: ['#ff4a4a', '#fff1dc'] };
 {
@@ -1397,7 +1399,7 @@ function stuiter(n, kracht = .3) { veren.set(n, { t: 0, k: kracht }); }
 function zetVeren(dt) { for (const [n, v] of veren) { v.t += dt; uStuiter.value[n] = v.t > 1.8 ? 0 : v.k * Math.exp(-3.2 * v.t) * Math.sin(v.t * 15); if (v.t > 1.8) veren.delete(n); } }
 
 /* ---------- Vlucht van de slee: aanloop, opstijgen, twee ronden, landen en uitrijden ---------- */
-const sleeRichting = new V3(1, 0, 0), sA = new V3(), sB = new V3(), sR = new V3(), sU = new V3(), TOP = 19.2;
+const sleeRichting = new V3(1, 0, 0), sA = new V3(), sB = new V3(), sR = new V3(), sU = new V3(), TOP = 16.3;
 // Stand op de route: neus volgt de baan, in de lucht leunt alles naar binnen, met een schroef in de tweede ronde
 function frame(l, uit, plek = sA) {
   const op = opRoute(l, plek); opRoute(l + .35, sR); opRoute(l - .35, sB); sR.sub(sB).normalize();
@@ -1570,7 +1572,7 @@ function zetRijder(dt) { // zit op de bank, teugels in de ene hand, zwaait met d
 }
 /* ---------- Rendieren: zes dieren in galop, met draaiende heupen, schouders, knieën, sprongen en hals ---------- */
 const RENDIER = [], RSCHOUDER = [.46, .84], RHEUP = [-.5, .88], RHALS = [.5, 1.02];
-for (let i = 0; i < 3; i++) for (const s of [-1, 1]) RENDIER.push({ rij: i, z: s * .72, f: [.0, .13, .31, .22, .52, .43][RENDIER.length], rood: i === 2 && s > 0 });
+for (let i = 0; i < 3; i++) for (const s of [-1, 1]) RENDIER.push({ rij: i, z: s * .72, f: [.0, .13, .31, .22, .52, .43][RENDIER.length] });
 const kudde = {};
 {
   const VACHT = '#8d5c3c', DONKER = '#5f3b28', LICHT = '#cdb592', GEWEI = '#d9c4a4', HOEF = '#2b1c18';
@@ -1598,7 +1600,6 @@ const kudde = {};
   maak('voorOnder', 12, b => { stang(b, [0, 0, 0], [0, -.36, 0], .05, .038, DONKER); stang(b, [0, -.35, 0], [.03, -.45, 0], .045, .06, HOEF); });
   maak('achterBoven', 12, b => { stang(b, [0, .06, 0], [0, -.46, 0], .15, .055, VACHT); b.bol(.058, 0, -.46, 0, VACHT); });
   maak('achterOnder', 12, b => { stang(b, [0, 0, 0], [0, -.36, 0], .05, .038, DONKER); stang(b, [0, -.35, 0], [.03, -.45, 0], .045, .06, HOEF); });
-  kudde.neus = new THREE.Mesh((() => { const b = new Bouw(); b.bol(.085, .84, .42, 0, '#ff4030', {}, 'licht'); return b.licht[0]; })(), lichtMat); kudde.neus.matrixAutoUpdate = false; kudde.neus.frustumCulled = false; scene.add(kudde.neus);
 }
 let galop = 0; const tuig = RENDIER.map(() => new THREE.Matrix4());
 // Teugels en trekriemen: stukjes riem van de slee naar elk paar, elke beeldje opnieuw gespannen
@@ -1636,7 +1637,7 @@ function zetRendieren(dt, v) {
     // in galop knikt het hoofd tegen de romp in, in rust kijkt het rond en snuffelt af en toe aan de sneeuw
     const snuffel = demp((t * .8 + n * 3.7) % 17, 2, 4, 8, 10) * (1 - g);
     scharnier(rDm, rRm, RHALS[0], RHALS[1], 0, g * (-.12 - .13 * Math.sin(p - .1)) + .03 * Math.sin(t * .8) - snuffel * 1.02 + (1 - g) * .1); rDm.multiply(rZm.makeRotationY(Math.sin(t * .45 + n) * .35 * (1 - g) * (1 - snuffel)));
-    kudde.hoofd.setMatrixAt(n, rDm); if (r.rood) { kudde.neus.matrix.copy(rDm); kudde.neus.matrixWorldNeedsUpdate = true; }
+    kudde.hoofd.setMatrixAt(n, rDm);
     const schraap = n % 3 === 1 ? demp((t + n) % 11, 1, 1.4, 3.4, 3.8) * (1 - g) * Math.max(0, Math.sin(t * 4.5)) : 0; // met de hoef in de sneeuw
     for (let q = 0; q < 2; q++) {
       const z = q ? .15 : -.15, k = n * 2 + q;
@@ -1651,6 +1652,220 @@ function zetRendieren(dt, v) {
   });
   for (const m of Object.values(kudde)) if (m.isInstancedMesh) m.instanceMatrix.needsUpdate = true;
 }
+/* ---------- Vertrekplaats van de slee ---------- */
+// Plek naast de startbaan: l = afstand langs de route vanaf de slee, q = dwars erop (+ is weg van het dorp)
+const strook = (l, q) => { const a = VLUCHT.start * Math.PI / 180 + l / VLUCHT.R, r = VLUCHT.R + q, x = Math.sin(a) * r, z = Math.cos(a) * r; return { x, z, a, y: hoogte(x, z) }; };
+{
+  const b = new Bouw(), licht = [], bij = (l, q, fn, dr = 0) => { const s = strook(l, q); b.met(s.x, s.y, s.z, s.a + dr, fn); return s; }; // in fn wijst +x mee met de route en +z weg van het dorp
+  const toeval = i => { const s = Math.sin(i * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
+  // lichtjes in de sneeuw langs beide kanten van de baan
+  for (let l = -12; l <= 28; l += 2) for (const q of [-2.3, 2.3]) {
+    if (q < 0 && (l < 3.5 || l === 12) || q > 0 && l > 5 && l < 11) continue; // ruimte voor de vijver, de elfen en de weg
+    const s = bij(l, q, () => { b.geo(new THREE.SphereGeometry(.2, 8, 5, 0, TAU, 0, Math.PI / 2), WIT, 0, -.03, 0); b.cil(.05, .07, .13, 0, .12, 0, GOUD, 8); b.bol(.065, 0, .29, 0, '#ffdf9a', {}, 'licht'); });
+    licht.push({ p: new V3(s.x, s.y + .3, s.z), k: '#ffcf7a', f: l * .35 });
+  }
+  // zuurstokken met een dennenkoord, met openingen voor de elfen
+  const stok = () => { for (let i = 0; i < 9; i++) { const u = i / 8, k = i % 2 ? '#f6ece0' : KERSTROOD, h = klem((u - .62) / .38, 0, 1) * Math.PI; b.cil(.055, .055, .15, (1 - Math.cos(h)) * .13, u < .62 ? u * 1.28 : .79 + Math.sin(h) * .14, 0, k, 8, { rz: -h }); } b.geo(new THREE.SphereGeometry(.17, 8, 5, 0, TAU, 0, Math.PI / 2), WIT, 0, -.02, 0); };
+  const koord = (l1, l2, q) => { const n = 11; for (let i = 0; i <= n; i++) { const u = i / n, l = meng(l1, l2, u), s = strook(l, q), y = .56 - Math.sin(u * Math.PI) * .2; bij(l, q, () => { b.geo(new THREE.ConeGeometry(.075, .19, 6), i % 2 ? DENGROEN : '#2c7a50', 0, y, 0, { rz: 1.4 + i * .5, rx: i }); if (i % 4 === 2) b.bol(.055, 0, y - .07, .04, i % 8 === 2 ? '#e03048' : GOUD); }); if (i % 2) licht.push({ p: new V3(s.x, s.y + y + .02, s.z), k: BONT[i % 5], f: i }); } };
+  for (const rij of [[-5, -3, -1, 1, 3, 5], [11.3, 13.3, 15.3, 17.3]]) { for (const l of rij) bij(l, 2.32, stok); for (let i = 0; i < rij.length - 1; i++) koord(rij[i] + .1, rij[i + 1], 2.32); }
+  // wegwijzer, van de weg en van boven goed leesbaar
+  const bord = { x: 5.4, y: 0, z: 28.9, a: .12 };
+  b.met(bord.x, bord.y, bord.z, bord.a, () => {
+    for (const x of [-1.02, 1.02]) { b.cil(.08, .1, 3.05, x, -.1, 0, HOUT, 8); b.sneeuw(.24, .13, .24, x, 2.93, 0); b.geo(new THREE.SphereGeometry(.3, 9, 6, 0, TAU, 0, Math.PI / 2), WIT, x, -.05, 0); }
+    b.doos(2.5, .82, .12, 0, 1.99, 0, '#7a4e32'); for (const y of [1.94, 2.78]) b.doos(2.58, .06, .17, 0, y, 0, GOUD); b.sneeuw(2.66, .2, .34, 0, 2.81, 0);
+    for (let i = 0; i <= 16; i++) { const u = i / 16; b.geo(new THREE.ConeGeometry(.08, .2, 6), i % 2 ? DENGROEN : '#2c7a50', -1.2 + u * 2.4, 1.9 - Math.abs(Math.sin(u * Math.PI * 2)) * .13, .1, { rz: i * 1.3 }); if (i % 4 === 2) b.bol(.055, -1.2 + u * 2.4, 1.74, .15, i % 8 === 2 ? '#e03048' : GOUD); }
+  });
+  {
+    const c = document.createElement('canvas'); c.width = 768; c.height = 220; const g = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const teken = () => { g.fillStyle = '#8f1626'; g.fillRect(0, 0, 768, 220); g.strokeStyle = '#e8b54a'; g.lineWidth = 6; g.strokeRect(12, 12, 744, 196); g.fillStyle = '#fff3dc'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 88px "Grenze Gotisch", serif'; g.fillText('Vertrek kerstman', 384, 90, 640); g.font = '700 42px "Alegreya Sans", sans-serif'; g.fillStyle = '#ffd58a'; g.fillText('Tik op de slee en vlieg mee', 384, 164, 640); t.needsUpdate = true; };
+    teken(); Promise.all(['600 104px "Grenze Gotisch"', '700 42px "Alegreya Sans"'].map(f => document.fonts.load(f))).then(teken, () => {});
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.42, .72), new THREE.MeshStandardMaterial({ map: t, roughness: .8, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .28 })); m.position.set(bord.x + Math.sin(bord.a) * .075, bord.y + 2.4, bord.z + Math.cos(bord.a) * .075); m.rotation.y = bord.a; scene.add(m);
+  }
+  // hooi en een drinkbak bij de voorste rendieren
+  bij(16.2, -3.1, () => {
+    b.geo(new RoundedBoxGeometry(1.25, .6, .7, 2, .09), '#d8b052', 0, .3, 0, { ry: .15 }); for (const x of [-.32, .32]) b.geo(new RoundedBoxGeometry(.05, .62, .72, 1, .02), '#8a5a38', x, .3, -x * .15, { ry: .15 });
+    for (let i = 0; i < 26; i++) b.doos(.02, .02, .3 + toeval(i) * .3, (toeval(i + 40) - .5) * 1.7, i < 10 ? .59 : .03 + toeval(i + 9) * .04, (toeval(i + 80) - .5) * (i < 10 ? .6 : 1.7), i % 2 ? '#e3c063' : '#c99f43', { ry: toeval(i + 20) * 6, rx: (toeval(i + 60) - .5) * .5 });
+  });
+  bij(14.35, -2.95, () => { b.doos(1.5, .1, .6, 0, .2, 0, '#7a4e32'); for (const z of [-.3, .3]) b.doos(1.6, .36, .08, 0, .2, z, '#8a5a38', { rx: z * .5 }); for (const x of [-.78, .78]) { b.doos(.08, .4, .62, x, .18, 0, '#7a4e32'); b.doos(.1, .22, .5, x * .8, 0, 0, HOUT); } b.doos(1.44, .02, .54, 0, .46, 0, '#7fb2d6'); });
+  // stapel cadeaus en een zak brieven, klaar om in te laden
+  const pak1 = (l, q, y, m, h, k, s, dr) => bij(l, q, () => { b.doos(m, h, m, 0, y, 0, k); b.doos(m + .02, h + .02, m * .16, 0, y, 0, s); b.doos(m * .16, h + .02, m + .02, 0, y, 0, s); for (const w of [-1, 1]) b.bol(m * .13, w * m * .13, y + h + .03, 0, s, { schaal: [1.25, .7, .6] }); }, dr);
+  [[-1.1, -4.05, 0, .6, .5, '#2f7d57', '#ffe9a8', .2], [-.35, -4.2, 0, .56, .46, '#c22b3c', '#fff3dc', .8], [-.75, -4.15, .5, .46, .4, '#f0e6da', '#c22b3c', .5], [2.2, -4.1, 0, .6, .48, '#3f77ad', '#ffffff', .1], [2.95, -4.3, 0, .62, .5, '#2f9d8a', '#ffe9a8', .9], [3.7, -4.05, 0, .66, .54, '#e0a63c', '#c22b3c', .4], [2.6, -4.2, .5, .46, .38, '#d8263a', '#ffe9a8', .3], [3.35, -4.2, .52, .44, .38, '#8f3f7a', '#ffd0dc', .7]].forEach(a => pak1(...a));
+  bij(.95, -4.5, () => { b.bol(.5, 0, .45, 0, '#8a5a38', { schaal: [1, 1, .9] }); b.cil(.3, .2, .22, 0, .84, 0, '#a06c45', 12); b.geo(new THREE.TorusGeometry(.22, .035, 6, 14), GOUD, 0, .87, 0, { rx: Math.PI / 2 }); for (let i = 0; i < 5; i++) b.doos(.24, .17, .015, (i - 2) * .07, 1, (i % 2) * .08 - .04, i % 2 ? '#fff6e6' : '#ffe1d2', { rz: (i - 2) * .22, ry: i * .6 }); });
+  // begin- en eindpunt van de drager, en de sneeuwman die de elfen maken
+  for (const [x, z] of [[-4.75, 21.3]]) b.met(x, 0, z, .4, () => { b.doos(.5, .42, .5, 0, 0, 0, '#c22b3c'); b.doos(.52, .44, .09, 0, 0, 0, '#fff3dc'); b.doos(.45, .36, .45, .55, 0, .1, '#2f7d57', { ry: .5 }); b.doos(.47, .38, .08, .55, 0, .1, '#ffe9a8', { ry: .5 }); b.doos(.36, .3, .36, .2, .42, 0, '#3f77ad', { ry: .3 }); b.doos(.38, .32, .07, .2, .42, 0, '#ffffff', { ry: .3 }); });
+  b.met(-9.4, hoogte(-9.4, 42.9), 42.9, .1, () => {
+    b.bol(.62, 0, .5, 0, WIT); b.bol(.45, 0, 1.3, 0, WIT); for (const y of [1.15, 1.35]) b.bol(.045, 0, y, .43, '#2a2430');
+    for (const s of [-1, 1]) b.geo(new THREE.CylinderGeometry(.02, .035, .8, 5), '#5b3a2a', s * .68, 1.5, 0, { rz: -s * 1.05 });
+    b.bol(.3, 1.35, .26, .5, WIT); b.cil(.17, .12, .26, .95, 0, .85, '#b9862f', 12); b.geo(new THREE.ConeGeometry(.045, .3, 8), '#ef7d2a', .93, .3, .85, { rz: .6 });
+  });
+  { const s = strook(4, 2), l = new THREE.PointLight('#ffc07a', 48, 20, 1.9); l.position.set(s.x, s.y + 4.6, s.z); l.userData.i = 48; scene.add(l); puntLichten.push(l); }
+  b.klaar(scene);
+  lampjes(licht.filter(q => !q.m), scene, .15, .8, .03); lampjes(licht.filter(q => q.m), scene, .8, .15, .12);
+  const gloed = mergeGeometries([[.6, -1, 3.4], [5.6, 0, 3], [10.6, 0, 3], [15.5, -.6, 2.8], [-5, .6, 2.6]].map(([l, q, r]) => { const s = strook(l, q), v = new THREE.PlaneGeometry(r * 2, r * 2, 6, 6).rotateX(-Math.PI / 2).translate(s.x, 0, s.z), p = v.attributes.position, sterk = .4; for (let i = 0; i < p.count; i++) p.setY(i, hoogte(p.getX(i), p.getZ(i)) + .1); v.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3).fill(sterk), 3)); return v; }));
+  scene.add(new THREE.Mesh(gloed, gloedMat));
+}
+
+/* ---------- Kerstelfen ---------- */
+// Kleiner dan de dorpelingen: 1,1 hoog tot de haarlijn. Handen zoeken zelf hun plek (twee botjes per arm)
+const elfen = [], elfDeel = {}, E = { heup: .43, dij: .19, scheen: .18, voet: .06, schouder: .735, arm: .17, pols: .165, nek: .8 };
+{
+  const GOED = '#ffffff', stang = (b, [x1, y1, z1], [x2, y2, z2], r1, r2, k, seg = 9) => { const a = new V3(x1, y1, z1), r = new V3(x2, y2, z2).sub(a), l = r.length(), g = new THREE.CylinderGeometry(r2, r1, l, seg); g.applyMatrix4(new THREE.Matrix4().compose(a.clone().addScaledVector(r, .5), new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), r.normalize()), new V3(1, 1, 1))); b.geo(g, k); };
+  const zigzag = (b, r1, y1, r2, y2, n, k) => { for (let i = 0; i < n; i++) { const a = i / n * TAU, h = Math.PI / n * 1.02, P = (r, y, w) => [Math.sin(w) * r, y, Math.cos(w) * r], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...P(r1, y1, a + h), ...P(r1, y1, a - h), ...P(r2, y2, a), ...P(r1, y1, a - h), ...P(r1, y1, a + h), ...P(r2, y2, a)], 3)); g.computeVertexNormals(); b.geo(g, k); } };
+  const vormen = {
+    tuniek(b) { b.cil(.115, .15, .17, 0, .6, 0, GOED, 18); b.cil(.148, .235, .26, 0, .345, 0, GOED, 18); b.bol(.118, 0, .765, 0, GOED, { schaal: [1.12, .55, .95] }); },
+    kraag(b) { zigzag(b, .1, .8, .215, .705, 9, GOED); b.cil(.085, .115, .05, 0, .775, 0, GOED, 16); zigzag(b, .238, .362, .262, .27, 11, GOED); b.geo(new THREE.CylinderGeometry(.236, .242, .03, 20, 1, true), GOED, 0, .36, 0); },
+    vast(b) { b.cil(.156, .162, .05, 0, .575, 0, '#3a2419', 20); b.doos(.075, .065, .025, 0, .567, .155, GOUD); b.doos(.04, .034, .03, 0, .583, .157, '#3a2419'); for (const y of [.655, .71]) b.bol(.013, 0, y, .148 - (y - .6) * .12, GOUD); b.bol(.02, 0, .705, .195, GOUD); },
+    huid(b) {
+      b.cil(.05, .055, .09, 0, -.02, 0, GOED, 10); b.bol(.135, 0, .15, 0, GOED, { schaal: [.96, 1.04, .96] }); b.bol(.06, 0, .065, .06, GOED, { schaal: [1.1, .7, .9] }); b.bol(.021, 0, .14, .135, GOED, { schaal: [.95, .85, 1.15] });
+      for (const s of [-1, 1]) { b.geo(new THREE.ConeGeometry(.036, .15, 8), GOED, s * .165, .185, -.015, { rz: -s * 1.08, ry: s * .35, schaal: [1, 1, .5] }); b.bol(.034, s * .125, .145, -.005, GOED, { schaal: [.8, 1.1, .5] }); }
+    },
+    gezicht(b) {
+      for (const s of [-1, 1]) { b.bol(.0235, s * .048, .172, .113, '#fffdf8', { schaal: [.9, 1.1, .5] }); b.bol(.0135, s * .046, .17, .1235, s ? '#3b6b52' : '', { schaal: [1, 1.1, .5] }); b.bol(.0068, s * .045, .171, .1298, '#17131a'); b.bol(.0028, s * .045 + .004, .176, .1345, '#ffffff'); b.bol(.027, s * .08, .118, .1, '#f0907f', { schaal: [1, .7, .4] }); }
+      b.geo(new THREE.TorusGeometry(.034, .0062, 6, 14, Math.PI * .8), '#a8323a', 0, .112, .123, { rz: Math.PI * 1.1, rx: -.18 });
+    },
+    haarKort(b) { b.geo(new THREE.SphereGeometry(.142, 16, 10, 0, TAU, 0, 1.75), GOED, 0, .158, -.014, { rx: -.42 }); for (let i = 0; i < 7; i++) { const h = (i - 3) * .3; b.bol(.032, Math.sin(h) * .117, .232 + (i % 2) * .008, Math.cos(h) * .112, GOED, { schaal: [1.15, .8, .7] }); } for (const s of [-1, 1]) { b.bol(.03, s * .122, .15, .035, GOED, { schaal: [.6, 1.5, .8] }); b.geo(new THREE.CapsuleGeometry(.0065, .028, 3, 6), GOED, s * .048, .213, .122, { rz: Math.PI / 2 - s * .2 }); } },
+    haarLang(b) { b.geo(new THREE.SphereGeometry(.143, 16, 10, 0, TAU, 0, 1.95), GOED, 0, .158, -.016, { rx: -.42 }); for (const s of [-1, 1]) { b.bol(.05, s * .05, .24, .1, GOED, { schaal: [1.3, .6, .6] }); for (let i = 0; i < 6; i++) b.bol(.033 - i * .0022, s * (.128 + Math.min(i, 3) * .006), .1 - i * .045, .025 + i * .012, GOED, { schaal: [1, .85, 1] }); b.bol(.016, s * .146, -.158, .09, GOED); b.geo(new THREE.CapsuleGeometry(.0055, .026, 3, 6), GOED, s * .048, .214, .122, { rz: Math.PI / 2 - s * .24 }); } },
+    muts(b) { const P = [[0, .235, -.01, .142], [0, .32, -.015, .118], [.012, .4, -.035, .09], [.04, .465, -.07, .062], [.09, .5, -.11, .038], [.145, .49, -.14, .018]]; for (let i = 0; i < 5; i++) { const [x, y, z, r] = P[i], [x2, y2, z2, r2] = P[i + 1]; stang(b, [x, y, z], [x2, y2, z2], r, r2, GOED, 16); if (i) b.bol(r * .99, x, y, z, GOED); } b.bol(.018, .145, .49, -.14, GOED); },
+    mutsVast(b) { b.geo(new THREE.TorusGeometry(.137, .031, 8, 22), '#fbf7f2', 0, .24, -.01, { rx: Math.PI / 2 + .06 }); b.bol(.03, .152, .462, -.143, GOUD); b.bol(.009, .152, .435, -.143, '#6b4a14'); },
+    arm(b) { b.bol(.062, 0, 0, 0, GOED); stang(b, [0, 0, 0], [0, -E.arm, 0], .058, .046, GOED); b.bol(.046, 0, -E.arm, 0, GOED); },
+    pols(b) { stang(b, [0, 0, 0], [0, -.115, 0], .046, .05, GOED); },
+    want(b) { b.geo(new THREE.TorusGeometry(.047, .017, 6, 14), '#fbf7f2', 0, -.115, 0, { rx: Math.PI / 2 }); b.bol(.042, 0, -.16, 0, '#7a4a2e', { schaal: [.8, 1.15, .95] }); b.bol(.018, 0, -.145, .038, '#7a4a2e', { schaal: [.8, 1.4, .8] }); },
+    schoen(b) { b.bol(.055, 0, -.035, .02, GOED, { schaal: [.95, .72, 1.35] }); b.cil(.044, .05, .05, 0, -.035, -.005, GOED, 12); const P = [[0, -.04, .075, .034], [0, -.036, .12, .026], [0, -.012, .152, .018], [0, .018, .15, .012], [0, .03, .13, .008]]; for (let i = 0; i < 4; i++) { stang(b, P[i].slice(0, 3), P[i + 1].slice(0, 3), P[i][3], P[i + 1][3], GOED, 8); b.bol(P[i + 1][3], ...P[i + 1].slice(0, 3), GOED); } },
+    schoenVast(b) { b.bol(.0185, 0, .04, .122, GOUD); b.geo(new THREE.TorusGeometry(.044, .014, 6, 14), '#fbf7f2', 0, .018, -.005, { rx: Math.PI / 2 }); }
+  };
+  const been = (kl, l, r1, r2) => b => { const n = 6; for (let i = 0; i < n; i++) stang(b, [0, -i / n * l, 0], [0, -(i + 1) / n * l - .002, 0], meng(r1, r2, i / n), meng(r1, r2, (i + 1) / n), i % 2 ? '#fbf6ee' : kl, 10); };
+  for (const [n, k] of [['R', '#c3192b'], ['G', '#23784e']]) { vormen['dij' + n] = been(k, E.dij, .068, .05); vormen['scheen' + n] = been(k, E.scheen, .05, .038); }
+  const R = '#bf1f30', G = '#1f7a4c', D = '#155c3a', W = '#fbf2e2', Y = '#e8b54a';
+  // rol, kleding (tuniek, kraag, muts), haar en kleur, huid
+  [['laadt', G, R, G, 0, '#7a3f1e', '#f2c4a2', { l: -.75, q: -3.35, n: 0 }], ['laadt', R, W, R, 1, '#d99a3a', '#f0bb98', { l: 2.6, q: -3.4, n: 1 }], ['borstelt', D, Y, D, 0, '#2b1c18', '#a86d48', { l: 8.05, q: -1.66, veilig: -3.0 }], ['voert', R, G, G, 1, '#b5431f', '#f4cdb0', { l: 12.75, q: -1.78, veilig: -3.1 }],
+    ['ladder', R, W, R, 0, '#b97a2c', '#f3c7a6', { g: 330 }], ['hangt', G, W, G, 1, '#4a2a1a', '#c98e68', { g: 17 }], ['draagt', G, Y, R, 0, '#c0562a', '#f2c4a2', {}], ['trein', R, G, R, 0, '#3a2418', '#e8b48e', {}], ['veegt', D, R, R, 1, '#8a4a24', '#f0bb98', {}],
+    ['gooit', R, W, G, 0, '#d99a3a', '#f4cdb0', { x: -6.3, z: 46.3, n: 0 }], ['gooit', G, R, R, 1, '#2b1c18', '#8d5a3c', { x: -12.4, z: 46.7, n: 1 }], ['klopt', G, W, G, 1, '#b5431f', '#f2c4a2', {}], ['rolt', R, Y, R, 0, '#7a3f1e', '#e8b48e', {}], ['klapt', G, R, G, 0, '#9a9088', '#f0bb98', { x: -3.35, z: 18.9 }]
+  ].forEach(([rol, tuniek, kraag, muts, lang, haar, huid, extra], i) => elfen.push({ rol, i, f: i * 1.73, s: 1 + ((i * 7) % 5 - 2) * .018, tuniek, kraag, muts, lang, haar, huid, sok: i % 2 ? 'G' : 'R', k: 0, p: new V3(), hand: [null, null], actie: -9, ...extra }));
+  const n = elfen.length, dubbel = ['arm', 'pols', 'want', 'schoen', 'schoenVast', 'dijR', 'dijG', 'scheenR', 'scheenG'], c = new THREE.Color();
+  for (const [naam, fn] of Object.entries(vormen)) { const b = new Bouw(); fn(b); const m = elfDeel[naam] = new THREE.InstancedMesh(mergeGeometries(b.vast), popMat, n * (dubbel.includes(naam) ? 2 : 1)); m.frustumCulled = false; m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); }
+  elfen.forEach((e, i) => {
+    for (const [d, k] of [['tuniek', e.tuniek], ['kraag', e.kraag], ['huid', e.huid], ['muts', e.muts], ['haarKort', e.haar], ['haarLang', e.haar]]) elfDeel[d].setColorAt(i, c.set(k));
+    for (const q of [0, 1]) { elfDeel.arm.setColorAt(i * 2 + q, c.set(e.tuniek)); elfDeel.pols.setColorAt(i * 2 + q, c); elfDeel.schoen.setColorAt(i * 2 + q, c.set(i % 3 ? '#8a2433' : '#2a5c40')); }
+  });
+  elfDeel.vlek = new THREE.InstancedMesh(new THREE.CircleGeometry(.27, 14).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#2b2b55', transparent: true, opacity: .28, depthWrite: false }), n); elfDeel.vlek.frustumCulled = false; scene.add(elfDeel.vlek);
+}
+// Losse spullen in elfenhanden
+const elfSpul = {};
+{
+  const los = (naam, fn) => { const b = new Bouw(), m = new THREE.Group(); fn(b); b.klaar(m, false, popMat); m.matrixAutoUpdate = false; m.traverse(o => { o.frustumCulled = false; }); scene.add(m); elfSpul[naam] = m; };
+  const cadeau = (b, m, h, k, l, y = 0, dr = 0) => b.met(0, y, 0, dr, () => { b.doos(m, h, m, 0, 0, 0, k); b.doos(m + .012, h + .012, m * .17, 0, -.003, 0, l); b.doos(m * .17, h + .012, m + .012, 0, -.003, 0, l); for (const w of [-1, 1]) b.bol(m * .14, w * m * .14, h + .02, 0, l, { schaal: [1.2, .7, .6] }); });
+  los('pakje0', b => cadeau(b, .3, .26, '#d8263a', '#ffe9a8')); los('pakje1', b => cadeau(b, .28, .28, '#3f8fdc', '#ffffff'));
+  los('stapel', b => { cadeau(b, .36, .22, '#2f7d57', '#ffe9a8'); cadeau(b, .3, .2, '#d8263a', '#fff3dc', .225, .25); cadeau(b, .24, .18, '#e0a63c', '#8f3f7a', .43, -.2); });
+  los('borstel', b => { b.doos(.14, .035, .07, 0, 0, 0, '#8a5a38'); b.doos(.13, .035, .06, 0, -.033, 0, '#e9d9b8'); });
+  los('wortel', b => { b.geo(new THREE.ConeGeometry(.024, .2, 8), '#ef7d2a', 0, 0, .1, { rx: Math.PI / 2 }); for (let i = 0; i < 4; i++) b.geo(new THREE.ConeGeometry(.012, .1, 5), '#3f9a4a', (i - 1.5) * .014, .01, -.05, { rx: -Math.PI / 2 + (i - 1.5) * .15 }); });
+  los('bal0', b => { b.bol(.075, 0, 0, 0, GOUD); b.cil(.02, .02, .03, 0, .07, 0, '#f6ece0', 8); }); los('bal1', b => { b.bol(.075, 0, 0, 0, '#e0263c'); b.cil(.02, .02, .03, 0, .07, 0, GOUD, 8); });
+  los('bezem', b => { b.cil(.016, .016, 1.02, 0, .2, 0, '#a9774a', 8); b.cil(.03, .085, .2, 0, .03, 0, '#d8b052', 10, { schaal: [1.5, 1, .7] }); b.cil(.036, .036, .025, 0, .2, 0, KERSTROOD, 10); });
+  los('worp', b => b.bol(.075, 0, 0, 0, WIT)); los('worp1', b => b.bol(.075, 0, 0, 0, WIT));
+  los('rolbal', b => { const g = new THREE.IcosahedronGeometry(.38, 3), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 1 + .045 * (Math.sin(x * 17 + y * 9) + Math.sin(y * 15 - z * 11) + Math.sin(z * 19 + x * 7)) * .8; p.setXYZ(i, x * f, y * f, z * f); } g.computeVertexNormals(); b.geo(g, WIT); for (let i = 0; i < 9; i++) b.bol(.05, Math.sin(i * 2.4) * Math.cos(i * 1.3) * .355, Math.sin(i * 1.3) * .355, Math.cos(i * 2.4) * Math.cos(i * 1.3) * .355, '#d3def2'); });
+  // de ladder staat tussen de pakjes en leunt tegen de onderste takken
+  const e = elfen.find(q => q.rol === 'ladder'), a = e.g * Math.PI / 180; e.a = a; const b = new Bouw();
+  b.met(Math.sin(a) * 4.2, 0, Math.cos(a) * 4.2, a, () => b.met(0, 0, 0, 0, () => { for (const s of [-1, 1]) b.doos(.055, 2.35, .06, s * .2, 0, 0, '#a9774a'); for (let i = 0; i < 8; i++) b.doos(.4, .035, .05, 0, .22 + i * .28, 0, '#8a5a38'); }, -.22));
+  b.klaar(scene);
+}
+const eW = new THREE.Matrix4(), eT = new THREE.Matrix4(), eM = new THREE.Matrix4(), eL = new THREE.Matrix4(), eB = new THREE.Matrix4(), eNul = new THREE.Matrix4().makeScale(0, 0, 0), eS = new V3(), eD = new V3(), eE = new V3(), eQ = new THREE.Quaternion(), eO = new V3(0, -1, 0), eH1 = new V3(1, 1, 1), eV = new V3();
+let elfWeg = 0;
+const elfHand = [new V3(), new V3()], elfHandWereld = [new THREE.Matrix4(), new THREE.Matrix4()];
+function zetElf(e, buk, op, t) { // houding H toepassen, voeten op de grond, handen naar hun doel
+  const i = e.i, reik = k => (E.dij * Math.cos(H.b[k][0]) + E.scheen * Math.cos(H.b[k][0] + H.b[k][1])) * Math.cos(H.b[k][2]) + E.voet;
+  const y = (op === null ? hoogte(H.x, H.z) + .035 : op) + (e.zit ? 0 : Math.max(reik(0), reik(1)) - E.heup) + H.y;
+  maakM(eW, H.x, y, H.z, H.lx, H.ry, H.lz, e.s); if (e.ouder) eW.premultiply(e.ouder);
+  maakM(eT, 0, E.heup, 0, buk, 0, 0).premultiply(eW); eT.multiply(maakM(eM, 0, -E.heup, 0, 0, H.romp, 0).setPosition(0, -E.heup, 0));
+  for (const d of ['tuniek', 'kraag', 'vast']) elfDeel[d].setMatrixAt(i, eT);
+  maakM(eM, 0, E.nek, 0, H.hx - (H.lx + buk) * .55, H.hy, H.hz).premultiply(eT); for (const d of ['huid', 'gezicht', 'muts', 'mutsVast']) elfDeel[d].setMatrixAt(i, eM); elfDeel.haarKort.setMatrixAt(i, e.lang ? eNul : eM); elfDeel.haarLang.setMatrixAt(i, e.lang ? eM : eNul);
+  for (const k of [0, 1]) {
+    const q = k ? 1 : -1, n = i * 2 + k, h = H.b[k];
+    maakM(eL, q * .068, E.heup, 0, h[0], 0, q * h[2]).premultiply(eW); elfDeel['dij' + e.sok].setMatrixAt(n, eL); elfDeel['dij' + (e.sok === 'R' ? 'G' : 'R')].setMatrixAt(n, eNul);
+    maakM(eM, 0, -E.dij, 0, h[1], 0, 0).premultiply(eL); elfDeel['scheen' + e.sok].setMatrixAt(n, eM); elfDeel['scheen' + (e.sok === 'R' ? 'G' : 'R')].setMatrixAt(n, eNul);
+    const plat = klem(-(h[0] + h[1]) * .8, -.7, .7); maakM(eL, 0, -E.scheen, 0, plat, q * .12, 0).premultiply(eM); elfDeel.schoen.setMatrixAt(n, eL); elfDeel.schoenVast.setMatrixAt(n, eL);
+    // arm
+    eS.set(q * .125, E.schouder, 0); const doel = elfHand[k], a = H.a[k];
+    // zonder doel volgt de hand de gewone armhoeken
+    const v = eV.set(0, -E.arm, 0).applyEuler(eH.set(a[0], 0, q * a[1], 'YXZ')); eE.copy(eS).add(v); const vrij = eD.set(0, -E.pols, 0).applyEuler(eH.set(a[2], 0, 0)).applyEuler(eH.set(a[0], 0, q * a[1], 'YXZ')).add(eE);
+    const w = e.hand[k] ?? 0; if (w > 0) { vrij.lerp(doel, w); const r = vrij.clone().sub(eS), l = klem(r.length(), .1, E.arm + E.pols - .004), u = r.normalize(), m = (E.arm ** 2 - E.pols ** 2 + l * l) / (2 * l), hh = Math.sqrt(Math.max(0, E.arm ** 2 - m * m)), wijs = new V3(q * .75, -.75, -.45); wijs.addScaledVector(u, -wijs.dot(u)).normalize(); const el = eS.clone().addScaledVector(u, m).addScaledVector(wijs, hh); eE.lerp(el, w); vrij.copy(eS).addScaledVector(u, l); }
+    eD.subVectors(eE, eS).normalize(); eM.compose(eS, eQ.setFromUnitVectors(eO, eD), eH1).premultiply(eT); elfDeel.arm.setMatrixAt(n, eM);
+    const r2 = vrij.sub(eE).normalize(); eM.compose(eE, eQ.setFromUnitVectors(eO, r2), eH1).premultiply(eT); elfDeel.pols.setMatrixAt(n, eM); elfDeel.want.setMatrixAt(n, eM);
+    elfHandWereld[k].copy(eM).multiply(eL.makeTranslation(0, -.165, 0));
+  }
+  const g = op === null && !e.ouder ? hoogte(H.x, H.z) + .08 : -5; maakM(eM, H.x, g, H.z, 0, 0, 0, e.s * (1 - klem(H.y, 0, .5) * .7)); elfDeel.vlek.setMatrixAt(i, eM); e.p.setFromMatrixPosition(eW).add(eV.set(0, .7, 0));
+}
+const aanSpul = (naam, m) => { elfSpul[naam].matrix.copy(m); elfSpul[naam].matrixWorldNeedsUpdate = true; elfSpul[naam].visible = true; };
+const hoekNaar = (a, b, w) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * w;
+function elfLoopt(x1, z1, x2, z2, u, achteruit) { // wandelt van punt naar punt, stappen horen bij de afstand
+  const l = Math.hypot(x2 - x1, z2 - z1), e = glad(0, 1, u), k = Math.min(glad(0, .15, u), 1 - glad(.85, 1, u)); H.x = meng(x1, x2, e); H.z = meng(z1, z2, e); const y = H.y; stap((achteruit ? -1 : 1) * e * l / .84 * TAU, k); H.y = y; return Math.atan2(x2 - x1, z2 - z1) + (achteruit ? Math.PI : 0);
+}
+function zetElfen(t, dt) {
+  const vliegt = slee.t >= 0; elfWeg = klem(elfWeg + (vliegt ? dt / 1.15 : -dt / 1.9), 0, 1); const weg = glad(0, 1, elfWeg), w = uDans.value;
+  for (const n of ['pakje0', 'pakje1']) elfSpul[n].visible = false;
+  for (const e of elfen) {
+    rust(); e.hand[0] = e.hand[1] = 0; let buk = 0, op = null, feest = w, zwaait = 0, na = null; const f = e.f, adem = Math.sin(t * 1.8 + f) * .004;
+    H.hy = Math.sin(t * .5 + f) * .3; H.hx = Math.sin(t * .8 + f) * .05; const g = Math.sin(t * .6 + f); H.lz = g * .03; H.b[0][1] += Math.max(0, g) * .16; H.b[0][0] -= Math.max(0, g) * .08; H.b[1][1] += Math.max(0, -g) * .16; H.b[1][0] -= Math.max(0, -g) * .08; H.y = adem;
+    if (e.rol === 'laadt') { // pakje van de stapel, naar de slee, erin leggen en terug
+      const A = strook(e.l, e.q), B = strook(.5, -1.72), T = 11; if (elfWeg > 0 && !e.stil) { e.stil = { x: e.x ?? A.x, z: e.z ?? A.z, ry: e.ry ?? A.a + Math.PI }; } if (elfWeg === 0) { if (e.stil) { e.stil = null; e.k = e.n * T / 2 + 9.4; } e.k += dt; }
+      const naarSlee = A.a, stapel = A.a + Math.PI;
+      if (e.stil) { const u = Math.min(1, elfWeg * 1), d = Math.hypot(A.x - e.stil.x, A.z - e.stil.z); H.x = A.x; H.z = A.z; if (d > .1 && u < 1 && vliegt) elfLoopt(e.stil.x, e.stil.z, A.x, A.z, u, true); H.ry = hoekNaar(e.stil.ry, naarSlee, glad(0, .5, u)); zwaait = weg; }
+      else {
+        const k = (e.k + (e.start ??= e.n * T / 2)) % T, u1 = klem((k - 1.9) / 2.3, 0, 1), u2 = klem((k - 6.2) / 2.3, 0, 1), heeft = k > .95 && k < 5.25; let ry;
+        if (k < 1.9) { H.x = A.x; H.z = A.z; buk = demp(k, .15, .85, 1, 1.7) * .75; ry = hoekNaar(stapel, naarSlee, glad(1.15, 1.9, k)); if (k > 1.2) { const y = H.y; stap(k * 8, .35 * demp(k, 1.2, 1.4, 1.7, 1.9)); H.y = y; } }
+        else if (k < 4.2) { elfLoopt(A.x, A.z, B.x, B.z, u1); ry = Math.atan2(B.x - A.x, B.z - A.z); ry = hoekNaar(naarSlee, ry, demp(u1, 0, .2, .75, 1)); }
+        else if (k < 6.2) { H.x = B.x; H.z = B.z; ry = hoekNaar(naarSlee, stapel, glad(5.5, 6.2, k)); if (k > 5.5) { const y = H.y; stap(k * 8, .35 * demp(k, 5.5, 5.7, 6, 6.2)); H.y = y; } }
+        else { elfLoopt(B.x, B.z, A.x, A.z, u2); ry = Math.atan2(A.x - B.x, A.z - B.z); ry = hoekNaar(stapel, ry, demp(u2, 0, .2, .75, 1)); if (k > 8.6) { H.y += Math.abs(Math.sin((k - 8.6) * 6)) * .09 * demp(k, 8.6, 8.8, 9.6, 9.9); zwaai(t, 1, demp(k, 8.6, 8.9, 10, 10.5)); H.hy *= 1 - demp(k, 8.6, 8.9, 10, 10.5); } }
+        H.ry = ry; const til = demp(k, 4.2, 4.75, 5.3, 5.8), pak = demp(k, .3, .85, 5.2, 5.6); H.hx -= til * .3; H.hy *= 1 - pak * .8; H.y += til * .05;
+        const y = meng(meng(.62, .52, buk / .75), .96, til), z = meng(.27, .3, til); for (const q of [0, 1]) { elfHand[q].set(q ? .155 : -.155, y, z); e.hand[q] = pak; }
+        if (heeft) na = () => aanSpul('pakje' + e.n, eM.copy(eT).multiply(eL.makeTranslation(0, y - .1, z + .05))); feest *= .35;
+      }
+      e.x = H.x; e.z = H.z; e.ry = H.ry;
+    } else if (e.rol === 'borstelt' || e.rol === 'voert') {
+      const A = strook(e.l, e.q), B = strook(e.l, e.veilig); if (vliegt || elfWeg < 1) elfLoopt(A.x, A.z, B.x, B.z, elfWeg, vliegt); H.x = meng(A.x, B.x, weg); H.z = meng(A.z, B.z, weg); H.ry = A.a; const bezig = 1 - glad(0, .35, elfWeg); zwaait = glad(.5, 1, elfWeg);
+      if (e.rol === 'borstelt') { const s = Math.sin(t * 3.1), h = Math.sin(t * .5) * .5; H.hy = -h * .6 * bezig; H.hx = -.12; elfHand[1].set(.02 + s * .13 + h * .06, .93 + Math.cos(t * 3.1) * .035, .33); elfHand[0].set(-.16, .84, .32); e.hand[1] = bezig; e.hand[0] = bezig; H.romp = s * .08 * bezig; H.lx = .05 * bezig; H.y += .02 * bezig; }
+      else { H.ry -= .15 * bezig; elfHand[1].set(.03, .97 + Math.sin(t * 2.2) * .015, .24); e.hand[1] = bezig; H.hx = -.1; H.hy = Math.sin(t * .7) * .12; H.a[0] = [-.35, .3, -1]; }
+      const wat = e.rol === 'borstelt' ? 'borstel' : 'wortel'; na = () => aanSpul(wat, eM.copy(elfHandWereld[1]).multiply(maakM(eL, 0, -.03, .03, e.rol === 'borstelt' ? -1.4 : .6, 0, 0))); feest *= .4;
+    } else if (e.rol === 'ladder') { // staat op de vijfde sport en hangt een bal in de boom
+      const r = 4.2 - Math.sin(.22) * 1.06 + .1; H.x = Math.sin(e.a) * r; H.z = Math.cos(e.a) * r; H.ry = e.a + Math.PI; op = 1.075; H.lx = 0; H.lz = 0; H.b = [[-.06, .1, .02], [-.5, .95, .02]]; const p = demp((t + f) % 9, 1, 2.4, 5.5, 6.8), s = Math.sin(t * 1.3) * .03; buk = .06 + p * .1; H.hx = -.3 * p; H.hy = -.35 * p + .3 * (1 - p) * Math.sin(t * .6);
+      elfHand[0].set(-.19, .66, .24); e.hand[0] = 1; elfHand[1].set(meng(.12, .2, p) + s, meng(.62, 1.02, p), meng(.2, .27, p)); e.hand[1] = 1; na = () => aanSpul('bal0', eM.copy(elfHandWereld[1]).multiply(eL.makeTranslation(0, -.09, .02))); feest *= .15;
+    } else if (e.rol === 'hangt') {
+      const a = e.g * Math.PI / 180, k = (t + f) % 10, p = demp(k, .5, 1.6, 5.4, 6.4), r = 4.12; H.x = Math.sin(a) * r; H.z = Math.cos(a) * r; H.ry = a + Math.PI; H.y += p * .035; H.hx = -.42 * p; H.hy *= 1 - p; H.lx = .04 * p; const s = Math.sin(t * 2.4) * .02 * p;
+      for (const q of [0, 1]) { elfHand[q].set(q ? .06 + s : -.07 + s, 1.02, .2); e.hand[q] = p; } if (k > 6.6) { const c = demp(k, 6.7, 7, 8.8, 9.4); for (const q of [0, 1]) { elfHand[q].set((q ? 1 : -1) * (.04 + Math.abs(Math.sin(t * 9)) * .07), .8, .27); e.hand[q] = c; } H.y += Math.abs(Math.sin(t * 6)) * .05 * c; } na = () => aanSpul('bal1', eM.copy(elfHandWereld[1]).multiply(eL.makeTranslation(-.04, -.05, .05))); if (k > 6.4) na = () => aanSpul('bal1', maakM(eM, Math.sin(a) * 3.93, 1.17, Math.cos(a) * 3.93, 0, 0, 0)); feest *= .6;
+    } else if (e.rol === 'draagt') { // brengt pakjes van het podium naar de slee
+      const A = [-3.75, 21.4], B = [-3.75, 28.7], T = 25, k = (t + 4) % T, heen = k < T / 2, u = heen ? k : k - T / 2, x = klem((u - 2.2) / 7.4, 0, 1), [P, Q] = heen ? [A, B] : [B, A]; const kop = elfLoopt(P[0], P[1], Q[0], Q[1], x), vorig = kop + Math.PI; const pl = heen ? [-4.75, 21.3] : [-4.4, 29.6], kijk = Math.atan2(pl[0] - P[0], pl[1] - P[1]), eind = heen ? [-4.4, 29.6] : [-4.75, 21.3], ek = Math.atan2(eind[0] - Q[0], eind[1] - Q[1]);
+      H.ry = u < 2.2 ? hoekNaar(kijk, kop, glad(1.2, 2.2, u)) : hoekNaar(kop, ek, glad(9.4, 10, u)); if (u > 1.2 && u < 2.2) { const y = H.y; stap(u * 8, .35 * demp(u, 1.2, 1.4, 2, 2.2)); H.y = y; }
+      const heeft = heen ? u > .75 && u < 11 : false; buk = (heen ? demp(u, .1, .7, .8, 1.3) : 0) * .7 + (heen ? demp(u, 10.1, 10.8, 11.1, 11.8) * .7 : 0); const vast = heen ? demp(u, .2, .7, 11, 11.5) : 0; H.lx -= vast * .07; H.hy = meng(H.hy, Math.sin(t * .9) * .5, vast); H.hz = vast * .12;
+      for (const q of [0, 1]) { elfHand[q].set(q ? .15 : -.15, .5, .25); e.hand[q] = vast; } if (heeft) na = () => aanSpul('stapel', eM.copy(eT).multiply(maakM(eL, 0, .47 , .27, 0, 0, Math.sin(t * 6) * .012))); else elfSpul.stapel.visible = false; if (!heen) zwaai(t, 1, demp(x, .3, .36, .55, .62)); feest *= .3;
+    } else if (e.rol === 'trein') { // zit op het dak van de laatste wagon
+      e.ouder = trein.delen.at(-1).g.updateMatrixWorld() || trein.delen.at(-1).g.matrixWorld; e.zit = true; op = 3.04 - E.heup * e.s; H.x = -.9; H.z = .8; H.ry = 0; H.lz = Math.sin(t * 2.1) * .03; const sw = Math.sin(t * 2.6) * .28; H.b = [[-1.5, 1.35 + sw, .06], [-1.5, 1.35 - sw, .06]]; H.a[0] = [.1, .45, -.1]; zwaai(t, 1, demp(t % 9, .5, 1, 6.5, 7.2)); H.hx = -.05; H.hy = Math.sin(t * .6) * .5; feest = 0; H.y += Math.abs(Math.sin(uSlag.value * Math.PI)) * .05 * w;
+    } else if (e.rol === 'veegt') {
+      const T = 26, k = t % T, heen = k < T / 2, u = klem((heen ? k : k - T / 2) / (T / 2 - 1.4), 0, 1), z1 = heen ? 23.8 : 27.4, z2 = heen ? 27.4 : 23.8, l = 3.6 * (u - Math.sin(u * TAU * 5) / (TAU * 5)); H.x = 5 + Math.sin(u * Math.PI) * .25; H.z = meng(z1, z2, l / 3.6); const y = H.y; stap(l / .84 * TAU, .45 * (1 - glad(.97, 1, u))); H.y = y; H.ry = (heen ? 0 : Math.PI) + (u >= 1 ? glad(T / 2 - 1.3, T / 2, heen ? k : k - T / 2) * Math.PI : 0);
+      const s = Math.sin(t * 2.42); buk = .2; H.romp = s * .32; H.hx = .05; H.hy = -s * .2; elfHand[1].set(.09, .77, .16); elfHand[0].set(-.07, .53, .33); e.hand[0] = e.hand[1] = 1;
+      na = () => { const a = new V3().setFromMatrixPosition(elfHandWereld[1]), b = new V3().setFromMatrixPosition(elfHandWereld[0]), r = a.clone().sub(b).normalize(), laag = b.clone(), gr = hoogte(b.x, b.z) + .05; laag.addScaledVector(r, -(b.y - gr) / Math.max(.3, r.y)); aanSpul('bezem', eM.compose(laag, eQ.setFromUnitVectors(eV.set(0, 1, 0), r), eH1)); if (Math.random() < dt * 9 * Math.abs(Math.cos(t * 2.42))) schiet(laag, willekeur(-.6, .6) + Math.cos(t * 2.42) * (heen ? 1 : -1), willekeur(.4, 1), willekeur(-.4, .4), '#ffffff', .7, .1, 1); }; feest *= .3;
+    } else if (e.rol === 'gooit') { // sneeuwballengevecht, om de beurt
+      const ander = e.n ? elfen[9] : elfen[10], T = 6.4, k = (t + e.n * T / 2) % T, raak = (t + (1 - e.n) * T / 2) % T; H.x = e.x + Math.sin(t * .7 + f) * .25; H.z = e.z + Math.cos(t * .9 + f) * .2; H.ry = Math.atan2(ander.x - e.x, ander.z - e.z); H.hy = 0;
+      const raap = demp(k, 0, .5, .8, 1.3), kneed = demp(k, 1, 1.4, 2, 2.3), haal = demp(k, 2, 2.5, 2.62, 2.8), werp = demp(k, 2.62, 2.75, 3, 3.5); buk = raap * .85 + werp * .3; H.b[0] = [H.b[0][0] - raap * .7 - haal * .5, H.b[0][1] + raap * 1.2 + haal * .7, .06]; H.b[1] = [H.b[1][0] - raap * .7, H.b[1][1] + raap * 1.2, .06]; H.romp = haal * .7 - werp * .5;
+      for (const q of [0, 1]) if (raap > 0 || kneed > 0) { elfHand[q].set(q ? .06 : -.06, meng(.72 + Math.sin(t * 13) * .012 * (q ? 1 : -1), .42, raap), .27); e.hand[q] = Math.max(raap, kneed); }
+      H.a[0] = [meng(H.a[0][0], -1.3, haal), .3, -.2]; H.a[1] = [meng(meng(H.a[1][0], -3.6, haal), -1.1, werp), .25, meng(meng(H.a[1][2], -1.2, haal), -.1, werp)];
+      const au = demp(raak, 3.42, 3.5, 3.9, 4.4), lach = demp(raak, 4, 4.3, 5.4, 5.8); H.lx -= au * .22; H.hx -= au * .25; for (const q of [0, 1]) { H.a[q][0] -= au * 1.2; H.a[q][1] += au * .7; } H.y += Math.abs(Math.sin(t * 8)) * .05 * lach; if (k > 4.4 && k < 5.6) { const j = demp(k, 4.4, 4.6, 5.3, 5.6); for (const q of [0, 1]) H.a[q] = [meng(H.a[q][0], -.2, j), meng(H.a[q][1], 2.6, j), -.2]; H.y += Math.abs(Math.sin(t * 8)) * .1 * j; }
+      const naam = e.n ? 'worp1' : 'worp'; na = () => { const bal = elfSpul[naam]; if (k > .7 && k < 2.72) { aanSpul(naam, eM.copy(elfHandWereld[1]).multiply(eL.makeTranslation(0, -.05, .04))); e.van = (e.van || new V3()).setFromMatrixPosition(bal.matrix); } else if (k >= 2.72 && k < 3.44 && e.van) { const u = (k - 2.72) / .72, d = eV.set(ander.x, hoogte(ander.x, ander.z) + .72, ander.z); aanSpul(naam, eM.makeTranslation(meng(e.van.x, d.x, u), meng(e.van.y, d.y, u) + Math.sin(u * Math.PI) * .9, meng(e.van.z, d.z, u))); e.los = true; } else { bal.visible = false; if (e.los && k < 4) for (let n = 0; n < 16; n++) schiet(new V3(ander.x, hoogte(ander.x, ander.z) + .75, ander.z), willekeur(-1.6, 1.6), willekeur(.4, 2), willekeur(-1.6, 1.6), '#ffffff', .9, .12, 1); e.los = false; } }; feest *= .3;
+    } else if (e.rol === 'klopt') { // strijkt de sneeuwman glad
+      const h = .95 + Math.sin(t * .35) * .75; H.x = -9.4 + Math.sin(h) * .98; H.z = 42.9 + Math.cos(h) * .98; H.ry = h + Math.PI; const y = H.y; stap(h / .84 * TAU * .98, .3 * Math.abs(Math.cos(t * .35))); H.y = y; H.hy = 0; H.hx = -.15; for (const q of [0, 1]) { const s = Math.max(0, Math.sin(t * 7 + q * Math.PI)); elfHand[q].set(q ? .13 : -.13, .88 + q * .06 + Math.sin(t * .8) * .08, .32 - s * .07); e.hand[q] = 1; } feest *= .4;
+    } else if (e.rol === 'rolt') { // rolt een grote bal voor het hoofd van de sneeuwman
+      const R = 1.55, h = -t * .36, x = -14.4, z = 43.2; H.x = x + Math.sin(h) * R; H.z = z + Math.cos(h) * R; H.ry = h - Math.PI / 2; const y = H.y; stap(t * .36 * R / .84 * TAU, .8); H.y = y; buk = .5; H.hx = .05; H.hy = 0; for (const q of [0, 1]) { elfHand[q].set(q ? .12 : -.12, .74, .32); e.hand[q] = 1; }
+      const h2 = h - .74 / R * 1.03, bx = x + Math.sin(h2) * R, bz = z + Math.cos(h2) * R; na = () => { maakM(eM, bx, hoogte(bx, bz) + .37, bz, 0, h2 - Math.PI / 2, 0); eM.multiply(eL.makeRotationX(t * .36 * R / .38)); aanSpul('rolbal', eM); }; feest *= .1;
+    } else { // bij het podium: klapt mee en zwaait naar de bezoekers
+      const k = (t + f) % 12; H.x = e.x; H.z = e.z; H.ry = .1 + Math.sin(t * .4) * .3; const c = demp(k, .5, .9, 5, 5.6); for (const q of [0, 1]) { elfHand[q].set((q ? 1 : -1) * (.03 + Math.abs(Math.sin(t * 6.5)) * .09), .76, .26); e.hand[q] = c; } H.y += Math.abs(Math.sin(t * 6.5)) * .035 * c; zwaai(t, 1, demp(k, 6.5, 7, 10.5, 11.2));
+    }
+    if (zwaait > 0) { // nakijken en uitwuiven, het hoofd volgt de slee
+      const d = eV.copy(slee.position).sub(e.p), h = Math.atan2(d.x, d.z), v = Math.atan2(Math.sin(h - H.ry), Math.cos(h - H.ry)); H.ry += v * .75 * zwaait; H.hy = meng(H.hy, v * .25, zwaait); H.hx = meng(H.hx, -klem(Math.atan2(d.y, Math.hypot(d.x, d.z)), 0, .8), zwaait); zwaai(t + f, 1, zwaait * demp((t + f) % 9, 0, .5, 6.8, 7.6)); H.y += Math.abs(Math.sin(t * 5 + f)) * .04 * zwaait; e.hand[0] *= 1 - zwaait; e.hand[1] *= 1 - zwaait;
+    }
+    const q = t - e.actie; if (q < 2.6 && !e.zit) { const p = demp(q, 0, .25, 2, 2.6), h = Math.atan2(camera.position.x - H.x, camera.position.z - H.z); if (e.rol !== 'ladder') { H.ry = hoekNaar(H.ry, h, p); H.y += Math.abs(Math.sin(q * 7)) * .2 * p; } H.hy *= 1 - p; const k = e.rol === 'ladder' ? 1 : 0; zwaai(t, k, p); e.hand[k] *= 1 - p; }
+    if (feest > .01) dans(uSlag.value + (e.i % 2) * .5, e.i, feest);
+    zetElf(e, buk, op, t); na?.();
+  }
+  for (const k in elfDeel) elfDeel[k].instanceMatrix.needsUpdate = true;
+}
+
 /* ---------- Sferen ---------- */
 const SFEREN = {
   dag: { naam: 'Dag', boven: '#3f86c6', midden: '#9cc8e6', horizon: '#f3e4d8', hs: '#c3dcff', hg: '#a9a2b0', hi: .82, zon: '#ffe6c2', zi: 1.75, zp: [-48, 58, 40], licht: .75, lamp: .4, gloed: 0, punt: 0, ster: 0, maan: 0, vlok: '#ffffff', rook: '#f2f4fa', belicht: 1.3 },
@@ -1891,7 +2106,9 @@ function tikOp(e) {
   const c = dichtbij(cadeaus, (o, v) => v.copy(o.p), .75, ver + 3);
   if (c) { cadeaus.splice(cadeaus.indexOf(c), 1); gevangen++; geluid('pling'); regenVonken(c.p, 60, [...CADEAUKLEUR, '#ffe9a8'], 8); meld(gevangen === 1 ? 'Je eerste cadeau!' : `${gevangen} cadeaus gevangen`, 1500); return; }
   if (slee.t < 0 || paar.vrouw) { const p = dichtbij([paar.man, paar.vrouw].filter(q => q.anker.visible), (o, v) => v.copy(o.anker.position).add(new V3(0, o.anker.scale.y, 0)), .8 * (paar.reus > 2.5 ? 3 : 1), ver); if (p === paar.man) { openKerstman(); return; } if (p) { paar.actie = 'groet'; paar.t0 = t; for (let i = 0; i < 26; i++) schiet(p.anker.position.clone().add(new V3(willekeur(-.5, .5), 2.4, .4)), willekeur(-1.6, 1.6), willekeur(2, 5), willekeur(-1, 1.6), pak(['#ff5a7a', '#ff9ab0', '#ffd0dc']), 2.2, .3, 1); const nr = Math.floor(Math.random() * 3); spreek(`vrouw${nr + 1}`); zeg(['Een kushandje van mij!', 'Koekje erbij, schat?', 'Vergeet je muts niet!'][nr], boven(p), 3); return; } }
+  if (elf) { elf.actie = t; geluid('pling'); zeg(pak(['Alles op tijd voor Kerstmis!', 'Nog zoveel pakjes te strikken!', 'Heb jij ook een belletje aan je muts?', 'De rendieren zijn er klaar voor!', 'Wij elfen slapen pas na Kerstmis', 'Vrolijk kerstfeest!']), () => elf.p.clone().add(new V3(0, .95, 0)), 2.6); return; }
   if (slee.t < 0 && dichtbij([slee, ...rijP], (o, v) => v.copy(o.p || o.position).add(new V3(0, 1.4, 0)), 1.8, ver + 2)) { ACTIES.mee(); return; }
+  const elf = dichtbij(elfen, (o, v) => v.copy(o.p), .5, ver + 1);
   const m = dichtbij(mensen, (o, v) => v.set(o.px, .95 * o.s, o.pz), .55, ver);
   if (m) { m.actie = { soort: 'groet', t, ry: Math.atan2(camera.position.x - m.px, camera.position.z - m.pz) }; geluid('hoi'); zeg(pak(GROETEN), () => new V3(m.px, 2.3 * m.s, m.pz), 2.8); return; }
   const w = dichtbij(trein.delen, (o, v) => v.copy(o.g.position).add(new V3(0, 1.4, 0)), 1.7, ver + 2);
@@ -1951,7 +2168,7 @@ function werkBij(dt) {
   extra.storm = naarDoel(extra.storm, sneeuwStand === 2 ? 1 : 0, dt * 1.2); uWind.value += dt * (1 + extra.storm * 2.5);
   uDrift.value.y += dt * (1 + extra.storm * 2.2); uDrift.value.x += dt * (.55 + extra.storm * 13);
   extra.trein = naarDoel(extra.trein, 1 + extra.feest * 1.3 + (t < extra.treinTot ? 1.2 : 0), dt * .7); trein.hoek += trein.snelheid * extra.trein * dt; zetTrein(); uTrein.value.set(trein.hoek, trein.snelheid * extra.trein, SPOOR);
-  zetMensen(t); zetPaar(t, dt); zetVeren(dt); zetCadeaus(dt); zetBallen(dt); zetVuurwerk(dt); zetSlee(dt);
+  zetMensen(t); zetPaar(t, dt); zetVeren(dt); zetCadeaus(dt); zetBallen(dt); zetVuurwerk(dt); zetSlee(dt); zetElfen(t, dt);
   extra.molen = naarDoel(extra.molen, 1 + extra.storm * 2.5 + extra.feest + (t < extra.molenTot ? 2 : 0), dt * .7); extra.carrousel = naarDoel(extra.carrousel, 1 + (voor.naam === 'draai' ? .6 : extra.feest * .4), dt * .8); // hooguit 6 toeren per minuut
   extra.paardFase += dt * 2 * extra.carrousel;
   wieken.rotation.z -= dt * .42 * extra.molen; draaimolen.rotation.y += dt * .38 * extra.carrousel;
@@ -1979,7 +2196,7 @@ function lus(nu) {
 meet(); pasSfeerToe(); kiesSfeer('schemer', true); uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); controls.autoRotate = !rustig; werkBij(.001);
 document.fonts?.ready.then(() => { bord.oud = ''; });
 clearTimeout(window.laadTimer);
-window.kerstdorp = { IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
+window.kerstdorp = { elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
 if (!window.__stil) renderer.setAnimationLoop(lus);
 setTimeout(zetKlaar, 900);
 meld('Tik op alles: huizen, mensen, kramen, trein, sneeuw. Of roep de kerstman', 6500);
