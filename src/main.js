@@ -660,11 +660,10 @@ const trein = { hoek: .6, snelheid: .085, delen: [] };
   // overweg
   for (const s of [-1, 1]) dorp.met(s * 2.8, 0, SPOOR + s * 2.2, 0, () => { dorp.cil(.08, .1, 2.6, 0, 0, 0, '#f6ece0', 8); for (const r of [.8, -.8]) dorp.doos(1.3, .17, .06, 0, 2.3, .1, r > 0 ? KERSTROOD : '#f6ece0', { rz: r }); });
 }
-function zetTrein() {
-  const g = uDans.value;
-  for (const d of trein.delen) { // tijdens het feest wordt de trein een achtbaan
-    const a = trein.hoek - d.achter / SPOOR, f = a * 7;
-    d.g.position.set(Math.sin(a) * SPOOR, g * (2.4 + 2.2 * Math.sin(f)), Math.cos(a) * SPOOR); d.g.rotation.set(0, a, g * Math.atan(2.2 * 7 * Math.cos(f) / SPOOR), 'YXZ');
+function zetTrein() { // ook tijdens het feest blijft de trein gewoon op de rails
+  for (const d of trein.delen) {
+    const a = trein.hoek - d.achter / SPOOR;
+    d.g.position.set(Math.sin(a) * SPOOR, 0, Math.cos(a) * SPOOR); d.g.rotation.y = a;
   }
 }
 
@@ -1456,7 +1455,7 @@ function lus(nu) {
 meet(); pasSfeerToe(); kiesSfeer('schemer', true); uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); controls.autoRotate = !rustig; werkBij(.001);
 document.fonts?.ready.then(() => { bord.oud = ''; });
 clearTimeout(window.laadTimer);
-window.kerstdorp = { SIER, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
+window.kerstdorp = { SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
 if (!window.__stil) renderer.setAnimationLoop(lus);
 setTimeout(zetKlaar, 900);
 meld('Tik op alles: huizen, mensen, kramen, trein, sneeuw. Of roep de kerstman', 6500);
