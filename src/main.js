@@ -3480,17 +3480,17 @@ function zetCamera(dt) {
 }
 
 /* ---------- Geluid ---------- */
-// We berekenen alle klanken zelf en spelen ze af via gewone audio-elementen.
+// De geluidseffecten berekenen we zelf. Alles speelt af via gewone audio-elementen.
 // Die blijven op een iPhone hoorbaar, ook als de stilstand-schakelaar aan staat.
 const SR = 22050;
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* niet ondersteund */ }
-function toon(b, f, t, duur, vol, rond = false) { // sinus die uitsterft; rond = de staart loopt door aan het begin van de lus
+function toon(b, f, t, duur, vol) { // sinus die uitsterft
   const n = Math.floor(duur * SR), s = Math.floor(t * SR), w = TAU * f / SR, c = 2 * Math.cos(w), d = Math.exp(-5.5 / n), op = SR * .004; let y1 = 0, y2 = -Math.sin(w), e = vol;
-  for (let i = 0; i < n; i++) { let j = s + i; if (j >= b.length) { if (!rond) break; j %= b.length; } b[j] += y1 * e * (i < op ? i / op : 1); const y = c * y1 - y2; y2 = y1; y1 = y; e *= d; }
+  for (let i = 0; i < n && s + i < b.length; i++) { b[s + i] += y1 * e * (i < op ? i / op : 1); const y = c * y1 - y2; y2 = y1; y1 = y; e *= d; }
 }
 function ruis(b, t, duur, vol, laag = 0) { let v = 0; const n = Math.floor(duur * SR), s = Math.floor(t * SR); for (let i = 0; i < n && s + i < b.length; i++) { v += ((Math.random() * 2 - 1) - v) * (1 - laag); b[s + i] += v * vol * Math.exp(-5 * i / n) * Math.min(1, i / 60); } }
 function glij(b, t, duur, f1, f2, vol, vorm = x => Math.sin(x)) { const n = Math.floor(duur * SR), s = Math.floor(t * SR); let h = 0; for (let i = 0; i < n && s + i < b.length; i++) { const u = i / n; h += TAU * f1 * (f2 / f1) ** u / SR; b[s + i] += vorm(h) * vol * Math.min(1, i / 90) * Math.min(1, (n - i) / 300); } }
-const bel = (b, t, v, rond) => { for (const f of [3120, 4180, 5260, 6750]) toon(b, f * (1 + Math.random() * .01), t, .13, v, rond); };
+const bel = (b, t, v) => { for (const f of [3120, 4180, 5260, 6750]) toon(b, f * (1 + Math.random() * .01), t, .13, v); };
 function galm(b, m = .16) { const uit = b.slice(); for (const s of [.0297, .0371, .0411, .0437]) { const d = Math.floor(s * SR), l = new Float32Array(d); let j = 0; for (let i = 0; i < b.length; i++) { const y = l[j]; l[j] = b[i] + y * .74; if (++j === d) j = 0; uit[i] += y * m; } } return uit; }
 function alsWav(b, piek) {
   let m = 0; for (const v of b) m = Math.max(m, Math.abs(v)); const k = piek / (m || 1) * 32767, d = new DataView(new ArrayBuffer(44 + b.length * 2)), t = (o, s) => [...s].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
@@ -3498,22 +3498,16 @@ function alsWav(b, piek) {
   for (let i = 0; i < b.length; i++) d.setInt16(44 + i * 2, b[i] * k, true); return new Blob([d], { type: 'audio/wav' });
 }
 const hz = n => 261.63 * 2 ** (n / 12);
-// Liedjes uit het publieke domein. Noten in halve tonen vanaf do, lengte in tellen
+// Noten voor het draaiorgel, in halve tonen vanaf do, lengte in tellen
 const leesNoten = s => s.trim().split(/\s+/).map(x => { const [n, d] = x.split(':'); return [n === '-' ? null : { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]] + (n.includes("'") ? 12 : 0) - (n.includes(',') ? 12 : 0), +(d || 1)]; });
 const DRIE = { C: [0, 4, 7], F: [5, 9, 12], G: [7, 11, 14], D: [2, 6, 9] };
-const zinA = 'G:1.5 A:.5 G E:3', zinB = "A:2 A C':1.5 B:.5 A " + zinA, vers = "G, E D C G,:3 G,:.5 G,:.5 G, E D C A,:4 A, F E D B,:4 G G F D E:4 G, E D C G,:4 G, E D C A,:3 A, A, F E D G G G G A G F D C:2 G:2", refrein = 'E E E:2 E E E:2 E G C:1.5 D:.5 E:4 F F F:1.5 F:.5 F E E E:.5 E:.5';
-const boomA = 'C:.5 C:.5 C:1.5 D:.5 E:.5 E:.5 E:1.5 E:.5 D:.5 E:.5 F B, D C';
+// De liedjes achter de knop Muziek: traditionele kerstliedjes, vooraf ingespeeld. tel = lengte van een danstel in seconden
 const LIEDJES = [
-  { naam: 'Jingle Bells', maat: 4, tel: .29, slag: 2, bellen: true, noten: `${vers} ${refrein} E D D E D:2 G:2 ${refrein} G G F D C:4`, akkoord: 'CCCFFGGCCCCFFGGCCCCCFCDGCCCCFCGC' },
-  { naam: 'Stille Nacht', maat: 3, tel: .62, slag: 1, noten: `${zinA} ${zinA} D':2 D' B:3 C':2 C' G:3 ${zinB} ${zinB} D':2 D' F':1.5 D':.5 B C':3 E':3 C' G E G:1.5 F:.5 D C:6`, akkoord: 'CCCCGGCCFFCCFFCCGGCCCGCC' },
-  { naam: 'O dennenboom', maat: 3, tel: .5, slag: 1, noten: `-:2.5 G,:.5 ${boomA.slice(0, -2)} C:1.5 G,:.5 ${boomA.slice(0, -2)} C:1.5 G:.5 G:.5 E:.5 A:1.5 G:.5 G:.5 F:.5 F:1.5 F:.5 F:.5 D:.5 G:1.5 F:.5 F:.5 E:.5 E:1.5 G,:.5 ${boomA.slice(0, -2)} C:2`, akkoord: 'CCCGCCCGCCGGCCCGC' }
-];
-function maakLied(L) {
-  const noten = leesNoten(L.noten), tellen = noten.reduce((a, n) => a + n[1], 0); L.tellen = tellen; const b = new Float32Array(Math.round(tellen * L.tel * SR)); let t = 0;
-  for (const [n, d] of noten) { if (n !== null) { const f = hz(n + 12), T = t * L.tel, l = L.bellen ? 1.3 : 2.4; toon(b, f, T, l, .3, true); toon(b, f * 2, T, l * .7, .1, true); toon(b, f * 4.02, T, l * .4, .045, true); } t += d; }
-  [...L.akkoord].forEach((k, m) => { const a = DRIE[k]; for (let i = 0; i < L.maat; i++) { const T = (m * L.maat + i) * L.tel; if (T * SR >= b.length) return; toon(b, hz(a[i % 3]), T, 1.1, .09, true); if (i % 2 === 0) toon(b, hz(a[0] - 12), T, .9, .15, true); if (L.bellen) { bel(b, T, .022, true); bel(b, T + L.tel / 2, .012, true); } } });
-  return alsWav(galm(b), .85);
-}
+  { naam: 'Jingle Bells', id: 'jingle', tel: .5 },
+  { naam: 'We Wish You a Merry Christmas', id: 'wish', tel: .46 },
+  { naam: 'O dennenboom', id: 'dennenboom', tel: .6 },
+  { naam: 'Stille nacht', id: 'stille', tel: .6 }
+], INZET = .06; // de eerste tel valt in elk bestand op .06 s
 const leeg = s => new Float32Array(Math.floor(s * SR));
 const EFFECT = {
   plop: () => { const b = leeg(.35); glij(b, 0, .12, 300, 900, .8); toon(b, 1320, .06, .25, .3); return [b, .5]; },
@@ -3564,12 +3558,15 @@ function geluid(naam) { // altijd vanuit een tik aangeroepen: dan laat iOS het a
   if (VOORGROND.includes(naam)) { try { speelVoor(naam, klank(naam).url); } catch (e) { mislukt(e); } return; }
   try { const k = klank(naam); let a = k.rij.find(x => x.paused || x.ended); if (!a) { if (k.rij.length < 3) k.rij.push(a = new Audio(k.url)); else a = k.rij[0]; } a.currentTime = 0; a.play().catch(mislukt); } catch (e) { mislukt(e); }
 }
-const liedUrl = i => LIEDJES[i].url ||= URL.createObjectURL(maakLied(LIEDJES[i]));
+const liedPad = L => `muziek/${L.id}.mp3`;
+// Een liedje op voorhand ophalen, zodat het bij de tik meteen begint
+function haalLied(i) { const L = LIEDJES[i]; if (!L || L.haalt) return; L.haalt = true; fetch(liedPad(L)).then(a => a.ok ? a.blob() : Promise.reject()).then(b => { L.url = URL.createObjectURL(b); }).catch(() => { L.haalt = false; }); }
 function speelLied(i) {
   if (!stil.muziek) { stil.muziek = new Audio(); stil.muziek.loop = true; stil.muziek.preload = 'auto'; }
   const m = stil.muziek; stil.lied = i; $('k-muziek').setAttribute('aria-pressed', i >= 0);
   if (i < 0) { m.pause(); return; }
-  m.src = liedUrl(i);
+  m.src = LIEDJES[i].url || liedPad(LIEDJES[i]); // nog niet opgehaald? Dan speelt het bestand terwijl het binnenkomt
+  setTimeout(() => { if (stil.lied === i) haalLied(i + 1); }, 2500);
   // Speelt de voorgrond nog? Dan zetten we het liedje gedempt klaar en start het pas als de voorgrond klaar is
   m.muted = !!voor.naam;
   m.play().then(() => { gemeld = false; if (voor.naam) { m.pause(); m.currentTime = 0; } m.muted = false; }).catch(e => { if (e?.name === 'AbortError') return; mislukt(e); stil.lied = -1; $('k-muziek').setAttribute('aria-pressed', false); });
@@ -3583,7 +3580,7 @@ document.addEventListener('visibilitychange', () => {
   else hervat();
 });
 // Klanken op voorhand klaarzetten, telkens in een rustig moment
-const klaarzetten = [() => liedUrl(0), ...['plop', 'hoi', 'gooi', 'pling', 'boing', 'tover', 'klok', 'draai', 'fluit', 'wind'].map(n => () => klank(n)), () => liedUrl(1), () => liedUrl(2)];
+const klaarzetten = [...['plop', 'hoi', 'gooi', 'pling', 'boing', 'tover', 'klok', 'draai', 'fluit', 'wind'].map(n => () => klank(n)), () => haalLied(0)];
 function zetKlaar() { if (kshow.aan || kshow.straks) { setTimeout(zetKlaar, 2000); return; } /* nooit tijdens de show */ const f = klaarzetten.shift(); if (!f) return; try { f(); } catch { /* wordt bij de tik opnieuw geprobeerd */ } setTimeout(zetKlaar, 160); }
 
 /* ---------- Tikken op het dorp ---------- */
@@ -4489,7 +4486,7 @@ function werkBij(dt) {
   // maat: volg de muziek als die speelt, anders een eigen tempo
   { const volg = (tel, T, k) => { const mis = tel - uSlag.value; uSlag.value += Math.max(0, dt / T + (mis - 2 * Math.round(mis / 2)) * Math.min(1, dt * k)); }, e = voor.el; // de maat loopt nooit achteruit
     if (kshow.aan) volg((kshow.t - SHOW.muziek) / .5, .5, 4); else if (voor.naam === 'dans') { if (e.currentTime > 0) volg(e.currentTime / POLKA.tel, POLKA.tel, 8); else uSlag.value += dt / POLKA.tel; }
-    else if (m && !m.paused && !m.muted && m.currentTime > 0 && stil.lied >= 0) { const L = LIEDJES[stil.lied], T = L.tel * L.slag; volg(m.currentTime / T, T, 3); } else uSlag.value += dt / .6; }
+    else if (m && !m.paused && !m.muted && m.currentTime > 0 && stil.lied >= 0) { const T = LIEDJES[stil.lied].tel; volg((m.currentTime - INZET) / T, T, 3); } else uSlag.value += dt / .6; }
   extra.storm = naarDoel(extra.storm, sneeuwStand === 2 ? 1 : 0, dt * 1.2); uWind.value += dt * (1 + extra.storm * 2.5);
   uDrift.value.y += dt * (1 + extra.storm * 2.2); uDrift.value.x += dt * (.55 + extra.storm * 13);
   // De trein rijdt om 22,7 s door het beeld en houdt daarna halt bij de draaimolen, zodat hij nooit samen met de slee te zien is. Als de slee landt, is hij aan de andere kant van het dorp
@@ -4575,7 +4572,7 @@ for (const o of [slee, ...Object.values(kudde)]) o.traverse?.(q => { if (q.isMes
 meet(); pasSfeerToe(); kiesSfeer('schemer', true); uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); controls.autoRotate = !rustig; werkBij(.001);
 document.fonts?.ready.then(() => { bord.oud = ''; });
 clearTimeout(window.laadTimer);
-window.kerstdorp = { IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, wandel, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl, uTijd, SHOWVLUCHT, menigte, drukte, IJSDANS, dansKlaar, baanPunt, dansers, opwarm, warmStap, warmShow, kman, publiek, stip, sneeuwman, raamLijst, meetKman };
+window.kerstdorp = { IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, wandel, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, uTijd, SHOWVLUCHT, menigte, drukte, opwarm, warmStap, warmShow, kman, publiek, stip, sneeuwman, raamLijst, meetKman };
 telLampen();
 if (!window.__stil) renderer.setAnimationLoop(lus);
 setTimeout(zetKlaar, 900);
