@@ -47,7 +47,7 @@ const controls = new OrbitControls(camera, doek);
 // Bewegen zoals op een kaart: een vinger of linkermuisknop schuift, twee vingers of rechtermuisknop draait, knijpen of wiel zoomt
 const KAART = { mouseButtons: { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }, touches: { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE }, enablePan: true, zoomToCursor: true };
 const RONDOM = { mouseButtons: { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }, touches: { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE }, enablePan: false, zoomToCursor: false };
-Object.assign(controls, KAART, { enableDamping: true, dampingFactor: .07, screenSpacePanning: false, panSpeed: 1.1, minDistance: 7, maxDistance: 120, maxPolarAngle: 1.52, minPolarAngle: .25, autoRotateSpeed: .35 });
+Object.assign(controls, KAART, { enableDamping: true, dampingFactor: .07, screenSpacePanning: false, panSpeed: 1.1, rotateSpeed: .7, minDistance: 7, maxDistance: 120, maxPolarAngle: 1.52, minPolarAngle: .25, autoRotateSpeed: .35 });
 
 const hemi = new THREE.HemisphereLight('#fff', '#888', 1);
 const zon = new THREE.DirectionalLight('#fff', 1);
@@ -1969,7 +1969,7 @@ function gaNaar(naam, direct) {
 let zelf = false; controls.addEventListener('start', () => { zelf = true; });
 const kV2 = new V3();
 function zetKaart(dt) { // binnen het dorp blijven, dichtbij op ooghoogte kijken en over de daken heen glijden
-  const d = controls.target, l = Math.hypot(d.x, d.z), GRENS = 37;
+  const d = controls.target, l = Math.hypot(d.x, d.z), GRENS = 34;
   if (l > GRENS) { const f = GRENS / l - 1; kV2.set(d.x * f, 0, d.z * f); d.add(kV2); camera.position.add(kV2); }
   const afst = camera.position.distanceTo(d), wil = meng(1.7, 5.5, glad(16, 85, afst)); d.y += (wil - d.y) * (1 - Math.exp(-dt * 2.5));
   let nodig = 0; const over = (x, z, h, a, b) => { nodig = Math.max(nodig, h * (1 - glad(a, b, Math.hypot(camera.position.x - x, camera.position.z - z)))); };
@@ -2251,7 +2251,7 @@ function lus(nu) {
 meet(); pasSfeerToe(); kiesSfeer('schemer', true); uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); controls.autoRotate = !rustig; werkBij(.001);
 document.fonts?.ready.then(() => { bord.oud = ''; });
 clearTimeout(window.laadTimer);
-window.kerstdorp = { wandel, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
+window.kerstdorp = { controls, wandel, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
 if (!window.__stil) renderer.setAnimationLoop(lus);
 setTimeout(zetKlaar, 900);
 meld(matchMedia('(pointer: coarse)').matches ? 'Veeg om door het dorp te schuiven, draai en zoom met twee vingers. En tik op alles!' : 'Sleep om door het dorp te schuiven, draai met de rechtermuisknop, zoom met het wiel. En klik op alles!', 8000);
