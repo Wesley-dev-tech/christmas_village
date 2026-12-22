@@ -2779,7 +2779,7 @@ function zetKaart(dt) {
   camera.lookAt(controls.target);
 }
 function kiesWijze(modus, stil) { // rondgang of vrij
-  kaart.modus = modus === 'vrij'; for (const b of document.querySelectorAll('#wijze button')) b.setAttribute('aria-pressed', b.dataset.wijze === modus); try { localStorage.setItem('kerstdorp-wijze', modus); } catch { /* opslag niet beschikbaar */ }
+  kaart.modus = modus === 'vrij'; $('k-wijze').classList.toggle('vrij', kaart.modus); $('t-wijze').textContent = kaart.modus ? 'Vrij' : 'Rondgang'; $('k-wijze').setAttribute('aria-label', kaart.modus ? 'Bewegen: vrij. Tik voor de rondgang' : 'Bewegen: rondgang. Tik voor vrij bewegen'); try { localStorage.setItem('kerstdorp-wijze', modus); } catch { /* opslag niet beschikbaar */ }
   if (kaart.modus) { if (loop.aan) startKaart(); } else if (kaart.aan) { kaart.aan = false; startLoop(); }
   $('hint').hidden = kaart.modus || loop.aan || kaart.aan || kshow.aan; if (stil) return; const vinger = matchMedia('(pointer: coarse)').matches;
   meld(kaart.modus ? vinger ? 'Sleep het dorp met je vinger. Zoom en draai met twee vingers' : 'Sleep het dorp met de muis, scroll om te zoomen, draai met de rechterknop' : vinger ? 'Veeg omhoog en volg de route door het dorp' : 'Scroll en volg de route door het dorp', 4500);
@@ -3095,7 +3095,7 @@ let sneeuwStand = 1; // 0 = droog, 1 = sneeuw, 2 = storm
 $('k-sneeuw').onclick = () => { sneeuwStand = (sneeuwStand + 1) % 3; $('k-sneeuw').setAttribute('aria-pressed', sneeuwStand > 0); if (sneeuwStand === 2) geluid('wind'); else geluid('plop'); meld(['Geen sneeuw', 'Het sneeuwt', 'Sneeuwstorm!'][sneeuwStand], 1500); };
 $('k-kerstman').onclick = () => keuze.hidden ? openKerstman() : sluitKeuze();
 $('k-feest').onclick = () => { if (kshow.aan) { stopShow(); meld('De show is gestopt', 1800); } else startShow(); };
-document.querySelectorAll('[data-wijze]').forEach(b => b.onclick = () => { controls.autoRotate = false; geluid('plop'); kiesWijze(b.dataset.wijze); });
+$('k-wijze').onclick = () => { controls.autoRotate = false; geluid('plop'); kiesWijze(kaart.modus ? 'route' : 'vrij'); };
 document.querySelectorAll('[data-zicht]').forEach(b => b.onclick = () => { controls.autoRotate = false; sluitKeuze(); gaNaar(b.dataset.zicht); });
 
 /* ---------- De grote kerstshow (knop Feest) ---------- */

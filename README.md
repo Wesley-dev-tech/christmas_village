@@ -23,8 +23,8 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 
 | Action | What it does |
 | --- | --- |
-| Button "Rondgang" | Swipe up or scroll to follow a route through the whole village. Swipe sideways to look around |
-| Button "Vrij" | Move freely, like on a map: drag the village, pinch or scroll to zoom, twist with two fingers to turn |
+| Button "Rondgang" (route) | Swipe up or scroll to follow a route through the whole village. Swipe sideways to look around |
+| The same button on "Vrij" (free) | Move freely, like on a map: drag the village, pinch or scroll to zoom, twist with two fingers to turn |
 | Tap the sleigh or the reindeer | Santa takes off, and you can look around the sleigh while it flies |
 | Tap a house | Switch the lights on or off |
 | Tap a villager | Get a wave and a greeting |
