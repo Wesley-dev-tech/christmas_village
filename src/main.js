@@ -4433,6 +4433,7 @@ function gelijkMetKlok(e, van) { // de muziek volgt de klok: een groot verschil 
 }
 function zetTorenklok(k) { // de torenklok slaat twaalf, de eerste slag op 1,5 s en dan elke 0,75 s: wijzers, cijfer, hoeveel uren al geslagen zijn en de gloed van elke slag
   const T = k.T, van = k.S.van, u = van ? klem(-T, 0, 30) : 10 * (1 - glad(.4, 1.5, T)), n = van && T < 0 && T > -10.05 ? Math.ceil(-T - .02) : 0, geslagen = klem(Math.floor((T - 1.5) / .75) + 1, 0, 12), sinds = T < 0 ? n ? 1 - ((-T) % 1) : 9 : T < 1.5 ? 9 : T < 10.5 ? (T - 1.5) % .75 : 9;
+  if (van && k.aan && k.tel !== n) { k.tel = n; bord.oud = ''; zetBord(); } // het bord aan de poort telt mee, ook als een beeld uitvalt
   const j = k.P.jaar; feest.uJ.value.set(Math.floor(j / 1000) % 10, Math.floor(j / 100) % 10, Math.floor(j / 10) % 10, j % 10); feest.uKl.value.set(u, n, van && T < 0 ? 12 : T > 10.5 ? 12 : geslagen, Math.exp(-sinds * 4) * (rustig ? .3 : 1));
 }
 function maakScript(soort) { // de nieuwjaarsshow wordt pas gemaakt als ze in de buurt komt
@@ -4451,7 +4452,7 @@ function maakScript(soort) { // de nieuwjaarsshow wordt pas gemaakt als ze in de
   // waaiers van vonken uit alle daken tegelijk: tijd en richting
   const waaiers = [...(nacht ? [[0, 0], [.5, -1], [1, 1], [1.5, 0], [3, -1], [3.5, 1], [11, -1], [11.5, 1]] : [[11.45, 0], [12.5, -1], [13, 1], [14, 0]]), [36.6, -1], [37, 1], [37.4, 0], [44, 0], [47, -1], [47.5, 1], [49, 0], [51, -1], [51.5, 1], [59, -1], [59.5, 1], [60, 0], [60.5, -1], [61, 1], [61.5, -1], [62, 1], [62.5, 0]];
   const zend = [.2, () => meld(kshow.P.show[0], 4200)], klap = [nacht ? 0 : 11.45, () => { for (let i = 0; i < 90; i++) { const h = willekeur(0, TAU), k = willekeur(3, 8), z = Math.cos(h) * k; schiet(ster.position, Math.sin(h) * k, willekeur(-1, 6), z > 0 ? -z * .6 : z, pak(['#fff3c4', '#ffd77a', '#ffffff']), willekeur(1, 2.2), willekeur(.3, .6), 0); } }];
-  const boek = [klap, ...vuurboek(vuur, ver), ...waaiers.map(([t, r]) => [t, () => waaier(r)]), ...slotboek(GOUD_), ...(nacht ? [...Array.from({ length: 10 }, (_, i) => [i - 10, () => { kshow.tel = 10 - i; bord.oud = ''; zetBord(); }]), [-.4, () => wens(GOUD_, 1.1, .1, 2, 4.9)], [0, () => { kshow.tel = 0; bord.oud = ''; zetBord(); }], [5.4, () => dronenWeg()], [6.2, () => { dronen.doel = 0; }]]
+  const boek = [klap, ...vuurboek(vuur, ver), ...waaiers.map(([t, r]) => [t, () => waaier(r)]), ...slotboek(GOUD_), ...(nacht ? [...[-29.9, -10.4].map(t => [t, () => melding.classList.add('weg')]), [-.4, () => wens(GOUD_, 1.1, .1, 2, 4.9)], [5.4, () => dronenWeg()], [6.2, () => { dronen.doel = 0; }]]
     : [zend, [10.6, () => wens(GOUD_, 1.5, 11.3, 13, 15.4)], [15.7, () => dronenWeg()], [16.5, () => { dronen.doel = 0; }]])].sort((a, b) => a[0] - b[0]);
   const naar16 = [...later(16), toren(54, 'het jaartal op de toren', .1, .8)].sort((a, b) => a.t - b.t);
   const S = SCRIPT[soort] = { nieuw: true, tint: [['#ffc24a', '#fff3d6'], ['#dfe8ff', '#4f7dff'], ['#ffb52e', '#e9efff'], ['#6f9bff', '#ffd46a'], ['#ffd27a', '#8fb4ff'], ['#ffb832', '#fff2cc']].map(p => p.map(k => new THREE.Color(k))), vuur, boek,
