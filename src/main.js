@@ -2171,7 +2171,7 @@ function standpunt(naam) {
   if (naam === 'markt') { const s = Math.sin(wandel.h), c = Math.cos(wandel.h); return [new V3(s * 9.2, 1.72, c * 9.2), new V3(s * WANDEL_R, 2.62, c * WANDEL_R)]; }
   if (naam === 'trein') { const a = trein.hoek - .08, doel = treinPunt(), k = Math.min(smal, 1.45); return [doel, doel.clone().add(new V3(Math.sin(a) * 9 - Math.cos(a) * 9, 6, Math.cos(a) * 9 + Math.sin(a) * 9).multiplyScalar(k))]; }
   if (naam === 'slee') { // schuin achter de slee, en met je vinger draai je er helemaal rond
-    const k = Math.min(smal, 1.5) * rondSlee.ver, h = Math.atan2(sleeRichting.x, sleeRichting.z) + rondSlee.a, op = klem(rondSlee.h, -.35, 1.35), R = 18 * k, d = slee.position.clone().addScaledVector(sleeRichting, meng(3, 5.4, klem(rondSlee.ver, 0, 1))).add(new V3(0, .9, 0));
+    const k = Math.min(smal, 1.5) * rondSlee.ver, h = Math.atan2(sleeRichting.x, sleeRichting.z) + rondSlee.a, voor = glad(.1, .8, Math.cos(rondSlee.a)) * (1 - glad(.55, .95, rondSlee.ver)), op = Math.max(klem(rondSlee.h, -.35, 1.35), voor * .62), R = 18 * k, d = slee.position.clone().addScaledVector(sleeRichting, meng(1.5, 5.4, glad(.45, 1, rondSlee.ver))).add(new V3(0, .9, 0));
     const p = d.clone().add(new V3(Math.sin(h) * Math.cos(op) * R, Math.sin(op) * R, Math.cos(h) * Math.cos(op) * R)), bij = 1 - glad(4.5, 9, Math.hypot(p.x, p.z + 17.5)); p.y = Math.max(p.y, 27 * bij, hoogte(p.x, p.z) + 1.4); return [d, p]; // boven de kerktoren blijven
   }
   const [d, p] = ZICHT[naam].map(v => new V3(...v)), f = naam === 'dorp' ? smal > 1.3 ? 1.46 : 1 + (smal - 1) * .42 : naam === 'markt' ? 1 : naam === 'kerstman' ? 1 + (smal - 1) * .12 : 1 + (smal - 1) * .22;
@@ -2443,7 +2443,7 @@ const bijSlee = new Map(); let knijpSlee = 0;
 function pakSlee(e) { bijSlee.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now() }); knijpSlee = 0; rondSlee.sleep = true; rondSlee.va = rondSlee.vh = 0; }
 addEventListener('pointermove', e => {
   const p = bijSlee.get(e.pointerId); if (!p) return; const nu = performance.now(), dt = Math.max(.008, (nu - p.t) / 1000), dx = e.clientX - p.x, dy = e.clientY - p.y, m = Math.min(scherm.w, scherm.h, 700); p.x = e.clientX; p.y = e.clientY; p.t = nu;
-  if (bijSlee.size === 2) { const [a, b] = [...bijSlee.values()], l = Math.hypot(a.x - b.x, a.y - b.y); if (knijpSlee) rondSlee.ver = klem(rondSlee.ver * knijpSlee / l, .38, 1.9); knijpSlee = l; rondSlee.va = rondSlee.vh = 0; return; }
+  if (bijSlee.size === 2) { const [a, b] = [...bijSlee.values()], l = Math.hypot(a.x - b.x, a.y - b.y); if (knijpSlee) rondSlee.ver = klem(rondSlee.ver * knijpSlee / l, .45, 1.9); knijpSlee = l; rondSlee.va = rondSlee.vh = 0; return; }
   const a = -dx / m * 3.4, h = dy / m * 2.4; rondSlee.a += a; rondSlee.h = klem(rondSlee.h + h, -.35, 1.35); rondSlee.va = meng(rondSlee.va, a / dt, .4); rondSlee.vh = meng(rondSlee.vh, h / dt, .4);
 });
 for (const soort of ['pointerup', 'pointercancel']) addEventListener(soort, e => { const p = bijSlee.get(e.pointerId); if (!p) return; bijSlee.delete(e.pointerId); knijpSlee = 0; if (bijSlee.size) return; rondSlee.sleep = false; if (performance.now() - p.t > 90) rondSlee.va = rondSlee.vh = 0; rondSlee.va = klem(rondSlee.va, -5, 5); rondSlee.vh = klem(rondSlee.vh, -3, 3); });
@@ -2478,7 +2478,7 @@ doek.addEventListener('pointerdown', e => { vingers.add(e.pointerId); neer = vin
 for (const soort of ['pointerup', 'pointercancel']) addEventListener(soort, e => vingers.delete(e.pointerId));
 doek.addEventListener('click', e => { if (neer && Math.hypot(e.clientX - neer.x, e.clientY - neer.y) < 10 && performance.now() - neer.t < 500) tikOp(e); neer = null; });
 doek.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) doek.style.cursor = richt(e).vlak ? 'pointer' : 'grab'; });
-doek.addEventListener('wheel', e => { controls.autoRotate = false; if (zicht === 'markt') { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) > 8 && performance.now() - wielTijd > 450) { wielTijd = performance.now(); naarKraam(wandel.nr + Math.sign(d)); } return; } if (zicht === 'trein') { vlucht = null; return; } if (zicht === 'slee') { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) rondSlee.a += e.deltaX * .003; else rondSlee.ver = klem(rondSlee.ver * Math.exp(e.deltaY * .0014), .38, 1.9); return; } wielLoop(e); }, { passive: false });
+doek.addEventListener('wheel', e => { controls.autoRotate = false; if (zicht === 'markt') { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) > 8 && performance.now() - wielTijd > 450) { wielTijd = performance.now(); naarKraam(wandel.nr + Math.sign(d)); } return; } if (zicht === 'trein') { vlucht = null; return; } if (zicht === 'slee') { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) rondSlee.a += e.deltaX * .003; else rondSlee.ver = klem(rondSlee.ver * Math.exp(e.deltaY * .0014), .45, 1.9); return; } wielLoop(e); }, { passive: false });
 
 /* ---------- Kerstman roepen: eerst een groet, dan kiezen ---------- */
 const keuze = $('keuze');
