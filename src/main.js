@@ -1829,7 +1829,7 @@ Object.assign(paar, { actie: 'rust', t0: 0, reus: 1, dansT: 0, praat: 0, spreekt
 const opScherm = (x, y, z) => { kW.set(x, y, z).project(camera); return kW.z < 1 && Math.abs(kW.x) < 1.12 && Math.abs(kW.y) < 1.12; }, kW = new V3(); paar.waar = 'slee';
 function zetWaar() {
   const ver = Math.hypot(camera.position.x - PODIUM.x, camera.position.z - PODIUM.z), sP = slee.position, zietP = opScherm(PODIUM.x, 1.6, PODIUM.z), zietS = opScherm(sP.x, 1.6, sP.z), stem = /^(samen|dans|cadeau|lucht|reus)/.test(voor.naam || '');
-  const wil = slee.t >= 0 ? 'slee' : kshow.aan ? 'podium' : zicht === 'kerstman' || zicht === 'reus' || paar.actie !== 'rust' || stem ? 'podium' : ver > 46 ? 'slee' : !zietS ? 'podium' : !zietP ? 'slee' : paar.waar;
+  const wil = slee.t >= 0 ? 'slee' : kshow.aan ? 'podium' : zicht === 'kerstman' || zicht === 'reus' || paar.actie !== 'rust' || stem ? 'podium' : ver > 46 || Math.hypot(camera.position.x - sP.x, camera.position.z - sP.z) < Math.min(17, ver) ? 'slee' : ver < 13 ? 'podium' : !zietS ? 'podium' : !zietP ? 'slee' : paar.waar;
   if (wil !== paar.waar) { paar.waar = wil; const p = wil === 'podium' ? paar.man.anker.position : sP; if (gestart && camera.position.distanceTo(p) < 60 && (wil === 'podium' ? zietP : zietS)) regenVonken(p.clone().add(new V3(0, 1.2, 0)), 12, ['#ffe9a8', '#ffffff', '#ffd0dc'], 3.4); }
   const s = paar.waar === 'slee'; paar.man.anker.visible = !s; paar.rijder.anker.visible = slee.deken.visible = s;
 }
