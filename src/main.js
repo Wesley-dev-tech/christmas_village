@@ -4509,7 +4509,7 @@ function werkBij(dt) {
 // In kleine stapjes, vlak voor het gewone beeld: shaders op de achtergrond laten vertalen en elk verborgen ding een keer tekenen op 1 punt van het scherm.
 // Het gewone beeld gaat er meteen overheen. Werkt voor alles wat in de scene staat, dus ook voor wat er later nog bij komt
 const opwarm = { rij: null, taken: [], gehad: new WeakMap(), progs: new WeakSet(), cam: new THREE.PerspectiveCamera(), begin: 0, wacht: 0, tik: 0, af: false }, WARMLAAG = 30;
-const SHOWTEKST = [['3'], ['2'], ['1'], ['Vrolijk kerstfeest'], ['Vrolijk', 'kerstfeest']]; // teksten van de lichtpunten, enkel om ze vooraf uit te rekenen
+const SHOWTEKST = [['3'], ...(rustig ? [['2'], ['1']] : []), ['Vrolijk kerstfeest'], ['Vrolijk', 'kerstfeest']]; // teksten van de lichtpunten, enkel om ze vooraf uit te rekenen
 const tekenbaar = o => o.isMesh || o.isPoints || o.isLine || o.isSprite, inBeeld = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
 const warmProg = o => [].concat(o.material).every(m => { const p = renderer.properties.get(m).currentProgram; return !p || p.isReady(); });
 function warmMet(doen) { // met alle lampen aan, net als in de show: het aantal lampen zit in elke shader
