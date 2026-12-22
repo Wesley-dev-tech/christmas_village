@@ -1569,7 +1569,7 @@ function zetSlee(dt) {
   const vliegt = slee.t >= 0; let v = 0;
   if (vliegt) {
     v = Math.min(TOP, Math.sqrt(2 * 5.2 * slee.l) + .5, Math.sqrt(2 * 4.2 * Math.max(0, VLUCHT.L - slee.l)) + .3); slee.l += v * dt; slee.t = slee.l / VLUCHT.L;
-    if (slee.t >= 1) { slee.t = -1; slee.l = 0; v = 0; paar.actie = 'groet'; paar.t0 = uTijd.value; tover(); if (zicht === 'slee') gaNaar('kerstman'); }
+    if (slee.t >= 1) { slee.t = -1; slee.l = 0; v = 0; paar.actie = 'groet'; paar.t0 = uTijd.value; tover(); if (zicht === 'slee') blijfBijSlee(); }
   }
   slee.op = frame(slee.l, sleeM); slee.position.copy(sA); sleeRichting.copy(sR); slee.quaternion.setFromRotationMatrix(sleeM); slee.scale.setScalar(VLUCHT.S);
   slee.staart.visible = slee.op > .5; zetRijder(dt); zetRendieren(dt, v); zetTeugels(); zetSleeSchaduw();
@@ -2123,7 +2123,7 @@ function gaNaar(naam, direct) {
 /* ---------- Vrij door het dorp gaan: omhoog vegen = vooruit, opzij = draaien. Van ver zweven we, in het dorp lopen we door de straten ---------- */
 const loop = { aan: false, x: 0, z: 0, y: 30, kop: 0, blik: 0, hoog: 0, vv: 0, vd: 0, kijk: 0, sleep: false };
 const VAK = [ // waar je niet door kunt: middelpunt, halve breedte en diepte, hoek, hoogte. Met alleen een straal is het rond
-  ...HUIZEN.map(h => ({ x: h.x, z: h.z, b: h.w / 2 + 1.15, d: h.d / 2 + 1.15, ry: h.ry, h: h.h + h.g + 1.5 })), ...[52, 88, 124, -52, -88, -124].map(g => { const a = g * Math.PI / 180; return { x: Math.sin(a) * 9.4, z: Math.cos(a) * 9.4, b: 2.3, d: 1.75, ry: a + Math.PI, h: 4.4 }; }),
+  ...HUIZEN.map(h => ({ x: h.x, z: h.z, b: h.w / 2 + 1.45, d: h.d / 2 + 1.45, ry: h.ry, h: h.h + h.g + 1.5 })), ...[52, 88, 124, -52, -88, -124].map(g => { const a = g * Math.PI / 180; return { x: Math.sin(a) * 9.4, z: Math.cos(a) * 9.4, b: 2.3, d: 1.75, ry: a + Math.PI, h: 4.4 }; }),
   { x: 0, z: -17.5, b: 3.8, d: 3.8, ry: 0, h: 26 }, { x: 0, z: -27, b: 5.3, d: 7.8, ry: 0, h: 12 }, { x: 0, z: 0, r: 4.6, h: 13.5 }, { x: CAROUSEL.x, z: CAROUSEL.z, r: 5.6, h: 7.5 }, { x: PODIUM.x, z: PODIUM.z, r: 3.5, h: 5 }, { x: 6.2, z: 17.6, r: 1.9, h: 5 }, { x: -2.7, z: 14.2, r: .85, h: 5.5 }, { x: 2.7, z: 14.2, r: .85, h: 5.5 }, { x: MOLEN[0], z: MOLEN[1], r: 5, h: 25 },
   ...SIER.map(([x, z, s]) => ({ x, z, r: 1.7 * s + .5, h: 5.6 * s }))];
 const basisHoogte = (x, z) => { // op straat iets boven ooghoogte, buiten het dorp steeds hoger over de bomen
@@ -2134,12 +2134,21 @@ function startLoop() { // vertrek vanuit het beeld dat je nu ziet
   loop.hoog = 0; loop.vv = loop.vd = 0; loop.kijk = 0; loop.aan = true; vlucht = null; controls.enabled = false; document.querySelectorAll('[data-zicht]').forEach(b => b.setAttribute('aria-pressed', false)); if (zicht !== 'dorp') zicht = 'dorp';
 }
 const kV2 = new V3();
+function blijfBijSlee() { // na de landing blijf je bij de slee staan, je kunt meteen verder bewegen
+  startLoop(); loop.hoog = klem(loop.y - basisHoogte(loop.x, loop.z), 0, 42);
+}
+const bezet = (x, z) => VAK.some(o => { if (loop.y > o.h + 1) return false; const dx = x - o.x, dz = z - o.z; if (o.r) return Math.hypot(dx, dz) < o.r; const c = Math.cos(o.ry), s = Math.sin(o.ry); return Math.abs(dx * c - dz * s) < o.b && Math.abs(dx * s + dz * c) < o.d; });
+function vrijeKant() { // zoek de kleinste draai waarmee je weer verder kunt
+  const vrij = h => [1.2, 2.6, 4.2].every(l => !bezet(loop.x + Math.sin(h) * l, loop.z + Math.cos(h) * l)); if (vrij(loop.kop)) return 0;
+  for (let a = .2; a < 2.8; a += .2) { const l = vrij(loop.kop + a), n = vrij(loop.kop - a); if (l && n) return loop.kant || 1; if (l) return 1; if (n) return -1; } return loop.kant || 1;
+}
 const loopSchaal = () => meng(.85, 4.2, glad(3, 34, loop.y)); // hoe hoger, hoe sneller je vooruitgaat
 function zetLoop(dt) {
   let v = 0, w = 0; for (const t of toetsen) { if (t === 'ArrowUp' || t === 'w' || t === 'z') v += 1; if (t === 'ArrowDown' || t === 's') v -= 1; if (t === 'ArrowLeft' || t === 'a' || t === 'q') w += 1; if (t === 'ArrowRight' || t === 'd') w -= 1; }
   if (v) loop.vv += (v * 8 * loopSchaal() - loop.vv) * Math.min(1, dt * 6); if (w) loop.vd += (w * 1.3 - loop.vd) * Math.min(1, dt * 7);
   const f = loop.vv * dt; loop.kop += loop.vd * dt; let nx = loop.x + Math.sin(loop.kop) * f, nz = loop.z + Math.cos(loop.kop) * f;
-  const rem = Math.exp(-dt * (loop.sleep ? 14 : 2.6)); loop.vv *= rem; loop.vd *= Math.exp(-dt * (loop.sleep ? 14 : 4));
+  if (loop.vv > .4 && loop.y < 12) { const k = vrijeKant(); loop.kant = k; if (k) { loop.stuur = Math.min(1, (loop.stuur || 0) + dt * 5); loop.kop += k * loop.stuur * dt * klem(loop.vv * .42, .9, 2.4); } else loop.stuur = 0; } else { loop.stuur = 0; loop.kant = 0; }
+  const rem = Math.exp(-dt * (loop.sleep ? 14 : loop.stuur ? 1.3 : 2.2)); loop.vv *= rem; loop.vd *= Math.exp(-dt * (loop.sleep ? 14 : 4));
   for (let n = 0; n < 2; n++) for (const o of VAK) { // zacht langs muren, kramen en bomen glijden
     if (loop.y > o.h + 1) continue; const dx = nx - o.x, dz = nz - o.z;
     if (o.r) { const l = Math.hypot(dx, dz) || .01; if (l < o.r) { nx = o.x + dx / l * o.r; nz = o.z + dz / l * o.r; const zij = Math.sign(dx * Math.cos(loop.kop) - dz * Math.sin(loop.kop)) || 1; nx += Math.cos(loop.kop) * zij * Math.abs(f) * .6; nz -= Math.sin(loop.kop) * zij * Math.abs(f) * .6; } continue; }
