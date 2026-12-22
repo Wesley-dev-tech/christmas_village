@@ -4518,7 +4518,7 @@ function startShow(film, soort) {
 }
 function beginShow(film) {
   const van = kshow.S.van, T = film || voor.naam !== 'show' ? van && !film ? -klem(totMiddernacht(), 0, -van) : van : voor.el.currentTime + van; if (van) kshow.gezien = true;
-  Object.assign(kshow, { aan: true, straks: 0, T, t: Math.max(0, T), nr: 0, wacht: 0, tel: 0, klok: film ? van : null, sfeer: sfeerNaam, m: 0 }); openCadeau(); $('k-stop').setAttribute('aria-label', `Stop de ${kshow.P.naam}`); $('hint').hidden = true; controls.autoRotate = false; kiesSfeer('nacht'); gaNaar('show', !!film);
+  Object.assign(kshow, { aan: true, straks: 0, T, t: Math.max(0, T), nr: 0, wacht: 0, tel: 0, klok: film ? van : null, sfeer: sfeerNaam, m: 0 }); openCadeau(); $('k-stop').setAttribute('aria-label', `Stop de ${kshow.P.naam}`); $('hint').hidden = true; controls.autoRotate = false; const laat = van && T > -14; kiesSfeer('nacht', laat); gaNaar('show', !!film || laat); // wie laat aansluit, staat meteen bij de klok
 }
 function stopShow(klaar) {
   if (!kshow.aan && !kshow.straks) return; const liep = kshow.aan; kshow.aan = false; kshow.straks = 0; kshow.klok = null; $('k-feest').setAttribute('aria-pressed', false);
