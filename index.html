@@ -57,9 +57,9 @@
     <canvas id="kaartbeeld" width="1200" height="1500" role="img" aria-label="Kerstkaart met een foto van de kerstman en de kerstvrouw. Groeten uit Kerstdorp"></canvas>
     <div class="zij">
       <label for="f-naam">Je naam op de kaart</label>
-      <input id="f-naam" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Hoeft niet">
-      <div class="rij"><button id="f-deel" type="button" class="vol">Delen</button><button id="f-bewaar" type="button" class="vol">Bewaren</button><button id="f-weer" type="button">Nog een keer</button><button type="button" data-dicht>Sluiten</button></div>
+      <input id="f-naam" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Vul je naam in" required aria-describedby="f-stand">
       <p id="f-stand" role="status"></p>
+      <div class="rij"><button id="f-deel" type="button" class="vol">Delen</button><button id="f-bewaar" type="button" class="vol">Bewaren</button><button id="f-weer" type="button">Nog een keer</button><button type="button" data-dicht>Sluiten</button></div>
     </div>
   </div>
 </dialog>
@@ -71,7 +71,7 @@
     <p class="stand"><span id="b-hint" role="alert"></span><span id="b-tel">0 van 160</span></p>
     <div class="groetjes"><label for="b-naam">Groetjes,</label><input id="b-naam" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="send" placeholder="Je naam"></div>
     <div class="rij"><button type="submit" class="vol">Op de post</button><button type="button" data-dicht>Sluiten</button></div>
-    <p class="klein">Je brief blijft op je eigen toestel</p>
+    <p class="klein">Bezorgd per rendierpost, altijd op tijd</p>
   </form>
   <div class="omslag" aria-hidden="true"><svg viewBox="0 0 300 190"><rect x="2" y="2" width="296" height="186" rx="10" fill="#fffaf3" stroke="#e2cfc6" stroke-width="3"/><path d="M4 184 118 88M296 184 182 88" stroke="#e2cfc6" stroke-width="3" fill="none"/><path d="M5 6h290L163 112a21 21 0 0 1-26 0z" fill="#a51c30"/><path d="M150 128c-26-16-32-28-28-39 4-10 20-11 28 2 8-13 24-12 28-2 4 11-2 23-28 39z" fill="#f0b73c"/></svg></div>
 </dialog>

@@ -2243,6 +2243,7 @@ const bijStoel = (i, x, z) => { const S = STOEL[i], c = Math.cos(S.ry), n = Math
       vrijheid(p, k, o, m.a1 * .86 + Math.sin(h) * l, -.05 + Math.sin(w * .5) * .008 + Math.cos(h) * l, .13 + .04, [0, .06, 1], [Math.sin(h + Math.sin(w - .75) * .3 * sterk), Math.cos(h), .08]); o.greep = -.8; o.pool.set(q * .7, -1, -.15); },
     welkom(p, k, q, o, u, t) { const s = (p.praatNu || 0) * .035, d = Math.sin(t * 1.9 + k * .7) * .014; vrijheid(p, k, o, .2 + d, -.31 + s + d, .37 + s * .5, [-.12, .86, .42], [.42, .16, .88]); o.greep = -.45; o.pool.set(q * .5, -1, -.35); },
     breed(p, k, q, o, u, t) { const s = (p.praatNu || 0) * .04, d = Math.sin(t * 1.7 + k) * .016; vrijheid(p, k, o, .36 + d, -.06 + s + d, .3, [-.35, .62, .7], [.62, .5, .55]); o.greep = -.7; o.pool.set(q * .5, -1, -.2); },
+    lens(p, k, q, o, u, t) { const l = p.M.a2, h = .34 + Math.sin(kman.wuif) * .2; vrijheid(p, k, o, p.M.a1 * .9 + Math.sin(h) * l, .02 + Math.cos(h) * l, .2, [0, .02, 1], [Math.sin(h * .8), Math.cos(h * .8), .04]); o.greep = -1; o.pool.set(q * .8, -1, -.1); }, // wuiven naar de lens, arm opzij en de hand open
     duim(p, k, q, o, u, t) { const s = Math.sin(t * 2.1) * .008; vrijheid(p, k, o, .1, -.13 + s, .4, [-1, .04, .1], [-.12, .16, 1]); o.greep = 2; o.pool.set(q * .7, -1, -.2); }, // greep 2 = vuist met de duim omhoog
     hart(p, k, q, o) { ligt(p, k, o, .42, 1.17, [-1, .22, 0]); o.pool.set(q, -.7, -.2); },
     kraag(p, k, q, o, u) { const s = demp(u, .5, .8, 1.1, 1.5) * .025; ligt(p, k, o, .42, 1.26, [-.6, .8, 0], .035 + s); o.greep = .5; o.pool.set(q, -.8, -.2); },
@@ -3718,7 +3719,7 @@ keuze.querySelectorAll('button').forEach(b => b.onclick = () => { sluitKeuze(); 
 
 /* ---------- Kerstverhaal, op de foto en brief schrijven (menu achter de knop Kerstman) ---------- */
 // kman houdt bij wat er bezig is: soort = verhaal, foto of brief, t = seconden sinds het begin (loopt gelijk met de stem), m = hoe sterk de sfeer van het verhaal meespeelt
-const kman = { soort: null, t: 0, nr: 0, stem: '', klok: null, film: false, m: 0, vuil: false, verhaal: 0, vorig: -1, zin: -1, merk: [], duur: 0, wacht: 0, sfeer: null, foto: -1, brief: null, ster: 1, licht: 1, straal: 0, fotoNr: -1, briefNr: -1 };
+const kman = { soort: null, t: 0, nr: 0, stem: '', klok: null, film: false, m: 0, vuil: false, verhaal: 0, vorig: -1, zin: -1, merk: [], duur: 0, wacht: 0, sfeer: null, foto: -1, wuif: 0, naam: '', brief: null, ster: 1, licht: 1, straal: 0, fotoNr: -1, briefNr: -1 };
 const VERHALEN = [
   { stem: 'verhaal1', titel: 'Stip en de lichtjes', zinnen: ['Kom er gezellig bij.', 'Lang geleden, op een koude kerstavond, was het kleinste rendier de weg kwijt in de sneeuw.', 'Het heette Stip, en het was voor het eerst alleen op stap.', 'Er was geen ster te zien, en de wind blies zijn sporen dicht.', 'Stip was bang. Heel zachtjes riep hij om hulp.', 'In het dorp hoorde een klein meisje hem. Ze zette een kaarsje voor haar raam.', 'Haar buren zagen het, en deden hetzelfde.', 'Eerst één.', 'Dan tien.', 'Dan honderd!', 'Het hele dorp straalde in de nacht.', 'Stip zag de lichtjes in de verte. Stap voor stap kwam hij dichterbij, en zo vond hij de weg naar huis.', 'Sindsdien brandt hier elk jaar licht, zodat niemand met Kerstmis verdwaalt.', 'En weet je wat? Ook jij kan voor iemand een lichtje zijn.', 'Wat een mooi verhaal.'] },
   { stem: 'verhaal2', titel: 'De verlegen ster', zinnen: ['Zit je goed? Dan begin ik.', 'Heel hoog in de hemel woonde een kleine ster, die niet durfde te schijnen.', 'Alle andere sterren waren groter, en veel helderder.', 'Dus verstopte ze zich achter een wolk.', 'Op kerstavond keek een jongetje naar boven. Er ontbreekt er eentje, zei hij.', 'De kleine ster hoorde dat, en ze werd er warm van.', 'Voorzichtig kwam ze achter haar wolk vandaan.', 'Eerst een klein vonkje.', 'Toen een beetje meer.', 'En toen straalde ze!', 'Het jongetje lachte, en het hele dorp keek omhoog.', 'Sindsdien zetten wij elk jaar een ster boven op de kerstboom.', 'Want ook wie klein is, kan iemands avond helemaal mooi maken.', 'Dat blijft mijn lievelingsverhaal.'] },
@@ -3950,7 +3951,7 @@ function kader(ps, vakken, w, h, fov, aspect, yaw, hoog, ruim, uitP, uitD, keus)
 function stelPunten(kids, breed = .5) { const l = [], zit = kman.soort === 'verhaal'; for (const i of [0, 1]) for (const q of [-1, 1]) { const x = zit ? STOEL[i].x + q * .52 : (i ? .64 : -.64) + q * breed, z = zit ? STOEL[i].z : .1; l.push(ptP(x, .5, z), ptP(x, zit ? kids ? 2.75 : 2.5 : 2.75, z)); } if (kids) l.push(ptP(-1.85, .1, 4.4), ptP(1.5, .1, 4.2), ptP(-1.8, 1.2, 4.6)); return l; }
 function beeldVan() { // welk beeld hoort bij dit moment: naam, punten, richting, hoogte en ruimte
   kn = 0; const K = kman, d = klem(K.t / Math.max(1, K.duur), 0, 1), nader = 1.16 - .14 * glad(0, .9, d), staand = camera.aspect < 1; // rechtop blijft de camera links van de lantaarns langs de weg
-  if (K.soort === 'foto') return ['foto', stelPunten(false, .62), [.1, .22, -.02][K.foto % 3], .19, 1.08 - .06 * glad(0, 4, K.t)];
+  if (K.soort === 'foto') return ['foto', stelPunten(false, .85), [.2, .32, .1][K.foto % 3], .19, 1.08 - .06 * glad(0, 4, K.t)];
   if (K.soort === 'brief') { const l = stelPunten(false, .55); l.push(ptP(2.2, .4, 1.9), ptP(2.2, 1.4, 1.9)); return ['brief', l, .2, .14, 1.05 - .03 * glad(0, 8, K.t)]; }
   if (K.verhaal === 0) {
     if (na(11) > 1.2) { const l = stelPunten(true); if (stip.d > .4) { const p = stip.p, v = glad(.4, 2.5, stip.d); if (stip.d > 5.4 || camera.aspect > 1.2) l.push(pt(p.x + .75 * v, .1, p.z), pt(p.x + .75 * v, 1.4, p.z)); } l.push(ptP(2.75, .1, 3.7)); return ['stip', l, staand ? -.2 : .12, .19, 1.04]; }
@@ -3986,7 +3987,7 @@ function kmanBeeld() { // met je vinger draai je rond, na enkele seconden glijdt
 $('k-stop').onclick = () => { stopKman(); $('k-kerstman').focus({ preventScroll: true }); };
 
 /* ---- Houding van het paar ---- */
-const WIJZEN = [['welkom', 'riem'], ['breed', 'welkom'], ['buik', 'welkom'], ['hart', 'riem'], ['welkom', 'breed']], ZITWIJZEN = [['welkom', 'leun'], ['leun', 'welkom'], ['breed', 'leun'], ['leun', 'baard'], ['welkom', 'breed']], FOTOPOSE = [[['zwaai', 'riem'], ['samen', 'zwaai']], [['duim', 'riem'], ['samen', 'duim']], [['buik', 'buik'], ['kraag', 'samen']]], kHoud = { R: null, L: null, blik: null, duur: .8 }, kKijk = new V3();
+const WIJZEN = [['welkom', 'riem'], ['breed', 'welkom'], ['buik', 'welkom'], ['hart', 'riem'], ['welkom', 'breed']], ZITWIJZEN = [['welkom', 'leun'], ['leun', 'welkom'], ['breed', 'leun'], ['leun', 'baard'], ['welkom', 'breed']], FOTOPOSE = [[['lens', 'riem'], ['samen', 'lens']], [['lens', 'duim'], ['heup', 'lens']], [['lens', 'heup'], ['hart', 'lens']]] /* altijd allebei wuivend, de andere hand wisselt */, kHoud = { R: null, L: null, blik: null, duur: .8 }, kKijk = new V3();
 function kmanHouding(man, p, ander, w, t) {
   const K = kman, h = kHoud; h.R = h.L = h.blik = null; h.duur = man ? .95 : .8; const fase = p.zetel?.fase || 'staat', zit = fase === 'zit', vrij = zit || fase === 'staat', laatste = K.merk.length;
   if (K.soort === 'verhaal') {
@@ -4014,13 +4015,14 @@ const ptKijk = (x, y, z) => podiumPunt(x, y, z, kKijk);
 
 /* ---- Op de foto ---- */
 const kFoto = document.createElement('canvas'), kFCam = new THREE.PerspectiveCamera(30, 1, .5, 900); let kaartBlob = null; kFoto.width = 1080; kFoto.height = 1120;
-function fotoKader() { kn = 0; const l = stelPunten(false, .72); for (const p of l) if (p.y < 1) p.y = .5; const D = new V3(); kader(l, [[90, 150, 990, 1085]], 1080, 1120, 30, 1080 / 1120, [.06, .2, -.06][kman.foto % 3], .2, 1, kFCam.position, D); kFCam.fov = 30; kFCam.aspect = 1080 / 1120; kFCam.lookAt(D); kFCam.updateProjectionMatrix(); kFCam.updateMatrixWorld(); return kFCam.position.distanceTo(D); }
+function fotoKader() { kn = 0; const l = stelPunten(false, .84); for (const p of l) p.y = p.y < 1 ? .45 : 2.6; const D = new V3(); kader(l, [[40, 250, 1040, 1090]], 1080, 1120, 30, 1080 / 1120, [.2, .32, .1][kman.foto % 3], .2, 1, kFCam.position, D); kFCam.fov = 30; kFCam.aspect = 1080 / 1120; kFCam.lookAt(D); kFCam.updateProjectionMatrix(); kFCam.updateMatrixWorld(); return kFCam.position.distanceTo(D); }
 function zetFoto(dt, t) {
-  const K = kman; (K.lens ||= new V3()); fotoKader(); K.lens.copy(kFCam.position).lerp(camera.position, .5);
+  const K = kman; (K.lens ||= new V3()); fotoKader(); K.wuif = (na(5) - .85) * 6.2; // op het moment van de foto staat de hand mooi open, midden in de zwaai
+  K.lens.copy(kFCam.position).lerp(camera.position, .5);
   const c = na(2) < 0 ? '' : na(3) < 0 ? '3' : na(4) < 0 ? '2' : na(5) < 0 ? '1' : ''; if (tel.textContent !== c) { tel.textContent = c; tel.hidden = !c; if (c) { tel.classList.remove('nieuw'); void tel.offsetWidth; tel.classList.add('nieuw'); } }
   if (na(5) > .3) for (const [p, s] of [[paar.man, .5], [paar.vrouw, .42]]) { const o = s * glad(.3, .6, na(5)); p.mond.scale.y = Math.max(p.mond.scale.y, o); if (p.baard) p.baard.position.y = Math.min(p.baard.position.y, -o * .021); else p.lip.position.y = Math.min(p.lip.position.y, -o * .0195); } // een brede lach
   eenmaal('klik', na(5) > .85, () => { maakFoto(); if (!rustig) { const f = $('flits'); f.hidden = false; f.classList.remove('aan'); void f.offsetWidth; f.classList.add('aan'); clearTimeout(f.weg); f.weg = setTimeout(() => { f.hidden = true; }, 900); } });
-  eenmaal('kaart', na(6) > .1, () => { tekenKaart(); opent(kaartje); $('t-kaartje').focus({ preventScroll: true }); });
+  eenmaal('kaart', na(6) > .1, () => { if (!$('f-naam').value.trim()) $('f-naam').value = kman.naam; tekenKaart(); opent(kaartje); $('t-kaartje').focus({ preventScroll: true }); });
   if (K.t > K.duur + .6) K.t = Math.min(K.t, K.duur + 60); // ze blijven poseren tot de kaart dicht is
 }
 function maakFoto() { // een helder beeld zonder knoppen, getekend en gelezen in dezelfde taak
@@ -4033,17 +4035,20 @@ function tekenKaart() {
   const g = $('kaartbeeld').getContext('2d'), naam = $('f-naam').value.replace(/\s+/g, ' ').trim(), jaar = String(new Date().getFullYear()), GG = m => `600 ${m}px "Grenze Gotisch", Georgia, serif`, AS = m => `700 ${m}px "Alegreya Sans", system-ui, sans-serif`; kaartBlob = null;
   g.save(); g.fillStyle = '#fffaf5'; g.fillRect(0, 0, 1200, 1500); g.save(); g.beginPath(); g.roundRect(60, 60, 1080, 1120, 30); g.clip(); g.drawImage(kFoto, 60, 60); g.restore(); g.strokeStyle = '#e0b04a'; g.lineWidth = 4; g.beginPath(); g.roundRect(50, 50, 1100, 1140, 38); g.stroke();
   g.save(); g.translate(1030, 172); g.rotate(-.16); g.fillStyle = '#7d1022d9'; g.strokeStyle = '#fff8f2'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 92, 0, TAU); g.fill(); g.beginPath(); g.arc(0, 0, 80, 0, TAU); g.stroke(); g.fillStyle = '#fff8f2'; g.textAlign = 'center'; g.font = AS(24); g.fillText('Kerstmis', 0, -26); g.font = AS(58); g.fillText(jaar, 0, 28); g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, r = i % 2 ? 5 : 12; g[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, 50 - Math.cos(a) * r); } g.closePath(); g.fill(); g.restore(); // poststempel met het jaar
-  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#a51c30'; const y = naam ? 1306 : 1334; pasTekst(g, 'Groeten uit Kerstdorp', naam ? 122 : 134, GG, 1060); g.fillText('Groeten uit Kerstdorp', 600, y);
-  if (naam) { g.fillStyle = '#4a1020'; pasTekst(g, `van ${naam}`, 62, AS, 1040); g.fillText(`van ${naam}`, 600, 1386); } g.fillStyle = '#86505a'; pasTekst(g, 'wesley-dev-tech.github.io/christmas_village', 34, AS, 1040); g.fillText('wesley-dev-tech.github.io/christmas_village', 600, 1450); g.restore();
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#a51c30'; const y = 1304; pasTekst(g, 'Groeten uit Kerstdorp', 122, GG, 1060); g.fillText('Groeten uit Kerstdorp', 600, y);
+  g.fillStyle = '#4a1020'; if (naam) { pasTekst(g, `van ${naam}`, 72, AS, 1060); g.fillText(`van ${naam}`, 600, 1390); } else { g.font = AS(60); g.fillText('van', 380, 1386); g.fillRect(440, 1388, 380, 3); } // nog geen naam: een lijntje om in te vullen
+  g.fillStyle = '#86505a'; pasTekst(g, 'wesley-dev-tech.github.io/christmas_village', 34, AS, 1040); g.fillText('wesley-dev-tech.github.io/christmas_village', 600, 1450); g.restore();
   $('kaartbeeld').setAttribute('aria-label', `Kerstkaart met een foto van de kerstman en de kerstvrouw. Groeten uit Kerstdorp${naam ? `, van ${naam}` : ''}, ${jaar}`);
 }
 const kaartBestand = () => kaartBlob ||= new Promise((k, x) => $('kaartbeeld').toBlob(b => b ? k(new File([b], 'kerstkaart-kerstdorp.jpg', { type: 'image/jpeg' })) : x(), 'image/jpeg', .92));
 const iOS_ = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, deelbaar = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.jpg', { type: 'image/jpeg' })] }); } catch { return false; } })(), stand_ = s => { $('f-stand').textContent = s; };
 async function deelKaart(bewaar) { try { const f = await kaartBestand(); await navigator.share(bewaar ? { files: [f] } : { files: [f], title: 'Groeten uit Kerstdorp' }); stand_(''); } catch (e) { if (e?.name !== 'AbortError') stand_('Dat lukt hier niet. Probeer de andere knop'); } }
-$('f-deel').hidden = !deelbaar; $('f-deel').onclick = () => deelKaart();
-$('f-bewaar').onclick = async () => { const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches; if (iOS_ && deelbaar && (app || !('download' in HTMLAnchorElement.prototype))) { stand_('Kies "Bewaar afbeelding"'); return deelKaart(true); } // op een iPhone als app gaat bewaren via het deelmenu
+const naamKlaar = () => { const N = $('f-naam'); if (N.value.trim()) return true; N.setAttribute('aria-invalid', 'true'); stand_('Vul eerst je naam in'); N.focus(); return false; };
+$('f-deel').hidden = !deelbaar; $('f-deel').onclick = () => { if (naamKlaar()) deelKaart(); };
+$('f-bewaar').onclick = async () => { if (!naamKlaar()) return; const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches; if (iOS_ && deelbaar && (app || !('download' in HTMLAnchorElement.prototype))) { stand_('Kies "Bewaar afbeelding"'); return deelKaart(true); } // op een iPhone als app gaat bewaren via het deelmenu
   try { const f = await kaartBestand(), u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); stand_('Je kaart is bewaard'); } catch { stand_('Bewaren lukt hier niet'); } };
-{ let w = 0; $('f-naam').oninput = () => { clearTimeout(w); w = setTimeout(() => { tekenKaart(); kaartBestand().catch(() => {}); }, 120); stand_(''); }; $('f-naam').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); }; }
+const onthoudNaam = n => { kman.naam = n.replace(/\s+/g, ' ').trim(); for (const i of ['f-naam', 'b-naam']) if (document.activeElement !== $(i)) $(i).value = kman.naam; }; // enkel zolang het dorp open staat
+{ let w = 0; $('f-naam').oninput = e => { onthoudNaam(e.target.value); e.target.removeAttribute('aria-invalid'); tekenKaart(); clearTimeout(w); w = setTimeout(() => { kaartBestand().catch(() => {}); }, 400); stand_(''); }; $('f-naam').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); }; }
 $('f-weer').onclick = () => { sluit(kaartje, true); ACTIES.foto(); };
 
 /* ---- Vensters: bovenop alles, met Escape te sluiten en altijd in het stuk boven het toetsenbord ---- */
@@ -4087,7 +4092,7 @@ function zetPost(dt, t) { // de brief in hun handen en de brievenbus die opveert
 {
   const T = $('b-tekst'), N = $('b-naam'), hint = $('b-hint'), teller = () => { $('b-tel').textContent = `${T.value.length} van 160`; if (T.value.trim()) hint.textContent = ''; }; T.oninput = teller; brief.maak = () => { T.value = ''; hint.textContent = ''; teller(); };
   brief.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (brief.classList.contains('vouw')) return; const tekst = T.value.replace(/\s+/g, ' ').trim(); if (!tekst) { hint.textContent = 'Schrijf eerst een paar woorden'; T.focus(); return; }
-    document.activeElement?.blur(); kman.briefNr = (kman.briefNr + 1) % 3; startKman('brief', `brief${kman.briefNr + 1}`, window.__stil); Object.assign(kman, { brief: { tekst, naam: N.value.replace(/\s+/g, ' ').trim() }, zegt: null }); gaKman(); brief.leeg = true; brief.classList.add('vouw'); });
+    document.activeElement?.blur(); kman.briefNr = (kman.briefNr + 1) % 3; startKman('brief', `brief${kman.briefNr + 1}`, window.__stil); Object.assign(kman, { brief: { tekst, naam: N.value.replace(/\s+/g, ' ').trim() }, zegt: null }); if (N.value.trim()) onthoudNaam(N.value); gaKman(); brief.leeg = true; brief.classList.add('vouw'); });
 }
 function gaKman() { Object.assign(kc, { a: 0, h: 0, z: 1, rust: 9, maat: '' }); zetKcam(0, true); gaNaar('kman'); }
 Object.assign(ACTIES, {
