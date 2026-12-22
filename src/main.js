@@ -3569,7 +3569,8 @@ function zetWolk() {
   const aan = wolk.plek && performance.now() < wolk.tot; if (!aan) { wolk.el.hidden = true; return; }
   const p = wolk.plek().project(camera); if (p.z > 1 || Math.abs(p.x) > 1.3) { wolk.el.hidden = true; return; }
   wolk.el.hidden = false; const w = wolk.el.offsetWidth, h = wolk.el.offsetHeight;
-  const x = klem((p.x + 1) / 2 * scherm.w - w / 2, 8, scherm.w - w - ((1 - p.y) / 2 * scherm.h - h < scherm.knop ? 92 : 8)); // naast de titel mag het wolkje hoger staan
+  let x = klem((p.x + 1) / 2 * scherm.w - w / 2, 8, scherm.w - w - ((1 - p.y) / 2 * scherm.h - h < scherm.knop ? 92 : 8)); // naast de titel mag het wolkje hoger staan
+  if (x <= scherm.kopB && (p.x + 1) / 2 * scherm.w > scherm.kopB + 24 && (1 - p.y) / 2 * scherm.h - h < scherm.kop) x = scherm.kopB + 1; // liever een stukje opzij dan voor een gezicht
   wolk.el.style.transform = `translate(${x}px,${klem((1 - p.y) / 2 * scherm.h - h - 10, x > scherm.kopB ? 8 : scherm.kop, scherm.h - 200)}px)`;
 }
 const boven = p => () => midden(p, new V3(), p.top + .06); // volgt ook als ze zitten
