@@ -88,6 +88,9 @@ html.app #cadeau{bottom:auto;height:var(--vol,100%)}
 .open{padding:.45em 1.1em .5em;border-radius:16px;background:var(--wit);color:var(--rood2);font-weight:700;font-size:clamp(20px,min(6vw,6.4vh),30px);line-height:1.1;box-shadow:inset 0 -3px 0 #e2cfc6,0 6px 20px #14143a77}
 .deksel{transform-box:fill-box;transform-origin:85% 100%}
 .doos i{position:absolute;left:50%;top:42%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);background:var(--k);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:spat .95s cubic-bezier(.1,.7,.3,1) both}
+#cadeau.goud .groet{-webkit-text-stroke-color:#14204f}
+#cadeau.lang .groet{white-space:normal;max-width:min(94%,7.5em);text-align:center;font-size:clamp(30px,min(12vw,9.5vh),84px)}
+#cadeau.goud [fill="#a51c30"]{fill:#26398a}#cadeau.goud [fill="#7d1022"]{fill:#1a2866}#cadeau.goud [fill="#c02a3f"]{fill:#3149a8}#cadeau.goud [fill="#93182b"]{fill:#1f2f78}#cadeau.goud [fill="#5a0a18"]{fill:#0c1438}
 #cadeau.open{background:none;pointer-events:none;animation:none}
 #cadeau.open .doos{animation:cadeau-uit .95s ease-in both}
 #cadeau.open .deksel{animation:deksel .8s cubic-bezier(.2,.7,.4,1) both}

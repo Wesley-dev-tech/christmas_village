@@ -34,6 +34,8 @@ The village follows the date on your device, every year again. One function, `pe
 
 Santa's lines in the show, the sign above the gate, the greetings and the stamp on the postcard change along. The browser only downloads the soundtrack of the current period.
 
+On New Year's Eve the last thirty seconds run on your real clock: the village gathers, a giant clock on the church tower counts down from ten, and at midnight sharp the New Year show bursts out. If the browser doesn't allow sound yet, a present asks for one tap first. If you're busy, for example in the sleigh or listening to a story, the show waits for you.
+
 ## Things to try
 
 | Action | What it does |
