@@ -3763,8 +3763,8 @@ Object.assign(STEM, {
   brief2: { duur: 10.63, vrouw: 8.97, merk: [0.0, 2.34, 5.31, 8.97], mond: '7776987366421002986871157664310000098497753431000000000000000000000000000000000197768545386683554200000049975876641019927277642200000000000000000000000000000000', mondV: '0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000034383487954773641124132000' },
   brief3: { duur: 9.39, vrouw: 7.53, merk: [0.0, 2.43, 5.44, 7.53], mond: '597449886532100089588211868644200000586787664431000000000000000000000000000000000188598733772885597643554320000000000000000000000000000000000', mondV: '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005059429999637865752134222000' }
 });
-for (const V of VERHALEN) if (!STEM[V.stem]) { let t = 0; const merk = V.zinnen.map(z => { const b = t; t += z.length * .068 + .9; return +b.toFixed(2); }); STEM[V.stem] = { duur: t, merk, vrouw: merk.at(-1), mond: '', mondV: '' }; } // zonder opname loopt het verhaal op zijn eigen klok
-const LUI = ['foto', 'brief1', 'brief2', 'brief3', 'verhaal1', 'verhaal2', 'verhaal3'].filter(n => STEM[n]), haalStem = n => STEM[n].haal ||= fetch(`stem/${n}.mp3`).then(a => a.ok ? a.blob() : Promise.reject()).then(b => { STEM[n].url = URL.createObjectURL(b); }).catch(() => { STEM[n].haal = null; });
+for (const V of VERHALEN) if (!STEM[V.stem]) { let t = 0; const merk = V.zinnen.map(z => { const b = t; t += z.length * .068 + .9; return +b.toFixed(2); }); STEM[V.stem] = { duur: t, merk, vrouw: merk.at(-1), mond: '', mondV: '', stil: true }; } // zonder opname loopt het verhaal op zijn eigen klok
+const LUI = ['foto', 'brief1', 'brief2', 'brief3', 'verhaal1', 'verhaal2', 'verhaal3'].filter(n => !STEM[n].stil), haalStem = n => STEM[n].haal ||= fetch(`stem/${n}.mp3`).then(a => a.ok ? a.blob() : Promise.reject()).then(b => { STEM[n].url = URL.createObjectURL(b); }).catch(() => { STEM[n].haal = null; });
 const haalAlles = async () => { for (const n of LUI) await haalStem(n); };
 setTimeout(haalAlles, 7000);
 GEBAAR.lach.brief1 = GEBAAR.lach.brief2 = GEBAAR.lach.brief3 = [0, .95];
@@ -3888,8 +3888,8 @@ function zetKlokK(dt) {
 function startKman(soort, stem, film) {
   if (kshow.aan || kshow.straks) stopShow(); if (kman.soort) stopKman(true); sluitKeuze(); melding.classList.add('weg'); wolk.tot = 0; wolk.straks = null; controls.autoRotate = false; $('hint').hidden = true;
   if (slee.t >= 0) { regenVonken(slee.position.clone(), 40, ['#ffe9a8', '#ffffff', '#ffd0dc'], 6); slee.t = -1; slee.l = 0; baan = VLUCHT; } // is hij nog onderweg, dan zet een snuifje magie hem thuis
-  paar.zit = soort === 'verhaal' ? 'beide' : 'geen'; paar.actie = soort; paar.t0 = uTijd.value; const S = STEM[stem]; Object.assign(kman, { soort, stem, t: 0, pt: 0, zin: -1, merk: S.merk, duur: S.duur, wacht: 0, klok: null, film: !!film, vast: null, keus: {}, tik: {} });
-  if (film) stopVoor(); else spreek(stem); kman.nr = voor.nr; document.body.classList.add('kman');
+  paar.zit = soort === 'verhaal' ? 'beide' : 'geen'; paar.actie = soort; paar.t0 = uTijd.value; const S = STEM[stem]; Object.assign(kman, { soort, stem, t: 0, pt: 0, zin: -1, merk: S.merk, duur: S.duur, wacht: 0, klok: null, film: !!(film || S.stil), vast: null, keus: {}, tik: {} });
+  if (kman.film) stopVoor(); else spreek(stem); kman.nr = voor.nr; document.body.classList.add('kman');
 }
 function stopKman(stil_) { // rustig terug naar het gewone dorp, op elk moment
   const K = kman; if (!K.soort) return; const was = K.soort; K.soort = null; K.klok = null; document.body.classList.remove('kman', 'verhaal'); regel.hidden = true; tel.hidden = true; tel.textContent = ''; wolk.tot = 0;
