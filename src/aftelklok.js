@@ -1,24 +1,34 @@
 {
-  // Live aftelklok naar 25 december, 0 uur lokale tijd
+  // De kalender van het dorp: alles volgt de datum van de bezoeker, elk jaar opnieuw. De service worker leest dit bestand ook, vandaar self
   const twee = n => String(n).padStart(2, '0');
-  window.aftellen = (nu = new Date()) => {
-    const feest = nu.getMonth() === 11 && (nu.getDate() === 25 || nu.getDate() === 26);
-    let kerst = new Date(nu.getFullYear(), 11, 25);
-    if (nu > kerst) kerst = new Date(nu.getFullYear() + 1, 11, 25);
-    // dagen op de kalender tellen, zodat de overgang naar zomeruur niets verschuift
-    let d = Math.floor((Date.UTC(kerst.getFullYear(), 11, 25) - Date.UTC(nu.getFullYear(), nu.getMonth(), nu.getDate(), nu.getHours(), nu.getMinutes(), nu.getSeconds())) / 1000);
-    return { feest, d: Math.floor(d / 86400), u: twee(Math.floor(d / 3600) % 24), m: twee(Math.floor(d / 60) % 60), s: twee(d % 60) };
+  // naar = waar de klok naartoe telt, groet = op het cadeau, lucht = de tekst van lichtpunten (in een of meer regels), show = begin en einde van de show
+  const PERIODES = {
+    winter: { naar: 'Kerstmis', groet: 'Een cadeau voor jou!', lucht: [['Welkom in het kerstdorp'], ['Welkom in', 'het kerstdorp']], show: ['De grote show begint', 'Nog even geduld tot Kerstmis'], naam: 'show', stempel: 'Winter', geluid: 'show-winter' },
+    kerst: { naar: 'Kerstmis', groet: 'Vrolijk kerstfeest!', lucht: [['Vrolijk kerstfeest'], ['Vrolijk', 'kerstfeest']], show: ['De grote kerstshow begint', 'Vrolijk kerstfeest!'], naam: 'kerstshow', stempel: 'Kerstmis', geluid: 'show' },
+    eindejaar: { naar: 'Nieuwjaar', groet: 'Fijne feestdagen!', lucht: [['Fijne feestdagen'], ['Fijne', 'feestdagen']], show: ['De grote show begint', 'Fijne feestdagen!'], naam: 'show', stempel: 'Eindejaar', geluid: 'show-eindejaar' },
+    nieuwjaar: { naar: 'Kerstmis', groet: 'Gelukkig nieuwjaar!', lucht: [['Gelukkig nieuwjaar'], ['Gelukkig', 'nieuwjaar']], show: ['De nieuwjaarsshow begint', 'Gelukkig nieuwjaar!'], naam: 'nieuwjaarsshow', stempel: 'Nieuwjaar', geluid: 'show-nieuwjaar' }
   };
-  window.toonKlok = () => {
-    const k = window.aftellen();
-    document.getElementById('klok').style.display = k.feest ? 'none' : '';
-    document.getElementById('aftellen').textContent = k.feest ? 'Vrolijk kerstfeest!' : 'tot Kerstmis';
-    for (const n of 'dums') { const e = document.getElementById('k-' + n); if (e.textContent !== String(k[n])) e.textContent = k[n]; }
-    return k;
+  // 1 tot 6 januari (Driekoningen) nieuwjaar, dan winter tot en met 30 november, 1 tot 26 december kerst, daarna eindejaar. Op feestdagen staat er een wens in plaats van de klok
+  self.periode = (nu = new Date()) => {
+    const m = nu.getMonth(), d = nu.getDate(), jaar = nu.getFullYear(), soort = m === 0 && d <= 6 ? 'nieuwjaar' : m < 11 ? 'winter' : d <= 26 ? 'kerst' : 'eindejaar';
+    return { soort, jaar, feest: soort === 'nieuwjaar' || soort === 'kerst' && d >= 25, doel: soort === 'eindejaar' ? [jaar + 1, 0, 1] : [jaar, 11, 25], ...PERIODES[soort] };
   };
-  window.toonKlok(); setInterval(window.toonKlok, 250);
-  // Melding als de 3D-bibliotheek niet geladen raakt
-  window.laadTimer = setTimeout(() => {
-    document.getElementById('melding').textContent = 'De 3D-weergave laadt niet. Controleer je verbinding en herlaad de pagina.';
-  }, 20000);
+  self.aftellen = (nu = new Date()) => {
+    const p = self.periode(nu), d = p.feest ? 0 : Math.floor((Date.UTC(...p.doel) - Date.UTC(nu.getFullYear(), nu.getMonth(), nu.getDate(), nu.getHours(), nu.getMinutes(), nu.getSeconds())) / 1000); // dagen op de kalender tellen, zodat de overgang naar zomeruur niets verschuift
+    return { feest: p.feest, d: Math.floor(d / 86400), u: twee(Math.floor(d / 3600) % 24), m: twee(Math.floor(d / 60) % 60), s: twee(d % 60) };
+  };
+  if (self.document) {
+    const $ = id => document.getElementById(id); let was = '';
+    window.toonKlok = () => {
+      const nu = new Date(), k = self.aftellen(nu), p = self.periode(nu), stand = p.soort + p.feest;
+      if (stand !== was) { was = stand; $('klok').style.display = k.feest ? 'none' : ''; $('klok').setAttribute('aria-label', `Aftelklok tot ${p.naar}`); $('aftellen').textContent = k.feest ? p.groet : `tot ${p.naar}`; }
+      for (const n of 'dums') { const e = $('k-' + n); if (e.textContent !== String(k[n])) e.textContent = k[n]; }
+      return k;
+    };
+    window.toonKlok(); setInterval(window.toonKlok, 250);
+    // Melding als de 3D-bibliotheek niet geladen raakt
+    window.laadTimer = setTimeout(() => {
+      $('melding').textContent = 'De 3D-weergave laadt niet. Controleer je verbinding en herlaad de pagina.';
+    }, 20000);
+  }
 }
