@@ -1,6 +1,6 @@
 // Service worker: het dorp werkt ook zonder internet.
 // Eigen code komt eerst van het netwerk, zodat een update meteen zichtbaar is. De rest komt uit de cache.
-const CACHE = 'kerstdorp-3';
+const CACHE = 'kerstdorp-4';
 const BESTANDEN = [
   './',
   'index.html',
@@ -26,6 +26,7 @@ const BESTANDEN = [
   'stem/samen2.mp3',
   'stem/samen3.mp3',
   'stem/samen4.mp3',
+  'stem/show.mp3',
   'stem/vlucht.mp3',
   'stem/vrouw1.mp3',
   'stem/vrouw2.mp3',

@@ -1,6 +1,6 @@
 # Christmas Village in Three.js
 
-I used to balance the books. Now I keep a train on the rails while the whole village dances.
+I used to balance the books. Now I keep a train on the rails while the whole village parties.
 
 An interactive 3D Christmas village as an installable web app (PWA). It runs straight in your browser, on desktop and on your phone, and it also works offline. A snowy village with a Christmas market, a skating pond, a carousel, a steam train, and Santa and Mrs. Claus on their own stage. No 3D models, no image textures and no build step: every house, tree and reindeer is built from shapes in code.
 
@@ -27,7 +27,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 | Tap the snow | Throw a snowball, and yes, you can knock people over |
 | Tap the train, the church, the carousel or the snowman | Find out for yourself |
 | Button "Kerstman" | Santa dances, flies his sleigh, takes you along, drops presents, lights fireworks or turns into a giant |
-| Button "Feest" | The whole village dances to the beat, houses included |
+| Button "Feest" | The grand Christmas show, about a minute: countdown, the tree lights up, a light show on the music, fireworks, a sleigh fly-past and a greeting in the sky. Tap again to stop |
 
 The interface and Santa's lines are in Dutch.
 
