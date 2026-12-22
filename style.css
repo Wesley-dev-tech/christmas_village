@@ -231,5 +231,5 @@ body.film header,body.film #knoppen,body.film nav,body.film #wolk,body.film #mel
 body.film #regel{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 html.app body.film #regel{bottom:max(14px,calc(14px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
 body.verhaal #regel{transition:bottom .35s}
-@media (max-height:470px) and (orientation:landscape){#keuze:not([hidden])~#melding,body:has(#keuze:not([hidden])) #melding{visibility:hidden}}
+@media (max-height:470px) and (orientation:landscape){#keuze:not([hidden])~#melding,body:has(#keuze:not([hidden])) #melding{display:none}}
 @media (max-height:470px) and (orientation:landscape){#keuze.verhalen .kop:not([hidden]){grid-template-columns:auto minmax(0,1fr);gap:12px}#keuze .kop b{font-size:15px;text-align:right;padding-right:6px}#keuze .kop button{font-size:15px}}
