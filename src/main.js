@@ -56,12 +56,15 @@ scene.add(hemi, zon);
 /* ---------- Dansende gebouwen: elk gebouw vervormt rond zijn eigen spil, in de shader ---------- */
 const PLEK = 24, uDans = { value: 0 }, uSlag = { value: 0 }, uWind = { value: 0 }, uStuiter = { value: new Float32Array(PLEK) };
 const VERVORM = `uniform float uDans,uSlag; uniform float uStuiter[${PLEK}]; attribute vec3 spil;
-vec3 vervorm(vec3 p){ int n=int(spil.z+.5); if(n<1) return p; float f=float(n)*1.7, y=max(p.y,0.);
+uniform float uWind;
+vec3 vervorm(vec3 p){ if(spil.z<-.01){ float g=-spil.z, wf=spil.x*.21+spil.y*.17, wb=g*pow(max(p.y/g+.1,0.)*.22,1.6);
+  return p+vec3(wb*(.07*sin(uWind*1.4+wf)+uDans*.75*sin(uSlag*3.1416+wf)),0.,wb*(.05*cos(uWind*1.1+wf*1.3)+uDans*.3*cos(uSlag*3.1416+wf))); }
+  int n=int(spil.z+.5); if(n<1) return p; float f=float(n)*1.7, y=max(p.y,0.);
   float rek=1.+uDans*.17*sin(uSlag*6.2832+f)+uStuiter[n]; vec2 q=(p.xz-spil.xy)/sqrt(rek);
   float dr=n==15?0.:uDans*.05*y*sin(uSlag*3.1416+f*2.); q=mat2(cos(dr),sin(dr),-sin(dr),cos(dr))*q;
   float k=uDans*1.5*pow(y*.1,1.3); return vec3(spil.x+q.x+k*sin(uSlag*3.1416+f),p.y*rek,spil.y+q.y+k*.5*cos(uSlag*3.1416+f)); }`;
 function dansbaar(m) {
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uDans, uSlag, uStuiter }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERVORM).replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifndef USE_INSTANCING\ntransformed=vervorm(transformed);\n#endif'); };
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uDans, uSlag, uStuiter, uWind }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERVORM).replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifndef USE_INSTANCING\ntransformed=vervorm(transformed);\n#endif'); };
   m.customProgramCacheKey = () => 'dansbaar'; return m;
 }
 const vastMat = dansbaar(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .88 }));
@@ -145,7 +148,7 @@ function lampjes(lijst, ouder, maat = .2, kern = 1, grens = .035) {
   g.setAttribute('fase', new THREE.BufferAttribute(fase, 1)); g.setAttribute('spil', new THREE.BufferAttribute(sp, 3));
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTijd, uSchaal, uLamp, uDans, uSlag, uStuiter, uMaat: { value: maat }, uKern: { value: kern }, uGrens: { value: grens } },
+    uniforms: { uTijd, uSchaal, uLamp, uDans, uSlag, uStuiter, uWind, uMaat: { value: maat }, uKern: { value: kern }, uGrens: { value: grens } },
     vertexShader: VERVORM + `attribute vec3 kleur; attribute float fase; uniform float uTijd,uSchaal,uMaat,uGrens; varying vec3 vK;
       void main(){ vec4 mv=modelViewMatrix*vec4(vervorm(position),1.); gl_Position=projectionMatrix*mv;
       vK=kleur*(.84+.16*sin(uTijd*1.6+fase)); gl_PointSize=clamp(uMaat*4.*uSchaal/-mv.z,3.,uSchaal*uGrens); }`,
@@ -666,6 +669,10 @@ function zetTrein() {
 }
 
 /* ---------- Dennenbos ---------- */
+// x, z, grootte en kleur van de lichtjes
+const SIER = [[-28.5, 19.5, .8, 'warm'], [-32.5, 5.5, .9, 'bont'], [9, 32, .7, 'warm'], [23, 24.5, .7, 'ijs'], [27.5, 20, .75, 'bont'], [32.5, 4.5, .9, 'warm'], [11, -30.5, 1.1, 'rood'], [15.5, -28, .9, 'ijs'], [-10.5, -31, 1.1, 'warm'], [-15, -28.5, .9, 'bont'], [8.5, -22.5, .8, 'warm'], [-8.5, -22.5, .8, 'ijs'],
+  ...[[62, 'warm'], [82, 'rood'], [102, 'bont'], [122, 'warm'], [142, 'ijs'], [162, 'warm'], [198, 'bont'], [242, 'warm'], [262, 'ijs'], [282, 'rood'], [302, 'warm']].map(([g, kl]) => [Math.sin(g * Math.PI / 180) * 43, Math.cos(g * Math.PI / 180) * 43, 1.15, kl])];
+const SIERKLEUR = { warm: ['#ffd58a'], bont: BONT, ijs: ['#8fd0ff', '#f2f9ff'], rood: ['#ff4a4a', '#fff1dc'] };
 {
   const b = new Bouw(), c = new Bouw(), lijst = [];
   b.cil(.16, .24, 1, 0, 0, 0, '#4d3428', 6);
@@ -680,11 +687,19 @@ function zetTrein() {
     if (Math.sin(x * .09 + 2) * Math.cos(z * .08) + rnd(-.6, .9) < (z > 10 ? .45 : -.1)) continue;
     lijst.push([x, z, rnd(.75, 1.75)]);
   }
-  [[-25.5, 21, .8], [-27, 24, 1], [-22, 31.5, .8], [23.5, 29, .6], [25.5, 25.5, .75], [28, 21, .7], [9, 32, .7], [11, -31, 1.2], [14, -28.5, .9], [-11, -31.5, 1.1], [-14.5, -29, .9], [31, 6, .9], [-32.5, 6, 1], [8.5, -22.5, .8], [-8.5, -22.5, .8]].forEach(p => lijst.push(p));
+  // Versierde bomen: binnen het spoor, en een krans net erbuiten. Ze blijven ruim van het spoor (straal 38) af
+  for (const [x, z, sch, kl] of SIER) lijst.push([x, z, sch, kl]);
+  for (let i = lijst.length - 1; i >= 0; i--) { const [x, z, sch, kl] = lijst[i], r = Math.hypot(x, z); if (!kl && (Math.abs(r - SPOOR) < 2.2 + sch * 1.6 || SIER.some(q => Math.hypot(q[0] - x, q[1] - z) < 3.4))) lijst.splice(i, 1); }
+  lampjes(SIER.flatMap(([x, z, sch, kl]) => { // slinger van beneden naar boven, met een ster in de top
+    const uit = [], n = 40, basis = hoogte(x, z) - .1, spil = [x, z, -sch];
+    for (let i = 0; i < n; i++) { const t = i / n, y = .75 + t * 4.1, r = (1.62 * (1 - t) ** .9 + .06), a = i * .78; uit.push({ p: new V3(x + Math.sin(a) * r * sch, basis + y * sch, z + Math.cos(a) * r * sch), k: SIERKLEUR[kl][i % SIERKLEUR[kl].length], s: spil }); }
+    return uit;
+  }), scene, .13);
+  lampjes(SIER.map(([x, z, sch]) => ({ p: new V3(x, hoogte(x, z) - .1 + 5.35 * sch, z), k: '#ffc94d', s: [x, z, -sch] })), scene, .34, 1, .06);
   const o = new THREE.Object3D(), kl = new THREE.Color();
   [b, c].forEach((bw, s) => {
-    const deel = lijst.filter((_, i) => i % 2 === s), g = mergeGeometries(bw.vast), m = new THREE.InstancedMesh(g, woudMat, deel.length);
-    deel.forEach(([x, z, sch], i) => { o.position.set(x, hoogte(x, z) - .1, z); o.scale.set(sch, sch * rnd(.9, 1.25), sch); o.rotation.y = rnd(TAU); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, kl.setScalar(rnd(.82, 1))); });
+    const deel = lijst.filter((q, i) => q[3] ? s === 0 : i % 2 === s), g = mergeGeometries(bw.vast), m = new THREE.InstancedMesh(g, woudMat, deel.length);
+    deel.forEach(([x, z, sch, sier], i) => { const lang = rnd(.9, 1.25), draai = rnd(TAU); o.position.set(x, hoogte(x, z) - .1, z); o.scale.set(sch, sier ? sch : sch * lang, sch); o.rotation.y = sier ? 0 : draai; o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, kl.setScalar(rnd(.82, 1))); });
     m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
   });
 }
@@ -1441,7 +1456,7 @@ function lus(nu) {
 meet(); pasSfeerToe(); kiesSfeer('schemer', true); uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); controls.autoRotate = !rustig; werkBij(.001);
 document.fonts?.ready.then(() => { bord.oud = ''; });
 clearTimeout(window.laadTimer);
-window.kerstdorp = { werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
+window.kerstdorp = { SIER, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, maakLied, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, liedUrl };
 if (!window.__stil) renderer.setAnimationLoop(lus);
 setTimeout(zetKlaar, 900);
 meld('Tik op alles: huizen, mensen, kramen, trein, sneeuw. Of roep de kerstman', 6500);
