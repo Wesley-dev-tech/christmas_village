@@ -1509,7 +1509,16 @@ const paar = {};
   paar.man = pop(false); paar.vrouw = pop(true); paar.rijder = pop(false); paar.rijder.riem.visible = false; // de rijder zit in de slee, met een deken over zijn schoot
 }
 Object.assign(paar, { actie: 'rust', t0: 0, reus: 1, dansT: 0, praat: 0, spreekt: 0, praatV: 0, spreektV: 0 });
+// Er is maar een kerstman: hij wacht in zijn slee, en staat op het podium zodra je daar in de buurt komt. Hij wisselt buiten beeld
+const opScherm = (x, y, z) => { kW.set(x, y, z).project(camera); return kW.z < 1 && Math.abs(kW.x) < 1.12 && Math.abs(kW.y) < 1.12; }, kW = new V3(); paar.waar = 'slee';
+function zetWaar() {
+  const ver = Math.hypot(camera.position.x - PODIUM.x, camera.position.z - PODIUM.z), sP = slee.position, zietP = opScherm(PODIUM.x, 1.6, PODIUM.z), zietS = opScherm(sP.x, 1.6, sP.z), stem = /^(samen|dans|cadeau|lucht|reus)/.test(voor.naam || '');
+  const wil = slee.t >= 0 ? 'slee' : zicht === 'kerstman' || zicht === 'reus' || paar.actie !== 'rust' || stem ? 'podium' : ver > 46 ? 'slee' : !zietS ? 'podium' : !zietP ? 'slee' : paar.waar;
+  if (wil !== paar.waar) { paar.waar = wil; const p = wil === 'podium' ? paar.man.anker.position : sP; if (gestart && camera.position.distanceTo(p) < 60 && (wil === 'podium' ? zietP : zietS)) regenVonken(p.clone().add(new V3(0, 1.8, 0)), 26, ['#ffe9a8', '#ffffff', '#ffd0dc'], 3.4); }
+  const s = paar.waar === 'slee'; paar.man.anker.visible = !s; paar.rijder.anker.visible = slee.deken.visible = s;
+}
 function zetPaar(t, dt) {
+  zetWaar();
   const q = t - paar.t0, feest = Math.max(uDans.value, paar.actie === 'dansen' ? demp(q, 0, .8, 13, 14) : 0), slag = uSlag.value;
   if (paar.actie !== 'rust' && q > ({ dansen: 14, reus: 13, groet: 7 }[paar.actie] ?? 1e9)) paar.actie = 'rust';
   const doel = paar.actie === 'reus' ? demp(q, .3, 2, 10.5, 12.5) : 0; paar.reus = PAARMAAT + doel * 5; paar.dansT += dt * feest * 1.7;
@@ -1646,7 +1655,7 @@ function zetSlee(dt) {
   const vliegt = slee.t >= 0; let v = 0;
   if (vliegt) {
     v = Math.min(TOP, Math.sqrt(2 * 5.2 * slee.l) + .5, Math.sqrt(2 * 4.2 * Math.max(0, VLUCHT.L - slee.l)) + .3); slee.l += v * dt; slee.t = slee.l / VLUCHT.L;
-    if (slee.t >= 1) { slee.t = -1; slee.l = 0; v = 0; paar.actie = 'groet'; paar.t0 = uTijd.value; if (zicht === 'slee') blijfBijSlee(); }
+    if (slee.t >= 1) { slee.t = -1; slee.l = 0; v = 0; if (zicht === 'slee') blijfBijSlee(); }
   }
   slee.op = frame(slee.l, sleeM); slee.position.copy(sA); sleeRichting.copy(sR); slee.quaternion.setFromRotationMatrix(sleeM); slee.scale.setScalar(VLUCHT.S);
   slee.staart.visible = slee.op > .5; zetRijder(dt); zetRendieren(dt, v); zetTeugels(); zetSleeSchaduw();
@@ -1841,7 +1850,7 @@ const riem = new THREE.InstancedMesh(new THREE.CylinderGeometry(.02, .02, 1, 5),
 const tA = new V3(), tB = new V3(), tQ = new THREE.Quaternion(), OP = new V3(0, 1, 0);
 function zetTeugels() {
   let n = 0; const span = (a, b) => { const l = a.distanceTo(b); tB.subVectors(b, a).divideScalar(l || 1); riem.setMatrixAt(n++, rEm.compose(vH.addVectors(a, b).multiplyScalar(.5), tQ.setFromUnitVectors(OP, tB), sH.set(1, l, 1))); };
-  slee.updateMatrixWorld(true); const hand = paar.rijder.a[1][1].localToWorld(new V3(0, -.31, .04));
+  slee.updateMatrixWorld(true); const hand = paar.waar === 'slee' ? paar.rijder.a[1][1].localToWorld(new V3(0, -.31, .04)) : slee.localToWorld(new V3(1.3, 1.15, 0));
   for (const q of [0, 1]) {
     let vorig = slee.localToWorld(new V3(1.72, .86, q ? .5 : -.5)), teugel = hand;
     for (let i = 0; i < 3; i++) {
