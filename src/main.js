@@ -3241,6 +3241,7 @@ const straal = new THREE.Raycaster(), muis = new THREE.Vector2(), grond = new TH
 function dichtbij(lijst, plek, marge, grens) { let beste = null, d0 = 1e9; for (const o of lijst) { plek(o, kT); const d = straal.ray.distanceToPoint(kT), l = kT.distanceTo(straal.ray.origin), extraMarge = l * (mobiel ? .014 : .006); if (l < grens && d < marge + extraMarge && d < d0) { d0 = d; beste = o; } } return beste; }
 function richt(e) { muis.set(e.clientX / scherm.w * 2 - 1, 1 - e.clientY / scherm.h * 2); straal.setFromCamera(muis, camera); const r = straal.intersectObjects(raakvlakken, false)[0]; return { vlak: r?.object, punt: r?.point, ver: r ? r.distance + .8 : 200 }; }
 function tikOp(e) {
+  if (kshow.aan) { const r = richt(e), p = r.punt || straal.ray.at(26, new V3()); regenVonken(p.clone().add(new V3(0, .4, 0)), 34, ['#ffe9a8', '#ffffff', '#ff9ab0', '#9fd8ff'], 6); return; } // tijdens de show geeft een tik vonkjes, de show loopt gewoon door
   const { vlak, punt, ver } = richt(e), t = uTijd.value;
   const c = dichtbij(cadeaus, (o, v) => v.copy(o.p), .75, ver + 3);
   if (c) { cadeaus.splice(cadeaus.indexOf(c), 1); gevangen++; geluid('pling'); regenVonken(c.p, 60, [...CADEAUKLEUR, '#ffe9a8'], 8); meld(gevangen === 1 ? 'Je eerste cadeau!' : `${gevangen} cadeaus gevangen`, 1500); return; }
