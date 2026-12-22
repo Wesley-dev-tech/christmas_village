@@ -446,7 +446,7 @@ function zetKlok() {
 let kraamNr = 16;
 const zaadVoorMarkt = zaad; // de markt gebruikt een eigen toevalsreeks, zodat de rest van het dorp op zijn plaats blijft
 const PLANK = ['#8a5a38', '#7b4d30', '#966443', '#845434', '#6f452b'], KLATER = '#c9853c', borden = [], damp = [];
-const BORD = { bal: 'Kerstballen', beker: 'Glühwein', brood: 'Wafels', kaas: 'Kaas en worst', snoep: 'Snoepgoed', hout: 'Houten speelgoed' };
+const BORD = { bal: 'Kerstballen', beker: 'Glühwein', brood: 'Wafels', kaas: 'Kaas en worst', snoep: 'Snoepgoed', hout: 'Speelgoed' };
 // Kleur zoals ze in het warme lamplicht van de kraam oogt
 const lamp = (k, f = .8) => '#' + new THREE.Color(k).multiply(new THREE.Color('#ffd9a6')).multiplyScalar(f).getHexString();
 // Dun stuk tussen twee punten: takken, touwtjes, worstenlijnen
