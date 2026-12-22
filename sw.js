@@ -54,7 +54,7 @@ async function vul(c) {
 const VAST = /\/(vendor|fonts|icons|stem|muziek)\//;
 // De liedjes (samen zo'n 4 MB) horen niet bij de installatie: src/pwa.js laat ze nadien in alle rust ophalen, een voor een.
 // Zo staat het dorp snel klaar, en mislukt een update nooit door een liedje
-const LIEDJES = ['jingle', 'wish', 'village', 'snow'].map(n => `muziek/${n}.mp3`);
+const LIEDJES = ['jingle', 'wish', 'dennenboom', 'stille'].map(n => `muziek/${n}.mp3`);
 async function haalLiedjes(opnieuw) {
   const c = await caches.open(CACHE);
   for (const l of LIEDJES) if (opnieuw || !await c.match(l)) try { const a = await fetch(l, { cache: 'no-cache' }); if (a.status === 200) await c.put(l, a); } catch { return; /* geen internet: volgende keer */ }

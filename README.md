@@ -34,6 +34,8 @@ The village follows the date on your device, every year again. One function, `pe
 
 Santa's lines in the show, the sign above the gate, the greetings and the stamp on the postcard change along. The browser only downloads the soundtrack of the current period.
 
+On New Year's Eve the last thirty seconds run on your real clock: the village gathers, a giant clock on the church tower counts down from ten, and at midnight sharp the New Year show bursts out. If the browser doesn't allow sound yet, a present asks for one tap first. If you're busy, for example in the sleigh or listening to a story, the show waits for you.
+
 ## Things to try
 
 | Action | What it does |
@@ -65,7 +67,7 @@ An installed app always fetches the newest version by itself, when you open it a
 - Merged and instanced geometry, so the whole village stays under a hundred draw calls
 - Custom GLSL shaders for the bouncing houses, the lights, the snow, the smoke, the fireworks and the northern lights
 - A small pose system with hips, knees, shoulders and elbows for every figure
-- Background music and the dance: small big band arrangements of traditional songs (Jingle Bells, We Wish You a Merry Christmas and Deck the Halls) and two songs written for this village, Christmas in the Village and Dancing in the Snow, rendered beforehand by a small sampler in Python. Every note is a recording of a real instrument, from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all CC0
+- Background music and the dance: small big band arrangements of traditional songs (Jingle Bells, We Wish You a Merry Christmas, O Christmas Tree, Silent Night and Deck the Halls), rendered beforehand by a small sampler in Python. Every note is a recording of a real instrument, from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all CC0
 - The music of the shows is made the same way: Jingle Bells for Christmas, Auld Lang Syne for the New Year
 - The crowd and some of the fireworks in the shows are real recordings, cut and mixed for this project. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): "audience ClapYell outoors 01", "audience clapping 02" and "audience clapping 06" by [klankbeeld](https://freesound.org/people/klankbeeld/) and "Clapping Small Room" by [sorohanro](https://freesound.org/people/sorohanro/). [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): "Approx 850 - Enthusiast Audience" by lonemonk, edited by Wuzzy for [OpenSFX](https://github.com/OpenTTD/OpenSFX). CC0, with thanks to AlaskaRobotics, snakebarney, IENBA, soundmary and daveincamas
 - Sound effects and the carousel organ calculated in the browser
