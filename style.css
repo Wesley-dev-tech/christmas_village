@@ -114,7 +114,8 @@ body.cadeau>header,body.cadeau>nav,body.cadeau>div,body.cadeau>#melding{visibili
 #regel{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));margin:auto;max-width:560px;padding:6px 6px 6px 18px;border-radius:16px;background:var(--wit);color:#4a1020;box-shadow:inset 0 -3px 0 #e2cfc6,0 6px 24px #14143a88;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;animation:regel .5s ease-out}
 #regel[hidden],#tel[hidden],#flits[hidden]{display:none}
 #regel p{margin:0;padding:6px 0 8px;font-size:clamp(17px,4.7vw,20px);line-height:1.28;font-weight:700;text-wrap:balance;overflow-wrap:break-word}
-#regel.haar p{color:var(--rood)}
+#regel b{display:block;font-size:.78em;line-height:1.15;color:var(--wie,var(--rood))}
+#regel[data-wie=V]{--wie:#1f6b46}#regel[data-wie=STIP]{--wie:#8a4b16}#regel[data-wie=FONKEL]{--wie:#8a5800}#regel[data-wie=MEISJE]{--wie:#8f2f74}#regel[data-wie=JONGEN]{--wie:#1f5f96}#regel[data-wie=BOL]{--wie:#2b5f86}
 #regel button{width:44px;height:44px;border-radius:12px;color:var(--rood2);display:grid;place-items:center;align-self:end}
 #regel button:focus-visible{outline-color:var(--rood);outline-offset:-2px}
 #regel svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
@@ -211,3 +212,9 @@ html.app #titel{bottom:auto;height:var(--vol,100%)}
 #titel.uit{opacity:0;transition:opacity .7s}
 @keyframes titel-in{from{background-color:#0b0c26}to{background-color:#0b0c2600}}
 @keyframes titel-op{from{transform:scale(.8);opacity:0}}
+
+/* ---------- Tijdens een verhaal: enkel beeld en tekst, een tik brengt de knoppen terug ---------- */
+body.film header,body.film #knoppen,body.film nav,body.film #wolk,body.film #melding{opacity:0;visibility:hidden}
+body.film #regel{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+html.app body.film #regel{bottom:max(14px,calc(14px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
+body.verhaal #regel{transition:bottom .35s}
