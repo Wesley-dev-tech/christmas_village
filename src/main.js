@@ -3767,7 +3767,6 @@ for (const V of VERHALEN) if (!STEM[V.stem]) { let t = 0; const merk = V.zinnen.
 const LUI = ['foto', 'brief1', 'brief2', 'brief3', 'verhaal1', 'verhaal2', 'verhaal3'].filter(n => STEM[n]), haalStem = n => STEM[n].haal ||= fetch(`stem/${n}.mp3`).then(a => a.ok ? a.blob() : Promise.reject()).then(b => { STEM[n].url = URL.createObjectURL(b); }).catch(() => { STEM[n].haal = null; });
 const haalAlles = async () => { for (const n of LUI) await haalStem(n); };
 setTimeout(haalAlles, 7000);
-setTimeout(() => { for (const o of [stip.groep, kussens, sterStraal, sterWolk, kaarsje, hartgloed, post.env, post.brief]) renderer.compileAsync(o, camera, scene).catch(() => { /* dan gebeurt het bij het eerste beeld */ }); }, 5200); // shaders op voorhand klaar, zodat het verhaal vlot begint
 GEBAAR.lach.brief1 = GEBAAR.lach.brief2 = GEBAAR.lach.brief3 = [0, .95];
 
 const regel = $('regel'), tel = $('tel'), kaartje = $('kaartje'), brief = $('brief');
@@ -4015,7 +4014,7 @@ function kmanBeeld() { // met je vinger draai je rond, na enkele seconden glijdt
   // elke andere knop sluit rustig af. Tijdstip, sneeuw en bewegen mogen gerust tijdens het verhaal
   addEventListener('click', e => { const b = e.target.closest?.('#knoppen button,nav button,#keuze button'); if (!b) return; if (b.id === 'k-kerstman') haalAlles(); if (kman.soort && !['k-sfeer', 'k-sneeuw', 'k-wijze'].includes(b.id)) stopKman(true); }, true);
 }
-$('k-stop').onclick = () => { stopKman(); $('k-kerstman').focus({ preventScroll: true }); };
+$('v-stop').onclick = () => { stopKman(); $('k-kerstman').focus({ preventScroll: true }); };
 
 /* ---- Houding van het paar ---- */
 const WIJZEN = [['welkom', 'riem'], ['breed', 'welkom'], ['buik', 'welkom'], ['hart', 'riem'], ['welkom', 'breed']], ZITWIJZEN = [['welkom', 'leun'], ['leun', 'welkom'], ['breed', 'leun'], ['leun', 'baard'], ['welkom', 'breed']], FOTOPOSE = [[['lens', 'riem'], ['samen', 'lens']], [['lens', 'duim'], ['heup', 'lens']], [['lens', 'heup'], ['hart', 'lens']]] /* altijd allebei wuivend, de andere hand wisselt */, kHoud = { R: null, L: null, blik: null, duur: .8 }, kKijk = new V3();
@@ -4127,7 +4126,7 @@ function zetPost(dt, t) { // de brief in hun handen en de brievenbus die opveert
 }
 function gaKman() { Object.assign(kc, { a: 0, h: 0, z: 1, rust: 9, maat: '' }); zetKcam(0, true); gaNaar('kman'); }
 Object.assign(ACTIES, {
-  verhaal(nr, film) { const n = kman.verhaal = typeof nr === 'number' ? nr % 3 : (kman.vorig + 1) % 3; kman.vorig = n; startKman('verhaal', VERHALEN[n].stem, film ?? window.__stil); kman.sfeer = sfeerNaam === 'nacht' ? null : sfeerNaam; if (kman.sfeer) kiesSfeer('nacht', rustig); regel.hidden = false; regel.setAttribute('aria-label', `Kerstverhaal: ${VERHALEN[n].titel}`); $('t-regel').textContent = VERHALEN[n].zinnen[0]; document.body.classList.add('verhaal'); gaKman(); $('k-stop').focus({ preventScroll: true }); },
+  verhaal(nr, film) { const n = kman.verhaal = typeof nr === 'number' ? nr % 3 : (kman.vorig + 1) % 3; kman.vorig = n; startKman('verhaal', VERHALEN[n].stem, film ?? window.__stil); kman.sfeer = sfeerNaam === 'nacht' ? null : sfeerNaam; if (kman.sfeer) kiesSfeer('nacht', rustig); regel.hidden = false; regel.setAttribute('aria-label', `Kerstverhaal: ${VERHALEN[n].titel}`); $('t-regel').textContent = VERHALEN[n].zinnen[0]; document.body.classList.add('verhaal'); gaKman(); $('v-stop').focus({ preventScroll: true }); },
   foto(nr, film) { kman.foto = typeof nr === 'number' ? nr : kman.foto + 1; startKman('foto', 'foto', film ?? window.__stil); stand_(''); gaKman(); document.fonts?.load('600 90px "Grenze Gotisch"'); },
   brief() { sluitKeuze(); gaNaar('kerstman'); brief.classList.remove('vouw'); if (brief.leeg) { brief.leeg = false; brief.maak(); } opent(brief); $('b-tekst').focus({ preventScroll: true }); }
 });
