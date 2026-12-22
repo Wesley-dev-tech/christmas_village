@@ -60,7 +60,7 @@ body.markt #melding{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 #wijze button{min-height:44px;padding:0 13px 0 9px;border-radius:12px;font-weight:700;display:flex;align-items:center;gap:5px}
 #wijze button[aria-pressed=true]{background:var(--wit);color:var(--rood2)}
 #wijze svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-body.markt #wijze{display:none}
+body.markt #wijze,#keuze:not([hidden])~#wijze{display:none}
 #melding{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 
 /* ---------- Als app: rekening houden met de inkeping en de streep onderaan ---------- */

@@ -12,7 +12,9 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 
 - **The village square:** a big Christmas tree, six market stalls and strings of lights, surrounded by stepped gables and half-timbered houses.
 - **A live countdown:** the days, hours, minutes and seconds until Christmas, at the top of the page and on a sign above the village gate. At midnight the fireworks start by themselves, and after Boxing Day the clock starts counting down to the next Christmas.
-- **The villagers:** they walk, chat, drink hot chocolate, stamp their feet against the cold and skate laps around the pond, with a pirouette now and then.
+- **The villagers:** they walk, chat, drink hot chocolate, stamp their feet against the cold and film it all with their phones. Children ride the carousel while their parents wave at them.
+- **The ice show:** figure skaters, alone and in pairs, cross the pond with jumps, spins, lifts and a death spiral, without ever bumping into each other.
+- **The elves:** they load the sleigh, wrap presents and take care of the reindeer.
 - **Santa and Mrs. Claus:** Santa talks, and his mouth and beard move along with his voice.
 - **Installable:** add it to the home screen of an iPhone or Android phone and it opens full screen like an app, also without internet.
 - **Day, dusk and night:** with northern lights after dark. The church clock shows your local time.
@@ -21,7 +23,9 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 
 | Action | What it does |
 | --- | --- |
-| Drag, pinch or scroll | Look around and zoom |
+| Button "Rondgang" | Swipe up or scroll to follow a route through the whole village. Swipe sideways to look around |
+| Button "Vrij" | Move freely, like on a map: drag the village, pinch or scroll to zoom, twist with two fingers to turn |
+| Tap the sleigh or the reindeer | Santa takes off, and you can look around the sleigh while it flies |
 | Tap a house | Switch the lights on or off |
 | Tap a villager | Get a wave and a greeting |
 | Tap the snow | Throw a snowball, and yes, you can knock people over |
