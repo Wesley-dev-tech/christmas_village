@@ -31,7 +31,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 | Tap a villager | Get a wave and a greeting |
 | Tap the snow | Throw a snowball, and yes, you can knock people over |
 | Tap the train, the church, the carousel or the snowman | Find out for yourself |
-| Button "Kerstman" | Santa and Mrs. Claus dance a Christmas polka, the sleigh takes off with you beside it, or presents fall from the sky |
+| Button "Kerstman" | Santa and Mrs. Claus dance a Christmas polka, the sleigh takes off with you beside it, or presents fall from the sky. Santa also tells one of three stories by the fire, poses for a photo postcard you can share, and reads the letter you write him. |
 | Button "Feest" | Unwrap the present for the grand Christmas show, about a minute: countdown, the tree lights up, a light show on the music, fireworks, a sleigh fly-past and a greeting in the sky. Tap again to stop |
 
 The interface and Santa's lines are in Dutch.
