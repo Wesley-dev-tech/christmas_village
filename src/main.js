@@ -2136,6 +2136,10 @@ function startLoop() { // vertrek vanuit het beeld dat je nu ziet
   loop.hoog = 0; loop.vv = loop.vd = 0; loop.kijk = 0; loop.aan = true; vlucht = null; controls.enabled = false; document.querySelectorAll('[data-zicht]').forEach(b => b.setAttribute('aria-pressed', false)); if (zicht !== 'dorp') zicht = 'dorp';
 }
 const kV2 = new V3();
+const sleeVak = { x: 0, z: 0, b: 1, d: 2, ry: 0, h: -9 }; VAK.push(sleeVak);
+function zetSleeVak() { // de wachtende slee met haar span staat ook in de weg, tijdens de vlucht niet
+  if (slee.t >= 0) { sleeVak.h = -9; return; } const a = slee.position, b = rijP[2].p, dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1; Object.assign(sleeVak, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, b: l / 2 + 2.4, d: 2.1, ry: Math.atan2(-dz, dx), h: 4 });
+}
 function blijfBijSlee() { // na de landing blijf je bij de slee staan, je kunt meteen verder bewegen
   startLoop(); loop.hoog = klem(loop.y - basisHoogte(loop.x, loop.z), 0, 42);
 }
@@ -2146,6 +2150,7 @@ function vrijeKant() { // zoek de kleinste draai waarmee je weer verder kunt
 }
 const loopSchaal = () => meng(.85, 4.2, glad(3, 34, loop.y)); // hoe hoger, hoe sneller je vooruitgaat
 function zetLoop(dt) {
+  zetSleeVak();
   let v = 0, w = 0; for (const t of toetsen) { if (t === 'ArrowUp' || t === 'w' || t === 'z') v += 1; if (t === 'ArrowDown' || t === 's') v -= 1; if (t === 'ArrowLeft' || t === 'a' || t === 'q') w += 1; if (t === 'ArrowRight' || t === 'd') w -= 1; }
   if (v) loop.vv += (v * 8 * loopSchaal() - loop.vv) * Math.min(1, dt * 6); if (w) loop.vd += (w * 1.3 - loop.vd) * Math.min(1, dt * 7);
   const f = loop.vv * dt; loop.kop += loop.vd * dt; let nx = loop.x + Math.sin(loop.kop) * f, nz = loop.z + Math.cos(loop.kop) * f;
