@@ -5167,13 +5167,16 @@ function warmStap(ms) { // werkt hooguit ongeveer ms milliseconden; waar als all
   return O.af = !O.rij.length && !O.taken.length;
 }
 function warmOpnieuw(alles) { // alles: het toestel is zijn grafische geheugen kwijt. Anders enkel wat er sinds de vorige keer bij kwam
-  const O = opwarm; for (const o of O.uit || []) o.layers.enable(0); O.uit = []; O.rij = null; O.af = false; if (alles) { O.gehad = new WeakMap(); O.progs = new WeakSet(); }
+  const O = opwarm; for (const o of O.uit || []) o.layers.enable(0); O.uit = []; O.rij = null; O.af = O.voor = false; if (alles) { O.gehad = new WeakMap(); O.progs = new WeakSet(); }
 }
 const telLampen = () => renderer.compile({ traverse() { /* enkel de lampen tellen */ }, traverseVisible() { /* idem */ } }, camera, scene); // zo krijgt de eerste schaduw meteen haar blijvende shader
 doek.addEventListener('webglcontextrestored', () => { telLampen(); warmOpnieuw(true); });
-function warmBeeld(nu) { // vanuit de lus: rustig als er niets op komst is, vlugger onder het cadeau. Gaat er iets mis, dan doet de show het zoals vroeger
-  const haast = !cadeau.hidden || kshow.aan || kshow.straks; if (opwarm.af || !haast && (nu < 1200 || ++opwarm.tik % 3)) return;
-  try { warmStap(kshow.aan || !haast ? 3 : 10); } catch { warmOpnieuw(false); opwarm.af = true; }
+function warmVoor() { // iemand kiest een verhaal: alles van de verhalen en het publiek schuift naar voren in de rij
+  const O = opwarm, S = new Set(film.delen), voor_ = o => { if (o.publiek || o === monden || o === kussens) return 1; for (let q = o; q; q = q.parent) if (S.has(q)) return 1; return 0; }; if (!O.rij || O.voor) return; O.voor = true; for (const n of ['rij', 'taal']) { const w = new Map(O[n].map(o => [o, voor_(o)])); O[n].sort((a, b) => w.get(b) - w.get(a)); }
+}
+function warmBeeld(nu) { // vanuit de lus: rustig als er niets op komst is, vlugger onder het cadeau, bij het kiezen van een verhaal en tijdens het titelbeeld. Gaat er iets mis, dan doet de show het zoals vroeger
+  const kiest = verhaalLijst() || kman.soort === 'verhaal' && kman.t < 1.4, haast = !cadeau.hidden || kshow.aan || kshow.straks || kiest; if (opwarm.af || !haast && (nu < 1200 || ++opwarm.tik % 3)) return; if (kiest) warmVoor();
+  try { warmStap(kshow.aan || !haast ? 3 : kiest ? 6 : 10); } catch { warmOpnieuw(false); opwarm.af = true; }
 }
 async function warmShow(ms = 8) { const S = { stappen: 0, langst: 0, begin: performance.now() }; warmOpnieuw(false); for (let af = false; !af;) { const a = performance.now(); af = warmStap(ms); S.stappen++; S.langst = Math.max(S.langst, performance.now() - a); if (!af) await new Promise(r => setTimeout(r, 4)); } S.duur = performance.now() - S.begin; return S; } // in een keer, voor film en proef
 
