@@ -3940,12 +3940,14 @@ const mislukt = e => { if (e?.name === 'AbortError' || gemeld) return; gemeld = 
 // Er zijn precies twee sporen: het liedje op de achtergrond en een voorgrond (draaimolen, kerkklok, slee, stem).
 // Zodra de voorgrond speelt, pauzeert het liedje. Nadien gaat het verder waar het gebleven was.
 const voor = { el: new Audio(), naam: null, nr: 0 }, VOORGROND = ['draai', 'klok'];
-function hervat() { const m = stil.muziek; if (m && stil.lied >= 0 && !voor.naam && !document.hidden) { m.muted = false; m.play().catch(mislukt); } }
+// Wie iets zegt, praat gewoon over het liedje heen: dat loopt door. Enkel wat zelf muziek heeft (show, dans, draaimolen, klok) en de verhalen zetten het liedje stil
+const loopt = naam => /^(volk|rij|vrouw|samen|cadeau|foto|brief|vlucht)/.test(naam || '');
+function hervat() { const m = stil.muziek; if (m && stil.lied >= 0 && (!voor.naam || loopt(voor.naam)) && !document.hidden) { m.muted = false; if (m.paused) m.play().catch(mislukt); } }
 function stopVoor() { if ((kshow.aan || kshow.straks) && voor.naam === 'show') { voor.nr++; voor.naam = null; voor.el.pause(); stopShow(); return; } voor.nr++; voor.naam = null; voor.el.pause(); }
 function speelVoor(naam, url) {
   if (kshow.aan || kshow.straks) stopShow(); // een andere stem of klank onderbreekt de show, muziek speelt nooit door elkaar
   const nr = ++voor.nr, klaar = () => { if (nr === voor.nr && voor.naam) { voor.naam = null; hervat(); } };
-  dempTrein(true); stil.muziek?.pause(); voor.el.pause(); voor.naam = naam; voor.el.onended = voor.el.onerror = klaar; voor.el.src = url;
+  dempTrein(true); voor.el.pause(); voor.naam = naam; if (loopt(naam)) hervat(); else stil.muziek?.pause(); voor.el.onended = voor.el.onerror = klaar; voor.el.src = url;
   voor.el.play().then(() => { gemeld = false; voor.vrij = true; }).catch(e => { if (nr === voor.nr) { mislukt(e); klaar(); } });
 }
 const spreek = naam => speelVoor(naam, STEM[naam].url || `stem/${naam}.mp3`);
@@ -3968,15 +3970,15 @@ function speelLied(i) {
   m.src = LIEDJES[i].url || liedPad(LIEDJES[i]); // nog niet opgehaald? Dan speelt het bestand terwijl het binnenkomt
   setTimeout(() => { if (stil.lied === i) haalLied(i + 1); }, 2500);
   // Speelt de voorgrond nog? Dan zetten we het liedje gedempt klaar en start het pas als de voorgrond klaar is
-  m.muted = !!voor.naam;
-  m.play().then(() => { gemeld = false; if (voor.naam) { m.pause(); m.currentTime = 0; } m.muted = false; }).catch(e => { if (e?.name === 'AbortError') return; mislukt(e); stil.lied = -1; $('k-muziek').setAttribute('aria-pressed', false); });
+  const wacht = () => !!voor.naam && !loopt(voor.naam); m.muted = wacht();
+  m.play().then(() => { gemeld = false; if (wacht()) { m.pause(); m.currentTime = 0; } m.muted = false; }).catch(e => { if (e?.name === 'AbortError') return; mislukt(e); stil.lied = -1; $('k-muziek').setAttribute('aria-pressed', false); });
 }
 // Elke tik op Muziek kiest het volgende liedje, daarna weer stil
-$('k-muziek').onclick = () => { const i = stil.lied + 1 >= LIEDJES.length ? -1 : stil.lied + 1; stopVoor(); speelLied(i); meld(i < 0 ? 'Muziek uit' : `Je hoort: ${LIEDJES[i].naam}`); };
+$('k-muziek').onclick = () => { const i = stil.lied + 1 >= LIEDJES.length ? -1 : stil.lied + 1; if (!loopt(voor.naam)) stopVoor(); speelLied(i); meld(i < 0 ? 'Muziek uit' : `Je hoort: ${LIEDJES[i].naam}`); };
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { stil.muziek?.pause(); voor.el.pause(); dempTrein(true); }
   else if (voor.naam === 'show') voor.el.play().catch(f => { if (f?.name === 'NotAllowedError') { stopShow(); toonCadeau(); } });
-  else if (voor.naam) voor.el.play().catch(() => { voor.naam = null; hervat(); });
+  else if (voor.naam) { voor.el.play().catch(() => { voor.naam = null; hervat(); }); hervat(); }
   else hervat();
 });
 // Klanken op voorhand klaarzetten, telkens in een rustig moment
@@ -4005,7 +4007,7 @@ function zetWolk() {
   const p = wolk.plek().project(camera); if (p.z > 1 || Math.abs(p.x) > (kman.soort === 'brief' ? 6 : 1.3)) { wolk.el.hidden = true; return; }
   wolk.el.hidden = false; const w = wolk.el.offsetWidth, h = wolk.el.offsetHeight;
   let x = klem((p.x + 1) / 2 * scherm.w - w / 2, 8, scherm.w - w - ((1 - p.y) / 2 * scherm.h - h < scherm.knop ? 92 : 8)); // naast de titel mag het wolkje hoger staan
-  if (x <= scherm.kopB && (p.x + 1) / 2 * scherm.w > scherm.kopB - w * .6 && (1 - p.y) / 2 * scherm.h - h < scherm.kop) x = scherm.kopB + 1; // liever een stukje opzij dan voor een gezicht
+  if (x <= scherm.kopB && (p.x + 1) / 2 * scherm.w > scherm.kopB - w * .6 && (1 - p.y) / 2 * scherm.h - h < scherm.kop && scherm.kopB + 1 + w <= scherm.w - 92) x = scherm.kopB + 1; // liever een stukje opzij dan voor een gezicht
   wolk.el.style.transform = `translate(${x}px,${klem((1 - p.y) / 2 * scherm.h - h - 10, x > scherm.kopB ? 8 : scherm.kop, scherm.h - 200)}px)`;
 }
 const boven = p => () => midden(p, new V3(), p.top + .06); // volgt ook als ze zitten
@@ -4359,10 +4361,10 @@ const rij = { k: 0, wachtend: [], podium: null, weg: [], T: 0, vrij: 0, tel: 0, 
 }
 const RIJTEKST = { rij1: ['En nu allemaal lachen!'], rij2: ['Prachtig! Wie is de volgende?'], rij3: ['Kom maar bij ons staan!', 'man'], rij4: ['Wat fijn dat jullie er zijn!', 'vrouw'] };
 const rijSpreekt = () => rij.podium?.fase === 'pose' && rij.T < 5.1 && voor.vrij && camera.position.distanceTo(kD.set(PODIUM.x, 1.5, PODIUM.z)) < 12.5; // de fotografe zegt zo dadelijk iets
-function rijRoept(naam) { // als je er dichtbij staat en er niets anders verteld wordt. De eerste twee zinnen zegt de fotografe, ook als er muziek opstaat: die wacht dan even
+function rijRoept(naam) { // als je er dichtbij staat en er niets anders verteld wordt. De eerste twee zinnen zegt de fotografe, ook als er muziek opstaat
   const muziek = stil.muziek && !stil.muziek.paused, [, wie] = RIJTEKST[naam], elf = !wie && elfen.find(e => e.rol === 'kiekt');
   if (!voor.vrij || voor.naam || kshow.aan || kshow.straks || kman.soort || wolk.straks || performance.now() < wolk.tot || wie && muziek || document.hidden || !$('cadeau').hidden || document.querySelector('dialog[open]') || camera.position.distanceTo(kD.set(PODIUM.x, 1.5, PODIUM.z)) > 12.5) return;
-  if (muziek) { if (naam === 'rij1') rij.stemBeurt = (rij.stemBeurt || 0) + 1; if (rij.stemBeurt % 2 === 0) return; } // met muziek om de andere familie, zodat het liedje niet te vaak stilvalt
+  if (muziek) { if (naam === 'rij1') rij.stemBeurt = (rij.stemBeurt || 0) + 1; if (rij.stemBeurt % 2 === 0) return; } // met muziek om de andere familie, zodat je het liedje ook nog hoort
   spreekt(naam, elf ? () => new V3(elf.x, 1.95, elf.z) : boven(paar[wie || 'man']), naam);
 }
 const rijDoel = (G, d) => { for (const m of G.leden) m.doel = typeof d === 'number' ? m.slots[d] : m.pad.lang; }, rijKlaar = (G, r = .06) => G.leden.every(m => Math.abs(m.doel - m.d) < r && Math.abs(m.vd) < .12);
@@ -4439,6 +4441,7 @@ function zetPosters(dt) { // wie is er aan de beurt
 }
 function postHouding(m, i, t) {
   const B = paar.bus, G = B.g, dt = klem(t - (m.lt ?? t), 0, .1), plek = (x, y, z) => G.localToWorld(postW.set(x, y, z)), vast = m.bezoek < 0; m.lt = t; m.kom = klem((m.kom || 0) + (G.visible ? dt : -dt) * 1.6, 0, 1); const R = postrij, V = vast ? null : R.groepen[m.bezoek];
+  if (!vast && kman.soort === 'brief') { m.schuil = 1; m.kom = 0; H.y = -40; m.px = m.pz = 1e6; return; } // jouw brief gaat voor: niemand staat in beeld aan de bus
   if (!G.visible || V?.fase === 'uit') { m.schuil = 1; H.y = -40; m.px = m.pz = 1e6; return; }
   const slaapt = 1 - m.kom, groet = m.actie && t - m.actie.t < 2.6 ? demp(t - m.actie.t, 0, .35, 2, 2.6) : 0; if (!groet) m.actie = null;
   if (vast) { // het schrijftafeltje: schrijven, even nadenken en verder. Mama kijkt mee
@@ -4562,8 +4565,10 @@ function stelPunten(breed = .5) { const l = []; for (const i of [0, 1]) for (con
 function beeldVan() { // foto en brief: naam, punten, richting, hoogte en ruimte
   kn = 0; const K = kman; if (K.soort === 'foto') return ['foto', stelPunten(.85), [.2, .32, .1][K.foto % 3], .19, 1.08 - .06 * glad(0, 4, K.t)];
   const U = paar.bus.BUS, bus = (x, y, z = 0) => ptP(U.x + x * Math.cos(U.ry) + z * Math.sin(U.ry), y, U.z - x * Math.sin(U.ry) + z * Math.cos(U.ry));
-  if (K.t < 2.6) return ['bus', [bus(-1.1, 0, .6), bus(camera.aspect > 1 ? 2.8 : 1.9, 0, .6), bus(-1.0, 2.92), bus(1.0, 2.92)], U.ry + (camera.aspect > 1 ? .2 : 0) + .1 * glad(0, 2.6, K.t), camera.aspect > 1 ? .16 : .1, 1.02]; // eerst de brievenhoek van dichtbij, dan naar de kerstman
-  const l = stelPunten(.55); return ['brief', l, .2, .14, 1.05 - .03 * glad(0, 8, K.t)];
+  // zoals in een film: eerst de brievenbus van dichtbij, dan een beeldwissel naar de kerstman die leest, en bij zijn antwoord komt de kerstvrouw mee in beeld
+  if (!K.tik.wissel) return ['bus', [bus(-.9, .3, .3), bus(.9, .3, .3), bus(-.95, 2.95, .1), bus(.95, 2.95, .1)].map((p, i) => camera.aspect > 1 ? bus(i % 2 ? .75 : -.75, i > 1 ? 2.2 : .55, .3) : p), U.ry - .22 + .08 * glad(0, 2.6, K.t), .12, 1.04 - .05 * glad(0, 2.6, K.t)];
+  if (na(3) < -.25) { const l = []; for (const q of [-.62, .62]) l.push(ptP(-.64 + q, .85, .2), ptP(-.64 + q, 2.62, .2)); return ['lezen', l, .3, .08, 1.08 - .06 * glad(2.5, 9, K.t)]; }
+  return ['brief', stelPunten(.55), .2, .14, 1.05];
 }
 function zetKcam(dt, direct) {
   if (kc.maat !== [scherm.w, scherm.h].join()) meetKman();
@@ -4602,7 +4607,7 @@ function kmanHouding(man, p, ander, w, t) {
     if (fase !== 'staat' && (fase !== 'terug' || p.zetel.t < .5)) return h; [h.R, h.L] = FOTOPOSE[K.foto % 3][man ? 0 : 1]; h.blik = kKijk.copy(K.lens || camera.position); w.volg = .62; w.hz = (man ? -1 : 1) * .07; w.bz = (man ? -1 : 1) * .03; w.x = (man ? 1 : -1) * .05; w.rz = 0; if (K.foto % 3 === 2 && man) w.bx = -.05;
   } else if (K.soort === 'brief') {
     if (!vrij && (fase !== 'terug' || p.zetel.t < .5)) return h; const heeft = post.bij === (man ? 1 : 2) && post.s > .3; w.volg = .4;
-    if (na(2) < -.1) { h.blik = post.vliegt ? kKijk.copy(post.env.position) : ptKijk(paar.bus.BUS.x, 1.1, paar.bus.BUS.z); [h.R, h.L] = man ? ['buik', 'buik'] : na(1) > 1.3 ? ['welkom', 'samen'] : ['samen', 'samen']; }
+    if (!K.tik.wissel) { h.blik = post.vliegt ? kKijk.copy(post.env.position) : ptKijk(paar.bus.BUS.x, 1.1, paar.bus.BUS.z); [h.R, h.L] = man ? ['buik', 'buik'] : na(1) > 1.3 ? ['welkom', 'samen'] : ['samen', 'samen']; }
     else if (heeft) { h.R = h.L = 'hand'; h.duur = .5; h.blik = na(3) < 0 || !man && na(4) < .5 ? kKijk.copy(post.brief.position) : man ? kKijk.copy(camera.position) : na(4) > 1.4 ? kKijk.copy(camera.position) : ander.kop.getWorldPosition(kKijk); if (na(3) < 0) w.hx = (w.hx || 0) + .05 * Math.max(0, Math.sin(t * 3.4)) * glad(.6, 1.4, na(2)); }
     else { [h.R, h.L] = man ? ['hart', 'riem'] : ['samen', 'samen']; h.blik = ander.kop.getWorldPosition(kKijk); }
   }
@@ -4675,15 +4680,16 @@ const ANTWOORD = ['Wat een mooie wens. Ik doe mijn uiterste best!', 'O, daar wor
 const kort = (s, n = 90) => { if (s.length <= n) return s; const k = s.slice(0, n + 1), i = k.lastIndexOf(' '); return (i > n * .5 ? k.slice(0, i) : s.slice(0, n)).replace(/[\s,;:.]+$/, ''); };
 function zetBrief(dt, t) {
   const K = kman, B = K.brief, v = rustig ? .2 : .7, u = klem((K.pt - v) / 1.3, 0, 1); post.vliegt = K.pt > v && u < 1;
-  if (K.pt > v && !K.tik.los) { K.tik.los = 1; sluit(brief, true); brief.classList.remove('vouw'); camera.getWorldDirection(kF); post.van.copy(camera.position).addScaledVector(kF, 1.7); post.qv.copy(camera.quaternion); post.bij = 0; const B_ = paar.bus, [x, y, z] = B_.sleuf, P_ = (a, b_, c) => B_.g.localToWorld(new V3(a, b_, c)), voor_ = P_(x, y + .16, z + .62); post.baan = new THREE.CatmullRomCurve3([post.van.clone(), post.van.clone().lerp(voor_, .5).add(new V3(0, 1.05, 0)), voor_, P_(x, y + .01, z + .16), P_(x, y, z - .16)], false, 'centripetal'); }
+  if (K.pt > v && !K.tik.los) { K.tik.los = 1; sluit(brief, true); brief.classList.remove('vouw'); camera.getWorldDirection(kF); post.van.copy(camera.position).addScaledVector(kF, 1.7); post.qv.copy(camera.quaternion); post.bij = 0; const B_ = paar.bus, [x, y, z] = B_.sleuf, P_ = (a, b_, c) => B_.g.localToWorld(new V3(a, b_, c)), voor_ = P_(x, y + .16, z + .62); post.baan = new THREE.CatmullRomCurve3([post.van.clone(), post.van.clone().lerp(voor_, .5).add(new V3(0, .22, 0)), voor_, P_(x, y + .01, z + .16), P_(x, y, z - .16)], false, 'centripetal'); }
   if (post.vliegt) { // in een boog naar de brievenbus, en erin
-    const e = glad(0, 1.2, u) / glad(0, 1.2, 1), E_ = post.env; E_.visible = true; post.baan.getPointAt(klem(e, 0, 1), E_.position); { const m = 1 - glad(0, .6, u); if (m > 0) { camera.getWorldDirection(kF); kD.copy(camera.position).addScaledVector(kF, meng(1.7, 3.2, u)); kD.y += Math.sin(u * Math.PI) * .5; E_.position.lerp(kD, m); post.qv.copy(camera.quaternion); } } /* het beeld beweegt nog: de brief vertrekt altijd recht voor je neus */ post.qn.setFromEuler(eH.set(-1.5, .32 + paar.bus.BUS.ry, 0, 'YXZ')); E_.quaternion.slerpQuaternions(post.qv, post.qn, glad(.2, .72, u)).multiply(tQ.setFromAxisAngle(kE.set(0, 0, 1), Math.sin(klem(u / .72, 0, 1) * Math.PI * 2) * .4)); E_.scale.setScalar(meng(1, .8, glad(.2, .75, u)));
+    const e = glad(0, 1.2, u) / glad(0, 1.2, 1), E_ = post.env; E_.visible = true; post.baan.getPointAt(klem(e, 0, 1), E_.position); { const m = 1 - glad(0, .6, u); if (m > 0) { camera.getWorldDirection(kF); kD.copy(camera.position).addScaledVector(kF, meng(1.7, 3.2, u)); kD.y += Math.sin(u * Math.PI) * .12; E_.position.lerp(kD, m); post.qv.copy(camera.quaternion); } } /* het beeld beweegt nog: de brief vertrekt altijd recht voor je neus */ post.qn.setFromEuler(eH.set(-1.5, .32 + paar.bus.BUS.ry, 0, 'YXZ')); E_.quaternion.slerpQuaternions(post.qv, post.qn, glad(.2, .72, u)).multiply(tQ.setFromAxisAngle(kE.set(0, 0, 1), Math.sin(klem(u / .72, 0, 1) * Math.PI * 2) * .16)); E_.scale.setScalar(meng(1, .8, glad(.2, .75, u)));
     if (!rustig && Math.random() < dt * 30) schiet(E_.position.clone(), willekeur(-.3, .3), willekeur(-.2, .3), willekeur(-.3, .3), pak(['#ffe9a8', '#fff4d8']), 1, meng(.035, .08, u), 2);
   } else post.env.visible = false;
   post.u = u; eenmaal('bus', u >= 1, () => { post.klap = 0; const a = klanken.klep?.rij[0]; if (a) { a.currentTime = 0; a.muted = false; a.play().catch(() => {}); } const p = paar.bus.g.localToWorld(new V3(0, .95, .28)); for (let i = 0; i < 12; i++) schiet(p, willekeur(-.7, .7), willekeur(.1, .9), willekeur(-.1, .7), pak(['#ffe9a8', '#fff4d8', '#ffd77a']), willekeur(.5, .9), willekeur(.05, .1), 2); });
   const zegt = (tekst, p) => { if (K.zegt !== tekst) { K.zegt = tekst; zeg(tekst, boven(p), 9); } wolk.tot = performance.now() + 400; };
   if (na(4) > -.05) zegt('Ik leg hem bij de belangrijke brieven.', paar.vrouw); else if (na(3) > -.05) zegt(ANTWOORD[K.briefNr], paar.man); else if (B.gelezen && K.t >= B.zinnen[0][0] - .05) zegt(B.zinnen.findLast(z => K.t >= z[0] - .05)[1], paar.man); else if (na(2) > 1 && B.tekst) zegt(`"${kort(B.tekst)}"`, paar.man); else if (na(2) > -.05) zegt('Even lezen.', paar.man); else if (na(1) > 1.15) zegt('Een brief voor mij!', paar.man);
-  if (na(2) > -.1) post.bij = na(4) > -.3 ? 2 : 1; if (na(3) > -.3) K.tik.gelezen = 1; // hij heeft hem gelezen: het vlaggetje mag weer omlaag
+  eenmaal('snij', K.t > 2.3 && u >= 1, () => startOvergang(wisselBrief)); // pas als de brief in de bus zit
+  if (K.tik.wissel) post.bij = na(4) > -.3 ? 2 : 1; if (na(3) > -.3) K.tik.gelezen = 1; // hij heeft hem gelezen: het vlaggetje mag weer omlaag
   if (K.t > K.duur + 1.4) stopKman();
 }
 function zetPost(dt, t) { // de brief in hun handen en de brievenbus die opveert
@@ -4702,8 +4708,9 @@ function zetPost(dt, t) { // de brief in hun handen en de brievenbus die opveert
   brief.maak = () => { T.value = ''; hint.textContent = ''; for (const b of W) b.setAttribute('aria-pressed', false); teller(); };
   brief.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (brief.classList.contains('vouw')) return; const tekst = T.value.replace(/\s+/g, ' ').trim(), wensen = gekozen().map(b => b.dataset.wens); if (!tekst && !wensen.length) { hint.textContent = 'Kies een wens of schrijf er zelf een'; return; }
     document.activeElement?.blur(); { const a = klank('klep').rij[0]; a.muted = true; a.play().then(() => { if (a.muted) { a.pause(); a.currentTime = 0; } }).catch(() => {}); } /* tijdens de tik alvast klaargezet, voor iOS */ kman.briefNr = (kman.briefNr + 1) % 3; const gelezen = wensen.length > 0 && maakBrief(wensen, !!tekst, kman.briefNr), zinnen = wensen.map(n => BRIEF[n].tekst);
-    startKman('brief', gelezen ? 'briefeigen' : `brief${kman.briefNr + 1}`, window.__stil); Object.assign(kman, { brief: { tekst: gelezen ? tekst : [...zinnen, tekst].filter(Boolean).join(' '), naam: N.value.replace(/\s+/g, ' ').trim(), gelezen, zinnen: gelezen ? STEM.briefeigen.zinnen : [] }, zegt: null }); if (N.value.trim()) onthoudNaam(N.value); gaKman(); brief.leeg = true; brief.classList.add('vouw'); });
+    startKman('brief', gelezen ? 'briefeigen' : `brief${kman.briefNr + 1}`, window.__stil); Object.assign(kman, { brief: { tekst: gelezen ? tekst : [...zinnen, tekst].filter(Boolean).join(' '), naam: N.value.replace(/\s+/g, ' ').trim(), gelezen, zinnen: gelezen ? STEM.briefeigen.zinnen : [] }, zegt: null }); if (N.value.trim()) onthoudNaam(N.value); startOvergang(() => gaKman(true), true); brief.leeg = true; brief.classList.add('vouw'); });
 }
+const wisselBrief = () => { kman.tik.wissel = 1; post.bij = 1; post.s = 1; kc.a = kc.h = 0; zetKcam(0, true); }; // de brief ligt meteen in zijn handen
 function gaKman(direct) { Object.assign(kc, { a: 0, h: 0, z: 1, rust: 9, maat: '' }); zetKcam(0, true); gaNaar('kman', direct); }
 /* ---- Terug naar het menu: na elke keuze staan de keuzes opnieuw klaar, na een verhaal de lijst met verhalen ---- */
 const keer = { uit: null, na(a) { if (/^(dansen|vliegen|cadeaus)$/.test(a)) this.uit = a; } };
@@ -5196,7 +5203,7 @@ function werkBij(dt) {
   extra.paardFase += dt * 2 * extra.carrousel; { // tijdens de show regelt de molen zijn tempo heel licht bij: om 25 s rijden er drie kinderen naar de camera toe
     const vaart = .38 * extra.carrousel, rest = 25 - kshow.t; let bij = 0; if (kshow.aan && kshow.t > 13 && rest > .3) { const d = MOLENBEELD - (draaimolen.rotation.y + vaart * rest); bij = klem((d - Math.PI * Math.round(d / Math.PI)) / rest, -.16, .16); } draaimolen.rotation.y += dt * (vaart + bij); }
   draaimolen.paarden.forEach((p, i) => p.position.y = 1.7 + Math.sin(extra.paardFase + i * 1.6) * .28); // voor de ruiters
-  zetRij(dt, t); kermis.zet(dt, t, kman.soort === 'verhaal' && [0, 3, 4].includes(kman.verhaal)); /* Stip, Pim en het treintje spelen zelf op of vlak bij deze plek */ zetPosters(dt); station.stap(dt); dempTrein(); zetZicht(); zetMensen(t); if (kman.soort === 'verhaal') film.na(); zetPaar(t, dt); zetVeren(dt); zetCadeaus(dt); zetBallen(dt); zetVuurwerk(dt); zetSlee(dt); zetElfen(t, dt);
+  zetRij(dt, t); kermis.zet(dt, t, kman.soort === 'verhaal' && [0, 3, 4].includes(kman.verhaal)); /* Stip, Pim en het treintje spelen zelf op of vlak bij deze plek */ zetPosters(dt); station.stap(dt); dempTrein(); if (kanZacht && stil.muziek) { const w = voor.naam ? .55 : 1, v = stil.muziek.volume; if (v !== w) stil.muziek.volume = klem(v + klem(w - v, -dt * 2, dt * 1.2), 0, 1); } /* waar het toestel het toelaat, klinkt het liedje zacht onder een stem */ zetZicht(); zetMensen(t); if (kman.soort === 'verhaal') film.na(); zetPaar(t, dt); zetVeren(dt); zetCadeaus(dt); zetBallen(dt); zetVuurwerk(dt); zetSlee(dt); zetElfen(t, dt);
   extra.molen = naarDoel(extra.molen, 1 + extra.storm * 2.5 + extra.feest * 2.2 + (t < extra.molenTot ? 2 : 0), dt * .7); extra.carrousel = naarDoel(extra.carrousel, 1 + (voor.naam === 'draai' ? .6 : extra.feest * .4), dt * .8); // hooguit 6 toeren per minuut
   wieken.rotation.z -= dt * .42 * extra.molen;
   if (kshow.aan && kshow.T > -.5 && kshow.T < 2.5) ster.rotation.y = .3 * Math.sin(kshow.T * 1.1 - .6); else ster.rotation.y += dt * (.5 + extra.feest * 2.5); /* in de openingstitel kijkt de ster naar de camera */ vervorm(basisSter, 22, 0, 0, ster.position);
