@@ -276,3 +276,5 @@ body.verhaal #regel{transition:bottom .35s}
 @media (max-height:470px) and (orientation:landscape){#showtitel{bottom:7vh}}
 @media (prefers-reduced-motion:reduce){#showtitel.aan b,#showtitel.aan b::before,#showtitel.aan b::after,#showtitel.aan span{animation:none}}
 body.tv header,body.tv #knoppen,body.tv nav{transition:none}
+body.show #melding,body.show #hint,body:has(#overgang:not([hidden])) #hint{transition:none}
+body:has(#showtitel:not([hidden]):not(.uit)) #melding,body.show #hint{display:none}
