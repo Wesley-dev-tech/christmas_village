@@ -42,7 +42,7 @@ The buttons and all spoken lines are in Dutch.
 
 ## Five Christmas stories
 
-Santa and Mrs. Claus tell five stories for children. You pick one from a bookshelf, each with its own cover. The story then plays out in the village as a short film, with subtitles. You can join in too: when "Tik mee" (tap along) appears on the screen, a tap lends a hand.
+Santa and Mrs. Claus tell five stories for children. You pick one from a bookshelf, each with its own cover. The story then plays out in the village as a short film, with subtitles.
 
 1. Stip en de lichtjes (Stip and the little lights)
 2. De verlegen ster (The shy star)
