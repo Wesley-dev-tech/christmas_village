@@ -134,6 +134,15 @@ function blosVlak(E, x0, y0, R, los) {
     p.setXYZ(i, x, y, z + los * (1 - d)); const v = new V3(x / e[2] ** 2, (y - e[0]) / e[3] ** 2, (z - e[1]) / e[4] ** 2).normalize(); n.setXYZ(i, v.x, v.y, v.z); } return g;
 }
 const blosRand = (x0, y0, R) => (x, y) => glad(.1, 1, Math.hypot(Math.abs(x) - x0, (y - y0) / .85) / R);
+const RUIMTE = 5; // extra marge rond een blok: de huizen veren mee tijdens het feest, en de dennen wiegen
+function vakken(stukken, maat) { // verdeelt vormen over een raster; heel grote stukken krijgen samen een eigen vak
+  const M = new Map(); for (const g of stukken) { g.computeBoundingSphere(); const { center: c, radius: r } = g.boundingSphere, k = r > maat * .6 ? 'groot' : Math.floor(c.x / maat + .5) + ',' + Math.floor(c.z / maat + .5); (M.get(k) || M.set(k, []).get(k)).push(g); }
+  const L = [...M.values()], n = l => l.reduce((a, g) => a + g.attributes.position.count, 0); return L.sort((a, b) => n(b) - n(a));
+}
+function deelVan(g, punten) { // een stuk van een vorm, met dezelfde punten in het geheugen en een eigen lijst van welke
+  const d = new THREE.BufferGeometry(), B = new THREE.Box3(), v = new V3(), P = g.attributes.position; for (const n in g.attributes) d.setAttribute(n, g.attributes[n]); d.setIndex(new THREE.BufferAttribute(P.count > 65535 ? new Uint32Array(punten) : new Uint16Array(punten), 1));
+  for (const i of punten) B.expandByPoint(v.fromBufferAttribute(P, i)); d.boundingBox = B; const S = d.boundingSphere = new THREE.Sphere(); B.getCenter(S.center); let r = 0; for (const i of punten) r = Math.max(r, S.center.distanceToSquared(v.fromBufferAttribute(P, i))); S.radius = Math.sqrt(r) + RUIMTE; return d;
+}
 class Bouw {
   constructor() { this.m = new THREE.Matrix4(); this.vast = []; this.licht = []; this.id = -1; this.spil = [0, 0, 0]; }
   met(x, y, z, ry, fn, rx = 0, rz = 0) {
@@ -169,9 +178,12 @@ class Bouw {
     const s = new THREE.Shape(punten.map(p => new THREE.Vector2(...p)));
     this.geo(new THREE.ExtrudeGeometry(s, { depth: diep, bevelEnabled: false }), kleur, 0, 0, z, r);
   }
-  klaar(ouder, schaduw = true, mat = vastMat) {
+  // blok: knip in vakken van zoveel meter, elk met zijn eigen omtrek, zodat wat buiten beeld valt niet getekend wordt. Stukken blijven heel en in dezelfde volgorde
+  klaar(ouder, schaduw = true, mat = vastMat, blok = 0) {
     const uit = {};
-    if (this.vast.length) {
+    if (blok && this.vast.length) {
+      for (const d of vakken(this.vast, blok)) { const m = new THREE.Mesh(mergeGeometries(d), mat); m.geometry.computeBoundingSphere(); m.geometry.boundingSphere.radius += RUIMTE; m.castShadow = m.receiveShadow = schaduw; ouder.add(m); (uit.blokken ||= []).push(m); }
+    } else if (this.vast.length) {
       const m = uit.vast = new THREE.Mesh(mergeGeometries(this.vast), mat);
       m.castShadow = m.receiveShadow = schaduw; ouder.add(m);
     }
@@ -182,7 +194,8 @@ class Bouw {
         if (g.userData.id >= 0) (uit.bereik[g.userData.id] ||= []).push([start, n]);
         start += n;
       }
-      uit.licht = new THREE.Mesh(mergeGeometries(this.licht), lichtMat); ouder.add(uit.licht);
+      uit.licht = new THREE.Mesh(mergeGeometries(this.licht), lichtMat); if (!blok) ouder.add(uit.licht); else { // de kleuren blijven in een lijst, want ramen gaan aan en uit: elk vak wijst enkel zijn eigen punten aan
+        let v = 0; const plek = new Map(this.licht.map(g => [g, (v += g.attributes.position.count) - g.attributes.position.count])); for (const d of vakken(this.licht, blok)) ouder.add(new THREE.Mesh(deelVan(uit.licht.geometry, d.flatMap(g => Array.from({ length: g.attributes.position.count }, (_, i) => plek.get(g) + i))), lichtMat)); }
     }
     return uit;
   }
@@ -324,7 +337,7 @@ let grondVlak, boomVorm;
   }
   g.computeVertexNormals();
   const m = grondVlak = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: grondTextuur(), roughness: .95 }));
-  m.receiveShadow = true; scene.add(m);
+  { const N = 190, V = 38, I = g.index.array; for (let a = 0; a < N; a += V) for (let b = 0; b < N; b += V) { const L = []; for (let z = a; z < a + V; z++) for (let x = b; x < b + V; x++) for (let q = 0; q < 6; q++) L.push(I[(z * N + x) * 6 + q]); const d = new THREE.Mesh(deelVan(g, L), m.material); d.receiveShadow = true; scene.add(d); } } // de grond zelf blijft enkel als meetvlak bestaan
 }
 
 /* ---------- Gebouwen ---------- */
@@ -1021,12 +1034,12 @@ const SIERKLEUR = { warm: ['#ffd58a'], bont: BONT, ijs: ['#8fd0ff', '#f2f9ff'], 
   lampjes(SIER.map(([x, z, sch]) => ({ p: new V3(x, hoogte(x, z) - .1 + 5.35 * sch, z), k: '#ffc94d', s: [x, z, -sch] })), scene, .34, 1, .06);
   const o = new THREE.Object3D(), kl = new THREE.Color();
   [b, c].forEach((bw, s) => {
-    const deel = lijst.filter((q, i) => q[3] ? s === 0 : i % 2 === s), g = mergeGeometries(bw.vast), m = new THREE.InstancedMesh(g, woudMat, deel.length);
-    deel.forEach(([x, z, sch, sier], i) => { const lang = rnd(.9, 1.25), draai = rnd(TAU); o.position.set(x, hoogte(x, z) - .1, z); o.scale.set(sch, sier ? sch : sch * lang, sch); o.rotation.y = sier ? 0 : draai; o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, kl.setScalar(rnd(.82, 1))); });
-    m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); if (!s) boomVorm = g;
+    const deel = lijst.filter((q, i) => q[3] ? s === 0 : i % 2 === s), g = mergeGeometries(bw.vast), sector = [[], [], [], [], [], []];
+    deel.forEach(([x, z, sch, sier], i) => { const lang = rnd(.9, 1.25), draai = rnd(TAU); o.position.set(x, hoogte(x, z) - .1, z); o.scale.set(sch, sier ? sch : sch * lang, sch); o.rotation.y = sier ? 0 : draai; o.updateMatrix(); sector[Math.floor((Math.atan2(x, z) / TAU + 1) * 6) % 6].push([o.matrix.clone(), rnd(.82, 1)]); });
+    for (const D of sector) { if (!D.length) continue; const m = new THREE.InstancedMesh(g, woudMat, D.length); D.forEach(([M, w], i) => { m.setMatrixAt(i, M); m.setColorAt(i, kl.setScalar(w)); }); m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.boundingSphere.radius += RUIMTE; scene.add(m); } if (!s) boomVorm = g;
   });
 }
-const dorpDelen = dorp.klaar(scene);
+const dorpDelen = dorp.klaar(scene, true, vastMat, 26);
 lampjes(gloedPlekken.filter(g => g[1] === 4.6).map(([p]) => ({ p: new V3(p.x, 3.6, p.z), k: '#c9762f' })), scene, .75, 0, .2);
 lampjes(lampLijst, scene, .15);
 
