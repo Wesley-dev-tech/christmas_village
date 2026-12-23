@@ -99,7 +99,7 @@ export function maakKerk(o) {
     const d = deur; if (o.show()) { d.vast = false; d.doel = d.s = 0; } else if (!d.vast) d.doel = K.binnen || erin() ? 1 : 0;
     if (!d.vast) d.s = klem(d.s + klem(d.doel - d.s, -dt / 2.1, dt / 2.6), 0, 1); if (d.s > 0 && !af) bouwAlles();
     for (const g of vleugels) { const u = klem(d.s * 1.07 - (g.kant > 0 ? .07 : 0), 0, 1), e = u * u * (3 - 2 * u); g.rotation.y = -g.kant * VLEUGEL * e; }
-    const open = glad(.03, .8, d.s), fl = 1 + .035 * Math.sin(uTijd.value * 7.3) + .025 * Math.sin(uTijd.value * 11.9 + 1); binnen.visible = d.s > 0; uOpen.value = open * fl; schijn.visible = d.s > .01; const S = sfeer(); lichtMat.color.setScalar(open * fl * meng(.17, .36, klem(S.punt, 0, 1))); if (binnen.visible) { bouw.zet(S); if (K.feest) bouw.vier(K.feest); }
+    const open = glad(.03, .8, d.s), fl = 1 + .035 * Math.sin(uTijd.value * 7.3) + .025 * Math.sin(uTijd.value * 11.9 + 1); binnen.visible = d.s > 0; uOpen.value = open * fl; schijn.visible = d.s > .01; const S = sfeer(); lichtMat.color.setScalar(open * fl * meng(.17, .36, klem(S.punt, 0, 1))); if (binnen.visible) { bouw.zet(S); bouw.kijk(camera.position.x - root.position.x, camera.position.y, camera.position.z - root.position.z); if (K.feest) bouw.vier(K.feest); }
   }
 
   /* De wandeling: 0 = buiten voor de deur, 1 = in het portaal, 2 = in de middengang, 3 = bij de stal */

@@ -131,7 +131,7 @@ export function maakKermis(k) {
       { const van = (1.5 - .12) / (OV - .16), yz = N - sin(hoek) * L; reeks([s * 1.5, meng(N + .05, yz + .1, van), 1.36], [s * (OV - .04), yz + .1, 1.36], 3, WARMWIT); } // niet voor het bord
     }
     b.geo(new THREE.CapsuleGeometry(.14, 2.42, 3, 8), WIT, 0, N + .17, -.13, { rx: HP, schaal: [1.35, 1, .8] });
-    for (let i = 0; i < 10; i++) { const kl = i % 2 ? HERMELIJN : o.kleur, x = -1.53 + i * .34; b.doos(.342, .035, .62, x, 2.29, 1.3, kl, { rx: .24 }); b.doos(.342, .12, .025, x, 2.1, 1.595, kl); b.geo(new THREE.CircleGeometry(.17, 6, PI, PI), kl, x, 2.1, 1.608, { schaal: [1, .55, 1] }); }
+    for (let i = 0; i < 10; i++) { const kl = i % 2 ? HERMELIJN : o.kleur, x = -1.53 + i * .34; b.doos(.34, .035, .62, x, 2.29, 1.3, kl, { rx: .24 }); b.doos(.34, .12, .025, x, 2.1, 1.595, kl); b.geo(new THREE.CircleGeometry(.17, 6, PI, PI), kl, x, 2.1, 1.608, { schaal: [1, .55, 1] }); }
     reeks([-1.42, 3.2, 1.44], [1.42, 3.2, 1.44], 9, WARMWIT); reeks([-1.65, 2.23, 1.64], [1.65, 2.23, 1.64], 13, BONT); b.geo(new THREE.CapsuleGeometry(.05, 3.1, 2, 6), WIT, 0, 2.38, 1.12, { rz: HP, schaal: [1, 1, 1.5] });
     for (let i = 0; i < 3; i++) groen(b, [-1.66 + i * 1.107, .97, 1.17], [-.553 + i * 1.107, .97, 1.17], 6, .16, .95); for (let i = 0; i < 4; i++) strik(b, -1.66 + i * 1.107, .95, 1.24, .95);
     bord(o.bord, 2.76, .62, 0, 2.83, 1.42);
@@ -147,11 +147,11 @@ export function maakKermis(k) {
   /* ---- De poort aan de weg ---- */
   op(PL.poort.x, PL.poort.z, PL.poort.ry, () => {
     for (const s of [-1, 1]) {
-      b.doos(.62, .3, .62, s * 1.95, -.05, 0, '#6b4630'); for (let i = 0; i < 11; i++) b.cil(.17, .17, .32, s * 1.95, .22 + i * .3, 0, i % 2 ? HERMELIJN : KERSTROOD, 12, { rz: 0 });
+      b.doos(.62, .3, .62, s * 1.95, -.05, 0, '#6b4630'); for (let i = 0; i < 11; i++) b.cil(.17, .17, .3, s * 1.95, .22 + i * .3, 0, i % 2 ? HERMELIJN : KERSTROOD, 12, { rz: 0 });
       b.sneeuw(.6, .22, .6, s * 1.95, 3.5, 0); kogel(b, .17, s * 1.95, 3.86, 0, GOUD); b.geo(new THREE.SphereGeometry(1, 10, 5, 0, TAU, 0, HP), WIT, s * 1.95, -.05, .1, { schaal: [.62, .3, .58] });
       for (let i = 0; i < 16; i++) { const a = i * .8; licht(s * 1.95 + sin(a) * .2, .4 + i * .19, cos(a) * .2, BONT[i % 5]); } strik(b, s * 1.95, 2.35, .2, 1.5);
     }
-    b.doos(4.3, .16, .2, 0, 2.62, 0, '#6b4630'); b.doos(4.3, .16, .2, 0, 3.5, 0, '#6b4630'); bord(0, 3.3, .74, 0, 3.06, .1); bord(1, 3.3, .74, 0, 3.06, -.1, PI);
+    b.doos(4.3, .16, .2, 0, 2.62, 0, '#6b4630'); b.doos(4.3, .16, .2, 0, 3.5, 0, '#6b4630'); bord(0, 3.3, .74, 0, 3.06, .135); bord(1, 3.3, .74, 0, 3.06, -.135, PI);
     const B = []; for (let i = 0; i <= 18; i++) { const u = i / 18, a = PI * (1 - u); B.push([cos(a) * 1.95, 3.62 + sin(a) * .72, 0]); } for (let i = 0; i < 18; i++) { stok(b, B[i], B[i + 1], .085, DENGROEN, 'vast', 6); const [x, y] = B[i]; b.geo(new THREE.ConeGeometry(.13, .3, 5), i % 2 ? '#2a6d49' : DENGROEN, x, y, .03, { rz: i * 1.9, rx: .6 }); if (i % 3 === 1) kogel(b, .07, x, y - .04, .12, BALLEN[i % 5]); licht(x, y + .1, .1, WARMWIT[i % 2]); licht(x, y + .1, -.1, WARMWIT[(i + 1) % 2]); }
     plat(b, sterVorm(.34, .15), .08, '#ffd27a', 0, 4.62, -.04, {}, 'licht'); licht(0, 4.62, .1, '#ffd27a'); b.sneeuw(4.2, .16, .3, 0, 3.6, 0); groen(b, [-1.8, 2.58, .12], [1.8, 2.58, .12], 12, .14); reeks([-1.8, 2.56, .16], [1.8, 2.56, .16], 16, BONT, .16);
     gloed.push([b.punt(0, 0, 1.2), 3.4]);
@@ -174,7 +174,7 @@ export function maakKermis(k) {
     b.cil(BAD.r + .1, BAD.r + .02, .62, 0, -.04, 0, '#2f6f9f', 24); for (let i = 0; i < 24; i++) if (i % 2) b.met(0, 0, 0, i / 24 * TAU, () => b.doos(.31, .6, .03, 0, -.02, BAD.r + .07, HERMELIJN));
     ring(b, BAD.r + .05, .07, 0, .6, 0, '#e9d9bd', 'vast', { rx: HP }, TAU, 26); b.geo(new THREE.CircleGeometry(BAD.r, 26), '#4d9cc4', 0, BAD.y + .025, 0, { rx: -HP }); for (const r of [.42, .8, 1.05]) b.geo(new THREE.RingGeometry(r, r + .025, 26), '#8fcbe4', 0, BAD.y + .031, 0, { rx: -HP });
     b.cil(.16, .2, .72, 0, 0, 0, '#c9853c', 12); b.cil(.3, .1, .1, 0, .7, 0, '#e9d9bd', 14); kogel(b, .12, 0, .86, 0, '#d8263a'); // middenzuil
-    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { for (let i = 0; i < 8; i++) b.cil(.07, .07, .34, x * 1.65, i * .325, z * 1.65, i % 2 ? HERMELIJN : '#2c6b8f', 8); b.geo(new THREE.SphereGeometry(1, 8, 4, 0, TAU, 0, HP), WIT, x * 1.65, -.05, z * 1.65, { schaal: [.32, .18, .3] }); }
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { for (let i = 0; i < 8; i++) b.cil(.07, .07, .325, x * 1.65, i * .325, z * 1.65, i % 2 ? HERMELIJN : '#2c6b8f', 8); b.geo(new THREE.SphereGeometry(1, 8, 4, 0, TAU, 0, HP), WIT, x * 1.65, -.05, z * 1.65, { schaal: [.32, .18, .3] }); }
     for (let z = 0; z < 4; z++) b.met(0, 0, 0, z * HP, () => { // tentdak in banen, met een sneeuwlaag erop en een schulprand
       const n = 8, R = 1.92; for (let i = 0; i < n; i++) { const x0 = -R + i * 2 * R / n, x1 = x0 + 2 * R / n, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([x0, 2.58, R, x1, 2.58, R, 0, 3.62, 0], 3)); g.computeVertexNormals(); const kl = (i + z) % 2 ? HERMELIJN : '#2c7fa8'; b.geo(g, kl); b.doos(2 * R / n, .15, .025, (x0 + x1) / 2, 2.44, R, kl); b.geo(new THREE.CircleGeometry(R / n, 6, PI, PI), kl, (x0 + x1) / 2, 2.44, R + .013, { schaal: [1, .5, 1] }); }
       { const g = new THREE.BufferGeometry(), S = .74; g.setAttribute('position', new THREE.Float32BufferAttribute([-R * S, 3.62 - 1.04 * S + .06, R * S, R * S, 3.62 - 1.04 * S + .06, R * S, 0, 3.72, 0], 3)); g.computeVertexNormals(); b.geo(g, WIT); for (let i = 0; i < 7; i++) { const x = (i / 6 - .5) * 2 * R * S; b.geo(new THREE.SphereGeometry(.13 + .05 * toeval(i + z * 9), 7, 5), WIT, x * .97, 3.62 - 1.04 * S + .02, R * S * .98, { schaal: [1.7, .5, 1] }); } }
@@ -224,7 +224,7 @@ export function maakKermis(k) {
 
   /* ---- De sleeheuvel: vlag, lampjes langs de baan, hekje, borden ---- */
   for (let i = 0; i < 7; i++) for (const q of [-1.72, 1.72]) { // zuurstokken met een lichtje, aan weerszijden van de baan
-    const s = .4 + i * 2.15, [x, z] = baan(s, q); op(x, z, baanKoers(s), () => { for (let j = 0; j < 4; j++) b.cil(.045, .045, .2, 0, j * .19 - .05, 0, j % 2 ? HERMELIJN : KERSTROOD, 7); b.bol(.085, 0, .8, 0, '#ffdf9a', {}, 'licht'); licht(0, .8, 0, BONT[i % 5], s * .5); hoopje(.18); });
+    const s = .4 + i * 2.15, [x, z] = baan(s, q); op(x, z, baanKoers(s), () => { for (let j = 0; j < 4; j++) b.cil(.045, .045, .19, 0, j * .19 - .05, 0, j % 2 ? HERMELIJN : KERSTROOD, 7); b.bol(.085, 0, .8, 0, '#ffdf9a', {}, 'licht'); licht(0, .8, 0, BONT[i % 5], s * .5); hoopje(.18); });
     if (i) { const [ox, oz] = baan(s - 2.15, q); reeks([ox, hoogte(ox, oz) + .74, oz], [x, hoogte(x, z) + .74, z], 6, BONT, .13); stok(b, [ox, hoogte(ox, oz) + .74, oz], [(ox + x) / 2, (hoogte(ox, oz) + hoogte(x, z)) / 2 + .6, (oz + z) / 2], .008, '#3a2a24', 'vast', 3); stok(b, [(ox + x) / 2, (hoogte(ox, oz) + hoogte(x, z)) / 2 + .6, (oz + z) / 2], [x, hoogte(x, z) + .74, z], .008, '#3a2a24', 'vast', 3); }
   }
   function hoopje(r) { b.geo(new THREE.SphereGeometry(1, 8, 4, 0, TAU, 0, HP), WIT, 0, -.05, 0, { schaal: [r, r * .6, r] }); }
@@ -282,7 +282,7 @@ export function maakKermis(k) {
   { const laag = (n, d = .75) => paalTop(n).map((q, i) => i === 1 ? q - d : q); vlaggetjes(laag('A'), laag('B'), .12); vlaggetjes(laag('B'), laag('C'), .12); vlaggetjes(laag('C'), laag('H'), .12); }
   // start en finish van de sleebaan
   const sleeboog = (s, nr, kl) => { const [x, z] = baan(s); b.met(x, hoogte(x, z), z, baanKoers(s), () => {
-    for (const q of [-1, 1]) { for (let i = 0; i < 9; i++) b.cil(.085, .085, .36, q * 1.62, -.3 + i * .34, 0, i % 2 ? HERMELIJN : kl, 9); kogel(b, .13, q * 1.62, 2.86, 0, GOUD); b.geo(new THREE.SphereGeometry(1, 8, 4, 0, TAU, 0, HP), WIT, q * 1.62, -.1, 0, { schaal: [.36, .3, .36] }); reeks([q * 1.62, .4, .1], [q * 1.62, 2.6, .1], 8, BONT); }
+    for (const q of [-1, 1]) { for (let i = 0; i < 9; i++) b.cil(.085, .085, .34, q * 1.62, -.3 + i * .34, 0, i % 2 ? HERMELIJN : kl, 9); kogel(b, .13, q * 1.62, 2.86, 0, GOUD); b.geo(new THREE.SphereGeometry(1, 8, 4, 0, TAU, 0, HP), WIT, q * 1.62, -.1, 0, { schaal: [.36, .3, .36] }); reeks([q * 1.62, .4, .1], [q * 1.62, 2.6, .1], 8, BONT); }
     b.doos(3.4, .1, .12, 0, 2.2, 0, '#6b4630'); bord(nr, 2.5, .54, 0, 2.62, .08); bord(nr, 2.5, .54, 0, 2.62, -.08, PI); b.sneeuw(3.2, .14, .3, 0, 2.92, 0); groen(b, [-1.5, 2.2, .1], [1.5, 2.2, .1], 11, .1); reeks([-1.5, 3.04, .06], [1.5, 3.04, .06], 11, WARMWIT); reeks([-1.5, 2.12, .1], [1.5, 2.12, .1], 11, BONT, .08);
   }); };
   sleeboog(1.4, 8, '#2c6b49'); sleeboog(12.2, 9, KERSTROOD);

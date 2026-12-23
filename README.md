@@ -128,6 +128,7 @@ src/
   duiven.js             The doves on the tower and the square: flock, wings and quiet moments
   kerkstal.js           The church interior: stone, oak, garlands and candles
   kerkfiguren.js        The nativity scene and the visitors in the church
+  kerkdieren.js         The animals in the nativity scene: sculpted bodies with real fur and wool
   kerkvolk.js           Faces, hands and clothes of those figures
   kerkvorm.js           Shapes, materials and light of the church interior
   koor.js               The choir and the musicians on the market

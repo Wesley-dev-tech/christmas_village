@@ -26,7 +26,7 @@ if '--her' not in sys.argv:
         b.close()
     P,N,K,X,I=[np.concatenate(a) for a in (P,N,K,X,I)]; np.savez(T+'/kerkbak.npz',P=P,N=N,K=K,X=X,I=I,vlam=np.array(info['vlam'],float),lamp=np.array(info['lamp'],float))
 z=np.load(T+'/kerkbak.npz'); P,N,K,X,I=[z[k] for k in 'PNKXI']; I=I.astype(np.int64)
-glasd=X[I[:,0],2]>10.5; gl=K[I,3].max(1); hou=glasd|(gl<.5); J=I[hou]; alb=np.clip(K[J,:3].mean(1)*.8,0,.88); alb[glasd[hou]]=.06
+glasd=X[I[:,0],2]>11.5; gl=K[I,3].max(1); hou=glasd|(gl<.5); J=I[hou]; alb=np.clip(K[J,:3].mean(1)*.8,0,.88); alb[glasd[hou]]=.06
 tri=np.concatenate([P[J[:,0]],P[J[:,1]],P[J[:,2]],alb,glasd[hou][:,None].astype(float)],1).astype(np.float32)
 L=[]
 for x,y,q,s in z['vlam']: L.append([x,y+.03,q,1*s,.55*s,.2*s,.016])

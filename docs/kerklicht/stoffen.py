@@ -1,4 +1,4 @@
-# Maakt kerk/stof.webp: elf naadloze oppervlakken onder elkaar, links de tint en rechts de hoogte (512 x 512 elk). Alles is berekend, geen foto's.
+# Maakt kerk/stof.webp: twaalf naadloze oppervlakken onder elkaar, links de tint en rechts de hoogte (512 x 512 elk). Alles is berekend, geen foto's.
 import numpy as np, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from scipy import ndimage as nd
@@ -63,5 +63,19 @@ for i in range(3):
     for j in range(5): d.line((270,280+i*76+j*9,496,280+i*76+j*9),fill=110,width=2)
     for j in range(9): px=284+j*24; py=280+i*76+int(R.integers(0,5))*9; d.ellipse((px-5,py-4,px+5,py+4),fill=40); d.line((px+4,py,px+4,py-24),fill=40,width=2)
 t10=np.asarray(im)/255.; L.append((t10,np.full((N,N),.5)))
+# 11 vacht: korte haren langs x, in plukjes die een beetje uitwaaieren: .35 meter
+def haren(s):
+    r=np.random.default_rng(s); t=np.zeros((N*2,N*2)); hh=np.zeros((N*2,N*2)); M=N*2; ric=np.fft.fftfreq(M)*M; q=np.random.default_rng(s+1).standard_normal((M,M)); f=np.hypot(ric[None,:],ric[:,None]); f[0,0]=1; w=np.fft.ifft2(np.fft.fft2(q)*f**-2.2*(f<9)).real; w=w/w.std()*.16
+    im=Image.new('L',(M,M),70); d=ImageDraw.Draw(im); n=15000
+    for i in range(n):
+        x,y=r.uniform(0,M,2); L_=r.uniform(46,120); k=i/n; c=int(70+150*k*r.uniform(.55,1.08)); a=w[int(y)%M,int(x)%M]+r.normal(0,.07); b=r.uniform(-.25,.25); br=r.uniform(2.2,4.6); P=[]; Q=[]
+        for j in range(9):
+            u=j/8; a2=a+b*u; px=x+L_*u*np.cos(a2); py=y+L_*u*np.sin(a2); e=br*.5*(1-u)**.7*min(1,u*6+.3); P.append((px,py-e)); Q.append((px,py+e))
+        for ox in (-M,0,M):
+            for oy in (-M,0,M):
+                if x+ox>M or x+ox+L_<0 or y+oy>M+60 or y+oy<-60: continue
+                d.polygon([(p+ox,z+oy) for p,z in P+Q[::-1]],fill=c)
+    return np.asarray(im.resize((N,N),Image.LANCZOS),float)/255
+v=haren(5); v2=wr(v,14); L.append((.74+.62*(v-v2)+.10*(v2-v2.mean())/v2.std()*.4,.42+1.0*(v-v2)))
 uit=np.concatenate([np.concatenate([np.clip(a,0,1),np.clip(b,0,1)],1) for a,b in L]); Image.fromarray((uit*255).astype(np.uint8)).convert('RGB').save('../../kerk/stof.webp',quality=72,method=6)
 Image.fromarray((np.concatenate([np.concatenate([np.clip(a,0,1) for a,b in L[i:i+6]]+([np.zeros((N,N))]*(6-len(L[i:i+6]))),1) for i in (0,6)])*255).astype(np.uint8)).resize((1536,512)).save('/tmp/kk/stof.jpg')

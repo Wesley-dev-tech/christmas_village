@@ -124,7 +124,7 @@ export function bouwStation(k) {
   op(11.1, -1.8, 0, () => { b.cil(.14, .18, .5, 0, 0, 0, IJZER, 8); b.cil(.05, .06, 2.9, 0, .4, 0, '#e9e4dc', 8); b.doos(.12, .7, .3, -.02, 2.62, 0, '#1d1d24'); b.cil(.02, .08, .16, 0, 3.32, 0, IJZER, 8); b.sneeuw(.3, .1, .36, 0, 3.34, 0); });
   for (const t of [-1, 1]) for (let i = 0; i < 5; i++) { const s = t * (5.6 + i * 1.02), q = GEVEL + .12; op(s, q, PERRON - .05, () => { b.doos(.09, .95, .09, 0, 0, 0, GROEN); b.sneeuw(.16, .09, .16, 0, .95, 0); if (i < 4) for (const y of [.3, .7]) b.doos(1.02, .07, .05, t * .51, y, 0, GROEN); }); }
   for (const q of [-1.35, -.95, -.35, 0, .35, .95, 1.35]) boog(OVERWEG - 1, OVERWEG + 1, q - .16, q + .16, 0, .17, q % .7 ? '#8a5f44' : '#7b5238');
-  for (const [s, q, t] of [[OVERWEG - 1.2, 5.0, 1], /* opzij, zo staat er niets tussen de camera en het perron */ [OVERWEG + 1.35, -1.95, -1]]) op(s, q, 0, () => { b.cil(.07, .09, 2.5, 0, 0, 0, '#f6ece0', 8); for (const r of [.8, -.8]) b.doos(.06, .16, 1.2, 0, 2.2, 0, r > 0 ? ROOD : '#f6ece0', { rx: r }); b.sneeuw(.2, .1, .2, 0, 2.5, 0); });
+  for (const [s, q, t] of [[OVERWEG - 1.2, 5.0, 1], /* opzij, zo staat er niets tussen de camera en het perron */ [OVERWEG + 1.35, -1.95, -1]]) op(s, q, 0, () => { b.cil(.07, .09, 2.5, 0, 0, 0, '#f6ece0', 8); for (const r of [.8, -.8]) b.doos(.06, .16, 1.2, r > 0 ? .02 : -.02, 2.2, 0, r > 0 ? ROOD : '#f6ece0', { rx: r }); b.sneeuw(.2, .1, .2, 0, 2.5, 0); });
   raakvlak('station', D, 7, W, m0.x, 0, m0.z, A, { r: 2.7 }); { const p = plek(0, 3.4); raakvlak('station', HALF * 2, PERRON, 4.6, p.x, 0, p.z, A); }
 
   // ---- losse delen: borden met klok, wielen en stangen, deuren en het sein
