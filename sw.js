@@ -1,7 +1,7 @@
 // Service worker: het dorp werkt ook zonder internet.
 // Eigen code komt eerst van het netwerk, zodat een update meteen zichtbaar is. De rest komt uit de cache.
 importScripts('src/aftelklok.js'); // de kalender: welke showmuziek hoort bij vandaag
-const CACHE = 'kerstdorp-8';
+const CACHE = 'kerstdorp-9';
 const BESTANDEN = [
   './',
   'index.html',
