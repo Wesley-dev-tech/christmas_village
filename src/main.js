@@ -3613,7 +3613,23 @@ function zetSfeer(dt) {
 let schaduwBeurt = false;
 
 /* ---------- Beeld en formaat ---------- */
-const teken = () => renderer.render(scene, camera);
+// Figuren staan met velen in een mesh. Vlak voor het tekenen gaan enkel de delen die in beeld zijn, in dezelfde volgorde, naar een tekenmesh: de rest kost dan niets, en er moet per beeld minder naar de grafische kaart
+const pakF = new THREE.Frustum(), pakM = new THREE.Matrix4(), pakP = new Float64Array(24), pakken = [...alleMensen.filter(m => m !== figuur.vlek), /* de kermis pakt haar volk zelf al in */ ...Object.values(elfDeel).filter(m => m?.isInstancedMesh && m !== elfDeel.vlek), ...Object.values(kudde).filter(m => m.isInstancedMesh)].map(m => {
+  const t = new THREE.InstancedMesh(m.geometry, m.material, m.instanceMatrix.count); t.instanceMatrix.setUsage(THREE.DynamicDrawUsage); t.count = 0; t.frustumCulled = false; t.receiveShadow = m.receiveShadow; t.renderOrder = m.renderOrder; t.publiek = m.publiek; if (m.instanceColor) t.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceColor.array.length), 3);
+  if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); m.parent.add(t); m.parent.remove(m); return { m, t, wie: new Int32Array(m.instanceMatrix.count).fill(-1), v: -1 };
+});
+function pakIn(cam) {
+  cam.updateMatrixWorld(); pakF.setFromProjectionMatrix(pakM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); pakF.planes.forEach((p, i) => { pakP[i * 4] = p.normal.x; pakP[i * 4 + 1] = p.normal.y; pakP[i * 4 + 2] = p.normal.z; pakP[i * 4 + 3] = p.constant; });
+  for (const q of pakken) { const { m, t, wie } = q; t.visible = m.visible; if (!m.visible) continue; if (t.material !== m.material) t.material = m.material;
+    const A = m.instanceMatrix.array, B = t.instanceMatrix.array, { center: c, radius: R } = m.geometry.boundingSphere, N = m.count; let n = 0, anders = false;
+    for (let i = 0; i < N; i++) { const j = i * 16, s = Math.max(A[j] * A[j] + A[j + 1] * A[j + 1] + A[j + 2] * A[j + 2], A[j + 4] * A[j + 4] + A[j + 5] * A[j + 5] + A[j + 6] * A[j + 6], A[j + 8] * A[j + 8] + A[j + 9] * A[j + 9] + A[j + 10] * A[j + 10]); if (s < 1e-9) continue;
+      const x = A[j] * c.x + A[j + 4] * c.y + A[j + 8] * c.z + A[j + 12], y = A[j + 1] * c.x + A[j + 5] * c.y + A[j + 9] * c.z + A[j + 13], z = A[j + 2] * c.x + A[j + 6] * c.y + A[j + 10] * c.z + A[j + 14], r = -(R * Math.sqrt(s) + .25); let in_ = true;
+      for (let p = 0; p < 24; p += 4) if (pakP[p] * x + pakP[p + 1] * y + pakP[p + 2] * z + pakP[p + 3] < r) { in_ = false; break; } if (!in_) continue;
+      const o = n * 16; for (let k = 0; k < 16; k++) B[o + k] = A[j + k]; if (wie[n] !== i) { wie[n] = i; anders = true; } n++; }
+    t.count = n; if (!n) continue; t.instanceMatrix.clearUpdateRanges(); t.instanceMatrix.addUpdateRange(0, n * 16); t.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor && (anders || q.v !== m.instanceColor.version)) { q.v = m.instanceColor.version; const C = m.instanceColor.array, D = t.instanceColor.array; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) D[i * 3 + k] = C[wie[i] * 3 + k]; t.instanceColor.clearUpdateRanges(); t.instanceColor.addUpdateRange(0, n * 3); t.instanceColor.needsUpdate = true; } }
+}
+const teken = () => { pakIn(camera); renderer.render(scene, camera); };
 let pr = Math.min(devicePixelRatio || 1, 2), moetMeten = true, vorigFormaat = '';
 // Alleen aanroepen vlak voor het tekenen: een formaatwissel maakt het canvas leeg
 function meet() {
@@ -4608,7 +4624,7 @@ function zetFoto(dt, t) {
 function maakFoto() { // een helder beeld zonder knoppen, getekend en gelezen in dezelfde taak
   const ver = fotoKader(), nr = scene.fog.near, fr = scene.fog.far, sl = lucht.position.clone(), g = kFoto.getContext('2d'); for (const p of [paar.man, paar.vrouw]) p.lid.rotation.x = 0;
   scene.fog.near = ver + 22; scene.fog.far = ver + 190; lucht.position.copy(kFCam.position); renderer.setPixelRatio(1); renderer.setSize(1080, 1120, false); uSchaal.value = 1120 / (2 * Math.tan(15 * Math.PI / 180));
-  renderer.render(scene, kFCam); g.drawImage(doek, 0, 0, 1080, 1120); scene.fog.near = nr; scene.fog.far = fr; lucht.position.copy(sl); vorigFormaat = ''; meet(); teken();
+  pakIn(kFCam); renderer.render(scene, kFCam); g.drawImage(doek, 0, 0, 1080, 1120); scene.fog.near = nr; scene.fog.far = fr; lucht.position.copy(sl); vorigFormaat = ''; meet(); teken();
 }
 function pasTekst(g, tekst, maat, font, breed) { let m = maat; do { g.font = font(m); if (g.measureText(tekst).width <= breed) break; m -= 2; } while (m > 14); return m; }
 function tekenKaart() {
