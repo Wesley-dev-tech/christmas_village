@@ -626,12 +626,13 @@ export function maakKermis(k) {
   // van ver volstaan minder driehoeken: punten binnen een halve duim vallen samen, dat is kleiner dan een beeldpunt
   const grof = (g, cel) => { const P = g.attributes.position, hok = new Map(), nr = new Int32Array(P.count); for (let i = 0; i < P.count; i++) { const s = Math.round(P.getX(i) / cel) + ',' + Math.round(P.getY(i) / cel) + ',' + Math.round(P.getZ(i) / cel); let h = hok.get(s); if (!h) hok.set(s, h = { n: hok.size, x: 0, y: 0, z: 0, c: 0 }); h.x += P.getX(i); h.y += P.getY(i); h.z += P.getZ(i); h.c++; nr[i] = h.n; }
     const H_ = [...hok.values()], uit = new THREE.BufferGeometry(), hou = []; for (let i = 0; i < P.count; i += 3) if (nr[i] !== nr[i + 1] && nr[i + 1] !== nr[i + 2] && nr[i] !== nr[i + 2]) hou.push(i, i + 1, i + 2); for (const naam of Object.keys(g.attributes)) { const A = g.attributes[naam], n = A.itemSize, a = new Float32Array(hou.length * n); hou.forEach((i, j) => { if (naam === 'position') { const h = H_[nr[i]]; a.set([h.x / h.c, h.y / h.c, h.z / h.c], j * 3); } else for (let q = 0; q < n; q++) a[j * n + q] = A.array[i * n + q]; }); uit.setAttribute(naam, new THREE.BufferAttribute(a, n)); } return uit; };
-  const vormen = volkMeshes.map(m => [m, m.geometry, grof(m.geometry, .025), grof(m.geometry, .045)]); let ver = -1; const zetVorm = () => { let d = 1e9; for (const m of inZicht) if (m.px !== undefined) d = min(d, hypot(m.px - camera.position.x, m.pz - camera.position.z, camera.position.y - 1)); const px = k.renderer.domElement.height / (2 * Math.tan(camera.fov * PI / 360) * d); /* beeldpunten per meter bij wie het dichtst staat */
-    const w = px < (ver > 1 ? 38 : 34) ? 2 : px < (ver > 0 ? 80 : 72) ? 1 : 0; if (w === ver) return; ver = w; for (const v of vormen) v[0].geometry = v[1 + w]; };
+  const vormen = volkMeshes.map(m => [m, m.geometry, grof(m.geometry, .025), grof(m.geometry, .045)]), klein = new Set(volkMeshes.filter(m => { m.geometry.computeBoundingSphere(); return m.geometry.boundingSphere.radius < .085; })); let ver = -1; // klein = gezicht, broche, mok: van heel ver onzichtbaar, dus ook niet getekend
+  const zetVorm = () => { let d = 1e9; for (const m of inZicht) if (m.px !== undefined) d = min(d, hypot(m.px - camera.position.x, m.pz - camera.position.z, camera.position.y - 1)); const px = k.renderer.domElement.height / (2 * Math.tan(camera.fov * PI / 360) * d); /* beeldpunten per meter bij wie het dichtst staat */
+    const w = px < (ver > 1 ? 38 : 34) ? 2 : px < (ver > 0 ? 80 : 72) ? 1 : 0; if (w === ver) return; ver = w; for (const v of vormen) { v[0].geometry = v[1 + w]; v[0].visible = v[0].count > 0 && !(w === 2 && klein.has(v[0])); } };
   let wieNu = ''; function kiesVolk() {
     let wie = ''; for (const m of volk) wie += zieIk(m) ? '1' : '0'; if (wie === wieNu) return; wieNu = wie; inZicht.length = 0; for (const m of volkMeshes) aantal.set(m, 0);
     volk.forEach((m, i) => { if (wie[i] === '0') return; inZicht.push(m); for (const d of delen[i]) { const n = aantal.get(d.mesh), kl = deel_.get(d.mesh); d.q[1] = n; if (kl) d.mesh.instanceColor.array.set(kl.subarray(d.van * 3, (d.van + d.n) * 3), n * 3); aantal.set(d.mesh, n + d.n); } });
-    for (const [m, n] of aantal) { m.count = n; m.visible = n > 0; if (m.instanceColor) m.instanceColor.needsUpdate = true; } vlekken.count = inZicht.length;
+    for (const [m, n] of aantal) { m.count = n; m.visible = n > 0 && !(ver === 2 && klein.has(m)); if (m.instanceColor) m.instanceColor.needsUpdate = true; } vlekken.count = inZicht.length;
   }
   // tikken: van ver ga je eerst kijken, van dichtbij gebeurt er iets leuks
   const lampR = wiel.children.find(m => m.isPoints), WAAR = { poort: [PL.poort.x, 4.6, PL.poort.z], blik: [PL.blik.x, 4, PL.blik.z], eend: [PL.eend.x, 4.3, PL.eend.z], choco: [PL.choco.x, 4, PL.choco.z], rad: [RAD.x, 6, RAD.z + 1.2], vuur: [PL.vuur.x, 2.8, PL.vuur.z], zweef: [ZW.x, 4.6, ZW.z], suiker: [PL.suiker.x, 3.4, PL.suiker.z], heuvel: [...baan(3)] };
@@ -668,7 +669,7 @@ export function maakKermis(k) {
       { naam: 'Reuzenrad', p: [24.6, 2.6, 59.4], d: [25.6, 3.4, 50.6], via: [{ p: [29.6, 7.6, 57], d: [33.6, 5, 47] }, { p: [37.2, 9.2, 49.5], d: [33.4, 4.6, 50] }] },
       { naam: 'Heuveltop', p: [36.1, 7.3, 42.1], d: [33.1, 5.2, 50], via: [{ p: [39, 8.8, 51.5], d: [33, 3.4, 53.5] }, { p: [37.6, 6.2, 60.8], d: [32.4, 2.4, 57.5] }] },
       { naam: 'Sleeheuvel', p: [31.1, 2.6, 65.3], d: [32, 3, 54] },
-      { naam: 'Zweefmolen', p: [31.2, 2.8, 68.2], d: [26.2, 2.4, 63.6] },
+      { naam: 'Zweefmolen', p: [31.5, 2.7, 68.5], d: [26.2, 2.95, 63.6] },
       { naam: 'Suikerspin', p: [27.2, 2.5, 71.3], d: [27.2, 2.38, 67.3], via: [{ p: [23.4, 2.7, 70.9], d: [20.9, 1.2, 64] }] },
       { naam: 'Kampvuur', p: [20.2, 2.6, 68.4], d: [19.8, 1, 62.8], via: [{ p: [16.4, 2.8, 70.7], d: [12, 1.2, 64] }] },
       { naam: 'Elfenhoek', p: [9.9, 2.7, 71.4], d: [9.9, 1.1, 62.8], via: [{ p: [6.2, 3.7, 73.2], d: [7.6, 2.2, 62] }, { p: [.6, 3.6, 70.6], d: [6, 2.9, 60] }] }
