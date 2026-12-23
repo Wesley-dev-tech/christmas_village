@@ -18,7 +18,7 @@ export function kerkGevel(THREE, b, steen, donker) {
   return {
     toren() { // vier muren met galmgaten, vooraan de poort en achteraan de doorgang naar het schip
       for (let i = 0; i < 4; i++) kant(i * Math.PI / 2, 2.5, () => vlak(vorm(rh(2.5, 0, 14), [...galm, ...(i === 0 ? [boogPunten(POORT.b, POORT.h + VLOER)] : i === 2 ? [boogPunten(3.2, 5.1)] : [])]), steen, 14, .75));
-      for (const s of [-1, 1]) { b.doos(.35, .7, 5.5, s * 2.575, 0, 0, donker); b.doos(1.36, .7, .35, s * 2.07, 0, 2.575, donker); }
+      for (const s of [-1, 1]) { b.doos(.35, .7, 5.54, s * 2.595, 0, 0, donker); b.doos(1.4, .7, .35, s * 2.07, 0, 2.595, donker); }
       for (let i = 0; i < 4; i++) b.met(0, 0, 0, i * Math.PI / 2, () => { // de rand onder de galmgaten waar de duiven zitten, met een dun laagje sneeuw
         b.doos(5.56, .09, .5, 0, 10, 2.53, '#aaa0a4'); b.sneeuw(3.8, .05, .3, 0, 10.075, 2.62);
         for (const x of [-.95, .95]) { const a = boogPunten(1.1, 2.8, 10.35, 10), c = boogPunten(1.36, 3.02, 10.26, 10).reverse(); b.geo(new THREE.ExtrudeGeometry(new THREE.Shape([...a, ...c].map(p => new V2(...p))), { depth: .06, bevelEnabled: false }), '#efe6dc', x, 0, 2.5); b.doos(1.3, .12, .16, x, 10.24, 2.52, '#efe6dc'); for (let l = 0; l < 4; l++) b.doos(1.12, .03, .1, x, 10.62 + l * .5, 2.44, '#5a4c56', { rx: .5 }); }
@@ -28,7 +28,7 @@ export function kerkGevel(THREE, b, steen, donker) {
       boogRing(1.1, 1.3, .13, 2.48, '#efe6dc'); boogRing(1.3, 1.5, .2, 2.48, '#d3c8c0'); boogRing(1.5, 1.58, .25, 2.48, '#efe6dc');
       for (const s of [-1, 1]) { b.cil(.075, .075, 2.1, s * 1.2, .42, 2.66, '#e4dad0', 10); b.cil(.075, .12, .1, s * 1.2, .32, 2.66, '#cfc4bc', 10); b.doos(.26, .14, .22, s * 1.2, .2, 2.64, '#cfc4bc'); b.cil(.13, .08, .16, s * 1.2, 2.5, 2.65, '#efe6dc', 10); }
       for (let i = 1; i < 8; i++) { const a = i / 8 * Math.PI; b.geo(new THREE.SphereGeometry(.15, 8, 6), '#f2f6ff', Math.cos(a) * 1.62, 2.7 + Math.sin(a) * 1.62, 2.62, { schaal: [1.5, .5, .8], rz: a - Math.PI / 2 }); }
-      b.doos(3.4, .2, 1.5, 0, 0, 3.05, '#a9a4b0'); b.doos(4.1, .1, 2.1, 0, 0, 3.2, '#958f9c');
+      b.doos(3.4, .2, 1.4, 0, 0, 3, '#a9a4b0'); // even groot als vroeger: er loopt iemand vlak langs
     },
     schip() { // achterwand, zijwanden en de twee stukken gevel naast de toren
       const w = 4.1, d = 6.8, z = -9.4; b.met(0, 0, z, 0, () => {
@@ -68,7 +68,7 @@ export function maakKerk(o) {
   /* Warm licht dat naar buiten valt: op de trede, op de sneeuw en rond de poort */
   const lichtMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), schijn = (() => {
     const p = [], k = [], ix = [], rij = (y, z0, z1, b0, b1, s0, s1, n = 10) => { const m = 14, v = p.length / 3; for (let i = 0; i <= n; i++) { const u = i / n, z = meng(z0, z1, u), b = meng(b0, b1, u); for (let j = 0; j <= m; j++) { const q = j / m * 2 - 1, f = Math.cos(q * Math.PI / 2) ** 1.6 * meng(s0, s1, u) * (1 - glad(.55, 1, u) * (s1 < .05 ? 1 : 0)); p.push(q * b, y, z); k.push(1 * f, .5 * f, .17 * f); if (i < n && j < m) { const a = v + i * (m + 1) + j; ix.push(a, a + m + 1, a + 1, a + 1, a + m + 1, a + m + 2); } } } };
-    rij(.215, 2.5, 3.78, 1.25, 1.55, .85, .7, 4); rij(.13, 3.8, 11.4, 1.5, 3.9, .75, .0, 14);
+    rij(.215, 2.5, 3.69, 1.25, 1.55, .85, .7, 4); rij(.13, 3.72, 11.4, 1.5, 3.9, .75, .0, 14);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(k, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, lichtMat); m.visible = false; root.add(m); return m; })();
 
   /* De klok achter de galmgaten */
@@ -127,7 +127,7 @@ export function maakKerk(o) {
 
   /* Interieur en kerststal: pas bouwen in rustige ogenblikken na het laden, zie kerkstal.js */
   const bouw = kerkStal({ THREE, stapel, boogPunten, POORT, HAL, VLOER, uTijd, C, klem, meng, glad, TAU }); let af = false;
-  function bouwStap() { if (af) return true; const f = bouw.taken.shift(); f?.(); if (bouw.taken.length) return false; af = true; for (const m of bouw.klaar()) binnen.add(m); K.klaar?.(binnen.children); return true; }
+  function bouwStap() { if (af) return true; const f = bouw.taken.shift(); f?.(); if (bouw.taken.length) return false; af = true; for (const m of bouw.meshes) binnen.add(m); K.klaar?.(binnen.children); return true; }
   const bouwAlles = () => { while (!bouwStap()) { /* alles in een keer, als iemand er nu al naartoe gaat */ } };
 
   /* De deur */
@@ -158,7 +158,7 @@ export function maakKerk(o) {
   function vertrek(naam, p0) { if (naam === 'binnen') { const c = p0.z > -7 && Math.abs(p0.x) < 26 ? new V3(p0.x < 0 ? -11 : 11, Math.min(9, p0.y), -3) : null; return { soort: 'in', c, T: klem(p0.distanceTo(pad(0)[1]) / 16, 1.9, 3.2) }; } if (!erin()) return null; const u0 = uVan(p0.z); return { soort: 'uit', u0, t: 0, T: .9 + .55 * u0 }; }
   function vlieg(v, dt, d, p, target) { // waar als de vlucht klaar is
     const k = v.kerk; if (k.soort === 'in') { v.t = Math.min(1, v.t + dt / k.T); const u = glad(0, 1, v.t); target.lerpVectors(v.d0, d, glad(0, .8, v.t)); if (k.c) { wP.lerpVectors(v.p0, k.c, u); wD.lerpVectors(k.c, p, u); camera.position.lerpVectors(wP, wD, u); } else camera.position.lerpVectors(v.p0, p, u); if (v.t >= 1) { loop.wacht = false; loop.auto = .001; return true; } return false; }
-    k.t += dt; const a = klem(k.t / k.T, 0, 1), u = meng(k.u0, -.6, a * a * (2.2 - 1.2 * a)); pad(u, wD, wP); if (u < .45) v.t = Math.min(1, v.t + dt / 1.9); const m = glad(0, 1, v.t), h = 1 - glad(0, .35, a); if (h && (loop.kijk || loop.hoog)) { wD.sub(wP).applyAxisAngle(OP, loop.kijk * h).add(wP); } target.lerpVectors(wD, d, m); camera.position.lerpVectors(wP, p, m); camera.position.y += Math.sin(m * Math.PI) * wP.distanceTo(p) * .12; return v.t >= 1;
+    k.t += dt; const a = klem(k.t / k.T, 0, 1), u = meng(k.u0, -.6, a * a * (2.2 - 1.2 * a)); pad(u, wD, wP); if (u < .45) v.t = Math.min(1, v.t + dt / 1.9); const m = glad(0, 1, v.t), h = 1 - glad(0, .35, a); if (h && (loop.kijk || loop.hoog)) { wD.sub(wP).applyAxisAngle(OP, loop.kijk * h).add(wP); } target.lerpVectors(wD, d, m); if (p.z > -4) { k.c ||= new V3(p.x < 0 ? -11 : 11, 7, -4); wD.lerpVectors(wP, k.c, m); wP.lerpVectors(k.c, p, m); camera.position.lerpVectors(wD, wP, m); } else camera.position.lerpVectors(wP, p, m); return v.t >= 1; // ook naar buiten toe: rond de boom
   }
 
   /* Bedienen: omhoog vegen = verder naar voren, opzij = rondkijken, knijpen = dichterbij */
@@ -228,7 +228,7 @@ export function stapel(THREE) {
       return rooster(THREE, rij, n, r, !open, binnen);
     },
     klaar(eigen = true) {
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(kl, 3)); if (eigen) { g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('gloed', new THREE.Float32BufferAttribute(gl, 1)); } g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); g.computeBoundingSphere(); return g;
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(kl, 3)); if (eigen) { g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('gloed', new THREE.Float32BufferAttribute(gl, 1)); } g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1)); g.computeBoundingSphere(); pos.length = nor.length = kl.length = uv.length = gl.length = idx.length = 0; return g;
     }
   };
   return S;

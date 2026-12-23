@@ -271,8 +271,7 @@ export function kerkStal({ THREE, stapel, boogPunten, POORT, HAL, VLOER, uTijd, 
         float b=.0125*sqrt(max(0.,h+.04))*pow(max(0.,1.-h),.62)*2.0, kern=h>-.04&&h<1.?smoothstep(b,b*.45,abs(p.x)):0., d=length(vec2(p.x,p.y*.85)), gl=pow(max(0.,1.-d/.165),3.2)*(.85+.15*sin(t*8.));
         vec3 k=mix(vec3(1.,.93,.72),vec3(1.,.55,.14),smoothstep(.35,1.,h)); k=mix(vec3(.25,.4,1.),k,smoothstep(-.02,.24,h)); gl_FragColor=vec4(k*kern*1.15+vec3(1.,.56,.2)*gl*.42,1.); }` })); m.renderOrder = 3; m.frustumCulled = false; return m;
   }
-  let oudeS = null;
-  return { taken, stof,
-    klaar() { const uit = [S, F].map(q => new THREE.Mesh(q.klaar(), stof)); uit.push(maakVlammen()); return uit; },
+  const meshes = []; taken.push(() => { meshes.push(new THREE.Mesh(S.klaar(), stof)); }, () => { meshes.push(new THREE.Mesh(F.klaar(), stof)); }, () => { meshes.push(maakVlammen()); });
+  return { taken, stof, meshes,
     zet(s) { const t = uTijd.value; uGlas.value = meng(2.6, 1.05, klem(s.punt, 0, 1)); uAls.value.copy(s.hs).multiplyScalar(meng(.16, .035, klem(s.punt, 0, 1))); basis.forEach((k, i) => uKl.value[i].copy(k).multiplyScalar((1 / (s.belicht || 1)) * (1 + (i ? .05 : .02) * Math.sin(t * (6.1 + i * 1.7) + i * 2) + .035 * Math.sin(t * (13.3 - i) + i)))); } };
 }
