@@ -4835,7 +4835,7 @@ const OPNAMES = [
   O(52, 'het station feest mee', [[38.71, 4.9, -9.66], [40.49, 3.0, 0.75], 50, [32.4, 6.1, -24.63], [39.61, 1.9, -3.86], 37], [[38.18, 5.8, -11.92], [42.19, 2.9, 0.78], 64, [32.31, 9.2, -23.24], [40.46, 3.0, -1.81], 58], { glijd: 1, lamp: [40.35, 4.2, -2.01, 14] }),
   O(56, 'hart van schaatsers', [[-16.4, 14.4, 33.4], [-15.2, 0, 23.4], 46, [-15.4, 17, 31.4], [-15.2, 0, 23.2], 44], [[-17, 20.5, 34], [-15.7, 0, 23.6], 60, [-15.7, 23, 32], [-15.7, 0, 23.6], 58], { glijd: 1, dicht: .8 }),
   O(58, 'groot slot', [[0, 13, 50], [0, 19.5, -14], 50, [0, 29, 88], [0, 25, -14], 48], [[0, 15, 54], [0, 22.5, -14], 64, [0, 31, 94], [0, 28.5, -14], 62], { tekst: 1, glijd: 1 })
-], RUSTOPNAMES = [0, 4, 8.1, 12.5, 25.5, 38, 45, 47]; // wie minder beweging wil, krijgt enkele stille beelden
+], RUSTOPNAMES = [0, 4, 8.1, 12.5, 25.5, 28.5, 38, 45, 47, 52]; // wie minder beweging wil, krijgt enkele stille beelden
 let opnameNu = null;
 const script = () => kshow.S || SCRIPT.kerst;
 function welkeOpname(t) { const { opnames, rust } = script(); let q = opnames[0]; for (const o of opnames) if (o.t <= t + 1e-4 && (!rustig || rust.includes(o.t))) q = o; return q; }
