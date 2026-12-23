@@ -134,6 +134,15 @@ function blosVlak(E, x0, y0, R, los) {
     p.setXYZ(i, x, y, z + los * (1 - d)); const v = new V3(x / e[2] ** 2, (y - e[0]) / e[3] ** 2, (z - e[1]) / e[4] ** 2).normalize(); n.setXYZ(i, v.x, v.y, v.z); } return g;
 }
 const blosRand = (x0, y0, R) => (x, y) => glad(.1, 1, Math.hypot(Math.abs(x) - x0, (y - y0) / .85) / R);
+const RUIMTE = 5; // extra marge rond een blok: de huizen veren mee tijdens het feest, en de dennen wiegen
+function vakken(stukken, maat) { // verdeelt vormen over een raster; heel grote stukken krijgen samen een eigen vak
+  const M = new Map(); for (const g of stukken) { g.computeBoundingSphere(); const { center: c, radius: r } = g.boundingSphere, k = r > maat * .6 ? 'groot' : Math.floor(c.x / maat + .5) + ',' + Math.floor(c.z / maat + .5); (M.get(k) || M.set(k, []).get(k)).push(g); }
+  const L = [...M.values()], n = l => l.reduce((a, g) => a + g.attributes.position.count, 0); return L.sort((a, b) => n(b) - n(a));
+}
+function deelVan(g, punten) { // een stuk van een vorm, met dezelfde punten in het geheugen en een eigen lijst van welke
+  const d = new THREE.BufferGeometry(), B = new THREE.Box3(), v = new V3(), P = g.attributes.position; for (const n in g.attributes) d.setAttribute(n, g.attributes[n]); d.setIndex(new THREE.BufferAttribute(P.count > 65535 ? new Uint32Array(punten) : new Uint16Array(punten), 1));
+  for (const i of punten) B.expandByPoint(v.fromBufferAttribute(P, i)); d.boundingBox = B; const S = d.boundingSphere = new THREE.Sphere(); B.getCenter(S.center); let r = 0; for (const i of punten) r = Math.max(r, S.center.distanceToSquared(v.fromBufferAttribute(P, i))); S.radius = Math.sqrt(r) + RUIMTE; return d;
+}
 class Bouw {
   constructor() { this.m = new THREE.Matrix4(); this.vast = []; this.licht = []; this.id = -1; this.spil = [0, 0, 0]; }
   met(x, y, z, ry, fn, rx = 0, rz = 0) {
@@ -169,9 +178,12 @@ class Bouw {
     const s = new THREE.Shape(punten.map(p => new THREE.Vector2(...p)));
     this.geo(new THREE.ExtrudeGeometry(s, { depth: diep, bevelEnabled: false }), kleur, 0, 0, z, r);
   }
-  klaar(ouder, schaduw = true, mat = vastMat) {
+  // blok: knip in vakken van zoveel meter, elk met zijn eigen omtrek, zodat wat buiten beeld valt niet getekend wordt. Stukken blijven heel en in dezelfde volgorde
+  klaar(ouder, schaduw = true, mat = vastMat, blok = 0) {
     const uit = {};
-    if (this.vast.length) {
+    if (blok && this.vast.length) {
+      for (const d of vakken(this.vast, blok)) { const m = new THREE.Mesh(mergeGeometries(d), mat); m.geometry.computeBoundingSphere(); m.geometry.boundingSphere.radius += RUIMTE; m.castShadow = m.receiveShadow = schaduw; ouder.add(m); (uit.blokken ||= []).push(m); }
+    } else if (this.vast.length) {
       const m = uit.vast = new THREE.Mesh(mergeGeometries(this.vast), mat);
       m.castShadow = m.receiveShadow = schaduw; ouder.add(m);
     }
@@ -182,7 +194,8 @@ class Bouw {
         if (g.userData.id >= 0) (uit.bereik[g.userData.id] ||= []).push([start, n]);
         start += n;
       }
-      uit.licht = new THREE.Mesh(mergeGeometries(this.licht), lichtMat); ouder.add(uit.licht);
+      uit.licht = new THREE.Mesh(mergeGeometries(this.licht), lichtMat); if (!blok) ouder.add(uit.licht); else { // de kleuren blijven in een lijst, want ramen gaan aan en uit: elk vak wijst enkel zijn eigen punten aan
+        let v = 0; const plek = new Map(this.licht.map(g => [g, (v += g.attributes.position.count) - g.attributes.position.count])); for (const d of vakken(this.licht, blok)) ouder.add(new THREE.Mesh(deelVan(uit.licht.geometry, d.flatMap(g => Array.from({ length: g.attributes.position.count }, (_, i) => plek.get(g) + i))), lichtMat)); }
     }
     return uit;
   }
@@ -324,7 +337,7 @@ let grondVlak, boomVorm;
   }
   g.computeVertexNormals();
   const m = grondVlak = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: grondTextuur(), roughness: .95 }));
-  m.receiveShadow = true; scene.add(m);
+  { const N = 190, V = 38, I = g.index.array; for (let a = 0; a < N; a += V) for (let b = 0; b < N; b += V) { const L = []; for (let z = a; z < a + V; z++) for (let x = b; x < b + V; x++) for (let q = 0; q < 6; q++) L.push(I[(z * N + x) * 6 + q]); const d = new THREE.Mesh(deelVan(g, L), m.material); d.receiveShadow = true; scene.add(d); } } // de grond zelf blijft enkel als meetvlak bestaan
 }
 
 /* ---------- Gebouwen ---------- */
@@ -1021,12 +1034,12 @@ const SIERKLEUR = { warm: ['#ffd58a'], bont: BONT, ijs: ['#8fd0ff', '#f2f9ff'], 
   lampjes(SIER.map(([x, z, sch]) => ({ p: new V3(x, hoogte(x, z) - .1 + 5.35 * sch, z), k: '#ffc94d', s: [x, z, -sch] })), scene, .34, 1, .06);
   const o = new THREE.Object3D(), kl = new THREE.Color();
   [b, c].forEach((bw, s) => {
-    const deel = lijst.filter((q, i) => q[3] ? s === 0 : i % 2 === s), g = mergeGeometries(bw.vast), m = new THREE.InstancedMesh(g, woudMat, deel.length);
-    deel.forEach(([x, z, sch, sier], i) => { const lang = rnd(.9, 1.25), draai = rnd(TAU); o.position.set(x, hoogte(x, z) - .1, z); o.scale.set(sch, sier ? sch : sch * lang, sch); o.rotation.y = sier ? 0 : draai; o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, kl.setScalar(rnd(.82, 1))); });
-    m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); if (!s) boomVorm = g;
+    const deel = lijst.filter((q, i) => q[3] ? s === 0 : i % 2 === s), g = mergeGeometries(bw.vast), sector = [[], [], [], [], [], []];
+    deel.forEach(([x, z, sch, sier], i) => { const lang = rnd(.9, 1.25), draai = rnd(TAU); o.position.set(x, hoogte(x, z) - .1, z); o.scale.set(sch, sier ? sch : sch * lang, sch); o.rotation.y = sier ? 0 : draai; o.updateMatrix(); sector[Math.floor((Math.atan2(x, z) / TAU + 1) * 6) % 6].push([o.matrix.clone(), rnd(.82, 1)]); });
+    for (const D of sector) { if (!D.length) continue; const m = new THREE.InstancedMesh(g, woudMat, D.length); D.forEach(([M, w], i) => { m.setMatrixAt(i, M); m.setColorAt(i, kl.setScalar(w)); }); m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); m.boundingSphere.radius += RUIMTE; scene.add(m); } if (!s) boomVorm = g;
   });
 }
-const dorpDelen = dorp.klaar(scene);
+const dorpDelen = dorp.klaar(scene, true, vastMat, 26);
 lampjes(gloedPlekken.filter(g => g[1] === 4.6).map(([p]) => ({ p: new V3(p.x, 3.6, p.z), k: '#c9762f' })), scene, .75, 0, .2);
 lampjes(lampLijst, scene, .15);
 
@@ -3600,7 +3613,23 @@ function zetSfeer(dt) {
 let schaduwBeurt = false;
 
 /* ---------- Beeld en formaat ---------- */
-const teken = () => renderer.render(scene, camera);
+// Figuren staan met velen in een mesh. Vlak voor het tekenen gaan enkel de delen die in beeld zijn, in dezelfde volgorde, naar een tekenmesh: de rest kost dan niets, en er moet per beeld minder naar de grafische kaart
+const pakF = new THREE.Frustum(), pakM = new THREE.Matrix4(), pakP = new Float64Array(24), pakken = [...alleMensen.filter(m => m !== figuur.vlek), /* de kermis pakt haar volk zelf al in */ ...Object.values(elfDeel).filter(m => m?.isInstancedMesh && m !== elfDeel.vlek), ...Object.values(kudde).filter(m => m.isInstancedMesh)].map(m => {
+  const t = new THREE.InstancedMesh(m.geometry, m.material, m.instanceMatrix.count); t.instanceMatrix.setUsage(THREE.DynamicDrawUsage); t.count = 0; t.frustumCulled = false; t.receiveShadow = m.receiveShadow; t.renderOrder = m.renderOrder; t.publiek = m.publiek; if (m.instanceColor) t.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceColor.array.length), 3);
+  if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); m.parent.add(t); m.parent.remove(m); return { m, t, wie: new Int32Array(m.instanceMatrix.count).fill(-1), v: -1 };
+});
+function pakIn(cam) {
+  cam.updateMatrixWorld(); pakF.setFromProjectionMatrix(pakM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); pakF.planes.forEach((p, i) => { pakP[i * 4] = p.normal.x; pakP[i * 4 + 1] = p.normal.y; pakP[i * 4 + 2] = p.normal.z; pakP[i * 4 + 3] = p.constant; });
+  for (const q of pakken) { const { m, t, wie } = q; t.visible = m.visible; if (!m.visible) continue; if (t.material !== m.material) t.material = m.material;
+    const A = m.instanceMatrix.array, B = t.instanceMatrix.array, { center: c, radius: R } = m.geometry.boundingSphere, N = m.count; let n = 0, anders = false;
+    for (let i = 0; i < N; i++) { const j = i * 16, s = Math.max(A[j] * A[j] + A[j + 1] * A[j + 1] + A[j + 2] * A[j + 2], A[j + 4] * A[j + 4] + A[j + 5] * A[j + 5] + A[j + 6] * A[j + 6], A[j + 8] * A[j + 8] + A[j + 9] * A[j + 9] + A[j + 10] * A[j + 10]); if (s < 1e-9) continue;
+      const x = A[j] * c.x + A[j + 4] * c.y + A[j + 8] * c.z + A[j + 12], y = A[j + 1] * c.x + A[j + 5] * c.y + A[j + 9] * c.z + A[j + 13], z = A[j + 2] * c.x + A[j + 6] * c.y + A[j + 10] * c.z + A[j + 14], r = -(R * Math.sqrt(s) + .25); let in_ = true;
+      for (let p = 0; p < 24; p += 4) if (pakP[p] * x + pakP[p + 1] * y + pakP[p + 2] * z + pakP[p + 3] < r) { in_ = false; break; } if (!in_) continue;
+      const o = n * 16; for (let k = 0; k < 16; k++) B[o + k] = A[j + k]; if (wie[n] !== i) { wie[n] = i; anders = true; } n++; }
+    t.count = n; if (!n) continue; t.instanceMatrix.clearUpdateRanges(); t.instanceMatrix.addUpdateRange(0, n * 16); t.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor && (anders || q.v !== m.instanceColor.version)) { q.v = m.instanceColor.version; const C = m.instanceColor.array, D = t.instanceColor.array; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) D[i * 3 + k] = C[wie[i] * 3 + k]; t.instanceColor.clearUpdateRanges(); t.instanceColor.addUpdateRange(0, n * 3); t.instanceColor.needsUpdate = true; } }
+}
+const teken = () => { pakIn(camera); renderer.render(scene, camera); };
 let pr = Math.min(devicePixelRatio || 1, 2), moetMeten = true, vorigFormaat = '';
 // Alleen aanroepen vlak voor het tekenen: een formaatwissel maakt het canvas leeg
 function meet() {
@@ -4595,7 +4624,7 @@ function zetFoto(dt, t) {
 function maakFoto() { // een helder beeld zonder knoppen, getekend en gelezen in dezelfde taak
   const ver = fotoKader(), nr = scene.fog.near, fr = scene.fog.far, sl = lucht.position.clone(), g = kFoto.getContext('2d'); for (const p of [paar.man, paar.vrouw]) p.lid.rotation.x = 0;
   scene.fog.near = ver + 22; scene.fog.far = ver + 190; lucht.position.copy(kFCam.position); renderer.setPixelRatio(1); renderer.setSize(1080, 1120, false); uSchaal.value = 1120 / (2 * Math.tan(15 * Math.PI / 180));
-  renderer.render(scene, kFCam); g.drawImage(doek, 0, 0, 1080, 1120); scene.fog.near = nr; scene.fog.far = fr; lucht.position.copy(sl); vorigFormaat = ''; meet(); teken();
+  pakIn(kFCam); renderer.render(scene, kFCam); g.drawImage(doek, 0, 0, 1080, 1120); scene.fog.near = nr; scene.fog.far = fr; lucht.position.copy(sl); vorigFormaat = ''; meet(); teken();
 }
 function pasTekst(g, tekst, maat, font, breed) { let m = maat; do { g.font = font(m); if (g.measureText(tekst).width <= breed) break; m -= 2; } while (m > 14); return m; }
 function tekenKaart() {
@@ -5224,13 +5253,16 @@ function warmStap(ms) { // werkt hooguit ongeveer ms milliseconden; waar als all
   return O.af = !O.rij.length && !O.taken.length;
 }
 function warmOpnieuw(alles) { // alles: het toestel is zijn grafische geheugen kwijt. Anders enkel wat er sinds de vorige keer bij kwam
-  const O = opwarm; for (const o of O.uit || []) o.layers.enable(0); O.uit = []; O.rij = null; O.af = false; if (alles) { O.gehad = new WeakMap(); O.progs = new WeakSet(); }
+  const O = opwarm; for (const o of O.uit || []) o.layers.enable(0); O.uit = []; O.rij = null; O.af = O.voor = false; if (alles) { O.gehad = new WeakMap(); O.progs = new WeakSet(); }
 }
 const telLampen = () => renderer.compile({ traverse() { /* enkel de lampen tellen */ }, traverseVisible() { /* idem */ } }, camera, scene); // zo krijgt de eerste schaduw meteen haar blijvende shader
 doek.addEventListener('webglcontextrestored', () => { telLampen(); warmOpnieuw(true); });
-function warmBeeld(nu) { // vanuit de lus: rustig als er niets op komst is, vlugger onder het cadeau. Gaat er iets mis, dan doet de show het zoals vroeger
-  const haast = !cadeau.hidden || kshow.aan || kshow.straks; if (opwarm.af || !haast && (nu < 1200 || ++opwarm.tik % 3)) return;
-  try { warmStap(kshow.aan || !haast ? 3 : 10); } catch { warmOpnieuw(false); opwarm.af = true; }
+function warmVoor() { // iemand kiest een verhaal: alles van de verhalen en het publiek schuift naar voren in de rij
+  const O = opwarm, S = new Set(film.delen), voor_ = o => { if (o.publiek || o === monden || o === kussens) return 1; for (let q = o; q; q = q.parent) if (S.has(q)) return 1; return 0; }; if (!O.rij || O.voor) return; O.voor = true; for (const n of ['rij', 'taal']) { const w = new Map(O[n].map(o => [o, voor_(o)])); O[n].sort((a, b) => w.get(b) - w.get(a)); }
+}
+function warmBeeld(nu) { // vanuit de lus: rustig als er niets op komst is, vlugger onder het cadeau, bij het kiezen van een verhaal en tijdens het titelbeeld. Gaat er iets mis, dan doet de show het zoals vroeger
+  const kiest = verhaalLijst() || kman.soort === 'verhaal' && kman.t < 1.4, haast = !cadeau.hidden || kshow.aan || kshow.straks || kiest; if (opwarm.af || !haast && (nu < 1200 || ++opwarm.tik % 3)) return; if (kiest) warmVoor();
+  try { warmStap(kshow.aan || !haast ? 3 : kiest ? 6 : 10); } catch { warmOpnieuw(false); opwarm.af = true; }
 }
 async function warmShow(ms = 8) { const S = { stappen: 0, langst: 0, begin: performance.now() }; warmOpnieuw(false); for (let af = false; !af;) { const a = performance.now(); af = warmStap(ms); S.stappen++; S.langst = Math.max(S.langst, performance.now() - a); if (!af) await new Promise(r => setTimeout(r, 4)); } S.duur = performance.now() - S.begin; return S; } // in een keer, voor film en proef
 
