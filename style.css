@@ -110,11 +110,8 @@ body.cadeau>header,body.cadeau>nav,body.cadeau>div,body.cadeau>#melding{visibili
 #keuze .kop b{color:var(--rood2);font-size:17px;text-align:center}
 #keuze .kop button{justify-self:start;display:flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 4px;background:none;box-shadow:none;color:var(--rood2);font-size:16px}
 #keuze .kop svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-#keuze button.v{font-size:17px;min-height:44px}
-@media (max-height:470px) and (orientation:landscape){#keuze{left:calc(12px + env(safe-area-inset-left,0px));right:auto;width:252px;margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px;bottom:calc(74px + env(safe-area-inset-bottom,0px))}#keuze button{min-height:44px}#keuze.verhalen{grid-template-columns:minmax(0,1fr);gap:4px}#keuze.verhalen button.v{min-height:40px;font-size:15px}#keuze .kop button{min-height:32px;position:relative}#keuze .kop button::before{content:"";position:absolute;inset:-6px 0}}
+@media (max-height:470px) and (orientation:landscape){#keuze{left:calc(12px + env(safe-area-inset-left,0px));right:auto;width:252px;margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px;bottom:calc(74px + env(safe-area-inset-bottom,0px))}#keuze button{min-height:44px}#keuze .kop button{min-height:32px;position:relative}#keuze .kop button::before{content:"";position:absolute;inset:-6px 0}}
 
-#keuze.verhalen{grid-template-columns:repeat(2,minmax(0,1fr))}#keuze.verhalen .kop,#keuze.verhalen [data-actie=verhaal3]{grid-column:1/-1}#keuze.verhalen button.v{font-size:16px;text-wrap:balance}
-@media (max-height:470px) and (orientation:landscape){#keuze.verhalen{width:264px;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#keuze.verhalen button.v{min-height:40px;font-size:15px}}
 
 /* ---------- Kerstverhaal: de zin van dit moment, onderaan ---------- */
 #regel{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));margin:auto;max-width:560px;padding:6px 6px 6px 18px;border-radius:16px;background:var(--wit);color:#4a1020;box-shadow:inset 0 -3px 0 #e2cfc6,0 6px 24px #14143a88;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;animation:regel .5s ease-out}
@@ -236,3 +233,22 @@ html.app body.film #regel{bottom:max(14px,calc(14px + env(safe-area-inset-bottom
 body.verhaal #regel{transition:bottom .35s}
 @media (max-height:470px) and (orientation:landscape){#keuze:not([hidden])~#melding,body:has(#keuze:not([hidden])) #melding{display:none}}
 @media (max-height:470px) and (orientation:landscape){#keuze.verhalen .kop:not([hidden]){grid-template-columns:auto minmax(0,1fr);gap:12px}#keuze .kop b{font-size:15px;text-align:right;padding-right:6px}#keuze .kop button{font-size:15px}}
+
+/* ---------- Boekenplank: vijf verhalen als kleine boekjes, drie per blad en zijwaarts te vegen ---------- */
+#keuze.verhalen{padding:4px 0 8px;gap:0;overflow:hidden;--tussen:10px;--rand:12px}
+#keuze.verhalen .kop:not([hidden]){padding:0 8px}
+#keuze .kop #v-meer{justify-self:end;padding:0 4px 0 10px}
+#keuze .kop #v-meer.om svg{order:-1;transform:scaleX(-1)}
+#keuze .kop #v-meer.om{padding:0 10px 0 4px}
+#keuze.verhalen .plank:not([hidden]){display:flex;gap:var(--tussen);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:0 var(--rand);padding:3px var(--rand) 9px;touch-action:pan-x;scrollbar-width:none}
+#keuze .plank::-webkit-scrollbar{display:none}
+#keuze.verhalen .boek:not([hidden]){position:relative;flex:0 0 calc((100% - 2*var(--tussen))/3);display:flex;flex-direction:column;scroll-snap-align:start;min-height:0;padding:0;overflow:hidden;border-radius:4px 10px 10px 4px;background:var(--rood);box-shadow:3px 3px 0 #efe6d6,4px 4px 0 #b9a98c,0 6px 8px #14143a55}
+#keuze .boek img{display:block;width:100%;height:104px;object-fit:cover;object-position:50% 40%}
+#keuze .boek span{flex:1;display:grid;place-items:center;min-height:58px;padding:4px 5px 6px 9px;font-size:15px;line-height:1.12;text-wrap:balance}
+#keuze .boek::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,#0004 0 5px,#fff3 6px 7px,#0000 11px);box-shadow:inset 0 0 0 2px #e6b450}
+#keuze .boek:active{transform:translateY(2px)}
+#keuze .boek:focus-visible{outline-offset:-5px}
+@media (max-height:640px) and (orientation:portrait){#keuze .boek img{height:78px}}
+@media (max-height:470px) and (orientation:landscape){#keuze.verhalen{width:330px;--tussen:7px;--rand:9px}#keuze.verhalen .kop:not([hidden]){grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0}#keuze.verhalen .kop b{padding:0;text-align:center}#keuze .boek img{height:64px}#keuze .boek span{min-height:52px;font-size:14px;padding:3px 1px 4px 6px}}
+@media (max-width:396px) and (orientation:portrait){#keuze.verhalen{--tussen:8px;--rand:10px}#keuze .boek span{font-size:14px;padding:4px 2px 6px 7px}}
+@media (max-height:470px) and (orientation:landscape){body:has(#keuze.verhalen:not([hidden])) :is(#klok,#aftellen){visibility:hidden}} /* de boekjes staan op de plaats van de klok */
