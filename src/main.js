@@ -5087,7 +5087,7 @@ const kLicht = new THREE.Color(), bundels = new THREE.Group(), bundelMat = new T
 const kGoud = new THREE.Color('#ffd877');
 
 /* ---------- Reizigers en dienstregeling, zie station.js ---------- */
-leefStation(station, { stoffen: [popMat, figuur.hoofd.material], nacht: () => sfeer.ster, Bouw, scene, popMat, SPOOR, A: STATION, trein, extra, camera, mensen, elfen, H, HAND, VOET, grijp, reik, blik, wuif, staat, rustArmen, klapt, gebaar, lacht, wijst, kantZ, kantY, zetBeen, elfHandWereld, wil, omvat, draagtPak, elfZwaai, eT, meng, glad, klem, demp, ruis1, schiet, willekeur, hinder: () => { if (!hinder) kaartHinder(); return hinder; }, hoogte, kshow, uDans, opkijk, zetOpkijk, geluid, stil: () => treinStil() || !navigator.userActivation?.hasBeenActive && !!navigator.userActivation });
+leefStation(station, { springt, kant, tint: () => [uTA.value, uTB.value, uT1.value.x > 0 ? klem(uT1.value.x * uT2.value.x, 0, 1) : 0, uT2.value.y], stoffen: [popMat, figuur.hoofd.material], nacht: () => sfeer.ster, Bouw, scene, popMat, SPOOR, A: STATION, trein, extra, camera, mensen, elfen, H, HAND, VOET, grijp, reik, blik, wuif, staat, rustArmen, klapt, gebaar, lacht, wijst, kantZ, kantY, zetBeen, elfHandWereld, wil, omvat, draagtPak, elfZwaai, eT, meng, glad, klem, demp, ruis1, schiet, willekeur, hinder: () => { if (!hinder) kaartHinder(); return hinder; }, hoogte, kshow, uDans, opkijk, zetOpkijk, geluid, stil: () => treinStil() || !navigator.userActivation?.hasBeenActive && !!navigator.userActivation });
 /* ---------- Tijd ---------- */
 let klokTik = 0, wasPeriode = periode().soort + periode().feest + magAftellen(); zetWens(periode());
 const basisSter = new V3(0, 12.5, 0), naarDoel = (nu, doel, v) => nu + (doel - nu) * Math.min(1, v);
