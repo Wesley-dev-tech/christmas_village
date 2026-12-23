@@ -3833,6 +3833,7 @@ function standpunt(naam) {
     const p = d.clone().add(new V3(Math.sin(h) * Math.cos(op) * R, Math.sin(op) * R, Math.cos(h) * Math.cos(op) * R)), bij = 1 - glad(4.5, 9, Math.hypot(p.x, p.z + 17.5)); p.y = Math.max(p.y, 27 * bij, hoogte(p.x, p.z) + 1.4); return [d, p]; // boven de kerktoren blijven
   }
   const [d, p] = ZICHT[naam].map(v => new V3(...v)), f = naam === 'dorp' ? smal > 1.3 ? 1.46 : 1 + (smal - 1) * .42 : naam === 'markt' ? 1 : 1 + (smal - 1) * .22;
+  if (naam === 'kerk' && camera.aspect > 1) { d.set(0, 6.8, -17.5); p.set(13, 6.5, 9.5); } // liggend: de deur blijft boven het menu, zodat je ze kan aantikken
   if (naam === 'dorp') { if (smal > 1.3) { d.set(-5, 9, 0); p.set(-6, 26, 71.5); } else { d.set(-2, 0, 11); p.set(9, 33, 92); } } // slee en rendieren staan links vooraan volledig in beeld
   return [d, d.clone().add(p.sub(d).multiplyScalar(f))];
 }
@@ -4929,7 +4930,7 @@ $('k-sneeuw').onclick = () => { sneeuwStand = (sneeuwStand + 1) % 3; $('k-sneeuw
 $('k-kerstman').onclick = () => keuze.hidden ? openKerstman() : sluitKeuze();
 $('k-feest').onclick = () => { if (kshow.aan) gaNaar('show'); else if (kshow.straks) return; else if (totMiddernacht() < 75 && totMiddernacht() > 30) meld('Nog even geduld, zo meteen tellen we af naar middernacht', 5000); else { controls.autoRotate = false; sluitKeuze(); toonCadeau(); } }; // eerst het cadeau, openen start de show
 $('k-wijze').onclick = () => { controls.autoRotate = false; geluid('plop'); kiesWijze(kaart.modus ? 'route' : 'vrij'); };
-document.querySelectorAll('[data-zicht]').forEach(b => b.onclick = () => { controls.autoRotate = false; sluitKeuze(); if (b.dataset.zicht === 'kerk' && zicht !== 'binnen' && !kshow.aan) meld('Tik op de deur en ga binnen. Tik op de toren en de klok slaat', 4500); gaNaar(b.dataset.zicht); });
+document.querySelectorAll('[data-zicht]').forEach(b => b.onclick = () => { controls.autoRotate = false; sluitKeuze(); if (b.dataset.zicht === 'kerk' && zicht === 'kerk' && !vlucht && !loop.aan && !kaart.aan && !kshow.aan) { kerk.ga(); return; } /* nog eens op Kerk: naar binnen */ if (b.dataset.zicht === 'kerk' && zicht !== 'binnen' && !kshow.aan) meld('Tik op de deur en ga binnen. Tik op de toren en de klok slaat', 4500); gaNaar(b.dataset.zicht); });
 
 /* ---------- De grote kerstshow (knop Feest) ---------- */
 // Tijden in seconden, gelijk met stem/show.mp3: aftellen 4,5 / 5,75 / 7 - boom aan 8,25 - ster 11,45 - lichtgolf - 12 muziek (tel van 0,5) - 28 vuurwerk - 44 finale - 60 slotsalvo - 64 einde
