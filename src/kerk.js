@@ -68,7 +68,7 @@ export function maakKerk(o) {
   /* Warm licht dat naar buiten valt: op de trede, op de sneeuw en rond de poort */
   const lichtMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), schijn = (() => {
     const p = [], k = [], ix = [], rij = (y, z0, z1, b0, b1, s0, s1, n = 10) => { const m = 14, v = p.length / 3; for (let i = 0; i <= n; i++) { const u = i / n, z = meng(z0, z1, u), b = meng(b0, b1, u); for (let j = 0; j <= m; j++) { const q = j / m * 2 - 1, f = Math.cos(q * Math.PI / 2) ** 1.6 * meng(s0, s1, u) * (1 - glad(.55, 1, u) * (s1 < .05 ? 1 : 0)); p.push(q * b, y, z); k.push(1 * f, .5 * f, .17 * f); if (i < n && j < m) { const a = v + i * (m + 1) + j; ix.push(a, a + m + 1, a + 1, a + 1, a + m + 1, a + m + 2); } } } };
-    rij(.215, 2.5, 3.69, 1.25, 1.55, .85, .7, 4); rij(.13, 3.72, 11.4, 1.5, 3.9, .75, .0, 14);
+    rij(.215, 2.5, 3.69, 1.25, 1.55, .7, .5, 4); rij(.13, 3.72, 11.4, 1.5, 3.9, .15, .0, 14);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(k, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, lichtMat); m.visible = false; root.add(m); return m; })();
 
   /* De klok achter de galmgaten */
