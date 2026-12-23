@@ -919,11 +919,14 @@ const trein = { hoek: .6, snelheid: .085, delen: [] };
   // dwarsliggers: de lange kant wijst naar het middelpunt van het dorp
   for (let i = 0; i < n; i++) { const a = i / n * TAU; o.position.set(Math.sin(a) * SPOOR, .06, Math.cos(a) * SPOOR); o.rotation.y = a - Math.PI / 2; o.updateMatrix(); dw.setMatrixAt(i, o.matrix); }
   dw.receiveShadow = true; scene.add(dw);
-  for (const r of [SPOOR - .7, SPOOR + .7]) { const m = new THREE.Mesh(new THREE.TorusGeometry(r, .07, 5, 200).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#8d93a3', roughness: .35, metalness: .7 })); m.position.y = .17; scene.add(m); }
+  // spoorstaaf met voet, lijf en een vlakke kop op 24 cm; daar rollen de wielen op
+  const staal = new THREE.MeshStandardMaterial({ color: '#8d93a3', roughness: .35, metalness: .7 }); trein.rail = .24;
+  for (const r of [SPOOR - .7, SPOOR + .7]) scene.add(new THREE.Mesh(toCreasedNormals(new THREE.LatheGeometry([[.095, .12], [.095, .138], [.024, .155], [.024, .19], [.055, .2], [.055, .232], [.046, .24], [-.046, .24], [-.055, .232], [-.055, .2], [-.024, .19], [-.024, .155], [-.095, .138], [-.095, .12]].map(([d, y]) => new THREE.Vector2(r + d, y)), 240), .6), staal));
   trein.wielen = []; const wiel = (b, x, r) => trein.wielen.push({ d: trein.delen.length, x, r }); // draaien echt mee, zie station.js
   // Bewegende delen staan niet in de vaste schaduwkaart; de trein krijgt een eigen zachte schaduw
   const wagenSchaduw = new THREE.MeshBasicMaterial({ color: '#23234a', transparent: true, opacity: .32, depthWrite: false });
-  const deel = (fn, lengte, mat) => { const b = new Bouw(), g = new THREE.Group(); fn(b, g); b.klaar(g, false, mat); const v = new THREE.Mesh(new THREE.PlaneGeometry(lengte + .2, 2.1).rotateX(-Math.PI / 2), wagenSchaduw); v.position.y = .14; g.add(v); scene.add(g); const vorig = trein.delen.at(-1); trein.delen.push({ g, achter: vorig ? vorig.achter + (vorig.lengte + lengte) / 2 + .35 : 0, lengte }); };
+  const deel = (fn, lengte, mat, rust_) => { // rust_ = de twee punten waarmee het op het spoor rust, gemeten vanaf het midden
+    const b = new Bouw(), g = new THREE.Group(); fn(b, g); b.klaar(g, false, mat); const v = new THREE.Mesh(new THREE.PlaneGeometry(lengte + .2, 2.1).rotateX(-Math.PI / 2), wagenSchaduw); v.position.y = .14; g.add(v); scene.add(g); const vorig = trein.delen.at(-1); trein.delen.push({ g, achter: vorig ? vorig.achter + (vorig.lengte + lengte) / 2 + .35 : 0, lengte, rust: rust_ }); };
   const gr = '#1f5a45';
   deel((b, g) => { // locomotief, neus naar +x
     b.doos(4.6, .3, 1.5, 0, .75, 0, '#2a2a34'); b.cil(.68, .68, 2.7, .75, .35, 0, gr, 20, { rz: Math.PI / 2 }); b.cil(.7, .7, .3, 2.15, 1.55, 0, '#2a2a34', 20, { rz: Math.PI / 2 });
@@ -932,27 +935,33 @@ const trein = { hoek: .6, snelheid: .085, delen: [] };
     for (const s of [-1, 1]) b.doos(.8, .7, .06, -1.45, 1.95, s * .86, '#ffc97c', {}, 'licht');
     b.cil(.3, .2, .9, 1.65, 2.3, 0, '#2a2a34', 14); b.cil(.34, .34, .12, 1.65, 3.12, 0, GOUD, 14); b.bol(.28, .55, 2.4, 0, GOUD);
     b.cil(.2, .2, .2, 2.4, 2.05, 0, GOUD, 14, { rz: Math.PI / 2 }); b.cil(.15, .15, .05, 2.53, 2.12, 0, '#fff0c0', 14, { rz: Math.PI / 2 }, 'licht');
-    b.geo(new THREE.TorusGeometry(.4, .1, 6, 16), DENGROEN, 2.33, 1.62, 0, { ry: Math.PI / 2 }); for (let i = 0; i < 10; i++) b.bol(.045, 2.42, 1.62 + Math.cos(i * TAU / 10) * .4, Math.sin(i * TAU / 10) * .4, i % 2 ? '#d8263a' : GOUD); for (const s of [-1, 1]) { b.geo(new THREE.ConeGeometry(.1, .24, 5), '#c81f34', 2.44, 1.2, s * .12, { rx: s * Math.PI / 2 }); for (let i = 0; i < 12; i++) b.bol(.042, -.55 + i * .235, 1.98 - Math.abs(Math.sin(i / 11 * Math.PI * 3)) * .12, s * .6, ['#ff5a4a', '#ffd25a', '#4fe07f', '#5aa8ff', '#ffb0e0'][i % 5], {}, 'licht'); for (let i = 0; i < 7; i++) b.bol(.045, -2.35 + i * .3, 2.86, s * 1.02, ['#ffd25a', '#ff5a4a', '#4fe07f'][i % 3], {}, 'licht'); } /* krans met strik, en lichtjes langs de ketel en het dak */ b.doos(.5, .5, 1.5, 2.5, .2, 0, KERSTROOD, { rz: .5 });
-    wiel(b, -1.5, .5); wiel(b, -.3, .5); wiel(b, .8, .34); wiel(b, 1.7, .34); for (const s of [-1, 1]) { b.cil(.16, .16, .7, 1.95, .35, s * .86, '#3a3a46', 14, { rz: Math.PI / 2 }); b.cil(.17, .17, .06, 2.3, .67, s * .86, GOUD, 14, { rz: Math.PI / 2 }); }
-  }, 5);
-  deel(b => { b.doos(2.3, .25, 1.4, 0, .7, 0, '#2a2a34'); b.doos(2.2, 1, 1.5, 0, .9, 0, gr); for (let i = 0; i < 12; i++) b.bol(.28, rnd(-.8, .8), 1.95, rnd(-.45, .45), '#24222c'); wiel(b, -.65, .32); wiel(b, .65, .32); }, 2.4);
+    b.geo(new THREE.TorusGeometry(.4, .1, 6, 16), DENGROEN, 2.33, 1.62, 0, { ry: Math.PI / 2 }); for (let i = 0; i < 10; i++) b.bol(.045, 2.42, 1.62 + Math.cos(i * TAU / 10) * .4, Math.sin(i * TAU / 10) * .4, i % 2 ? '#d8263a' : GOUD); for (const s of [-1, 1]) { b.geo(new THREE.ConeGeometry(.1, .24, 5), '#c81f34', 2.44, 1.2, s * .12, { rx: s * Math.PI / 2 }); for (let i = 0; i < 12; i++) b.bol(.042, -.55 + i * .235, 1.98 - Math.abs(Math.sin(i / 11 * Math.PI * 3)) * .12, s * .6, ['#ff5a4a', '#ffd25a', '#4fe07f', '#5aa8ff', '#ffb0e0'][i % 5], {}, 'licht'); for (let i = 0; i < 7; i++) b.bol(.045, -2.35 + i * .3, 2.86, s * 1.02, ['#ffd25a', '#ff5a4a', '#4fe07f'][i % 3], {}, 'licht'); } /* krans met strik, en lichtjes langs de ketel en het dak */
+    wiel(b, -1.5, .5); wiel(b, -.3, .5); wiel(b, 1.05, .34); wiel(b, 1.95, .34); for (const s of [-1, 1]) { b.cil(.16, .16, .7, 1.95, .39, s * .92, '#3a3a46', 14, { rz: Math.PI / 2 }); b.cil(.17, .17, .06, 2.3, .71, s * .92, GOUD, 14, { rz: Math.PI / 2 }); }
+  }, 5, vastMat, [-.9, 1.5]); // achteraan op zijn drijfwielen, vooraan op een draaistel
+  { // koevanger: zit aan het draaistel en volgt het spoor, vlak boven de rails
+    const b = new Bouw(), g = trein.schuif = new THREE.Group(); trein.schuifX = 2.5; b.doos(.3, .3, 1.5, -.03, .45, 0, '#2a2a34'); const S = [[-.2, .29], [.42, .29], [.3, .42], [.06, .68], [-.2, .68]], k = new THREE.Shape(S.map(q => new THREE.Vector2(...q))); for (const s of [-1, 1]) b.geo(new THREE.ExtrudeGeometry(k, { depth: .78, bevelEnabled: false }), KERSTROOD, 0, 0, s > 0 ? 0 : -.78); b.doos(.05, .035, 1.6, .43, .285, 0, GOUD); for (const z of [-.6, -.3, 0, .3, .6]) b.doos(.42, .03, .035, .24, .52, z, GOUD, { rz: -.82 }); b.klaar(g, false); scene.add(g);
+  }
+  deel(b => { b.doos(2.3, .25, 1.4, 0, .7, 0, '#2a2a34'); b.doos(2.2, 1, 1.5, 0, .9, 0, gr); for (let i = 0; i < 12; i++) b.bol(.28, rnd(-.8, .8), 1.95, rnd(-.45, .45), '#24222c'); wiel(b, -.65, .32); wiel(b, .65, .32); }, 2.4, vastMat, [-.65, .65]);
   deel(b => { // wagon met pakjes
     b.doos(3.5, .25, 1.4, 0, .7, 0, '#2a2a34'); b.doos(3.4, .8, 1.6, 0, .9, 0, KERSTROOD); b.doos(3.5, .12, 1.7, 0, 1.65, 0, GOUD); wiel(b, -1.1, .32); wiel(b, 1.1, .32);
     for (let i = 0; i < 9; i++) { const s = rnd(.5, .8), x = -1.3 + (i % 5) * .65, y = i < 5 ? 1.5 : 2.05, k = kies(['#2f7d57', '#e0a63c', '#3f77ad', '#f0e6da', '#8f3f7a']); b.doos(s, s, s, x + (i > 4 ? .3 : 0), y, rnd(-.3, .3), k, { ry: rnd(1) }); }
-  }, 3.6);
+  }, 3.6, vastMat, [-1.1, 1.1]);
   deel(b => { // wagon met dennenbomen
     b.doos(3.5, .25, 1.4, 0, .7, 0, '#2a2a34'); b.doos(3.4, .35, 1.6, 0, .9, 0, '#8a5a38'); wiel(b, -1.1, .32); wiel(b, 1.1, .32);
     for (const x of [-1.1, 0, 1.1]) { for (let i = 0; i < 3; i++) { b.geo(new THREE.ConeGeometry(.62 - i * .15, .8, 9), DENGROEN, x, 1.6 + i * .45, 0); b.geo(new THREE.ConeGeometry(.42 - i * .1, .5, 9), WIT, x, 1.8 + i * .45, 0); } }
-  }, 3.6);
-  for (const laatste of [0, 1]) deel(b => { rijtuig(b, laatste); wiel(b, -1.95, .32); wiel(b, 1.95, .32); }, 4.9, popMat); // twee rijtuigen voor reizigers
+  }, 3.6, vastMat, [-1.1, 1.1]);
+  for (const laatste of [0, 1]) deel(b => { rijtuig(b, laatste); wiel(b, -1.95, .32); wiel(b, 1.95, .32); }, 4.9, popMat, [-1.95, 1.95]); // twee rijtuigen voor reizigers
   // overweg
   for (const s of [-1, 1]) dorp.met(s * 2.8, 0, SPOOR + (s < 0 ? -1.75 : 2.2), 0, () => { dorp.cil(.08, .1, 2.6, 0, 0, 0, '#f6ece0', 8); for (const r of [.8, -.8]) dorp.doos(1.3, .17, .06, 0, 2.3, .1, r > 0 ? KERSTROOD : '#f6ece0', { rz: r }); });
 }
+const treinAs = trein.as = (n, x) => { const d = trein.delen[n]; return d.a + Math.atan((x - d.m) / d.r); }; // hoek op het spoor van een as op x meter van het midden van deel n
 function zetTrein() { // ook tijdens het feest blijft de trein gewoon op de rails
+  // elk deel rust op twee punten van het spoor: de as van het deel is de koorde tussen die twee punten, zo staat het in de bocht niet naast de rails
   for (const d of trein.delen) {
-    const a = trein.hoek - d.achter / SPOOR;
-    d.g.position.set(Math.sin(a) * SPOOR, 0, Math.cos(a) * SPOOR); d.g.rotation.y = a;
+    const [p, q] = d.rust, m = (p + q) / 2, h = (q - p) / 2, a = d.a = trein.hoek + (m - d.achter) / SPOOR, r = d.r = Math.sqrt(SPOOR * SPOOR - h * h), c = Math.cos(a), s = Math.sin(a);
+    d.m = m; d.g.position.set(s * r - c * m, 0, c * r + s * m); d.g.rotation.y = a;
   }
+  { const a = treinAs(0, trein.schuifX); trein.schuif.position.set(Math.sin(a) * SPOOR, 0, Math.cos(a) * SPOOR); trein.schuif.rotation.y = a; }
   station.zetWielen(); station.zetDeuren();
 }
 
