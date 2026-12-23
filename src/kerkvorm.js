@@ -14,10 +14,10 @@ export function fijn(THREE, g, s) {
 }
 
 export function vormen(THREE, levend = false) {
-  const pos = [], nor = [], kl = [], tx = [], spil = [], leef = [], idx = [], lin = new Map(), c = new THREE.Color(), v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3(), V3 = THREE.Vector3, M4 = THREE.Matrix4; let m = null, st = [STOF.glad], fijnheid = 0, wie = null;
+  const pos = [], nor = [], kl = [], tx = [], spil = [], leef = [], idx = [], lin = new Map(), c = new THREE.Color(), v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3(), V3 = THREE.Vector3, M4 = THREE.Matrix4; let m = null, st = [STOF.glad], fijnheid = 0, wie = null, grof = 1;
   const kleur = k => { if (Array.isArray(k)) return k; let r = lin.get(k); if (!r) { c.set(k); lin.set(k, r = [c.r, c.g, c.b]); } return r; }, tangent = (A, i) => A[Math.abs(i % A.length)];
   const S = {
-    kleur, get aantal() { return pos.length / 3; }, get stand() { return m; },
+    kleur, set grof(g) { grof = g; }, get grof() { return grof; }, get aantal() { return pos.length / 3; }, get stand() { return m; },
     met(M, fn) { const oud = m; m = m ? m.clone().multiply(M) : M; fn(); m = oud; },
     van(stof, fn, s) { const oud = st, f = fijnheid; st = [].concat(stof); if (s !== undefined) fijnheid = s; fn(); st = oud; fijnheid = f; }, // binnen fn is alles van deze stof: naam of [nr, schaal, draai]
     leeft(L, fn) { const oud = wie; wie = L && { nr: L.nr, kop: L.kop || 0, romp: L.romp ?? 1, p: m ? new V3(...L.p).applyMatrix4(m) : new V3(...L.p) }; fn(); wie = oud; }, // draait mee om punt p
@@ -42,7 +42,7 @@ export function vormen(THREE, levend = false) {
     },
     // buis langs punten; dik = getal of functie van u, groef = strengen, plat = afplatting
     buis(P, dik, k, { n = 10, m: M = 7, groef = 0, plat = 1, draai = 2, donker = .7, strengen = 4, ...r } = {}) {
-      const K = new THREE.CatmullRomCurve3(P.map(q => new V3(...q))), fr = K.computeFrenetFrames(n), q = new V3(), o = new V3(), lang = K.getLength(), basis = typeof k === 'function' ? null : kleur(k); let rm = 0; for (let i = 0; i <= 4; i++) rm = Math.max(rm, typeof dik === 'function' ? dik(i / 4) : dik);
+      if (grof < 1) { n = Math.max(2, Math.round(n * grof)); M = Math.max(4, Math.round(M * (.35 + .65 * grof))); } const K = new THREE.CatmullRomCurve3(P.map(q => new V3(...q))), fr = K.computeFrenetFrames(n), q = new V3(), o = new V3(), lang = K.getLength(), basis = typeof k === 'function' ? null : kleur(k); let rm = 0; for (let i = 0; i <= 4; i++) rm = Math.max(rm, typeof dik === 'function' ? dik(i / 4) : dik);
       return S.vlak((a, u) => { const i = Math.round(u * n), h = a * TAU; K.getPointAt(u, o); let R = typeof dik === 'function' ? dik(u) : dik; R *= 1 + groef * Math.cos(h * strengen + u * draai); q.copy(fr.normals[i]).multiplyScalar(Math.cos(h) * R).addScaledVector(fr.binormals[i], Math.sin(h) * R * plat).add(o); return [q.x, q.y, q.z]; }, M, n, basis ? (a, u) => { const f = groef ? donker + (1 - donker) * (.5 + .5 * Math.cos(a * TAU * strengen + u * draai)) : 1; return [basis[0] * f, basis[1] * f, basis[2] * f]; } : k, true, false, { tu: [TAU * rm, lang], ...r });
     },
     stok(a, b, r1, k, r2 = r1, seg = 7, r) { const A = new V3(...a), d = new V3(...b).sub(A), l = d.length(), g = new THREE.CylinderGeometry(r2, r1, l, seg, r?.h || 1); g.applyMatrix4(new M4().compose(A.addScaledVector(d, .5), new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize()), new V3(1, 1, 1))); return S.voeg(g, k, 0, 0, 0, { tu: [TAU * r1, l], s: 0, ...r }); },
