@@ -125,7 +125,8 @@ src/
   main.js               The village: scene, figures, sound and interaction
   station.js            The station, the travellers and the timetable
   kermis.js             The winter fair with the Ferris wheel and the sledding hill
-  kerk.js               The church: doors, tower bell, doves and the walk inside
+  kerk.js               The church: doors, tower bell and the walk inside
+  duiven.js             The doves on the tower and the square: flock, wings and quiet moments
   kerkstal.js           The church interior and the nativity scene
   koor.js               The choir and the musicians on the market
   koorklank.js          Notes, beat and vowels of every song, so the choir keeps up
