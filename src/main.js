@@ -519,7 +519,7 @@ const klokken = [], wijzers = [];
       const maak = (br, l) => { const m = new THREE.Mesh(new THREE.BoxGeometry(br, l, .03).translate(0, l / 2 - .12, 0), new THREE.MeshBasicMaterial({ color: '#2b1c28' })); g.add(m); return m; };
       g.userData.rust = g.position.clone(); wijzers.push([maak(.13, .8), maak(.09, 1.12), g]);
     });
-    gloedPlekken.push([b.punt(0, 0, 5), 5, -1]);
+    gloedPlekken.push([b.punt(0, 0, 5), 5, -1, 0, .4]);
   });
   b.spil = [0, 0, 0];
   raakvlak('kerk', 6, 24, 6, 0, 0, -17.5); raakvlak('kerk', 9.4, 10.5, 14, 0, 0, -27);
