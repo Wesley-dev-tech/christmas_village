@@ -740,7 +740,7 @@ function lantaarn(b, x, z, ry = 0) {
   });
   gloedPlekken.push([new V3(x, 0, z), 4.6, -1]);
 }
-for (const z of [17, 24.5, 30.7]) for (const s of [-1, 1]) if (z !== 24.5 || s < 0) lantaarn(dorp, s * 2.9, z); lantaarn(dorp, 9.9, 28.2); // rechts staat hij opzij, zodat de kerstpost vrij in beeld blijft
+for (const z of [17, 24.5, 30.7]) for (const s of [-1, 1]) if (z !== 24.5) lantaarn(dorp, s * 2.9, z); lantaarn(dorp, -7.6, 31); lantaarn(dorp, 9.9, 28.2); // de middelste twee staan opzij, zodat de wachtrij en de kerstpost vrij in beeld blijven
 [[-47, 31], [78, 24], [-80, 24.2], [109, 24.5], [-109, 24.5]].forEach(([a, r]) => { a *= Math.PI / 180; lantaarn(dorp, Math.sin(a) * r, Math.cos(a) * r); });
 for (const s of [-1, 1]) lantaarn(dorp, s * 4, -13);
 { // palen met lichtslingers rond het plein
@@ -3632,22 +3632,24 @@ const rondSlee = { a: 0, h: 0, ver: 1, va: 0, vh: 0, sleep: false }, SLEEBEELD =
 /* ---------- Rondgang: een vloeiende route door het hele dorp. Omhoog vegen of scrollen = verder, opzij vegen = rondkijken ---------- */
 const loop = { aan: false, u: 0, doel: 0, v: 0, kijk: 0, kijkV: 0, zoom: 1, breed: 0, til: 0, sleep: false, mengP: new V3(), mengD: new V3(), m: 0 };
 const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats van de camera, waar ze naar kijkt, breed = wijd beeld voor de kramen
-  const zet = (stap, p, d, breed = 0) => ROUTE.push({ stap, p, d, breed }), kring = (stap, g, d, breed = 1, R = 4.75, y = 2.5) => { const h = g * Math.PI / 180; zet(stap, [Math.sin(h) * R, y, Math.cos(h) * R], d || [Math.sin(h) * 9.2, 1.72, Math.cos(h) * 9.2], breed); };
+  const zet = (stap, p, d, breed = 0, naam) => { const k = { stap, p, d, breed }; if (naam) ROUTE[naam] = k; ROUTE.push(k); }, kring = (stap, g, d, breed = 1, R = 4.75, y = 2.5) => { const h = g * Math.PI / 180; zet(stap, [Math.sin(h) * R, y, Math.cos(h) * R], d || [Math.sin(h) * 9.2, 1.72, Math.cos(h) * 9.2], breed); };
   zet(0, null, null); // overzicht, hangt af van het scherm
-  zet(1, [-8, 11, 67], [-11, 2.5, 40]); zet(.9, [-14.4, 3.5, 50], [-15, 1.75, 40.8]); zet(.8, [-8.6, 3.1, 50.6], [-9.2, 1.7, 41.8]); zet(.8, [.2, 3, 47.5], [-.4, 3, 26]); // langs de slee en de rendieren
-  zet(1.1, null, null, .6); ROUTE.vijver = [ROUTE.length - 1, ROUTE.length]; zet(1, null, null, .6); zet(1.1, [-2.6, 4.2, 30.4], [-12.6, 1.3, 23.6], .2); // over het spoor, met de hele vijver in beeld, en dan dichterbij
-  zet(.8, [-5, 2.55, 23.9], [-6.4, 1.85, 17.1]); zet(.7, [-2.6, 2.7, 21.6], [-5.4, 2, 17]); // kerstman en kerstvrouw
-  zet(.7, [0, 2.8, 18.6], [0, 3.6, 2]); zet(.8, [-.2, 2.75, 11], [-5, 2.7, 1.5], .3); // door de poort
+  zet(1, [-8, 11, 67], [-11, 2.5, 40]); zet(.9, [-14.4, 3.5, 50], [-15, 1.75, 40.8], 0, 'slee'); zet(.8, [-8.6, 3.1, 50.6], [-9.2, 1.7, 41.8]); zet(.8, [.2, 3, 47.5], [-.4, 3, 26]); // langs de slee en de rendieren
+  zet(1.1, null, null, .6); ROUTE.vijver = [ROUTE.length - 1, ROUTE.length]; zet(1, null, null, .6); zet(1.1, [-4.4, 4.2, 30.4], [-12.6, 1.3, 23.6], .2, 'wegVijver'); // over het spoor, met de hele vijver in beeld, en dan dichterbij
+  zet(.8, [-5, 2.55, 23.9], [-6.4, 1.85, 17.1], 0, 'podium1'); zet(.7, [-4.2, 2.7, 23.6], [-5.4, 2, 17], 0, 'podium2'); // kerstman en kerstvrouw
+  zet(.8, [-4.9, 3.5, 27.6], [-2.6, 1.8, 21.4], .3); zet(.9, [-1.3, 4.1, 31.4], [-1.9, 1.7, 21.6], .4); // de wachtrij voor de foto: van opzij, en dan recht op het poortje
+  zet(1, [1.3, 3.3, 28], [4.4, 1.5, 20.6], .2); zet(.8, [1.3, 2.85, 26], [5.25, 1.45, 20.8]); // de kerstpost, met het schrijfhoekje
+  zet(1, [.3, 2.9, 19.6], [0, 3.4, 3]); zet(.8, [-.2, 2.75, 11], [-5, 2.7, 1.5], .3); // door de poort
   kring(1, -26, [-9.6, 1.9, 3.4], .8); kring(.8, -52); kring(1, -88); kring(1, -124); // braadworst, snoep, speelgoed
   kring(.7, -156, [-2.6, 4.2, -14], .5); kring(.7, -180, [.4, 6.8, -17.5], .2); kring(.7, -206, [4.6, 3, -11], .6); // de kerk
   kring(.8, -236); kring(1, -272); kring(1, -308); // wafels, glühwein, kerstballen
-  kring(.8, -338, [3.2, 2.6, 13]); zet(.8, [.6, 2.75, 12], [1.6, 2.4, 22], .3); // terug naar de poort
-  zet(.8, [.9, 2.8, 19.6], [7, 1.9, 18.2]); zet(.9, [4.4, 2.8, 23], [13.5, 2.4, 23.4]); zet(.9, [5.6, 3.4, 29.6], [14, 2.4, 23.5]); // sneeuwman en draaimolen
+  kring(.8, -338, [3.2, 2.6, 13]); zet(.8, [.6, 2.75, 12], [1.2, 2.3, 24], .3, 'terug'); // terug naar de poort
+  zet(.9, [.9, 2.95, 20.6], [5, 1.7, 24.5]); zet(.9, [6.6, 3, 25.8], [6.3, 1.9, 17.8]); zet(.9, [7.4, 3.4, 29.6], [14, 2.4, 23.5]); // sneeuwman en draaimolen
   zet(1, [17, 9, 37.5], [12, 2.5, 20]); zet(1.1, [38, 15, 24], [6, 3, 6]); zet(1.2, [41, 19, -16], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8]); // opstijgen en rond het dorp
   zet(1.2, [-17, 25, -57], [-27, 10, -30]); zet(1.2, [-47, 22, -20], [-8, 4, -6]); zet(1.2, [-45, 19, 30], [-4, 3, 14]);
 }
 let som = 0; for (const k of ROUTE) k.u = som += k.stap; const RONDE = som + 1.3; // en terug naar het overzicht
-ROUTE.haltes = [ROUTE[2].u + .3, ROUTE[9].u, ROUTE[24].u]; // slee, podium, en vanaf waar de slee weer de volgende is
+ROUTE.haltes = [ROUTE.slee.u + .3, ROUTE.podium2.u, ROUTE.terug.u]; // slee, podium, en vanaf waar de slee weer de volgende is
 const kV2 = new V3(), rP = new V3(), rD = new V3(), rT = new V3(), rE = new V3();
 function heleVijver(h, breed) { // zo ver weg dat de vijver in de breedte op elk scherm past
   const f = meng(basisHoek, wijdeHoek(), breed) * Math.PI / 360, ver = klem(8.1 / (Math.tan(f) * Math.min(camera.aspect, 1.15)), 15, 40), op = .6;
@@ -3660,10 +3662,10 @@ function routePunt(u, uitP, uitD) { // vloeiende kromme door alle punten, geeft 
   const reken = f => a * f(K(i)) + b * helling(i, f) + c * f(K(i + 1)) + d * helling(i + 1, f);
   uitP.set(reken(k => k.p[0]), reken(k => k.p[1]), reken(k => k.p[2])); uitD.set(reken(k => k.d[0]), reken(k => k.d[1]), reken(k => k.d[2])); return klem(reken(k => k.breed), 0, 1);
 }
-function zetPodiumHalte() { for (const [i, h] of [[8, .06], [9, .24]]) { const [d, p] = paarBeeld(h), k = ROUTE[i]; k.p = p.toArray(); k.d = d.toArray(); k.breed = paarBreed(); } } // de halte bij het podium schuift mee als ze gaan zitten of opstaan
+function zetPodiumHalte() { for (const [k, h] of [[ROUTE.podium1, .06], [ROUTE.podium2, .24]]) { const [d, p] = paarBeeld(h); k.p = p.toArray(); k.d = d.toArray(); k.breed = paarBreed(); } } // de halte bij het podium schuift mee als ze gaan zitten of opstaan
 function zetOverzicht() {
   const [d, p] = standpunt('dorp'); ROUTE[0].p = p.toArray(); ROUTE[0].d = d.toArray();
-  zetPodiumHalte(); { const w = glad(1.1, 1.7, camera.aspect); ROUTE[7].d[2] = meng(23.6, 27.6, w); } // op een breed scherm kijk je even van het podium weg
+  zetPodiumHalte(); { const w = glad(1.1, 1.7, camera.aspect); ROUTE.wegVijver.d[2] = meng(23.6, 27.6, w); } // op een breed scherm kijk je even van het podium weg
   ROUTE.vijver.forEach((i, q) => { const [d, p] = heleVijver(q ? .95 : .3, .6); ROUTE[i].p = p.toArray(); ROUTE[i].d = d.toArray(); });
 }
 /* ---------- Vrij bewegen, zoals op een kaart: het dorp plakt aan je vinger, twee vingers zoomen, draaien en kantelen ---------- */
@@ -3727,14 +3729,14 @@ function zetLoop(dt) {
   const t = toetsen, s = (t.has('ArrowUp') || t.has('w') || t.has('z') ? 1 : 0) - (t.has('ArrowDown') || t.has('s') ? 1 : 0), w = (t.has('ArrowLeft') || t.has('a') || t.has('q') ? 1 : 0) - (t.has('ArrowRight') || t.has('d') ? 1 : 0);
   if (s) loop.v += (s * 1.15 - loop.v) * Math.min(1, dt * 5); if (w) loop.kijkV += (w * 1.3 - loop.kijkV) * Math.min(1, dt * 6);
   if (!loop.sleep) { loop.doel += loop.v * dt; loop.v *= Math.exp(-dt * 2.4); loop.kijk += loop.kijkV * dt; loop.kijkV *= Math.exp(-dt * 3.5); }
-  if (Math.abs(((loop.u % RONDE) + RONDE) % RONDE - ROUTE[9].u) < 4) zetPodiumHalte();
+  if (Math.abs(((loop.u % RONDE) + RONDE) % RONDE - ROUTE.podium2.u) < 4) zetPodiumHalte();
   const vorig = loop.u; loop.u += (loop.doel - loop.u) * (1 - Math.exp(-dt * 10)); const weg = Math.abs(loop.u - vorig);
   if (!w) loop.kijk *= Math.exp(-weg * 3.2); loop.zoom += (1 - loop.zoom) * (1 - Math.exp(-weg * 3)); // wie verder gaat, kijkt vanzelf weer vooruit
   loop.breed = routePunt(loop.u, rP, rD); loop.m = Math.max(0, loop.m - dt / (loop.traag ? 3.2 : 1.1) - weg * .4); if (!loop.m) loop.traag = 0; const m = glad(0, 1, loop.m); rP.addScaledVector(loop.mengP, m); rD.addScaledVector(loop.mengD, m);
   let til = 0; for (const d of trein.delen) til = Math.max(til, 6.3 * (1 - glad(3.4, 8, Math.hypot(d.g.position.x - rP.x, d.g.position.z - rP.z))) - rP.y); loop.til += (Math.max(0, til) - loop.til) * (1 - Math.exp(-dt * 3.5)); rP.y += loop.til; // over de trein heen
   camera.position.copy(rP); rE.copy(rD).sub(rP); if (Math.abs(loop.kijk) > 1e-4) rE.applyAxisAngle(OP, loop.kijk); controls.target.copy(rP).add(rE); camera.lookAt(controls.target);
 }
-function blijfBijSlee() { if (keer.uit === 'vliegen') return toonMenu(false, 'vliegen'); startLoop(ROUTE[2].u); loop.traag = 1; } // na de landing blijf je bij de slee, je kunt meteen verder
+function blijfBijSlee() { if (keer.uit === 'vliegen') return toonMenu(false, 'vliegen'); startLoop(ROUTE.slee.u); loop.traag = 1; } // na de landing blijf je bij de slee, je kunt meteen verder
 function zetCamera(dt) {
   zitM = naarDoel(zitM, [paar.man, paar.vrouw].some(p => p.zetel && p.zetel.fase !== 'staat') ? 1 : 0, dt * 1.6);
   if (vlucht) {
