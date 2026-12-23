@@ -4980,10 +4980,10 @@ const koorBoog = fov => u => { const h = meng(.66, .06, glad(0, 1, u) * .5 + u *
 const vluchtD = new V3(), vluchtP = new V3(), kerkVlucht = fov => u => { const e = u * .55 + glad(0, 1, u) * .45; kerk.pad(-.35 + 3.0 * e, vluchtD, vluchtP); return [vluchtD.toArray(), vluchtP.toArray(), fov]; }; // van het plein door de open deuren, over de loper tot bij de kribbe
 const OPNAMES = [
   O(0, 'dorp van boven', [[1.6, 3.4, 12.6], [0, 11.2, -3], 50, [.2, 5.2, 13.6], [0, 11.6, -3], 47], [[1.3, 3.2, 12.2], [0, 11.4, -3], 64, [.2, 5, 13.8], [0, 11.8, -3], 60]),
-  O(2.5, 'het dorp stroomt vol', [[0, 7.2, 40], [0, 5.4, 0], 46, [13, 23, 55], [0, 16.3, -4], 46], [[0, 7.6, 41], [0, 6.2, 0], 60, [13, 25, 59], [0, 15.8, -4], 60], { glijd: 1 }),
-  O(4, 'kerktoren, drie', [[2.6, 9.4, -1], [-.1, 10.6, -17.5], 60, [2.4, 9.8, -1.8], [-.1, 10.6, -17.5], 58], [[2.6, 9.8, 3], [0, 11.4, -17.5], 74, [2.4, 10.2, 1.8], [0, 11.4, -17.5], 71]), // elk cijfer staat maar op een plaats: drie en een op de toren, twee in de lucht boven het publiek
+  O(2.5, 'het dorp stroomt vol', [[0, 7.2, 40], [0, 5.4, 0], 46, [0, 17.5, 58.5], [0, 14.5, -2], 46], [[0, 7.6, 41], [0, 6.2, 0], 60, [0, 19, 64], [0, 15.5, -2], 60], { glijd: 1 }),
+  O(4, 'aftellen, drie', [[0, 17.5, 58.5], [0, 14.5, -2], 46, [0, 16.4, 56], [0, 15, -2], 46], [[0, 19, 64], [0, 15.5, -2], 60, [0, 18, 61], [0, 16, -2], 60], { tekst: 1 }), // de cijfers staan enkel in de lucht, nooit ook nog op de toren of het bord
   O(5.5, 'publiek telt mee, twee', [[3.9, 2.1, 17.6], [5.3, 2.35, 24], 45, [4.1, 2.1, 17.9], [5.4, 2.35, 24], 43], [[3.7, 2, 17.3], [5.7, 2.4, 24], 55, [3.9, 2, 17.6], [5.8, 2.4, 24], 53], { tekst: 1, lamp: [4.2, 3.4, 18.4, 24] }),
-  O(6.75, 'kerktoren, een', [[-3, 9.8, 1.6], [.1, 9.4, -17.5], 54, [-2.8, 10, .6], [.1, 9.6, -17.5], 54], [[-3, 10.6, 2.4], [0, 11.2, -17.5], 66, [-2.8, 10.8, 1.4], [0, 11.4, -17.5], 66]),
+  O(6.75, 'aftellen, een', [[0, 14.6, 50], [0, 14.4, -4], 46, [0, 13.8, 47], [0, 14.4, -4], 46], [[0, 15.6, 54], [0, 15.6, -4], 60, [0, 14.8, 50.5], [0, 15.6, -4], 60], { tekst: 1 }),
   O(8.1, 'de boom gaat aan', [[8.4, 8.8, 17], [0, 6.7, 0], 46, [6.6, 10.4, 15.8], [0, 7.4, 0], 47], [[6, 8.9, 17], [0, 6.7, 0], 56, [4.6, 10.4, 15.8], [0, 7.7, 0], 53]),
   O(11.2, 'ster', [[1.3, 11.7, 6.6], [0, 12.35, 0], 38, [.5, 12.1, 5.6], [0, 12.45, 0], 36], [[1.2, 11.7, 7.4], [0, 12.3, 0], 46, [.4, 12.1, 6.2], [0, 12.4, 0], 44]),
   O(12.5, 'juichende gezichten', [[-1.7, 2.05, 15.1], [-1, 1.65, 20], 43, [-1.4, 2.1, 15.35], [-.95, 1.65, 20], 42], [[-1.5, 1.95, 14.9], [-1, 1.65, 20], 54, [-.9, 2, 15.1], [-.9, 1.65, 20], 52]),
@@ -5149,7 +5149,7 @@ const feest = { groep: new THREE.Group(), uF: { value: new THREE.Vector4() }, uG
   { const g = mergeGeometries([0, 1, 2, 3].map(i => new THREE.CircleGeometry(1.2, 40).translate(0, 8, 2.553).rotateY(i * Math.PI / 2))); const m = feest.klok = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#ffd68c', transparent: true, opacity: 0, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); m.position.set(0, 0, -17.5); m.renderOrder = 3; feest.groep.add(m); }
 }
 // Taferelen: 1-3 cijfers, 4 sneeuwvlokken, 5 kleurbalken op de maat, 6 inpakpapier met strik, 7 zuurstok, 8 glas in lood, 9 klok met stralen, 10 harten, 11 gouden regen
-const KERKSHOW = [[0, 0], [4.4, 3], [5.5, 2], [6.68, 1], [7.88, 0], [11.45, 9], [16, 5], [20, 4], [24, 7], [28, 8], [32.9, 6], [34.2, 5], [36, 9], [40, 4], [42, 10], [47, 8], [49.9, 11], [61.8, 9], [64, 9]];
+const KERKSHOW = [[0, 0], [4.4, 0], [5.5, 0], [6.68, 0], [7.88, 0], [11.45, 9], [16, 5], [20, 4], [24, 7], [28, 8], [32.9, 6], [34.2, 5], [36, 9], [40, 4], [42, 10], [47, 8], [49.9, 11], [61.8, 9], [64, 9]];
 const kLoop = [{ value: new THREE.Vector4() }, { value: new THREE.Color('#ff3b3b') }, { value: new THREE.Color('#ffd23f') }], kMolen = [{ value: new THREE.Vector4() }, { value: new THREE.Color('#5fe0ff') }, { value: new THREE.Color('#ff5ad0') }];
 for (const [punt, q] of [[draaimolen.lampen, kLoop], [wieken.lampen, kMolen]]) Object.assign(punt.material.uniforms, { uT2: q[0], uTA: q[1], uTB: q[2] }); // eigen looplicht
 function zetFeest(dt, k, t, tel, zacht) { // k = stand van de show
@@ -5164,7 +5164,7 @@ function zetFeest(dt, k, t, tel, zacht) { // k = stand van de show
   if (t > 19 && t < 43 && Math.random() < dt * 46) { const a = trein.hoek + 1.65 / SPOOR; vP.set(Math.sin(a) * SPOOR, 3.4, Math.cos(a) * SPOOR); schiet(vP, willekeur(-1.3, 1.3), willekeur(3, 6.5), willekeur(-1.3, 1.3), pak(['#ffc04a', '#ffd98a', '#ff8a2c']), willekeur(.6, 1.2), .2, 0); } // vonken uit de schoorsteen
 }
 // ---- draaiboek: elk moment gebeurt een keer
-const cijfer = n => { kshow.tel = n; bord.oud = ''; zetBord(); if (n === 2 && !rustig) dronenOpScherm([['2']], .4, .24, .6, 68, .3, ['#ff9a2a', '#ffe2a8'], 5.6, 6.6); };
+const cijfer = n => { if (n) dronenOpScherm([[String(n)]], .4, .24, .6, 68, n === 3 ? .55 : .3, [['', '#ff4030', '#ff9a2a', '#ffc63e'][n], '#ffe2a8'], ...rustig || n === 3 ? [4.1, 5.4] : n === 2 ? [5.6, 6.6] : [6.85, 8.05]); };
 function vuurOpScherm(t, vorm, x, y, kleur, s) { // in het vrije stuk lucht, en in de finale onder en naast de tekst
   const D = 96, w = dronen.vast, slot = welkeOpname(t).tekst && t < 61.6 && w, onder = slot ? luchtTot(t) : luchtTot('land', t), k = maatOp(D); let X, Y, ruimte;
   if (slot) { ruimte = Math.max(onder - w.y - w.h / 2, scherm.h * .13); const breed = scherm.w * (smalBeeld() ? .34 : .43); X = scherm.w / 2 + x * breed; Y = Math.max(w.y + w.h / 2, onder - ruimte) + ruimte * (.5 - (y - 28) / 60); if (!smalBeeld() && Math.abs(x) > .8) Y -= w.h * .6; ruimte *= t === 60 ? 1.25 : 1; }
@@ -5186,7 +5186,7 @@ function slotwens(kl) { dronenOpScherm(kshow.P.slotlucht, smalBeeld() ? .94 : .7
 function slotboek(kl) { return [[SHOW.tekst, () => wens(kl, 2.2, 47.1, 49.5, 51.9)], [56.9, () => slotwens(kl)], [61.6, () => { dronen.doel = 0; }]]; }
 const DRAAIBOEK = [
   [.05, toonTitel],
-  [SHOW.telT[0] - .3, () => cijfer(3)], [SHOW.telT[1] - .2, () => cijfer(2)], [SHOW.telT[2] - .2, () => cijfer(1)], [SHOW.telT[3], () => { cijfer(0); dronenWeg(new V3(0, 12.5, 0)); }], [8.4, () => { dronen.doel = 0; }],
+  [SHOW.telT[0] - .3, () => cijfer(3)], [SHOW.telT[1] - .25, () => cijfer(2)], [SHOW.telT[2] - .25, () => cijfer(1)], [SHOW.telT[3], () => { cijfer(0); dronenWeg(new V3(0, 12.5, 0)); }], [8.4, () => { dronen.doel = 0; }],
   [11.45, () => { for (let i = 0; i < 90; i++) { const h = willekeur(0, TAU), k = willekeur(3, 8), z = Math.cos(h) * k; schiet(ster.position, Math.sin(h) * k, willekeur(-1, 6), z > 0 && zicht === 'show' ? -z * .6 : z, pak(['#fff3c4', '#ffd77a', '#ffffff']), willekeur(1, 2.2), willekeur(.3, .6), 0); } flits.color.set('#ffe2a0'); flits.position.set(0, 13.5, 0); flits.intensity = 70; }],
   ...[11.56, 11.65, 11.74, 11.83].map((t, n) => [t, () => { for (let i = 0; i < 44; i++) { const h = willekeur(0, TAU), k = willekeur(1.5, 5.5); schiet(ster.position, Math.sin(h) * k, willekeur(-2, 5), Math.cos(h) * k * .7, pak(['#fff3c4', '#ffd77a', '#ffffff']), willekeur(1.2, 2.4), willekeur(.14, .4), 0); } flits.color.set('#ffe2a0'); flits.position.set(0, 13.5, 0); flits.intensity = 62 - n * 6; }]), // de ster straalt: haar eigen moment, voor de muziek begint
   ...vuurboek([...SHOWVUUR, ...FINALEVUUR], VERVUUR), ...slotboek(['#ffb638', '#ffe2a0'])
