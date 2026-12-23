@@ -8,6 +8,13 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#4a4a80;color:var(--wit);font:500 16px/1.35 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+/* ---------- Terwijl het dorp opgebouwd wordt. De ster draait op de grafische kaart en hapert dus niet als er gerekend wordt ---------- */
+#laden{position:fixed;inset:-60px 0;z-index:20;display:grid;align-content:center;justify-items:center;gap:22px;background:linear-gradient(#223c78,#8b6cab 62%,#d99aa0);transition:opacity .6s}
+#laden.weg{opacity:0;pointer-events:none}
+#laden svg{width:92px;height:92px;fill:#ffd77a;filter:drop-shadow(0 0 14px #ffcf6b99);will-change:transform;animation:laden 2.6s ease-in-out infinite}
+#laden p{margin:0;font-size:20px;font-weight:700}
+@keyframes laden{0%{transform:scale(.88) rotate(-10deg)}50%{transform:scale(1.08) rotate(10deg)}100%{transform:scale(.88) rotate(-10deg)}}
+@media (prefers-reduced-motion:reduce){#laden svg{animation:none}}
 canvas{background:#8d7bb0;position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}

@@ -1,7 +1,7 @@
 // Service worker: het dorp werkt ook zonder internet.
-// Eigen code komt eerst van het netwerk, zodat een update meteen zichtbaar is. De rest komt uit de cache.
+// Alles komt meteen uit de cache, dus het dorp opent zonder op het netwerk te wachten. Een nieuwe versie haalt src/pwa.js op de achtergrond binnen, altijd als een geheel.
 importScripts('src/aftelklok.js'); // de kalender: welke showmuziek hoort bij vandaag
-const CACHE = 'kerstdorp-9';
+const CACHE = 'kerstdorp-10';
 const BESTANDEN = [
   './',
   'index.html',
@@ -125,7 +125,6 @@ async function vul(c) {
   await c.addAll(BESTANDEN.map(b => new Request(b, { cache: 'reload' })));
   await Promise.all([...new Set([nu, ...oud])].filter(u => SHOW.test(u)).map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
 }
-const VAST = /\/(vendor|fonts|icons|stem|muziek)\//;
 // De liedjes (samen zo'n 4 MB) horen niet bij de installatie: src/pwa.js laat ze nadien in alle rust ophalen, een voor een.
 // Zo staat het dorp snel klaar, en mislukt een update nooit door een liedje
 const LIEDJES = ['jingle', 'wish', 'dennenboom', 'stille', 'koor-jingle', 'koor-wish', 'koor-deck', 'koor-boom', 'kerknacht'].map(n => `muziek/${n}.mp3`);
@@ -155,11 +154,6 @@ async function vanNetwerk(v) {
   if (a.ok && a.status === 200) (await caches.open(CACHE)).put(v, a.clone());
   return a;
 }
-async function netwerkEerst(v) { // na drie seconden zonder antwoord nemen we de bewaarde versie
-  const bewaard = await uitCache(v); if (!bewaard) return vanNetwerk(v);
-  const net = vanNetwerk(v).then(a => a.ok ? a : bewaard).catch(() => bewaard);
-  return Promise.race([net, new Promise(k => setTimeout(() => k(bewaard), 3000))]);
-}
 // Een speler vraagt een mp3 vaak in stukken (iPhone altijd). Uit de cache knippen we zelf het gevraagde stuk
 async function stuk(v) {
   const a = await uitCache(v.url), r = /^bytes=(\d*)-(\d*)$/.exec(v.headers.get('range')); if (!a || !r || !(r[1] || r[2])) return fetch(v);
@@ -171,5 +165,5 @@ self.addEventListener('fetch', e => {
   const v = e.request, u = new URL(v.url);
   if (v.method !== 'GET' || u.origin !== location.origin) return;
   if (v.headers.has('range')) { if (u.pathname.endsWith('.mp3')) e.respondWith(stuk(v)); return; }
-  e.respondWith(VAST.test(u.pathname) ? uitCache(v).then(a => a || vanNetwerk(v)) : netwerkEerst(v));
+  e.respondWith(uitCache(v).then(a => a || vanNetwerk(v)));
 });

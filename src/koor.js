@@ -279,22 +279,25 @@ export function maakKoor(k) {
 
   /* ---- iedereen samenstellen ---- */
   const heel = L => { const g = mergeGeometries(L); g.boundingSphere = new THREE.Sphere(new V3(KX, 1, KZ), 6); return g; };
-  const maakLijf = det => { DET = det; stof.length = licht.length = 0;
+  function* lijfStappen(det) { DET = det; stof.length = licht.length = 0; // in stappen: een kledingstuk of een figuur per keer
   for (const d of delen) { // kledingstukken uit de gewone kleerkast
     if (/^(hand|glimlach)$/.test(d.naam)) continue; // eigen handen en een echte mond
     if (!d.klein) { const q = d.vormen.clone(); for (const n of Object.keys(q.attributes)) if (!['position', 'normal', 'color', 'spil'].includes(n)) q.deleteAttribute(n); d.klein = mergeVertices(q, 1e-5); } d.leden.forEach(p => { const wie = volk.indexOf(p), kl = d.kleur ? new THREE.Color(d.kleur(p, 0)) : null, basis = d.klein.clone(), C = basis.attributes.color, S = basis.attributes.spil; if (kl) for (let i = 0; i < C.count; i++) if (!S || S.getZ(i) < .5) C.setXYZ(i, C.getX(i) * kl.r, C.getY(i) * kl.g, C.getZ(i) * kl.b);
       const HD = { muts: [.03, -.012, -.17, 1.0], baret: [.024, -.006, -.1, 1.0], kerstmuts: [.03, -.012, -.17, 1.0], oor: [.004, 0, 0, 1.03] }[d.naam], M = HD ? new M4().compose(new V3(0, HD[0], HD[1]), new THREE.Quaternion().setFromEuler(new THREE.Euler(HD[2], 0, 0)), new V3(HD[3], HD[3], HD[3])) : null; const g = basis; if (p.rok && d.plek === 'opRomp') { const Q = g.attributes.position; for (let i = 0; i < Q.count; i++) { const f = 1 - .5 * glad(.86, .72, Q.getY(i)); Q.setX(i, Q.getX(i) * f); Q.setZ(i, Q.getZ(i) * f); } } // onder een lange rok zit de jas strak
-      for (let j = 0; j < d.n; j++) erbij(j < d.n - 1 ? g.clone() : g, wie, BOTVAN[d.plek] + j, stof, M); }); }
+      for (let j = 0; j < d.n; j++) erbij(j < d.n - 1 ? g.clone() : g, wie, BOTVAN[d.plek] + j, stof, M); }); yield; }
   const KAFT = ['#8f1426', '#a3162a', '#8f1426', '#a3162a', '#a3162a', '#b81f30', '#b81f30', '#8f1426'];
-  volk.forEach((m, i) => { m.nr = i; hoofd(m, i); kleding(m, i);
+  for (const [i, m] of volk.entries()) { m.nr = i; hoofd(m, i); yield; kleding(m, i); yield;
     if (m.taak === 'zingt') { hand(m, i, 1, [.2, .16, .14, .2], 'boek'); hand(m, i, 0, .92, 'vuist'); boek(i, D0, KAFT[i]); { const E = new Doos(); for (const o of [0, 1]) E.vlak((u, v) => [u * .134, (v - .5) * .184, .012 * sin(u * PI) - o * .0006], 6, 1, '#fbf3e0', false, o === 1); E.klaar(i, D0 + 2); } lantaarn(i, D0 + 1, i % 2 ? '#2b2620' : '#6b4a22'); }
     else if (m.taak === 'luistert') { hand(m, i, 0, .92, 'vuist'); hand(m, i, 1, .3, ''); lantaarn(i, D0 + 1); }
     else if (m.taak === 'viool') { hand(m, i, 1, [[.55, .8, .7], [.6, .8, .7], [.62, .8, .7], [.6, .85, .7]], 'hals', null, D0 + 2); hand(m, i, 0, [[.5, .5, .4], [.62, .5, .4], [.62, .5, .4], [.4, .45, .3]], 'stok'); viool(i, D0, D0 + 1); }
     else if (m.taak === 'accordeon') { hand(m, i, 0, [[.3, .5, .3], [.34, .5, .3], [.34, .5, .3], [.3, .5, .3]], 'open', null, D0 + 4); hand(m, i, 1, [[.25, .4, .3]], 'open', null, D0 + 8); accordeon(i, D0, D0 + 1, D0 + 2); }
     else if (m.taak === 'trompet') { hand(m, i, 0, 0, 'ventiel'); hand(m, i, 1, .86, 'vuist'); trompet(i, D0, D0 + 1, m); }
     else if (m.taak === 'klokken') { for (const q of [0, 1]) hand(m, i, q, .84, 'stok'); klokken(i, D0, D0 + 1); }
-    else if (m.taak === 'dirigent') { hand(m, i, 0, [[.6, .75, .6], [.8], [.85], [.85]], 'stok'); hand(m, i, 1, [[.12], [.16], [.2], [.26]], 'open'); const S = new Doos(); S.buis([0, 0, -.03], [0, 0, .3], .0042, '#fbf6ea', .0016, 6); S.geo(new THREE.SphereGeometry(.0125, 8, 6), '#c9985a', 0, 0, -.035, { schaal: [1, 1, 1.7] }); S.klaar(i, D0); } });
-    const uit = [heel(stof), heel(licht)]; stof.length = licht.length = 0; return uit; }, [lijfG, glasG] = maakLijf(1), lijfVer = maakLijf(.42)[0];
+    else if (m.taak === 'dirigent') { hand(m, i, 0, [[.6, .75, .6], [.8], [.85], [.85]], 'stok'); hand(m, i, 1, [[.12], [.16], [.2], [.26]], 'open'); const S = new Doos(); S.buis([0, 0, -.03], [0, 0, .3], .0042, '#fbf6ea', .0016, 6); S.geo(new THREE.SphereGeometry(.0125, 8, 6), '#c9985a', 0, 0, -.035, { schaal: [1, 1, 1.7] }); S.klaar(i, D0); } yield; }
+    const uit = [heel(stof), heel(licht)]; stof.length = licht.length = 0; return uit; }
+  const maakLijf = det => { const L = lijfStappen(det); let q; do q = L.next(); while (!q.done); return q.value; };
+  // Bij het openen volstaat de lichte versie: van ver zie je geen verschil. De fijne volgt meteen daarna in kleine stapjes, of in een keer als iemand er al naartoe gaat
+  const [lijfVer, glasVer] = maakLijf(.42); let fijnStap = null, fijnAf = false; const verfijn = () => { if (fijnAf) return true; fijnStap ||= lijfStappen(1); const q = fijnStap.next(); if (q.done) { fijnAf = true; fijnStap = null; [lijfM.geometry, glas.geometry] = q.value; glasVer.dispose(); } return fijnAf; };
 
   /* ---- sjaals: echte stof van sjaal.js, een keer rond elke hals gelegd en laten vallen op de borst ---- */
   const breisel = maakBreisel(THREE), sjaalG = [], sjaalV = [], dunner = (I, st) => { // elke tweede ring van de sjaal volstaat: half zoveel driehoeken, zelfde vorm
@@ -314,7 +317,7 @@ export function maakKoor(k) {
   const metBot = (mat, naam) => { mat.onBeforeCompile = s => { s.uniforms.uBot = uBot; s.uniforms.uKoor = uKoor; s.uniforms.uKrans = k.krans; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + BOTCODE).replace('#include <beginnormal_vertex>', 'mat4 bM=koorBot(); vec3 objectNormal=mat3(bM)*normal;').replace('#include <begin_vertex>', naam === 'koor-licht' ? 'vec3 transformed=(koorBot()*vec4(position,1.)).xyz;' : 'vec3 transformed=(bM*vec4(koorVorm(position),1.)).xyz;');
     if (naam !== 'koor-licht') s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uKoor; uniform vec3 uKrans;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(vec3(1.,.7,.42)*uKoor*(.16+.7*pow(max(dot(normal,normalize(vec3(.1,-.12,.98))),0.),1.6))+uKrans*.6);'); }; mat.customProgramCacheKey = () => naam; return mat; }; // de lantaarns geven een zachte gloed op gezichten en jassen, zonder extra lamp
   const matS = metBot(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .74, side: THREE.FrontSide }), 'koor'), matD = metBot(new THREE.MeshStandardMaterial({ vertexColors: true, map: breisel.kaart, bumpMap: breisel.relief, bumpScale: 1.6, roughness: .95, side: THREE.DoubleSide }), 'koor-das'), matL = metBot(new THREE.MeshBasicMaterial({ vertexColors: true }), 'koor-licht');
-  const lijfM = new THREE.Mesh(lijfG, matS), dassen = new THREE.Mesh(heel(sjaalG), matD), glas = new THREE.Mesh(glasG, matL), lijfV = new THREE.Mesh(lijfVer, matS), dassenV = new THREE.Mesh(heel(sjaalV), matD); for (const m of [lijfM, dassen, glas, lijfV, dassenV]) { m.frustumCulled = false; m.receiveShadow = m !== glas; groep.add(m); }
+  const lijfM = new THREE.Mesh(lijfVer, matS), dassen = new THREE.Mesh(heel(sjaalG), matD), glas = new THREE.Mesh(glasVer, matL), lijfV = new THREE.Mesh(lijfVer, matS), dassenV = new THREE.Mesh(heel(sjaalV), matD); for (const m of [lijfM, dassen, glas, lijfV, dassenV]) { m.frustumCulled = false; m.receiveShadow = m !== glas; groep.add(m); }
   const mondMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5 }), MO = maakMonden(THREE, volk.map(m => m.mondSpec), mondMat); MO.mesh.receiveShadow = true; groep.add(MO.mesh);
   mondMat.onBeforeCompile = s => { s.uniforms.uKoor = uKoor; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uKoor;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.7,.42)*uKoor*.6;'); }; mondMat.customProgramCacheKey = () => 'koor-mond';
   const vlek = new THREE.InstancedMesh(new THREE.CircleGeometry(.36, 16).rotateX(-HP), k.vlekMat, N); vlek.frustumCulled = false; groep.add(vlek);
@@ -568,7 +571,7 @@ export function maakKoor(k) {
   }
   const alles = [lijfM, dassen, glas, MO.mesh, vlek, gloed];
   function beurt() { // hoeveel tijd er te tekenen valt; 0 = niet in beeld of deze beurt overgeslagen
-    const weg = k.verborgen(), d = hypot(camera.position.x - KX, camera.position.z - KZ, camera.position.y), zie = !weg && (k.inZicht(KX, 1.3, KZ, 3.6) || S.altijd); groep.visible = !weg; for (const m of alles) m.visible = zie; S.ver = d > (S.ver ? 15 : 17); lijfM.visible = dassen.visible = MO.mesh.visible = zie && !S.ver; lijfV.visible = dassenV.visible = zie && S.ver; if (!zie) { S.dtA = min(S.dtA, .5); return 0; }
+    const weg = k.verborgen(), d = hypot(camera.position.x - KX, camera.position.z - KZ, camera.position.y), zie = !weg && (k.inZicht(KX, 1.3, KZ, 3.6) || S.altijd); groep.visible = !weg; for (const m of alles) m.visible = zie; S.ver = d > (S.ver ? 15 : 17); if (!S.ver && !fijnAf) verfijn(); lijfM.visible = dassen.visible = MO.mesh.visible = zie && !S.ver; lijfV.visible = dassenV.visible = zie && S.ver; if (!zie) { S.dtA = min(S.dtA, .5); return 0; }
     S.beeld++; if (!S.altijd && S.dtA < .1 && d > 24 && S.beeld % (d > 55 ? 3 : 2)) return 0; S.dt = S.dtA; S.dtA = 0; const nacht = k.nacht(); uKoor.value = .3 * nacht.lamp * (1 - .2 * nacht.ster); matL.color.setScalar(1.15 * nacht.lamp); return S.dt || 1e-4;
   }
   function klaar() { if (S.solo >= 0) bot.forEach((_, i) => { if (floor(i / (NB * 12 + 4)) !== S.solo) bot[i] = 0; }); /* enkel om iemand apart te bekijken */ tex.needsUpdate = true; vlek.instanceMatrix.needsUpdate = true; gP.needsUpdate = true; }
@@ -580,6 +583,7 @@ export function maakKoor(k) {
     // zing(true) speelt muziek/koor.mp3. zing(true, { klok: 0 }) loopt zonder geluid op de tijd van werkBij(dt), voor een opname; met vast: true zet je koor.tijd zelf. lied = 'koor', 'kerknacht', 'jingle' ...
     zing(aan = true, { klok, vast = false, lied: id = 'koor', url } = {}) { if (!aan) { if (S.film) S.film = null; else if (/^koor/.test(k.voor() || '')) k.stop(); return; } if (klok !== undefined) { S.film = { id, t: klok, vast }; S.nr++; S.id = id; S.t = klok; S.W = max(S.W, .001); } else { S.film = null; k.speel(id, url); } },
     // camera: p = plaats, d = waar ze naar kijkt, breed = 1 is het wijde beeld van de kramen. Getest op 393x750
+    verfijn, get fijn() { return fijnAf; },
     camera: (() => { const w = (x, y, z) => { const [a, c] = wereld(x, z); return [a, y, c]; }; return { halte: { p: w(0, 2.45, 5.0), d: w(0, 1.42, 0), breed: 1 }, breed: { p: w(.35, 2.5, 5.6), d: w(0, 1.5, 0), breed: 1 }, dicht: { p: w(.35, 1.9, 2.95), d: w(-.05, 1.42, -.2), breed: .3 }, zangers: { p: w(1.1, 1.8, 2.2), d: w(-.25, 1.52, -.2), breed: .2 }, viool: { p: w(-.6, 1.65, 2.5), d: w(-1.3, 1.35, .9), breed: 0 }, klokken: { p: w(.55, 1.75, 2.7), d: w(1.25, 1.15, 1), breed: 0 }, accordeon: { p: w(1.95, 1.65, 1.7), d: w(2.03, 1.25, -.3), breed: 0 }, trompet: { p: w(-1.75, 1.7, 1.55), d: w(-2, 1.4, -.25), breed: 0 }, dirigente: { p: w(.9, 1.75, .95), d: w(-.5, 1.45, 1.7), breed: 0 } }; })()
   };
   return API;

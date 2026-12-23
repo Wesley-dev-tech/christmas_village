@@ -5031,7 +5031,7 @@ function luchtTot(...tijden) { const zonder = tijden[0] === 'land'; if (zonder) 
   let y = scherm.h; const v = new V3(), op = (a, b, c, ruim = 1e9) => { v.set(a, b, c).project(kCam); if (v.z < 1 && Math.abs(v.x) < ruim) y = Math.min(y, (1 - v.y) / 2 * scherm.h); };
   for (const t of tijden) { const c = showCam(t), om = c.matrixWorld.elements[10] < 0 ? -1 : 1; if (!zonder && om > 0) op(0, TORENTOP, -17.5); for (let z = -40; z > -170; z -= 13) for (let x = -60; x <= 60; x += 20) op(x, hoogte(x, z * om) + 3, z * om, om < 0 ? 1.3 : 1e9); } return y;
 }
-const nietInDeWeg = new Set(['melding', 'wolk', 'hint', 'cadeau']);
+const nietInDeWeg = new Set(['melding', 'wolk', 'hint', 'cadeau', 'laden']);
 function vrijVak(verh, maxB, onder) { // grootste vlak met deze verhouding, zo dicht mogelijk bij het midden
   const st = getComputedStyle(rand), g = n => parseFloat(st[n]) || 0, m = Math.max(12, Math.min(scherm.w, scherm.h) * .018), W = scherm.w, H = scherm.h, D0 = doek.getBoundingClientRect();
   const tv = document.body.classList.contains('tv'), V = [...document.body.children].filter(e => (!tv || e.id === 'k-live') && e !== doek && e !== rand && !nietInDeWeg.has(e.id) && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map(e => e.getBoundingClientRect()).filter(q => q.width > 4 && q.height > 4).map(q => [q.left - D0.left - m, q.top - D0.top - m, q.right - D0.left + m, q.bottom - D0.top + m]);
@@ -5467,9 +5467,10 @@ async function warmShow(ms = 8) { const S = { stappen: 0, langst: 0, begin: perf
 
 // De kwaliteit past zich hooguit twee keer aan, en altijd vlak voor het tekenen
 let duur = 0, beelden = 0, vorige = 0, stappen = 0, laadTijd = 0;
+let laadbeeld = 1; function dorpKlaar() { laadbeeld = 0; const L = $('laden'); if (!L) return; L.classList.add('weg'); setTimeout(() => L.remove(), 700); } if (window.__stil) $('laden')?.remove(); // het dorp staat er: het laadbeeld verdwijnt
 function lus(nu) {
   const echt = (nu - vorige) / 1000; vorige = nu; if (moetMeten) meet();
-  werkBij(Math.min(echt, .05)); laadTijd ||= nu; warmBeeld(nu - laadTijd); teken();
+  werkBij(Math.min(echt, .05)); laadTijd ||= nu; warmBeeld(nu - laadTijd); teken(); if (laadbeeld && ++laadbeeld === 3) dorpKlaar();
   if (stappen < 2 && nu > 5000 && echt < .3 && opwarm.af) { duur += echt; if (++beelden === 90) { if (duur / beelden > .027 && pr > 1.25) { pr = Math.max(1.25, pr * .8); moetMeten = true; } stappen++; duur = beelden = 0; } }
 }
 for (const o of [slee, ...Object.values(kudde)]) o.traverse?.(q => { if (q.isMesh) q.material = Array.isArray(q.material) ? q.material.map(warm) : warm(q.material); });
@@ -5481,5 +5482,6 @@ renderer.compile({ traverse() { /* enkel de lampen tellen */ }, traverseVisible(
 telLampen();
 if (!window.__stil) renderer.setAnimationLoop(lus);
 setTimeout(zetKlaar, 900);
+{ const fijner = () => { if (!koor.verfijn()) setTimeout(fijner, 45); }; setTimeout(fijner, 600); } // het koor krijgt zijn fijne details in kleine stapjes, zodra het dorp er staat
 let wijze = 'route'; try { wijze = localStorage.getItem('kerstdorp-wijze') || wijze; } catch { /* opslag niet beschikbaar */ }
 if (wijze === 'vrij') kiesWijze('vrij'); else meld(matchMedia('(pointer: coarse)').matches ? 'Veeg omhoog en ga door het hele dorp. Veeg opzij om rond te kijken' : 'Scroll en ga door het hele dorp. Sleep opzij om rond te kijken', 8000);

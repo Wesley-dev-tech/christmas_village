@@ -1,16 +1,24 @@
 // Werken zonder internet, en altijd vanzelf de nieuwste versie
 // Bij elke publicatie krijgt index.html een nieuwe datum van de server. Bij het openen, en telkens als de app
 // terug op het scherm komt, vergelijken we die datum. Is ze veranderd, dan haalt de service worker alles
-// opnieuw binnen en herlaadt de app een keer. Opnieuw installeren is dus nooit nodig.
+// op de achtergrond binnen. Zit je nog niet in het dorp rond te kijken, dan toont de app meteen de nieuwe versie. Ben je al bezig,
+// dan wacht ze tot je terugkomt of het dorp opnieuw opent. Opnieuw installeren is dus nooit nodig.
 const SLEUTEL = 'kerstdorp-versie';
 const registratie = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null) : Promise.resolve(null);
 const vernieuw = async () => {
   const sw = (await registratie) && navigator.serviceWorker.controller; if (!sw) return true;
   return new Promise(klaar => { const k = new MessageChannel(); k.port1.onmessage = e => klaar(e.data === 'klaar'); setTimeout(() => klaar(true), 20000); sw.postMessage('vernieuw', [k.port2]); });
 };
+// Is de service worker zelf vernieuwd, dan heeft hij alles al bij: niet nog eens ophalen
+let gewisseld = false; if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => { gewisseld = true; });
+async function haalNieuw() {
+  const r = await registratie; await r?.update().catch(() => {}); if (gewisseld) return true; const w = r?.installing || r?.waiting; if (!w) return vernieuw();
+  return new Promise(klaar => { const t = setTimeout(() => klaar(false), 120000), kijk = () => { if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); klaar(w.state === 'activated'); } }; w.addEventListener('statechange', kijk); kijk(); });
+}
+let bezocht = false, terug = false; for (const n of ['pointerdown', 'keydown', 'wheel']) addEventListener(n, () => { bezocht = true; terug = false; }, { passive: true }); document.addEventListener('visibilitychange', () => { if (!document.hidden) terug = true; });
 // De kerstshow, een verhaal, een foto of een brief nooit onderbreken: eerst uitspelen, dan herladen. Wie ze net zag, krijgt ze na het herladen niet opnieuw
 async function herlaad() {
-  const stand = () => window.kerstdorp?.show.stand; while (stand()?.aan || stand()?.straks || window.kerstdorp?.kman?.soort || document.querySelector('dialog[open]')) await new Promise(k => setTimeout(k, 1000));
+  const stand = () => window.kerstdorp?.show.stand; while (bezocht && !terug || stand()?.aan || stand()?.straks || window.kerstdorp?.kman?.soort || document.querySelector('dialog[open]')) await new Promise(k => setTimeout(k, 1000));
   try { if (stand()?.gezien) sessionStorage.setItem('kerstdorp-gezien', '1'); } catch { /* opslag niet beschikbaar */ }
   location.reload();
 }
@@ -20,12 +28,11 @@ let bezig = false;
 async function controleer() {
   if (bezig || document.hidden) return; bezig = true;
   try {
-    (await registratie)?.update().catch(() => {});
     const a = await fetch('index.html', { method: 'HEAD', cache: 'no-store' }), nu = a.ok && (a.headers.get('last-modified') || a.headers.get('etag'));
     if (nu) {
       const vorige = localStorage.getItem(SLEUTEL);
       if (!vorige) localStorage.setItem(SLEUTEL, nu);
-      else if (vorige !== nu && await vernieuw()) { localStorage.setItem(SLEUTEL, nu); if (localStorage.getItem(SLEUTEL) === nu) await herlaad(); }
+      else if (vorige !== nu && await haalNieuw()) { localStorage.setItem(SLEUTEL, nu); if (localStorage.getItem(SLEUTEL) === nu) await herlaad(); }
     }
   } catch { /* geen internet: we blijven bij de bewaarde versie */ }
   bezig = false;
