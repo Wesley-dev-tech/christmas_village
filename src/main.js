@@ -4112,8 +4112,8 @@ keuze.querySelectorAll('button').forEach(b => b.onclick = () => { const a = b.da
 const kman = { soort: null, t: 0, nr: 0, stem: '', klok: null, film: false, m: 0, vuil: false, verhaal: 0, vorig: -1, zin: -1, merk: [], duur: 0, wacht: 0, sfeer: null, foto: -1, wuif: 0, naam: '', brief: null, fov: 0, keus: {}, tik: {}, fotoNr: -1, briefNr: -1 };
 /* Stemmen: ze worden pas opgehaald als het dorp er staat. VERTEL = per verhaal wie wat zegt, en van wanneer tot wanneer */
 Object.assign(STEM, {
-  rij1: {duur: 1.56, mond: '458884328756855843952000'},
-  rij2: {duur: 2.06, mond: '2777633451110100797393974953100'},
+  rij1: {duur: 1.66, mond: '2345741026525973940321000'},
+  rij2: {duur: 2.4, mond: '0233541103410000000379544284162310000'},
   rij3: {duur: 1.09, mond: '57972869864410000'},
   rij4: {duur: 1.81, vrouw: 0, mond: '', mondV: '3521007869815788645766731000'},
   station1: {duur: 2.42, mond: '1643275400000054565356226719640000000'},
