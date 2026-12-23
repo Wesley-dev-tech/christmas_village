@@ -188,7 +188,12 @@ html.app #flits{bottom:auto;height:var(--vol,100%)}
 .krap #kaartbeeld{box-shadow:0 0 0 1px #e2cfc6}
 .blad{position:relative;width:min(100%,440px);padding:18px 22px 14px;border-radius:14px;background:#fffaf3 linear-gradient(90deg,transparent 0,transparent 100%);box-shadow:inset 0 0 0 6px #fffaf3,inset 0 0 0 8px #e3b4b0,0 10px 40px #14143a99;display:grid;gap:4px;transform-origin:50% 50%}
 .blad .aanhef{margin-top:6px;font-size:20px;font-weight:700}
-.blad textarea{display:block;width:100%;height:158px;padding:0 4px;resize:none;font-size:19px;line-height:30px;background:repeating-linear-gradient(#0000 0 28px,#c9b8d0 28px 29px,#0000 29px 30px) local}
+.blad p.aanhef{margin-bottom:2px}
+.wensen{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.wensen button{min-height:44px;padding:4px 6px;border-radius:12px;font-size:16px;line-height:1.1;font-weight:700;background:#fff;color:#4a2430;box-shadow:inset 0 0 0 2px #dcc3b7}
+.wensen button[aria-pressed=true]{background:var(--rood);color:var(--wit);box-shadow:inset 0 -3px 0 var(--rood2)}
+.uitleg{margin:2px 0 4px;font-size:15px;color:#6d4a50}
+.blad textarea{display:block;width:100%;height:98px;padding:0 4px;resize:none;font-size:19px;line-height:30px;background:repeating-linear-gradient(#0000 0 28px,#c9b8d0 28px 29px,#0000 29px 30px) local}
 .stand{display:flex;justify-content:space-between;gap:10px;margin:2px 0 0;font-size:15px;min-height:1.35em}
 #b-hint{color:var(--rood);font-weight:700}
 #b-tel{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -200,8 +205,9 @@ html.app #flits{bottom:auto;height:var(--vol,100%)}
 .krap .blad h2,.krap .klein{display:none}
 .krap .blad .aanhef{margin-top:0;line-height:1.15}
 .krap .blad textarea{height:94px}
+.krap .blad:has(textarea:focus,input:focus) :is(.wensen,.uitleg){display:none}
 .krap .groetjes{margin-bottom:6px}
-@media (min-aspect-ratio:1/1){.krap .blad{grid-template-columns:minmax(0,1fr) 220px;column-gap:16px;width:min(100%,720px)}.krap .blad .aanhef{grid-column:1}.krap .blad textarea{grid-row:2/5;grid-column:1;height:100%;min-height:94px}.krap .stand{grid-column:2;grid-row:1}.krap .groetjes{grid-column:2;grid-row:2}.krap .blad .rij{grid-column:2;grid-row:3}.krap .blad .rij button{font-size:16px;min-height:44px}}
+@media (min-aspect-ratio:1/1){.krap .blad{grid-template-columns:minmax(0,1fr) 220px;column-gap:16px;width:min(100%,720px)}.krap .blad .aanhef{grid-column:1}.krap .blad .wensen{grid-column:1;grid-row:2;grid-template-columns:repeat(3,1fr)}.krap .blad .uitleg{grid-column:1;grid-row:3}.krap .blad textarea{grid-row:4;grid-column:1;height:94px}.krap .blad:has(textarea:focus,input:focus) textarea{grid-row:2/5;height:100%;min-height:94px}.krap .blad .rij{align-self:end}.krap .stand{grid-column:2;grid-row:1}.krap .groetjes{grid-column:2;grid-row:2;align-self:start}.krap .blad .rij{grid-column:2;grid-row:4}.krap .blad:has(textarea:focus,input:focus) .rij{grid-row:3}.krap .blad .rij button{font-size:16px;min-height:44px}}
 /* De brief vouwt dicht en gaat in de envelop */
 .omslag{position:absolute;left:50%;top:50%;width:min(62vw,240px);margin-left:calc(min(62vw,240px)/-2);margin-top:calc(min(62vw,240px)*-.317);opacity:0;pointer-events:none}
 .omslag svg{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 20px #14143a88)}

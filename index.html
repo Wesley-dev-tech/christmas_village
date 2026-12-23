@@ -72,8 +72,12 @@
 <dialog id="brief" class="laag" aria-labelledby="t-brief">
   <form class="blad" novalidate>
     <h2 id="t-brief">Brief aan de kerstman</h2>
-    <label class="aanhef" for="b-tekst">Lieve kerstman,</label>
-    <textarea id="b-tekst" maxlength="160" rows="5" autocapitalize="sentences" aria-describedby="b-hint b-tel" placeholder="Schrijf hier je wens"></textarea>
+    <p class="aanhef">Lieve kerstman,</p>
+    <div class="wensen" role="group" aria-label="Wensen die de kerstman voorleest">
+      <button type="button" data-wens="w1" aria-pressed="false">Een warm kerstfeest</button><button type="button" data-wens="w2" aria-pressed="false">Een nieuwe fiets</button><button type="button" data-wens="w3" aria-pressed="false">Een knuffelbeer</button><button type="button" data-wens="w4" aria-pressed="false">Heel veel sneeuw</button><button type="button" data-wens="w5" aria-pressed="false">Mee in de slee</button><button type="button" data-wens="w6" aria-pressed="false">Iedereen gezond</button>
+    </div>
+    <p class="uitleg">De kerstman leest je wensen voor. Kies er een tot drie.</p>
+    <textarea id="b-tekst" maxlength="160" rows="3" autocapitalize="sentences" aria-describedby="b-hint b-tel" aria-label="Zelf iets schrijven" placeholder="Schrijf er zelf iets bij"></textarea>
     <p class="stand"><span id="b-hint" role="alert"></span><span id="b-tel">0 van 160</span></p>
     <div class="groetjes"><label for="b-naam">Groetjes,</label><input id="b-naam" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="send" placeholder="Je naam"></div>
     <div class="rij"><button type="submit" class="vol">Op de post</button><button type="button" data-dicht>Sluiten</button></div>
