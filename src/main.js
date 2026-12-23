@@ -4329,7 +4329,7 @@ const rij = { k: 0, wachtend: [], podium: null, weg: [], T: 0, vrij: 0, tel: 0, 
   const fl = rij.flits = new THREE.Sprite(new THREE.SpriteMaterial({ map: gloedMat.map, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, color: '#fff6dc', opacity: 0 })); fl.position.copy(L2W(fx + Math.sin(kop) * .12, fz + Math.cos(kop) * .12, 1.2)); fl.scale.setScalar(.01); scene.add(fl);
 }
 const RIJTEKST = { rij1: ['En nu allemaal lachen!'], rij2: ['Prachtig! Wie is de volgende?'], rij3: ['Kom maar bij ons staan!', 'man'], rij4: ['Wat fijn dat jullie er zijn!', 'vrouw'] };
-const rijSpreekt = () => rij.podium?.fase === 'pose' && rij.T < 5.1 && voor.vrij && (!stil.muziek || stil.muziek.paused) && camera.position.distanceTo(kD.set(PODIUM.x, 1.5, PODIUM.z)) < 11; // de fotografe zegt zo dadelijk iets
+const rijSpreekt = () => rij.podium?.fase === 'pose' && rij.T < 5.1 && voor.vrij && camera.position.distanceTo(kD.set(PODIUM.x, 1.5, PODIUM.z)) < 12.5; // de fotografe zegt zo dadelijk iets
 function rijRoept(naam) { // als je er dichtbij staat en er niets anders verteld wordt. De eerste twee zinnen zegt de fotografe, ook als er muziek opstaat: die wacht dan even
   const muziek = stil.muziek && !stil.muziek.paused, [, wie] = RIJTEKST[naam], elf = !wie && elfen.find(e => e.rol === 'kiekt');
   if (!voor.vrij || voor.naam || kshow.aan || kshow.straks || kman.soort || wolk.straks || performance.now() < wolk.tot || wie && muziek || document.hidden || !$('cadeau').hidden || document.querySelector('dialog[open]') || camera.position.distanceTo(kD.set(PODIUM.x, 1.5, PODIUM.z)) > 12.5) return;
