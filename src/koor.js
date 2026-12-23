@@ -124,7 +124,7 @@ export function maakKoor(k) {
       D.bol(R, ex, ey, ez, '#f8f5f0', [1, 1, 1], 12, 8);
       OD.bol(R * .64, ex - q * .0008, ey, ez + R * .625, G.oog, [1, 1, .66], 12, 8); OD.bol(R * .36, ex - q * .0008, ey, ez + R * .87, '#10131a', [1, 1, .62], 9, 6); OD.bol(.0027, ex + .0042, ey + .0052, ez + R * 1.03, '#ffffff', null, 6, 5); OD.klaar(wie, OOG);
       LD.geo(new THREE.SphereGeometry(R + .0014, 14, 6, 0, TAU, 0, G.smal ? 1.16 : oud > .7 ? 1.12 : 1.0), lidK, ex, ey + .0004, ez, { rx: .3 }); const W = [[-.0165, .0035, .0098], [-.009, .0112, .0174], [.001, .0133, .018], [.012, .0105, .0145], [.0195, .0078, .0062]].map(([x, y, z]) => [ex + q * x, ey + y * sm, ez + z]);
-      LD.slang(W, u => (man ? .0009 : .0016) * sin(PI * klem(u * .85 + .14, 0, 1)) + .0003, man ? donkerH : '#2f1d15', { n: 10, m: 4 }); if (!man) for (const [i, l] of [[2, .0055], [3, .0075]]) LD.slang([W[i], [W[i][0] + q * l * .45, W[i][1] + l * .7, W[i][2] + l * .35]], u => .0011 * (1 - u) + .0002, '#2f1d15', { n: 3, m: 4 }); LD.klaar(wie, LID);
+      const wimper = !man && m.vrouw; LD.slang(W, u => (wimper ? .0016 : .0009) * sin(PI * klem(u * .85 + .14, 0, 1)) + .0003, wimper ? '#2f1d15' : donkerH, { n: 10, m: 4 }); if (wimper) for (const [i, l] of [[2, .0055], [3, .0075]]) LD.slang([W[i], [W[i][0] + q * l * .45, W[i][1] + l * .7, W[i][2] + l * .35]], u => .0011 * (1 - u) + .0002, '#2f1d15', { n: 3, m: 4 }); LD.klaar(wie, LID);
       D.geo(new THREE.SphereGeometry(R + .001, 14, 5, 0, TAU, 0, .72), lidK, ex, ey, ez, { rx: PI - .32 });
       const wb = [[.0185, .0375], [.038, man ? .043 : .0455], [.061, man ? .0365 : .0385]].map(([x, y]) => { const p = zoekOp(F, x, MY + y); return [q * p[0], p[1], p[2] + .001]; }); D.slang(wb, spits(man ? (oud > .7 ? .0066 : .0052) : ki ? .0026 : .0031), G.wenk || H9, { n: 10, m: 5, plat: .6, groef: man ? .14 : 0 });
       D.bol(.021 * (man ? 1.15 : 1), q * .0935 * (man ? 1.04 : 1), MY - .012, -.004, lidK, [.4, 1.1, .7], 9, 7); if (!man && !ki) D.bol(.005, q * .0985, MY - .038, .002, '#f0d48c', null, 7, 5);
@@ -172,7 +172,7 @@ export function maakKoor(k) {
       D.vlak((u, v) => { const x = u * (br - .008); return M(x, (v - .5) * (h - .014), .004 + .011 * sin(min(1, u * 2.4) * HP) * (1 - .45 * u)); }, 8, 1, '#fbf3e0', false, q < 0); // bladen, met een zachte bolling
       D.vlak((u, v) => M((br - .008) * (1 - u * 0), (v - .5) * (h - .014), .004 * (1 - u) + .0098 * u * .55 + .002), 1, 1, '#e8dcc2', false, q < 0);
       if (DET === 1) for (let r = 0; r < 5; r++) for (const o of [0, .0042, .0084]) D.vlak((u, v) => { const x = .02 + u * (br - .045), uu = x / (br - .008); return M(x, h / 2 - .036 - r * .031 - o - v * .0011, .0052 + .011 * sin(min(1, uu * 2.4) * HP) * (1 - .45 * uu)); }, 4, 1, '#7a6a58', false, q > 0);
-      if (DET === 1) for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const x = .026 + i * .017 + (r * 7 + i * 5) % 4 * .002, uu = x / (br - .008), y = h / 2 - .04 - r * .031 + ((i * 3 + r) % 3 - 1) * .0036; D.vlak((u, v) => M(x + (u - .5) * .0062, y + (v - .5) * .0045, .0058 + .011 * sin(min(1, uu * 2.4) * HP) * (1 - .45 * uu)), 1, 1, '#2a2020', false, q > 0); }
+      if (DET === 1) for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const x = .026 + i * .017 + (r * 7 + i * 5) % 4 * .002, uu = x / (br - .008), y = h / 2 - .04 - r * .031 + ((i * 3 + r) % 3 - 1) * .0036; D.vlak((u, v) => M(x + (u - .5) * .0062, y + (.5 - v) * .0045, .0058 + .011 * sin(min(1, uu * 2.4) * HP) * (1 - .45 * uu)), 1, 1, '#2a2020', false, q > 0); }
       for (const y of [-h / 2 + .012, h / 2 - .014]) D.vlak((u, v) => M(.012 + u * (br - .024), y + v * .003, -.0082), 5, 1, KOPER, false, q < 0); for (const x of [.012, br - .015]) D.vlak((u, v) => M(x + u * .003, (v - .5) * (h - .026), -.0082), 1, 1, KOPER, false, q < 0); }
     D.doos(.012, h, .01, 0, 0, -.004, kaft); { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, l = i % 2 ? .012 : .028; s[i ? 'lineTo' : 'moveTo'](sin(a) * l, cos(a) * l); } for (const q of [-1, 1]) D.geo(new THREE.ShapeGeometry(s), KOPER, q * .068, 0, .0118 * 0 + .068 * .309 - .0092, { ry: PI - q * hoek * 0 + 0, rx: 0 }); } D.klaar(wie, bot);
   }
@@ -198,7 +198,7 @@ export function maakKoor(k) {
     R.doos(.05, .31, .055, -.056, 0, .045, '#17120f'); for (let i = 0; i < 15; i++) R.doos(.046, .0175, .012, -.058, -.135 + i * .0193, .078, '#fbf6ea'); for (let i = 0; i < 14; i++) if (i % 7 !== 2 && i % 7 !== 6) R.doos(.026, .009, .013, -.046, -.125 + i * .0193, .083, '#17120f');
     L.geo(new RoundedBoxGeometry(.075, .31, .16, 2, .014), RD, 0, 0, 0); L.doos(.079, .29, .006, 0, 0, .08, KOPER); L.doos(.07, .275, .008, 0, 0, .081, RD); for (let i = 0; i < 24; i++) L.bol(.005, .04, -.09 + (i % 8) * .025, -.02 + floor(i / 8) * .02, '#f4efe4', null, 6, 4); L.doos(.006, .25, .034, .062, 0, .0, '#4a2d1c'); for (const q of [-1, 1]) L.doos(.03, .012, .034, .048, q * .122, 0, '#4a2d1c');
     const nP = 9; B.vlak((u, v) => { const h = v * TAU, zig = abs(((u * nP) % 1) * 2 - 1), kx = .5 + zig * .035, X = klem(cos(h) * 1.5, -1, 1), Y = klem(sin(h) * 1.5, -1, 1); return [u, Y * (.148 + .012 * zig), X * (.07 + .01 * zig)]; }, nP * 4, 16, u => kA.set((((u * nP) % 1) + 1) % 1 > .42 && (((u * nP) % 1) + 1) % 1 < .58 ? KOPER : '#6d101c')); R.klaar(wie, r); L.klaar(wie, l); B.klaar(wie, b);
-    const T = new Doos(); for (const q of [-1, 1]) T.slang([[q * .125, 1.31, .152], [q * .135, 1.405, .1], [q * .14, 1.425, 0], [q * .13, 1.36, -.12], [q * .06, 1.2, -.165]], .012, '#4a2d1c', { n: 12, m: 6, plat: .4 }); T.klaar(wie, 0);
+    const T = new Doos(); for (const q of [-1, 1]) T.slang([[q * .125, 1.31, .152], [q * .135, 1.405, .1], [q * .14, 1.425, 0], [q * .135, 1.36, -.115], [q * .13, 1.2, -.142], [q * .18, 1.08, -.09], [q * .212, 1.03, .02], [q * .17, 1.02, .14]], .012, '#4a2d1c', { n: 20, m: 6, plat: .4 }); T.klaar(wie, 0);
   }
   // Trompet: z = van het mondstuk naar de beker, y = boven. De ventielen zijn drie aparte stukjes, met de vingers erop
   const VENT = [.178, .206, .234];
@@ -280,7 +280,7 @@ export function maakKoor(k) {
   const S = { id: null, t: 0, W: 0, Wm: 0, stil: 0, film: null, fase: 0, dt: 0, dtA: 0, tijd: 0, zicht: false, beeld: 0, uit: new Float32Array(5) };
   function stap(dt) { // elk beeld, ook buiten beeld: enkel de klok
     S.tijd += dt; let b = null; if (S.film) { if (!S.film.vast) S.film.t += dt; const L = liedVan(S.film.id); if (S.film.t > L.duur + .2) S.film = null; else b = { id: S.film.id, t: S.film.t, loopt: true, vast: true }; } else b = k.bron(); if (b && !b.loopt) b = null;
-    if (b && b.id !== S.id) { S.W = max(0, S.W - dt * 5); if (S.W <= 0 || !S.id) { S.id = b.id; S.t = b.t; } else { S.t += dt; } } // eerst even los, dan pas in de nieuwe maat
+    if (b && b.id !== S.id) { S.W = max(0, S.W - dt * 3.4); if (S.W <= 0 || !S.id) { S.id = b.id; S.t = b.t; } else { S.t += dt; } } // eerst even los, dan pas in de nieuwe maat
     else if (b) { const nu = b.t; if (b.vast) S.t = nu; else { S.t += dt; const mis = nu - S.t; S.t = abs(mis) > .12 ? nu : S.t + mis * min(1, dt * 9); } S.W = min(1, S.W + dt * 3); } else { S.t += dt; S.W = max(0, S.W - dt * 1.7); if (S.W <= 0) S.id = null; }
     S.fase += dt / 1.7; S.b = b; S.dtA += dt;
   }
@@ -292,7 +292,8 @@ export function maakKoor(k) {
   const { staat, blik, ruis1, demp, kshow, uDans } = k, v1 = new V3(), v2 = new V3(), v3 = new V3(), v4 = new V3(), mA = new M4(), mC = new M4(), mI = new M4(), qA = new THREE.Quaternion(), qC = new THREE.Quaternion(), een = new V3(1, 1, 1), eA = new THREE.Euler();
   const zetHand = (m, j, W, F, P, pool) => { const h = m.hd[j]; h.W.set(...W); h.F.set(...F); h.P.set(...P); pool ? h.pool.set(...pool) : h.pool.set((j ? 1 : -1) * .42, -1, -.38); };
   const DIRI = { 4: [[0, 0], [.13, .05], [-.17, .05], [0, .3]], 3: [[0, 0], [-.17, .05], [0, .3]], 2: [[0, 0], [0, .3]] }; // waar het stokje op elke tel tikt, gezien vanaf haar borst
-  const oogM = m => [m.x, m.vloer + 1.6 * m.s, m.z], DIR = volk.find(m => m.taak === 'dirigent');
+  const kijkNaar = (t, duur, kies) => { const u = t / duur, n = floor(u), a = volk[kies(n - 1)], b = volk[kies(n)], w = glad(0, .22, u - n); return [meng(a.x, b.x, w), meng(a.vloer + 1.6 * a.s, b.vloer + 1.6 * b.s, w), meng(a.z, b.z, w)]; }; // de blik glijdt van de een naar de ander
+  const DIR = volk.find(m => m.taak === 'dirigent');
   function houding(m, t) {
     const i = m.nr, W = glad(0, 1, S.W), L = lied(), T = S.t, f = m.f, q = m.taak, ks = kshow.aan ? kshow.kijk : 0; staat(m, t, .3); H.x = m.x; H.z = m.z; H.ry = m.ry; H.y = m.vloer;
     // wiegen: het gewicht gaat op de sterke tel naar het andere been, het lijf en het hoofd komen iets later
@@ -312,11 +313,11 @@ export function maakKoor(k) {
     draagt(m, 0, .255 + .02 * sin(t * .7 + m.f), 1.075 + .06 * (i % 3) * .5 + .43 * arm + .02 * m.wiegt, .275 - .06 * arm); if (arm > .3) m.hd[0].pool.set(-1, -.5, -.2);
   }
   function luisteraar(m, t, W, i, ks) {
-    const [zx, zy, zz] = oogM(volk[(floor((t + m.f * 4) / 5) * 3 + i) % 13]); blik(m, zx, zy, zz, .8 * (1 - ks), .1); const arm = ks * kshow.arm; draagt(m, 0, .25, 1.05 + .5 * arm + .015 * m.wiegt, .27 - .08 * arm); if (arm > .3) m.hd[0].pool.set(-1, -.5, -.2); zetHand(m, 1, [.215, .93 + .004 * sin(t * 1.5), .1], [-.2, -.75, .6], [-.85, .0, -.4], [.7, -.6, -.8]); // de andere hand rust op de jaszak
+    const [zx, zy, zz] = kijkNaar(t + m.f * 4 + 50, 5, n => (n * 3 + i) % 13); blik(m, zx, zy, zz, .8 * (1 - ks), .1); const arm = ks * kshow.arm; draagt(m, 0, .25, 1.05 + .5 * arm + .015 * m.wiegt, .27 - .08 * arm); if (arm > .3) m.hd[0].pool.set(-1, -.5, -.2); zetHand(m, 1, [.215, .93 + .004 * sin(t * 1.5), .1], [-.2, -.75, .6], [-.85, .0, -.4], [.7, -.6, -.8]); // de andere hand rust op de jaszak
   }
   function dirigent(m, t, W, L, T) {
     const [tel, maat] = L ? L.telOp(T + .02) : [0, 4], P = DIRI[maat === 6 ? 2 : maat] || DIRI[4], n = P.length, b = (maat === 6 ? tel / 3 : tel) % n, i0 = floor(b), u = b - i0, a = P[i0], e = P[(i0 + 1) % n], veer = sin(u * PI), g_ = 1 - (1 - u) ** 1.0, w = u < .25 ? glad(0, .5, u * 2) * .5 : glad(0, 1, u), px = meng(a[0], e[0], glad(.1, 1, u)), py = meng(a[1], e[1], glad(.15, 1, u) ** 1.2) + .085 * veer * (1 - .3 * u);
-    H.lz *= .6; const om = demp((t + 4) % 13, 0, 1.2, 4.6, 6) * (1 - .3 * W); blik(m, ...oogM(volk[om > .1 ? 4 : floor(t / 3.1) * 5 % 8]), .75 * (1 - om), .12); if (om > 0) { H.hy = meng(H.hy, 1.0, om); H.hx = meng(H.hx, .02, om); H.romp = meng(H.romp, .22, om); } // nu en dan kijkt ze over haar schouder naar het publiek
+    H.lz *= .6; const om = demp((t + 4) % 13, 0, 1.2, 4.6, 6) * (1 - .3 * W); blik(m, ...kijkNaar(t + 50, 3.1, n => n * 5 % 8), .75 * (1 - om), .12); if (om > 0) { H.hy = meng(H.hy, 1.0, om); H.hx = meng(H.hx, .02, om); H.romp = meng(H.romp, .22, om); } // nu en dan kijkt ze over haar schouder naar het publiek
     H.hx += .05 * W * (.5 + .5 * cos(b * TAU)); const sw = L ? .5 + .5 * sin(T * .42) : 0, y0 = meng(1.0, 1.17, W), z0 = meng(.2, .33, W);
     zetHand(m, 0, [meng(-.06, -.21 + px, W), y0 + py * W, z0 + .05 * veer * W], [meng(.55, .12 + px * .8, W), meng(-.25, .22 + .35 * veer - .25 * (1 - u) * (u < .2 ? 1 : 0), W), .85], [meng(0, .25, W), -.95, -.1], [-.9, -.75, -.25]);
     zetHand(m, 1, [meng(.075, .2 - px * .55 * (.4 + .6 * sw), W), meng(.985, 1.14 + (py * .6 + .1 * sw) * (.45 + .55 * sw), W), meng(.215, .33, W)], [meng(-.6, -.15, W), meng(-.2, .5, W), .8], [meng(0, -.45, W), meng(.9, -.6 + .7 * sw, W), meng(-.2, -.4, W)], [.95, -.7, -.25]);
@@ -325,11 +326,12 @@ export function maakKoor(k) {
   const X_ = new V3(), Y_ = new V3(), Z_ = new V3(), basis = (uit, p, z, y) => { Z_.copy(z).normalize(); X_.crossVectors(y, Z_).normalize(); Y_.crossVectors(Z_, X_); return uit.makeBasis(X_, Y_, Z_).setPosition(p); };
   const vP = new V3(), vD = new V3(), vN = new V3(), sP = new V3(), sD = new V3(), sN = new V3(), VIA = { p: [.06, 1.45, .092], d: [.6, -.08, .8], n: [-.42, .88, .2] }, VIB = { p: [.13, .98, .2], d: [.15, .82, .3], n: [-.35, -.1, .9] };
   const mix3 = (uit, a, b, w) => uit.set(meng(a[0], b[0], w), meng(a[1], b[1], w), meng(a[2], b[2], w)), VS = .9;
+  const instrument = (m, doel, op, neer) => { m.sw = klem(m.sw + klem(doel - m.sw, -S.dt * neer, S.dt * op), 0, 1); return glad(0, 1, m.sw); }; // rustig naar boven, rustig weer omlaag
   function violist(m, t, W, L, T) {
-    const w = m.sw += klem(W - m.sw, -1, 1) * 1, noot = L ? L.nootOp(T) : -1, n = noot >= 0 ? L.noten[noot] : null, klinkt = n && T < n[0] + n[1] + .06; H.hy = meng(H.hy, .42, w); H.hz = meng(H.hz, .1, w); H.hx = meng(H.hx, .17, w); H.romp += .06 * w * sin(T * .9) * (L ? 1 : 0); m.oogDicht = max(m.oogDicht, .3 * w);
+    const w = instrument(m, S.b ? 1 : 0, 1.7, 1.2), noot = L ? L.nootOp(T) : -1, n = noot >= 0 ? L.noten[noot] : null, klinkt = n && T < n[0] + n[1] + .06; H.hy = meng(H.hy, .42, w); H.hz = meng(H.hz, .1, w); H.hx = meng(H.hx, .17, w); H.romp += .06 * w * sin(T * .9) * (L ? 1 : 0); m.oogDicht = max(m.oogDicht, .3 * w);
     mix3(vP, VIB.p, VIA.p, w); mix3(vD, VIB.d, VIA.d, w).normalize(); mix3(vN, VIB.n, VIA.n, w); basis(m.p0 ||= new M4(), vP, vD, vN); m.p0.scale(v1.setScalar(VS)); const p0 = m.p0, op = (x, y, z, uit) => uit.set(x, y, z).applyMatrix4(p0), rX = X_.clone(), rY = Y_.clone(), rZ = Z_.clone();
     // plek op de strijkstok: van het einde van de vorige noot naar het einde van deze
-    let s = .29; if (L && noot >= 0) { const van = noot ? L.stok[noot - 1] : .2, naar = L.stok[noot], u = klem((T - n[0]) / max(.06, n[1]), 0, 1); s = meng(van, naar, u < .12 ? u * u / .24 : u > .9 ? 1 - (1 - u) ** 2 / .2 - 0 : (u - .06) / .89); s = meng(van, naar, klem(glad(0, 1, u) * .35 + u * .65, 0, 1)); } m.stokplek = s; m.streek = noot;
+    let s = .29; if (L && noot >= 0) { const van = noot ? L.stok[noot - 1] : .2, naar = L.stok[noot], u = klem((T - n[0]) / max(.06, n[1]), 0, 1); s = meng(van, naar, u < .12 ? u * u / .24 : u > .9 ? 1 - (1 - u) ** 2 / .2 - 0 : (u - .06) / .89); s = meng(van, naar, klem(glad(0, 1, u) * .35 + u * .65, 0, 1)); } if (m.vanLied !== S.id) { m.schuif = (m.stokplek ?? s) - s; m.vanLied = S.id; } m.schuif *= exp(-S.dt * 9); s += m.schuif; m.stokplek = s; m.streek = noot;
     const snaar = n ? klem((n[2] - L.laag) / (L.hoog - L.laag), 0, 1) : .5, kantel = (.5 - snaar) * .3; m.snaar = m.snaar === undefined ? kantel : m.snaar + (kantel - m.snaar) * (1 - exp(-S.dt * 12)); const ks_ = m.snaar;
     op(0, .058, .155, sP); sD.copy(rX).multiplyScalar(-cos(ks_)).addScaledVector(rY, -sin(ks_)); sN.copy(rY).multiplyScalar(cos(ks_)).addScaledVector(rX, -sin(ks_)); // de stok staat dwars op de snaren: sD wijst van de snaren naar haar rechterhand
     const lift = (klinkt ? 0 : .012) * w; v1.copy(sP).addScaledVector(sD, s).addScaledVector(sN, lift + .008 * VS); v2.set(-.29, .97, .22); v1.lerp(v2, 1 - w); v3.copy(sD).negate(); v4.set(.25, -.75, .6); v3.lerp(v4, 1 - w).normalize(); v4.copy(sN).lerp(v2.set(.2, .5, .6), 1 - w); // hand aan de slof
@@ -348,7 +350,7 @@ export function maakKoor(k) {
   }
   const TRA = { p: [0, 1.5, .135], d: [0, -.1, 1], n: [0, 1, .1] }, TRB = { p: [-.12, 1.0, .2], d: [.62, .32, .42], n: [-.2, .95, -.1] }, GREEP = [[], [0, 1, 2], [0, 2], [1, 2], [0, 1], [0], [1], [], [1, 2], [0, 1], [0], [1]]; // welke ventielen omlaag bij welke noot
   function trompettist(m, t, W, L, T) {
-    const n = L ? L.nootOp(T) : -1, N0 = n >= 0 ? L.noten[n] : null, volgt = L?.noten[n + 1], klinkt = N0 && T < N0[0] + N0[1] - .02; const rustLang = !klinkt && (!volgt || volgt[0] - T > 1.6), w = m.sw += klem((rustLang ? .0 : W) - m.sw, -S.dt * 2.2, S.dt * 2.8), g_ = glad(0, 1, w); m.blaast = g_ > .97 && klinkt && W > .5 ? 1 : 0; H.hx = meng(H.hx, -.02, g_); H.hy = meng(H.hy, .06, g_); H.hz *= 1 - .6 * g_; H.buk -= .03 * g_ - .012 * (klinkt ? 1 : 0) * g_; // iets naar achter om te blazen, met adem op elke frase
+    const n = L ? L.nootOp(T) : -1, N0 = n >= 0 ? L.noten[n] : null, volgt = L?.noten[n + 1], klinkt = N0 && T < N0[0] + N0[1] - .02; const rustLang = !klinkt && (!volgt || volgt[0] - T > 1.6), g_ = instrument(m, S.b && !rustLang ? 1 : 0, 2, 1.3); m.blaast = g_ > .97 && klinkt && W > .5 ? 1 : 0; H.hx = meng(H.hx, -.02, g_); H.hy = meng(H.hy, .06, g_); H.hz *= 1 - .6 * g_; H.buk -= .03 * g_ - .012 * (klinkt ? 1 : 0) * g_; // iets naar achter om te blazen, met adem op elke frase
     m.w0 = g_; mix3(vP, TRB.p, TRA.p, g_); mix3(vD, TRB.d, TRA.d, g_).normalize(); mix3(vN, TRB.n, TRA.n, g_); basis(m.p0 ||= new M4(), vP, vD, vN); m.trD = vD.clone(); m.trN = vN.clone(); const g = N0 && klinkt ? GREEP[((N0[2] - 46) % 12 + 12) % 12] : []; m.v ||= [0, 0, 0]; for (let j = 0; j < 3; j++) m.v[j] += ((Array.isArray(g) && g.includes(j) ? 1 : 0) - m.v[j]) * (1 - exp(-S.dt * 34)); m.greep = g;
   }
   function trompetHanden(m) { // pas als het mondstuk op de lippen ligt weten we waar de handen moeten zijn
@@ -391,7 +393,7 @@ export function maakKoor(k) {
     // mond: zingen op de klank, blazen met getuite lippen, en anders een rustige glimlach
     const show = kshow.aan && S.id?.startsWith('show'); let vlug = false; if (m.taak === 'trompet' && m.w0 > .5) { D_[0] = .02; D_[1] = m.blaast ? .56 : .64; D_[2] = 0; D_[3] = 1; }
     else if ((m.taak === 'zingt' || m.taak === 'dirigent') && L && speelt() && W > .3 && L.gezongen && !(L.deelOp(S.t).zang === 'solo' && m.naam !== 'Sopraan')) { const later = ((i * 7) % 8) / 7 * .04, U = L.mondOp(S.t + .03 - later, S.uit); KLV[0] = U[1]; KLV[1] = U[2]; KLV[2] = U[3]; const kr = m.taak === 'dirigent' ? .6 : .86 + .05 * ((i * 3) % 5); if (U[4] > 0) { D_[0] = .16 + .03 * (i % 3); D_[1] = .94; D_[2] = .1; D_[3] = .2; } else PRAAT(klem(U[0] * kr * 1.08, 0, 1), KLV, .35 + .12 * (i % 3), D_); D_[1] *= .97 + .02 * ((i * 5) % 4); vlug = true; }
-    else DICHT(show ? .95 : .5 + .12 * (i % 4), D_);
+    else DICHT(show ? .95 : .7 + .1 * (i % 4), D_);
     const s = volgMond(m.st, D_, min(dt, .1), vlug); MO.zet(i, KM, s[0], s[1], s[2], s[3]); m.mondNu = s;
     { const o = i * (NB * 12 + 4); bot[o + NB * 12] = s[0]; for (let j = 0; j < NB; j++) { const e = b[j].elements, p = o + j * 12; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) bot[p + r * 4 + c] = e[c * 4 + r]; } if (m.taak === 'accordeon') { /* de balg rekt in de lengte: x-as is al zo lang als het gat */ } }
   }
