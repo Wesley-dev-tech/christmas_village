@@ -43,15 +43,18 @@ nav button[aria-pressed=true]{background:var(--wit);color:var(--rood2)}
 
 /* ---------- Wandelen langs de kramen ---------- */
 #kraambalk{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));margin:auto;max-width:330px;padding:4px;border-radius:16px;background:var(--wit);color:var(--rood2);display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;text-align:center;box-shadow:0 6px 20px #14143a66}
-#kraambalk[hidden]{display:none}
+#kraambalk[hidden],#kerkbalk[hidden]{display:none}
+#kerkbalk{position:fixed;z-index:2;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px));margin:auto;max-width:330px;padding:4px;border-radius:16px;background:var(--wit);display:grid;grid-template-columns:1fr 1fr;gap:4px;box-shadow:0 4px 16px #14143a66}
+#kerkbalk button{min-height:46px;padding:4px 8px;border-radius:12px;background:var(--rood);color:var(--wit);box-shadow:inset 0 -3px 0 var(--rood2);font-size:18px;font-weight:700}
+#kerkbalk button:active{transform:translateY(2px)}
 #kraambalk b{font-size:20px;line-height:1.1}
 #kraambalk button{min-height:46px;border-radius:12px;background:var(--rood);color:var(--wit);box-shadow:inset 0 -3px 0 var(--rood2);display:grid;place-items:center}
 #kraambalk button:active{transform:translateY(2px)}
 #kraambalk svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-body.markt #melding{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
+body.markt #melding,body.kerk #melding{bottom:calc(144px + env(safe-area-inset-bottom,0px))}
 
 #hint{position:fixed;z-index:1;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));margin-left:-28px;width:56px;height:56px;border-radius:50%;background:#a51c30d9;box-shadow:0 4px 16px #14143a66;display:grid;place-items:center;pointer-events:none;animation:hint 1.6s ease-in-out infinite}
-#hint[hidden],body.markt #hint{display:none}
+#hint[hidden],body.markt #hint,body.kerk #hint{display:none}
 #hint svg{width:34px;height:34px;fill:none;stroke:var(--wit);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 @keyframes hint{0%,100%{transform:translateY(8px);opacity:.75}50%{transform:translateY(-10px);opacity:1}}
 
@@ -69,9 +72,9 @@ html.app body{height:var(--vol,100%);background:transparent}
 html.app canvas{bottom:auto;height:var(--vol,100%)}
 html.app nav{bottom:max(14px,calc(14px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
 html.app #keuze{bottom:max(78px,calc(78px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
-html.app #kraambalk{bottom:max(78px,calc(78px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
+html.app #kraambalk,html.app #kerkbalk{bottom:max(78px,calc(78px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
 html.app #melding{bottom:max(84px,calc(84px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
-html.app body.markt #melding{bottom:max(144px,calc(144px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
+html.app body.markt #melding,html.app body.kerk #melding{bottom:max(144px,calc(144px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 header{top:calc(14px + env(safe-area-inset-top,0px));left:calc(18px + env(safe-area-inset-left,0px))}
 #knoppen{top:calc(14px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
@@ -215,7 +218,7 @@ body.kman #wolk{max-width:250px;overflow-wrap:anywhere;line-height:1.25}
 
 /* ---------- Uitzending: tijdens de show verdwijnt de bediening ---------- */
 header,#knoppen,nav,#melding,#wolk{transition:opacity .6s,visibility .6s}
-body.tv header,body.tv #knoppen,body.tv nav,body.tv #wolk,body.tv #hint,body.tv #kraambalk{opacity:0;visibility:hidden}
+body.tv header,body.tv #knoppen,body.tv nav,body.tv #wolk,body.tv #hint,body.tv #kraambalk,body.tv #kerkbalk{opacity:0;visibility:hidden}
 #k-live{position:fixed;z-index:3;top:calc(14px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:10px;background:#0d1030b8;box-shadow:0 2px 12px #14143a66;font-size:17px;font-weight:700;letter-spacing:.09em;line-height:1;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s,background .3s}
 #k-live i{width:13px;height:13px;border-radius:50%;background:#ff2438;box-shadow:0 0 9px #ff2438;animation:live 1.2s ease-in-out infinite}
 #k-live::before{content:"";position:absolute;inset:-6px}
