@@ -21,6 +21,7 @@ const BESTANDEN = [
   'src/pwa.js',
   'src/scherm.js',
   'src/gang.js',
+  'src/sjaal.js',
   'src/station.js',
   'src/verhalen.js',
   'src/volk.js',

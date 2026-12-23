@@ -6,6 +6,7 @@ import { been, plaats as plekOp, richting, vaart, draaiing } from './gang.js';
 import { maakFilm, TITELS, NAMEN, TEKSTEN } from './verhalen.js';
 import { bouwStation, rijtuig, leefStation, REIZIGERS, PERRONELFEN, BALKON } from './station.js';
 import { VOLK, BRIEF } from './volk.js';
+import { maakBreisel, maakBreiwerk } from './sjaal.js';
 import { maakKermis, kermisHoogte, KG, ELFHOEK, KERMISVOLK, kermisGeluid } from './kermis.js';
 
 const V3 = THREE.Vector3, TAU = Math.PI * 2;
@@ -2563,10 +2564,7 @@ vec3 busD(vec3 p,float w){ if(spil.y>1.5){ float c=cos(uBus.y),s=sin(uBus.y); ve
   Object.assign(paar, { zetArm, zetVoeten, zetLijf, zetBeen, veer });
   paar.man = pop(false); paar.vrouw = pop(true); paar.rijder = pop(false); paar.rijder.riem.visible = false; // de rijder zit in de slee, met een deken over zijn schoot
   { // breiwerk van de kerstvrouw: twee naalden met een gestreepte sjaal en een bolletje wol
-    const w = new Bouw(), g = paar.brei = new THREE.Group(); for (const q of [-1, 1]) { slang(w, [[q * .082, -.012, -.01], [0, .018, .03], [-q * .07, .045, .066]], .0045, '#d9a63c', { n: 3, m: 6 }); w.geo(new THREE.SphereGeometry(.009, 7, 5), '#c21f33', q * .086, -.014, -.013); }
-    const lap = (u, v, d) => [(u - .5) * .125 * (1 + .05 * Math.sin(v * 9)), .024 - d - .072 * Math.sin(Math.min(1, v * 1.7) * Math.PI / 2) + Math.sin(u * 40) * .0012, .034 + .17 * v * v + .02 * v]; vlak(w, (u, v) => lap(u, v, 0), 20, 14, (u, v) => kA.set(Math.floor(v * 7) % 2 ? '#fbf6ee' : '#b8182b').multiplyScalar(.9 + .1 * Math.sin(u * 62)), false, true); vlak(w, (u, v) => lap(u, v, .004), 8, 8, '#8f1626');
-    w.geo(new THREE.SphereGeometry(.043, 12, 9), '#b8182b', .125, -.03, .1); for (let i = 0; i < 4; i++) w.geo(new THREE.TorusGeometry(.0425, .004, 4, 14), '#d23a4c', .125, -.03, .1, { rx: i * .8, ry: i * 1.1 });
-    w.klaar(g, false, hoofdMat); g.visible = false; paar.vrouw.bekken.add(g);
+    const B = maakBreiwerk({ THREE, breisel: maakBreisel(THREE) }); paar.brei = B.groep; paar.zetLap = B.zet; paar.brei.visible = false; paar.vrouw.bekken.add(paar.brei);
   }
 }
 Object.assign(paar, { actie: 'rust', t0: 0, reus: PAARMAAT, zit: null, dansT: 0, praat: 0, spreekt: 0, praatV: 0, spreektV: 0 });
@@ -2747,9 +2745,10 @@ function zetZetels(t, dt, staan, groet) {
     if (Z.spring) { Z.spring = false; p.ry = S.ry; const [x, z] = sta; podiumPunt(x, PODIUM.y, z, p.anker.position); for (const o of p.voet) o.p.set(1e3, 0, 0); } // buiten beeld verschenen: hij zit al
   }
 }
-function zetBrei(p, dt) { // het breiwerk hangt tussen haar handen
-  const g = paar.brei, aan = p.arm[0].naam === 'brei' && p.arm[1].naam === 'brei' ? glad(.45, .8, p.arm[0].t) : 0; g.w = klem((g.w || 0) + (aan > (g.w || 0) ? dt / .4 : -dt / .35), 0, Math.max(aan, (g.w || 0) - dt / .35)); g.visible = g.w > .01; if (!g.visible) return;
-  const a = pP.set(.02, -.06, 0).applyMatrix4(p.h[0].matrixWorld).applyMatrix4(p.inv), b = pQ.set(-.02, -.06, 0).applyMatrix4(p.h[1].matrixWorld).applyMatrix4(p.inv); g.position.addVectors(a, b).multiplyScalar(.5); g.rotation.set(0, Math.atan2(-(b.z - a.z), b.x - a.x), Math.asin(klem((b.y - a.y) / Math.max(.05, a.distanceTo(b)), -.6, .6)) * .8); g.scale.setScalar(g.w);
+function zetBrei(p, dt) { // het breiwerk hangt tussen haar handen, en ligt op haar schoot als ze iets anders doet
+  const g = paar.brei, st = kman.soort === 'verhaal' && p.zetel?.fase === 'zit', aan = p.arm[0].naam === 'brei' && p.arm[1].naam === 'brei' ? glad(.45, .8, p.arm[0].t) : 0, naar = (a, b, d) => klem(a + (b > a ? dt : -dt) / d, Math.min(a, b), Math.max(a, b));
+  g.w = aan > (g.w || 0) ? naar(g.w || 0, aan, .4) : naar(g.w || 0, aan, .35); g.er = st ? 1 : naar(g.er || 0, aan > 0 ? 1 : 0, .35); g.visible = g.er > .01; if (!g.visible) return;
+  mB.copy(p.bekken.matrixWorld); p.h[0].updateWorldMatrix(true, false); p.h[1].updateWorldMatrix(true, false); mB.copy(p.bekken.matrixWorld).invert(); pP.set(.02, -.06, 0).applyMatrix4(p.h[0].matrixWorld).applyMatrix4(mB); pQ.set(-.02, -.06, 0).applyMatrix4(p.h[1].matrixWorld).applyMatrix4(mB); paar.zetLap(pP, pQ, glad(0, 1, g.w), uTijd.value); g.scale.setScalar(g.er);
 }
 // Na de drie ho's roept hij vanuit de slee 'Ik heb cadeautjes voor iedereen!', met nieuwjaar 'Ik heb goede wensen voor iedereen!'. Daarna barst het publiek los. mond: 15 standen per seconde, net als in STEM
 const ROEP = { van: 41.1, tot: 43.05, cadeau: '7481572884796593008776966420000', wens: '6461349965767684760048677652100' }, roept = t => { if (t < ROEP.van || t > ROEP.tot) return -1; const m = /nieuwjaar|middernacht/.test(kshow.P.geluid) ? ROEP.wens : ROEP.cadeau, u = (t - ROEP.van) * 15, i = Math.floor(u); return meng(+(m[i] ?? 0), +(m[i + 1] ?? 0), u - i) / 10; };
