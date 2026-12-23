@@ -2070,6 +2070,35 @@ function zetZicht() { // het beeld van daarnet, en bij een verhaal meteen ook he
   if (C) { zichtC.fov = C.fov * 1.1; zichtC.aspect = camera.aspect; zichtC.near = .1; zichtC.far = 900; zichtC.position.copy(C.p); zichtC.lookAt(C.d); zichtC.updateProjectionMatrix(); zichtC.updateMatrixWorld(); zichtF[1].setFromProjectionMatrix(zichtM.multiplyMatrices(zichtC.projectionMatrix, zichtC.matrixWorldInverse)); if (film.F.nieuw) zichtF[0].copy(zichtF[1]); } else zichtF[1].copy(zichtF[0]);
 }
 const inZicht = (x, y, z, r) => { zichtB.center.set(x, y, z); zichtB.radius = r; return zichtF[0].intersectsSphere(zichtB) || zichtF[1].intersectsSphere(zichtB); };
+// Armen in de verhalen (wie op het podium luistert en wie meespeelt): nooit kaarsrecht, elleboog op zijn plaats, geen sprongen, en meeleunen naar wat te ver ligt
+const ARM_L = ARM1 + ARM2 + .04, faR = [0, 1].map(() => new Array(9)), faS = new V3(), faI = new THREE.Matrix4(), faP = new V3(), faE = new V3(), faQ = new V3(), faU = new V3(), faV = new V3(), faW = new V3(), faN = new V3();
+const armBreed = m => m.vrouw || m.kind ? .168 : .178;
+function rompStand(m, buk, romp) { maakM(mT, 0, HEUP, 0, buk, 0, H.zij).premultiply(mB).multiply(mD.makeTranslation(0, -HEUP, 0)); return romp; }
+function filmLeun(m, s, dt, weer) { // ligt een doel verder dan 90 procent van de arm, dan draait de schouder mee en buigt de romp
+  const twee = HAND.every(d => d.w > .3 && !d.lok), sx = armBreed(m); let bij = 0, draai = 0;
+  for (const k of [0, 1]) { const d = HAND[k], q = k ? 1 : -1, R = faR[k]; if (d.w < .01 || d.lok) continue; let b = 0;
+    for (let j = 0; j <= 8; j++) { const r = H.romp - (twee ? 0 : q * j * .045), x = q * sx; rompStand(m, H.buk + j * .055); R[j] = faS.set(x * Math.cos(r), SCHOUDER, -x * Math.sin(r)).applyMatrix4(mT).distanceTo(d.p) / s / ARM_L; if (R[j] <= .9) { b = j ? j - 1 + (R[j - 1] - .9) / (R[j - 1] - R[j]) : 0; break; } if (j && R[j] > R[j - 1] - .001) { b = j - 1; break; } b = j; }
+    if (b * d.w > bij) { bij = b * d.w; draai = twee ? 0 : -q * bij * .045; } }
+  const v = weer ? 1 : 1 - Math.exp(-dt * 10), L = m.leun_ ||= [0, 0]; L[0] += (bij * .055 - L[0]) * v; L[1] += (draai - L[1]) * v; H.buk += L[0]; H.hx -= L[0] * .6; H.romp += L[1];
+}
+const buitenRomp = p => { const u = klem((p.y - .8) / .5, 0, 1), rx = .245 - .02 * u, rz = .19; if (p.y > 1.38 || p.y < .78) return 1; return (p.x / rx) ** 2 + (p.z / rz) ** 2; };
+function filmArm(m, k, s, dt, weer) { // aS = schouder en aE, aT = de losse arm, in de wereld. Geeft aE en aT terug; false = de losse arm is goed
+  const d = HAND[k], q = k ? 1 : -1, A = (m.arm_ ||= [0, 1].map(() => ({ o: new V3(), v: new V3(), r: new V3(), rv: new V3(), e: new V3(), n: 0 })))[k];
+  if (!k) faI.copy(mT).invert(); faS.copy(aS).applyMatrix4(faI); faP.copy(aT).applyMatrix4(faI); faE.copy(aE).applyMatrix4(faI); faQ.copy(faE).sub(faS); faU.copy(faP).sub(faS).normalize(); faQ.addScaledVector(faU, -faQ.dot(faU)); if (faQ.lengthSq() < 1e-5) faQ.set(q * .3, -.2, -1); faQ.normalize(); // faQ: waar de losse elleboog heen wijst
+  const w = Math.min(1, d.w); if (w > 0) { vH.copy(d.p); if (!d.lok) vH.applyMatrix4(faI); faP.lerp(vH, w); }
+  { const g = glad(.05, .5, w) * glad(-.04, .08, faP.z); if (g > 0) { let mis = 0; for (const f of [1, .78]) { const x = meng(faS.x, faP.x, f), y = meng(faS.y, faP.y, f) - .1 * (1 - f), z = meng(faS.z, faP.z, f), X = x / .235; if (y > .8) mis = Math.max(mis, (.18 * Math.max(0, 1 - X * X) - z) * glad(.8, .9, y) * glad(1.4, 1.3, y)); } faP.z += mis * g; } } // hand en onderarm gaan voor de borst langs, niet erdoor
+  // een doel dat verspringt wordt een vloeiende beweging: het verschil wordt opgevangen en loopt weg
+  if (weer) { A.o.set(0, 0, 0); A.v.set(0, 0, 0); A.rv.set(0, 0, 0); A.n = 0; } else if (dt > 1e-4) {
+    if (A.n > 0) { faV.copy(faP).sub(A.r).divideScalar(dt); faW.copy(faV).sub(A.rv); const h = faW.length() * dt; if (h > Math.max(.03, dt * 1.1)) { A.o.add(A.r).addScaledVector(A.rv, dt).sub(faP); A.v.add(A.rv); if (A.v.length() > 2) A.v.setLength(2); A.rv.set(0, 0, 0); } else A.rv.copy(faV); }
+    const W_ = 15, n = Math.max(1, Math.round(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { A.v.addScaledVector(A.o, -W_ * W_ * h).addScaledVector(A.v, -Math.min(.9, 2 * W_ * h)); A.o.addScaledVector(A.v, h); } if (A.o.lengthSq() < 1e-7) { A.o.set(0, 0, 0); if (A.v.lengthSq() < 1e-4) A.v.set(0, 0, 0); } A.n++;
+  } else if (!A.n) A.n = 1; A.r.copy(faP); faP.add(A.o);
+  if (w <= .001 && A.o.lengthSq() < 1e-6) { A.e.set(0, 0, 0); return false; }
+  faU.copy(faP).sub(faS); const l0 = faU.length(), l = klem(l0, .1, ARM_L * (d.lok ? .93 : .965)); faU.divideScalar(l0 || 1); const u = (ARM1 * ARM1 - (ARM2 + .04) ** 2 + l * l) / (2 * l), h = Math.sqrt(Math.max(0, ARM1 * ARM1 - u * u));
+  const hoog = glad(-.05, .28, faP.y - SCHOUDER); faV.set(q * meng(.42, 1, hoog), meng(-1, -.5, hoog), meng(-.38, -.05, hoog)); faV.addScaledVector(faU, -faV.dot(faU)).normalize(); faV.multiplyScalar(glad(0, .5, w)).addScaledVector(faQ, 1 - glad(0, .5, w)); // elleboog omlaag, of opzij als de hand omhoog is
+  if (A.e.lengthSq() > .1 && !weer) faV.normalize().lerp(A.e, Math.exp(-dt * 18)); faV.addScaledVector(faU, -faV.dot(faU)); if (faV.lengthSq() < 1e-5) faV.copy(faQ); faV.normalize(); A.e.copy(faV);
+  faW.crossVectors(faU, faV); const kant = Math.sign(faW.x * q) || 1; for (let j = 0; j <= 18; j++) { const a = j * .09 * kant; faN.copy(faV).multiplyScalar(Math.cos(a)).addScaledVector(faW, Math.sin(a)); faE.copy(faS).addScaledVector(faU, u).addScaledVector(faN, h); if (buitenRomp(faE) >= 1) break; } // nooit een elleboog in het lijf
+  faP.copy(faS).addScaledVector(faU, l); if (window.__armMeet) (m.meet ||= [])[k] = { P: faP.clone(), E: faE.clone(), S: faS.clone(), l0: l0 / ARM_L, w, lok: d.lok }; aE.copy(faE).applyMatrix4(mT); aT.copy(faP).applyMatrix4(mT); return true;
+}
 function zetMensen(t) {
   zetShow(t); const dtn = klem(t - mensTijd, 0, .1); let dtm = dtn, volg = 1 - Math.exp(-dtm * 11); mensTijd = t;
   const teken = (m, i) => {
@@ -2078,6 +2107,7 @@ function zetMensen(t) {
     // het laagste been raakt altijd de grond
     const reikt = k => { const b = H.b[k]; return (DIJ * Math.cos(b[0]) + SCHEEN * Math.cos(b[0] + b[1])) * Math.cos(b[2]) + m.zool; }, r0 = reikt(0), r1 = reikt(1), rm = Math.max(r0, r1), zak = (meng(rm, H.hoog + m.zool, H.grond) - HEUP) * (1 - m.los);
     maakM(mB, H.x, H.y + (schaats ? .055 : .04), H.z, H.lx, H.ry, H.lz, s); mB.multiply(mD.makeTranslation(0, zak, 0));
+    const speelt = !!m.groep && kman.soort === 'verhaal', weer = speelt && (film.F.nieuw || m.uit_ || dtm > .25); if (speelt) { m.uit_ = false; filmLeun(m, s, dtm, weer); }
     maakM(mT, 0, HEUP, 0, H.buk, 0, H.zij).premultiply(mB).multiply(mD.makeTranslation(0, -HEUP, 0));
     maakM(mD, 0, 0, 0, 0, H.romp, 0).premultiply(mT); zetIn(m.opRomp, 0, mD);
     if (m.opRok) { const rok = m.spin * (1 - .6 * klem(H.buk, 0, 1)); maakM(mD, 0, .965, 0, H.buk * .55, H.romp * .5, 0).premultiply(mB); mD.scale(sH.set(1 + rok * .42, 1 - rok * .62, 1 + rok * .42)); zetIn(m.opRok, 0, mD); }
@@ -2096,7 +2126,8 @@ function zetMensen(t) {
       }
       // arm: vrije houding of naar een doelpunt
       const sx = q * (schaats ? (m.vrouw ? .142 : .168) : m.vrouw || m.kind ? .168 : .178), op = d.w > .001 ? 0 : glad(1.2, 2.4, a[1]); maakM(mO, sx * rc, SCHOUDER + .025 * op, -sx * rs, a[0], H.romp, q * a[1]).premultiply(mT); aS.setFromMatrixPosition(mO); mP.copy(mO); maakM(mD, 0, -ARM1, 0, a[2], 0, schaats ? 0 : -q * .13 * (1 - glad(.3, .8, a[1]))); mD.premultiply(mO);
-      if (d.w > .001) {
+      if (speelt) { aT.set(0, -ARM2 - .04, 0).applyMatrix4(mD); aE.setFromMatrixPosition(mD); if (filmArm(m, k, s, dtm, weer)) { bot(mP, aS, aE, 1, s); bot(mD, aE, aT, 1, s); } }
+      else if (d.w > .001) {
         aT.set(0, -ARM2 - .04, 0).applyMatrix4(mD); vH.copy(d.p); if (d.lok) vH.applyMatrix4(mT); aT.lerp(vH, Math.min(1, d.w)); aE.setFromMatrixPosition(mD).sub(aS);
         const L1 = ARM1 * s, L2 = (ARM2 + .04) * s; aD.subVectors(aT, aS); const l = klem(aD.length(), .06, L1 + L2 - .004); aD.normalize(); const u = (L1 * L1 - L2 * L2 + l * l) / (2 * l), h = Math.sqrt(Math.max(0, L1 * L1 - u * u));
         // elleboog omlaag en naar achter, of naar buiten als de arm omhoog gaat. Hij volgt vloeiend en klapt nooit om
@@ -2113,7 +2144,7 @@ function zetMensen(t) {
     maakM(mD, H.x, schaats ? .075 : .1 + (m.vloer || 0), H.z, 0, 0, 0, m.zit || m.op ? .001 : s * (m.menigte ? m.zicht : 1) * (1 - klem(H.y - (m.vloer || 0), 0, .6) * (m.los && schaats ? .2 : .6))); (m.vlekken || figuur.vlek).setMatrixAt(i, mD);
   };
   { const film_ = kman.soort === 'verhaal'; let dorp = false, pub = false, gedaanD = false, gedaanP = false; // iedereen om de acht beelden, en meteen wie in beeld is
-    mensen.forEach((m, i) => { if (m.groep > publiek.niv) return; if (m.soort === 'perron') { const leeg = perronLeeg(); if (leeg ? !m.isLeeg : station.tekent(m)) { teken(m, i); dorp = gedaanD = true; } m.isLeeg = leeg; return; } if (m.groep === 2) { const P = m.rol?.G ? plekOp(m.rol.G, film.F.t) : m.rol ? [m.rol.x, m.rol.z] : null, ja = !!P && inZicht(P[0], 1 + (m.rol.y || 0) + (m.rol.vloer || 0), P[1], 1.7); if (!ja) { if (!m.uitBeeld) { const r = m.rol; m.rol = null; teken(m, i); m.rol = r; m.uitBeeld = true; gedaanP = true; } return; } m.uitBeeld = false; pub = gedaanP = true; teken(m, i); return; }
+    mensen.forEach((m, i) => { if (m.groep > publiek.niv) return; if (m.soort === 'perron') { const leeg = perronLeeg(); if (leeg ? !m.isLeeg : station.tekent(m)) { teken(m, i); dorp = gedaanD = true; } m.isLeeg = leeg; return; } if (m.groep === 2) { const P = m.rol?.G ? plekOp(m.rol.G, film.F.t) : m.rol ? [m.rol.x, m.rol.z] : null, ja = !!P && inZicht(P[0], 1 + (m.rol.y || 0) + (m.rol.vloer || 0), P[1], 1.7); if (!ja) { if (!m.uitBeeld) { const r = m.rol; m.rol = null; teken(m, i); m.rol = r; m.uitBeeld = m.uit_ = true; gedaanP = true; } return; } m.uitBeeld = false; pub = gedaanP = true; teken(m, i); return; }
       const zi = inZicht(m.px < 1e5 ? m.px : m.x, 1, m.pz < 1e5 ? m.pz : m.z, 2.2) || m.soort === 'rij' || m.soort === 'schaats' && !film_; if (zi) m.groep ? pub = true : dorp = true; if (zi || !film_ && (beeldNr + i) % 4 === 0 || (beeldNr + i) % 16 === 0) { teken(m, i); m.groep ? gedaanP = true : gedaanD = true; } });
     zichtbaar.dorp = dorp; zichtbaar.publiek = pub; for (const m of alleMensen) if (m !== figuur.vlek) { m.visible = m.publiek ? pub && m.count > 0 : dorp; if (m.publiek ? gedaanP : gedaanD) m.instanceMatrix.needsUpdate = true; } figuur.vlek.instanceMatrix.needsUpdate = true; }
   { const d = kermis.beurt(dtn); if (d) { const v0 = volg; dtm = d; volg = 1 - Math.exp(-dtm * 11); for (const m of kermis.inZicht) { teken(m, m.stijl); kermis.na(m); } kermis.klaar(); dtm = dtn; volg = v0; } } // enkel als de kermis in beeld is
@@ -4369,7 +4400,7 @@ function luisterHouding(m, i, t) {
   else if (soort === 'hop') { const u = film.F.maat; for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * .13, .98 + .3 * Math.sin(u * Math.PI) ** 2, .3 + .1 * Math.sin(u * Math.PI), w); H.y += w * .035 * Math.sin(u * Math.PI) ** 2; } // handen springen mee
   else if (soort === 'vinger') { const n = film.F.maat; for (const k of [0, 1]) if (m.stijl % 2 === k) grijp(k, (k ? 1 : -1) * .2, 1.42 + .16 * (n % 1 > 0 ? Math.exp(-(n % 1) * 5) : 0), .24, w); H.hx -= .04 * w; } // tellen, met de hand omhoog
   else if (soort === 'roep') { for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * .1, 1.47, .17, w); H.buk += .06 * w; }
-  else if (soort === 'zwaai') grijp(m.stijl % 2, (m.stijl % 2 ? 1 : -1) * (.27 + .08 * Math.sin(t * 9 + m.f)), 1.73, .16, w);
+  else if (soort === 'zwaai') wuif(m, t, m.stijl % 2, w);
   else if (soort === 'blaas') { const u = film.F.maat; H.buk += w * (u < 0 ? -.1 : .13); H.hx += w * (u < 0 ? -.12 : .02); m.mondO = u < 0 ? .5 * w : .22 * w; for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * .09, 1.4, .2, w * .8); }
   else if (soort === 'nies') { const u = film.F.maat; H.buk += w * (u < 0 ? -.13 * glad(-1.6, 0, u) : .42 * Math.exp(-u * 3.4)); H.hx += w * (u < 0 ? -.24 * glad(-1.6, 0, u) : .3 * Math.exp(-u * 4)); m.mondO = u < 0 ? .5 * w : Math.max(mo, .9 * Math.exp(-u * 4)); if (i2) for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * .05, 1.45, .17, w * glad(-.3, .1, u)); }
   else if (soort === 'trek') { const u = film.F.maat; for (const k of [0, 1]) grijp(k, (k ? .045 : -.045), 1.3 - .05 * k + .02 * u, .47 - .27 * u, w); H.buk -= (.2 * u - .06) * w; H.lx -= .06 * u * w; m.mondO = Math.max(mo, .35 * w * u); }
@@ -4617,7 +4648,7 @@ function kader(ps, vakken, w, h, fov, aspect, yaw, hoog, ruim, uitP, uitD, keus)
   uitP.set(0, 0, 0).addScaledVector(kRe, best.x).addScaledVector(kU, best.y).addScaledVector(kF, best.z); kMid.set(0, 0, 0); for (const p of ps) kMid.addScaledVector(p, 1 / ps.length); uitP.sub(kMid).multiplyScalar(ruim).add(kMid); uitD.copy(uitP).addScaledVector(kF, kMid.sub(uitP).dot(kF)); return bi;
 }
 /* ---- De film: zie src/verhalen.js ---- */
-const film = maakFilm({ THREE, V3, Bouw, mergeGeometries, plat, HART, scene, camera, kudde, vastMat, popMat, schaduwMat: sleeSchaduw.material, meng, glad, klem, demp, TAU, hoogte: hoogte0, PODIUM, L2W, ster, sneeuwman, paar, cast: publiek.lijst.filter(m => m.groep === 2), publiek, schiet, pak, willekeur, toeval, rustig, kader, lampjes, raamLijst, draaimolen, uTijd, ruis1, H, HAND, houding: { grijp, reik, blik }, smal: () => camera.aspect < 1, maat: () => [scherm.w, scherm.h], hinder: () => { if (!hinder) kaartHinder(); return hinder.filter(o => !o.kermis); }, trein, SPOOR, station, slee, strik, groen, sleeRichting: () => sleeRichting, neusMan: [0, .13, .2] });
+const film = maakFilm({ THREE, V3, Bouw, mergeGeometries, plat, HART, scene, camera, kudde, vastMat, popMat, schaduwMat: sleeSchaduw.material, meng, glad, klem, demp, TAU, hoogte: hoogte0, PODIUM, L2W, ster, sneeuwman, paar, cast: publiek.lijst.filter(m => m.groep === 2), publiek, schiet, pak, willekeur, toeval, rustig, kader, lampjes, raamLijst, draaimolen, uTijd, ruis1, H, HAND, houding: { grijp, reik, blik, wuif }, smal: () => camera.aspect < 1, maat: () => [scherm.w, scherm.h], hinder: () => { if (!hinder) kaartHinder(); return hinder.filter(o => !o.kermis); }, trein, SPOOR, station, slee, strik, groen, sleeRichting: () => sleeRichting, neusMan: [0, .13, .2] });
 function stelPunten(breed = .5) { const l = []; for (const i of [0, 1]) for (const q of [-1, 1]) { const x = (i ? .64 : -.64) + q * breed; l.push(ptP(x, .5, .1), ptP(x, 2.75, .1)); } return l; }
 function beeldVan() { // foto en brief: naam, punten, richting, hoogte en ruimte
   kn = 0; const K = kman; if (K.soort === 'foto') return ['foto', stelPunten(.85), [.2, .32, .1][K.foto % 3], .19, 1.08 - .06 * glad(0, 4, K.t)];
