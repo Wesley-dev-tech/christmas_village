@@ -77,8 +77,8 @@ export function kerkStof(THREE, { uTijd, RAMEN, raam, MUURX }) {
       else { int l=int(vT.z+.5); vec4 m=texture(uStof,vec3(vT.xy,float(l))); vec3 b=vK*(m.r*1.22);
         if(vG>.01) gl_FragColor=vec4(b*vG*zacht,1.); else { vec3 N0=normalize(vN), O=normalize(vO), N=N0; if(!gl_FrontFacing) N0=N=-N0;
           vec3 s=dFdx(vP), t=dFdy(vP); vec2 a=dFdx(vT.xy), c=dFdy(vT.xy); vec3 r1=cross(t,N0), r2=cross(N0,s); float d=dot(s,r1), ver=1.-smoothstep(3.,14.,length(vO)); vec2 h=(m.gb*2.-1.)*RUW[l]*(.35+.65*ver); vec3 T=(r1*a.x+r2*c.x), B=(r1*a.y+r2*c.y); float q=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20))*sign(d); N=normalize(N0-(T*h.x+B*h.y)*q);
-          vec3 L=normalize(vD+N0*.02); float d0=max(dot(N0,L),0.), d1=dot(N,L), mv=clamp((max(d1,0.)+.3)/(d0+.3)+.25*(d1-d0),.25,2.2); vec3 E=vE*uSterk*zacht*mv; float lum=dot(E,vec3(.35,.5,.15));
-          E+=uBuiten*vW*(.55+.45*mv); vec3 z=uStraal>.002?door(vP,3.2)*max(0.,dot(N,-ZON)):vec3(0.); E+=z*uBuiten*uStraal*.6;
+          vec3 L=normalize(vD+N0*.02); float d0=max(dot(N0,L),0.), d1=dot(N,L), mv=clamp((max(d1,0.)+.3)/(d0+.3)+.25*(d1-d0),.25,2.2); vec3 E=vE*uSterk*zacht*mv; float lum=dot(E,vec3(.35,.5,.15)); E/=1.+.55*max(0.,lum-.35); /* vlak bij een kaars nooit uitgebeten */
+          E+=uBuiten*vW*(.55+.45*mv); vec3 z=uStraal>.002?door(vP,3.2)*max(0.,dot(N,-ZON)):vec3(0.); E+=z*uBuiten*uStraal*.6; E/=1.+.5*max(0.,dot(E,vec3(.35,.5,.15))-.45);
           float gs=max(GLANS[l]*(.7+.6*m.a),vG<-.01?-vG*.9:0.), p=vG<-.01&&l!=3?38.:FIJN[l]; vec3 H=normalize(L+O), k=mix(vec3(1.),b*3.,(l==7||vG<-.45)?.85:0.); float fr=pow(1.-max(dot(N,O),0.),4.); vec3 g=k*vE*gs*(pow(max(dot(N,H),0.),p)*1.6+fr*.35);
           if(gs>.2){ vec3 R=reflect(-O,N); for(int i=0;i<8;i++){ vec3 e=uPlek[i].xyz-vP; float a2=inversesqrt(dot(e,e)); g+=k*vec3(1.,.66,.32)*uPlek[i].w*gs*pow(max(dot(R,e*a2),0.),p*2.2)*a2*a2*(.5+.5*min(1.,lum*2.)); } }
           gl_FragColor=vec4(b*E+g,1.); } }
