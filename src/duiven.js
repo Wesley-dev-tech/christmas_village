@@ -111,15 +111,15 @@ function vleugelbouw(THREE) {
 const TIK = 30, KOL = 5; // per dertigste seconde: x, y, z, fase van de vleugelslag en zweven
 function zwerm(D) {
   const n = D.length, S = D.map(d => ({ p: [...d.p], v: [0, 0, 0], a: [0, 0, 0], fase: d.f, zw: 0 })), stappen = Math.ceil(Math.max(...D.map(d => d.weg + d.Ts)) * TIK) + 2; for (const d of D) d.tafel = new Float32Array((Math.ceil(d.Ts * TIK) + 3) * KOL);
-  const C = t => { const f = .15 + t * .56 + .32 * glad(0, 4, t) * t, a = f - .42 * Math.sin(f), R = 1 + .07 * Math.sin(t * .8); return [Math.sin(a) * 5.7 * R, 13.7 + 1.3 * glad(1, 5, t) + 1.1 * Math.sin(t * .62) - .7 * glad(9, 14, t), Math.cos(a) * 7.2 * R + 1.6]; }; // een ovaal rond de toren, met de meeste tijd aan de voorkant
+  const C = t => { const f = .15 + t * .56 + .32 * glad(0, 4, t) * t, a = f - .42 * Math.sin(f), R = 1 + .07 * Math.sin(t * .8); return [Math.sin(a) * 6.4 * R, 13.7 + 1.3 * glad(1, 5, t) + 1.1 * Math.sin(t * .62) - .7 * glad(9, 14, t), Math.cos(a) * 7.2 * R + 1.6]; }; // een ovaal rond de toren, met de meeste tijd aan de voorkant
   for (let k = 0; k < stappen; k++) {
     const T = k / TIK, c = C(T), c2 = C(T + .1); D.forEach((d, i) => { const t = T - d.weg, s = S[i], nr = Math.round(t * TIK); if (t < -.5 / TIK) return; if (nr * KOL + KOL <= d.tafel.length) { d.tafel.set([...s.p, s.fase, s.zw], nr * KOL); }
       const aan = glad(.15, 1.7, t), h = glad(0, .5, t), a = [0, 0, 0], vc = [0, 1, 2].map(j => (c2[j] - c[j]) / .1), sl = [d.sl[0] + .7 * Math.sin(T * .7 + d.f), d.sl[1] + .45 * Math.sin(T * 1.1 + d.f * 2), d.sl[2] + .7 * Math.sin(T * .9 + d.f * 3)];
-      const doel = [c[0] + sl[0], c[1] + sl[1], c[2] + sl[2]]; { const h1 = Math.atan2(s.p[0], s.p[2]), dh = hoekje(Math.atan2(doel[0], doel[2]) - h1); if (Math.abs(dh) > 1.05) { const q = h1 + Math.sign(dh) * 1.05, r = 6.6; doel[0] = Math.sin(q) * r; doel[2] = Math.cos(q) * r; } const r = Math.hypot(doel[0], doel[2]); if (r < 5.6) { doel[0] *= 5.6 / r; doel[2] *= 5.6 / r; } } // wie achterblijft, vliegt om de toren heen
+      const doel = [c[0] + sl[0], c[1] + sl[1], c[2] + sl[2]]; { const h1 = Math.atan2(s.p[0], s.p[2]), dh = hoekje(Math.atan2(doel[0], doel[2]) - h1); if (Math.abs(dh) > 1.05) { const q = h1 + Math.sign(dh) * 1.05, r = 6.6; doel[0] = Math.sin(q) * r; doel[2] = Math.cos(q) * r; } const r = Math.hypot(doel[0], doel[2]); if (r < 6) { doel[0] *= 6 / r; doel[2] *= 6 / r; } } // wie achterblijft, vliegt om de toren heen
       for (let j = 0; j < 3; j++) a[j] = aan * ((doel[j] - s.p[j]) * 1.5 + (vc[j] - s.v[j]) * 1.9) + (1 - aan) * (d.sprong[j] * (j === 1 ? 9.5 : 6) * (1 - glad(.5, 1.2, t)) * (.4 + .6 * h) - s.v[j] * .5);
       { const al = Math.hypot(...a), mx = 14; if (al > mx) for (let j = 0; j < 3; j++) a[j] *= mx / al; }
       for (let q = 0; q < n; q++) if (q !== i && T >= D[q].weg) { const u = S[q].p, x = s.p[0] - u[0], y = s.p[1] - u[1], z = s.p[2] - u[2], l = Math.hypot(x, y * 1.4, z); if (l < 2.1) { const f = 20 * (1 - l / 2.1) / (l + .15); a[0] += x * f; a[1] += y * f; a[2] += z * f; } } // elkaar niet raken
-      { const l = Math.hypot(s.p[0], s.p[2]); if (l < 5.2 && t > .5) { const f = (5.2 - l) * 8; a[0] += s.p[0] / l * f; a[2] += s.p[2] / l * f; } } // weg van de toren
+      { const l = Math.hypot(s.p[0], s.p[2]); if (l < 5.2 && t > .5) { const in_ = Math.min(0, (s.v[0] * s.p[0] + s.v[2] * s.p[2]) / l), f = (5.2 - l) * 8 - in_ * 5 * glad(5.2, 4.2, l); a[0] += s.p[0] / l * f; a[2] += s.p[2] / l * f; } } // weg van de toren
       const al = Math.hypot(...a), mx = 24; if (al > mx) for (let j = 0; j < 3; j++) a[j] *= mx / al; for (let j = 0; j < 3; j++) { s.a[j] += (a[j] - s.a[j]) * Math.min(1, 9 / TIK); s.v[j] += s.a[j] / TIK; s.p[j] += s.v[j] / TIK; }
       const v = Math.hypot(...s.v), lui = t > 2.6 && t < d.Ts - .5 && s.a[1] < 1.2 && s.v[1] < .9 && Math.sin(T * d.rit + d.f) > .5 ? 1 : 0; s.zw += (lui - s.zw) * Math.min(1, 5.5 / TIK); const kracht = klem(.45 + .1 * s.v[1] + .045 * Math.hypot(s.a[0], s.a[1], s.a[2]) + .35 * (1 - klem(v / 6, 0, 1)), 0, 1); s.fase += TAU * meng(4.5, 7.6, kracht) * d.F / TIK * meng(1, .55, s.zw); });
   }
@@ -129,7 +129,7 @@ const boog = (p0, v0, a0, p1, v1, a1, T) => p0.map((_, j) => { const h = p1[j] -
 
 /* ---------- De duiven zelf ---------- */
 export function maakDuiven({ THREE, root, camera, show = () => false }) {
-  const V3 = THREE.Vector3, Qt = THREE.Quaternion, r0 = reeks(20261224), rT = reeks(globalThis.__zT ?? 1);
+  const V3 = THREE.Vector3, Qt = THREE.Quaternion, r0 = reeks(20261224), rT = reeks(3249) /* landingstijden, zo gekozen dat niemand elkaar of de toren raakt */;
   // kant 0 = voor, 1 = rechts, 3 = links. Dan de plaats op de rand en waar ze naar kijkt. De laatste vijf wonen op het plein
   const PLEKKEN = [[0, -1.72, .95], [0, -1, -1.15], [0, -.2, 1.25], [0, .62, -1.05], [0, 1.5, 1.1], [1, -1.5, -1.2], [1, -.2, 1.0], [1, 1.2, 1.3], [3, .6, -1.1], [3, 1.6, 1.0], [1, .5, -1.1], [3, -1.65, 1.2], [3, -.9, -1.0], [3, -.15, 1.15], [1, -.85, 1.2]].map(([kant, x, kijk], i) => {
     const a = kant * PI / 2, r = 2.69, plein = i >= 10, G = [[3.1, 6.9], [4.2, 7.5], [3.6, 8.1], [4.7, 6.7], [2.7, 7.9]][i - 10];
