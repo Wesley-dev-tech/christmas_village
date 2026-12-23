@@ -11,6 +11,8 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 ## What's in the village
 
 - **The village square:** a big Christmas tree, six market stalls and strings of lights, surrounded by stepped gables and half-timbered houses.
+- **The Christmas choir:** eight singers with a songbook and a lantern, a conductor, a violin, a trumpet, an accordion and a glockenspiel. They follow the notes and the beat of whatever song is playing.
+- **The church:** the doors open and you walk down the aisle to the nativity scene, with Silent Night. Up in the tower the bell strikes the real hour, and the doves take off.
 - **The villagers:** they walk, chat, drink hot chocolate and film it all with their phones. Around the carousel, parents keep an eye on their children.
 - **The skating pond:** figure skaters, alone and in pairs, with jumps, spins and lifts.
 - **The train station:** the steam train stops at the platform and the doors open. Fifteen travellers get on and off, following a script of four rides, while an elf as stationmaster gives the signal to leave. Grandma gets a hug and dad comes back with a big present.
@@ -29,6 +31,9 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 | Tap a house | Switch the lights on or off |
 | Tap a villager, an elf or a stall | They wave and speak, each in a voice of their own |
 | Tap the snow | Throw a snowball, and yes, you can knock people over |
+| Tap the church door | The doors open and you walk in. Swipe to move and look around |
+| Tap the church tower | The bell strikes the real hour and the doves take off |
+| Tap the choir | They start singing. Tap again and they take a break |
 | Tap the sleigh or the reindeer | Santa takes off and you fly along |
 | Tap the station or the train | Call the train |
 | Tap the fair | From far away you go and have a look first. Up close every attraction reacts in its own way |
@@ -87,6 +92,7 @@ An installed app fetches the newest version by itself, when you open it and when
 - Merged geometry and instancing (`InstancedMesh`) for everything that repeats, such as the villagers
 - Custom GLSL shaders for the lights, the snow, the smoke, the fireworks and the northern lights, among others
 - A small pose system with hips, knees, shoulders and elbows for every figure
+- Mouths with lips, teeth and a tongue that follow the sounds of every sentence or song
 - Sound effects and the carousel organ, calculated in the browser
 - A web app manifest and a small handwritten service worker for the PWA
 
@@ -119,6 +125,13 @@ src/
   main.js               The village: scene, figures, sound and interaction
   station.js            The station, the travellers and the timetable
   kermis.js             The winter fair with the Ferris wheel and the sledding hill
+  kerk.js               The church: doors, tower bell, doves and the walk inside
+  kerkstal.js           The church interior and the nativity scene
+  koor.js               The choir and the musicians on the market
+  koorklank.js          Notes, beat and vowels of every song, so the choir keeps up
+  mond.js               Mouths that talk and sing
+  gelaat.js             The faces of the villagers and the elves
+  sjaal.js              Knitted scarves that fall and blow in the wind
   verhalen.js           The five stories as short films: cast, sets, shots and timing
   volk.js               What the villagers say when you tap them, and the pieces of the letter Santa reads out
   gang.js               How the film characters walk
@@ -144,6 +157,7 @@ docs/                   Screenshot and link preview
 
 - The background music and the dance are small big band arrangements of traditional songs: Jingle Bells, We Wish You a Merry Christmas, O Christmas Tree, Silent Night and Deck the Halls. The shows use Jingle Bells, and Auld Lang Syne for the New Year.
 - Everything was rendered beforehand by a small sampler in Python. The notes are recordings of real instruments from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all four CC0.
+- The choir sings O Christmas Tree, Jingle Bells and We Wish You a Merry Christmas, and in the church you hear Silent Night. The singing voices, the church organ and the accordion are synthesised, without recordings. The other instruments come from the same CC0 sources.
 
 **Crowd and fireworks in the shows**
 
