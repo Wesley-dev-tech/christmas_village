@@ -13,9 +13,10 @@ function pad(x0, z0, x1, z1, via, hinder, straal, tijd) {
   const lijst = hinder.map(h => typeof h.x === 'function' ? h : { x: h[0], z: h[1], r: h[2] });
   // staat er iets vlak op de lijn, kies dan een kant
   for (const o of lijst) if (typeof o.x !== 'function') { const L = hypot(x1 - x0, z1 - z0) || 1, ux = (x1 - x0) / L, uz = (z1 - z0) / L, u = (o.x - x0) * ux + (o.z - z0) * uz, q = (o.x - x0) * uz - (o.z - z0) * ux, R = o.r + straal; if (u > 0 && u < L && abs(q) < R) { const kant = q > 0 ? 1 : -1; for (let i = 1; i < N - 1; i++) { const w = klem(1 - abs(((P[i][0] - x0) * ux + (P[i][1] - z0) * uz) - u) / (R * 1.5), 0, 1); P[i][0] -= uz * kant * w * (R - abs(q)); P[i][1] += ux * kant * w * (R - abs(q)); } } }
+  for (const o of lijst) if (typeof o.x === 'function') o.op = P.map((_, i) => o.x(tijd(i / (N - 1)))); // waar is elke ander op het moment dat wij daar zijn: een keer opzoeken volstaat
   for (let it = 0; it < 90; it++) {
     for (let i = 1; i < N - 1; i++) if (!vast.has(i) || it > 30) { const f = vast.has(i) ? .15 : .5; P[i][0] += ((P[i - 1][0] + P[i + 1][0]) / 2 - P[i][0]) * f; P[i][1] += ((P[i - 1][1] + P[i + 1][1]) / 2 - P[i][1]) * f; }
-    for (const o of lijst) { const beweegt = typeof o.x === 'function', R = o.r + straal; for (let i = 1; i < N - 1; i++) { let ox = o.x, oz = o.z; if (beweegt) { const q = o.x(tijd(i / (N - 1))); if (!q) continue; ox = q[0]; oz = q[1]; } const dx = P[i][0] - ox, dz = P[i][1] - oz, d = hypot(dx, dz) || .001; if (d < R) { P[i][0] = ox + dx / d * R; P[i][1] = oz + dz / d * R; } } }
+    for (const o of lijst) { const beweegt = typeof o.x === 'function', R = o.r + straal; for (let i = 1; i < N - 1; i++) { let ox = o.x, oz = o.z; if (beweegt) { const q = o.op[i]; if (!q) continue; ox = q[0]; oz = q[1]; } const dx = P[i][0] - ox, dz = P[i][1] - oz, d = hypot(dx, dz) || .001; if (d < R) { P[i][0] = ox + dx / d * R; P[i][1] = oz + dz / d * R; } } }
   }
   const S = [0]; for (let i = 1; i < N; i++) S.push(S[i - 1] + hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return { P, S, L: S[N - 1] };
 }
