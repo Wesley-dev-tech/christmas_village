@@ -47,7 +47,16 @@ export function maakFilm(k) {
   {
     const zet = (naam, g, n, mat = vastMat) => { const o = D.delen[naam] = new THREE.InstancedMesh(g, mat, n); o.frustumCulled = false; for (let i = 0; i < n; i++) o.setMatrixAt(i, NUL); D.groep.add(o); };
     zet('romp0', bouw(b => { b.bol(.31, .27, .98, 0, VACHT, { schaal: [1.15, 1.08, .92] }); b.bol(.31, -.34, .98, 0, VACHT, { schaal: [1.15, 1.06, .95] }); b.geo(new THREE.CapsuleGeometry(.29, .5, 6, 16), VACHT, -.03, .98, 0, { rz: HP }); b.bol(.25, .0, .87, 0, BUIK, { schaal: [1.9, .75, .9] }); 
-      for (const [x, y, z, r] of [[-.3, 1.26, .12, .05], [-.12, 1.28, -.1, .042], [.05, 1.27, .13, .046], [-.45, 1.16, -.2, .045], [-.4, 1.08, .29, .045], [-.15, 1.13, .275, .05], [.08, 1.1, .29, .04], [-.2, 1.12, -.28, .05], [.02, 1.16, -.255, .042], [.25, 1.24, -.1, .04]]) b.bol(r, x, y, z, '#fff6e6', { schaal: [1, 1, 1] }); // zijn stippen
+      // zijn stippen: platte vlekjes die de ronding van zijn vacht volgen
+      const lijf = new THREE.Mesh(mergeGeometries(b.vast), new THREE.MeshBasicMaterial()), straal = new THREE.Raycaster(), O = new V3(), R = new V3();
+      const huid = (x, a) => { straal.set(O.set(x, .98 + cos(a) * 2, sin(a) * 2), R.set(0, -cos(a), -sin(a))); const p = straal.intersectObject(lijf)[0].point; return p.addScaledVector(R, -.004); };
+      for (const [x, a, r] of [[-.34, .42, .046], [-.13, -.3, .038], [.06, .5, .04], [-.5, -.72, .042], [-.46, 1.05, .044], [-.2, .98, .036], [.12, 1.16, .034], [-.24, -1.02, .046], [.04, -.92, .036], [.24, -.42, .038], [-.36, 1.5, .034], [-.04, 1.46, .03], [-.42, -1.42, .036], [-.08, -1.5, .032], [-.56, .1, .036]]) {
+        const pt = [], ix = [], N = 14; const c = huid(x, a); pt.push(c.x, c.y, c.z);
+        for (let q = 1; q <= 2; q++) for (let i = 0; i < N; i++) { const h = i / N * TAU, w = r * q / 2 * (1 + .1 * sin(h * 2 + x * 9) + .06 * sin(h * 3 + a * 5)), v = huid(x + cos(h) * w * 1.12, a - sin(h) * w / .33); pt.push(v.x, v.y, v.z); }
+        for (let i = 0; i < N; i++) { const n = (i + 1) % N; ix.push(0, 1 + i, 1 + n, 1 + i, 1 + N + i, 1 + N + n, 1 + i, 1 + N + n, 1 + n); }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pt, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pt.length / 3 * 2), 2)); g.setIndex(ix); g.computeVertexNormals(); b.geo(g, '#f3dfc0');
+      }
+      lijf.geometry.dispose();
     }), 1);
     zet('romp1', kudde.romp.geometry, 1); zet('hoofd1', kudde.hoofd.geometry, 1);
     zet('hals0', bouw(b => { stang(b, [-.1, -.13, 0], [.28, .38, 0], .205, .135, VACHT, 14); b.bol(.15, .04, -.05, 0, BUIK, { schaal: [1, 1.3, .9] }); b.geo(new THREE.TorusGeometry(.165, .05, 8, 18), '#c21f33', .13, .16, 0, { rz: -.62, rx: 0, ry: HP }); b.bol(.05, .28, .06, .05, '#f0c24a'); }), 1);
