@@ -4877,6 +4877,7 @@ const OPNAMES = [
 let opnameNu = null;
 const script = () => kshow.S || SCRIPT.kerst;
 function welkeOpname(t) { const { opnames, rust } = script(); let q = opnames[0]; for (const o of opnames) if (o.t <= t + 1e-4 && (!rustig || rust.includes(o.t))) q = o; return q; }
+const opnameStraks = () => welkeOpname(klem(kshow.T, script().van, SHOW.eind)); // de opname van dit beeld, ook voor de camera er staat: licht en tekst wisselen dan samen met het beeld
 const smalBeeld = () => camera.aspect < 1;
 function showBeeld(op = kshow.T, echt = false) { // geeft kijkpunt, plaats en hoek; alleen de echte camera (echt) mag de volgcamera bijsturen
   const L = script().opnames, t = klem(op, script().van, SHOW.eind), o = welkeOpname(t), volgende = L[L.indexOf(o) + 1], tot = rustig ? 1e9 : volgende ? volgende.t : SHOW.eind, K = o[smalBeeld() ? 'smal' : 'breed']; let u = rustig ? .5 : klem((t - o.t) / (tot - o.t), 0, 1), r;
@@ -4946,8 +4947,8 @@ function dronenWeg(plek) { // vliegen uit elkaar, of naar een punt zoals de ster
 }
 function zetDronen(dt) {
   dronen.a += (dronen.doel - dronen.a) * Math.min(1, dt * 3.2); if (dronen.doel === 0 && dronen.a < .01) dronen.a = 0; dronen.groep.visible = dronen.a > 0; if (!dronen.a) return;
-  dronen.m = Math.min(1, dronen.m + dt / dronen.duur); dronen.mat.uniforms.uM.value = dronen.m; dronen.mat.uniforms.uA.value = dronen.a; const w = dronen.vast, inShow = zicht === 'show' && !vlucht, mee = w && inShow && opnameNu?.tekst; if (mee) { camera.updateMatrixWorld(); opPlek(camera, w.x, w.y, w.D, dronen.plek); dronen.groep.scale.setScalar(w.br / maatOp(w.D, camera.fov) / dronen.breed); }
-  dronen.groep.visible = !inShow || !!opnameNu?.tekst; const roep_ = Math.max(0, ...script().roep.map(q => { const u = kshow.T - q; return u < 0 ? 0 : glad(0, .12, u) * Math.exp(-u * 1.5); })); dronen.mat.uniforms.uA.value = dronen.a * (1 + 1.1 * roep_); dronen.mat.uniforms.uMaatje.value = 1 + .4 * roep_; // de tekst straalt als het publiek roept
+  dronen.m = Math.min(1, dronen.m + dt / dronen.duur); dronen.mat.uniforms.uM.value = dronen.m; dronen.mat.uniforms.uA.value = dronen.a; const w = dronen.vast, inShow = zicht === 'show' && !vlucht, nu_ = kshow.aan ? opnameStraks() : opnameNu, mee = w && inShow && nu_?.tekst; if (mee) { camera.updateMatrixWorld(); opPlek(camera, w.x, w.y, w.D, dronen.plek); dronen.groep.scale.setScalar(w.br / maatOp(w.D, camera.fov) / dronen.breed); }
+  dronen.groep.visible = !inShow || !!nu_?.tekst; const roep_ = Math.max(0, ...script().roep.map(q => { const u = kshow.T - q; return u < 0 ? 0 : glad(0, .12, u) * Math.exp(-u * 1.5); })); dronen.mat.uniforms.uA.value = dronen.a * (1 + 1.1 * roep_); dronen.mat.uniforms.uMaatje.value = 1 + .4 * roep_; // de tekst straalt als het publiek roept
   dronen.groep.position.copy(dronen.plek); if (mee) dronen.groep.quaternion.copy(camera.quaternion); else dronen.groep.lookAt(camera.position);
 }
 /* ---------- Feest in het hele dorp: alles hieronder leeft enkel tijdens de show en rekent zichzelf uit op de grafische kaart ---------- */
@@ -5206,8 +5207,8 @@ function zetKerstshow(dt) {
   puntLichten.forEach((l, i) => { const d = Math.hypot(l.position.x, l.position.z), uit = 1 - glad(.4 + i * .5, 1.1 + i * .5, t - S.uit), aan = glad(0, 1, (golf * 74 - d) / 4), f = Math.max(uit, aan) * (1 + (t > S.start ? slagP * .28 * zacht * sterk : 0)); l.intensity = l.userData.i * sfeer.punt * meng(1, f, k.m) * (1 - .52 * sterk * k.m);
     l.userData.k ||= l.color.clone(); l.color.copy(l.userData.k).lerp(kLicht.copy(tint[0]).lerp(tint[1], .5 + .5 * Math.cos(Math.PI * tel * .5 + i * 1.7)), Math.min(1, sterk * .72) * k.m); });
   { // filmlamp: een bestaande lamp schuift voor deze opname naar het onderwerp
-    const l = puntLichten[4], L = kshow.aan && zicht === 'show' && opnameNu?.lamp; l.userData.p ??= l.position.clone(); if (L) { if (L[0] === 'mee') { l.position.copy(camera.position); l.position.y += .5; } else l.position.set(L[0], L[1], L[2]); l.color.set('#ffd9a8'); l.intensity = L.at(-1); } else if (l.userData.filmt) l.position.copy(l.userData.p); l.userData.filmt = !!L; }
-  if (zicht === 'show' && opnameNu?.licht) renderer.toneMappingExposure *= meng(1, opnameNu.licht, k.m);
+    const l = puntLichten[4], L = kshow.aan && zicht === 'show' && opnameStraks().lamp; l.userData.p ??= l.position.clone(); if (L) { if (L[0] === 'mee') { l.position.copy(camera.position); l.position.y += .5; } else l.position.set(L[0], L[1], L[2]); l.color.set('#ffd9a8'); l.intensity = L.at(-1); } else if (l.userData.filmt) l.position.copy(l.userData.p); l.userData.filmt = !!L; }
+  { const o = kshow.aan && zicht === 'show' ? opnameStraks() : null; if (o?.licht) renderer.toneMappingExposure *= meng(1, o.licht, k.m); }
   hemel.uPool.value = (sfeer.ster > .5 ? (sfeer.ster - .5) * 2 : 0) * meng(1, t < S.start ? 1 - .8 * glad(1, 5, t - S.uit) : meng(1, .3, glad(27, 31, t)) * (.8 + .2 * Math.cos(tel * Math.PI / 4)) + glad(61, 64, t) * .7, k.m);
   const straal = glad(S.start, S.start + 2, t) * (1 - glad(59.5, 62, t)) * k.m * (t < 28 ? 1 : t < 46 ? .5 : .3) * (rustig ? .5 : 1) * sfeer.ster; bundels.visible = straal > .01; // zoeklichten achter het dorp zwaaien traag mee
   if (bundels.visible) { bundels.children.forEach((b, i) => { const zij = i < 4 ? -1 : 1, q = i % 4; b.rotation.set(-.12 + .12 * Math.sin(tel * .3 + q), 0, zij * (.1 + q * .16 + (.16 + q * .03) * Math.sin(tel * Math.PI / 8 + q * .7))); b.material.uniforms.uK.value.copy(i % 2 ? tint[0] : tint[1]); b.material.uniforms.uS.value = straal * (.7 + .3 * Math.cos(Math.PI * tel * .5 + i)); }); }
@@ -5263,7 +5264,7 @@ function werkBij(dt) {
     for (const k in vonk.a) { const a = vonk.a[k], z = a.itemSize; if (a.updateRanges.length > 200) { a.clearUpdateRanges(); a.addUpdateRange(0, vonk.n * z); } else if (vonk.aantal < vonk.n) { const e = vonk.van + vonk.aantal; a.addUpdateRange(vonk.van * z, (Math.min(e, vonk.n) - vonk.van) * z); if (e > vonk.n) a.addUpdateRange(0, (e - vonk.n) * z); } a.needsUpdate = true; }
     vonk.vers = false; vonk.van = -1; vonk.aantal = 0;
   }
-  zetKman(dt); zetCamera(dt); station.licht(); filmNa(); zetWaar(dt); zetWolk();
+  zetKman(dt); zetCamera(dt); if (kshow.aan && zicht === 'show' && opnameNu?.lamp?.[0] === 'mee') { const l = puntLichten[4]; l.position.copy(camera.position); l.position.y += .5; } station.licht(); filmNa(); zetWaar(dt); zetWolk();
   if ((klokTik -= dt) < 0) { klokTik = .25; zetKlok(); station.klok(); zetBord(); zetFeestdag(); }
 }
 /* ---------- Opwarmen: wat pas later in beeld komt, ligt vooraf al klaar op de grafische kaart ---------- */
