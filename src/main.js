@@ -7,7 +7,7 @@ import { maakFilm, TITELS, NAMEN, TEKSTEN } from './verhalen.js';
 import { bouwStation, rijtuig, leefStation, REIZIGERS, PERRONELFEN, BALKON } from './station.js';
 import { VOLK, BRIEF } from './volk.js';
 import { gelaatVorm, gelaatBlos } from './gelaat.js';
-import { maakMonden, volgMond, LACH, OH, DICHT as MONDDICHT, PRAAT } from './mond.js';
+import { maakMonden, volgMond, LACH, OH, DICHT as MONDDICHT, PRAAT, maakKlanken, klankOp } from './mond.js';
 import { maakBreisel, maakBreiwerk } from './sjaal.js';
 import { maakKermis, kermisHoogte, KG, ELFHOEK, KERMISVOLK, kermisGeluid } from './kermis.js';
 
@@ -1210,7 +1210,7 @@ const kermisVolk = [], kermisMeshes = []; // wie op de kermis is, heeft eigen me
   const lathe = (b, p, k, diep = .7, o = {}) => b.geo(new THREE.LatheGeometry(p.map(([r, y]) => new THREE.Vector2(r, y)), 14), k, 0, 0, o.z || 0, { schaal: [1, 1, diep] });
   const maak = (naam, leden, n, fn, kleur, plek, stof = figMat) => { // n = stuks per persoon
     if (!leden.length && !leden.kermis?.length) return; const b = new Bouw(); b.bol = (r, x, y, z, k, o = {}) => { const n = r < .018 ? 4 : r < .036 ? 6 : r < .07 ? 7 : 11; b.geo(new THREE.SphereGeometry(r, n, Math.max(4, Math.round(n * .7))), k, x, y, z, o); }; b.eigen = f => { b.spil = [0, 0, 1]; f(); b.spil = [0, 0, 0]; }; fn(b); const vormen = mergeGeometries(b.vast), c = new THREE.Color();
-    for (const L of [leden.filter(p => !p.groep), leden.filter(p => p.groep), leden.kermis || []]) { if (!L.length) continue; const K_ = L === leden.kermis; const m = new THREE.InstancedMesh(vormen, stof, L.length * n); if (!K_) figuur[naam] ||= m; m.frustumCulled = false; m.receiveShadow = true; m.publiek = !!L[0].groep; scene.add(m); (K_ ? kermisMeshes : alleMensen).push(m); // dorp en publiek apart, zo valt een van de twee weg als er niemand van in beeld is
+    for (const L of [leden.filter(p => !p.groep), leden.filter(p => p.groep), leden.kermis || []]) { if (!L.length) continue; const K_ = L === leden.kermis; const m = new THREE.InstancedMesh(vormen, stof, L.length * n); m.deel = naam; if (!K_) figuur[naam] ||= m; m.frustumCulled = false; m.receiveShadow = true; m.publiek = !!L[0].groep; scene.add(m); (K_ ? kermisMeshes : alleMensen).push(m); // dorp en publiek apart, zo valt een van de twee weg als er niemand van in beeld is
       L.forEach((p, i) => { (p[plek] ||= []).push([m, i * n]); if (kleur) for (let k = 0; k < n; k++) m.setColorAt(i * n + k, c.set(kleur(p, k))); }); }
   };
   const wie = f => Object.assign(mensen.filter(f), { kermis: kermisVolk.filter(f) }), iedereen = wie(() => true);
@@ -3393,7 +3393,7 @@ const elfen = [], elfDeel = {}, E = { heup: .615, dij: .285, scheen: .27, voet: 
   // Omwentelingsvorm met een plooirand: golf(a) verschuift de onderste ringen
   const mantel = (b, p, k, diep, golf, dubbel, n = 14) => { if (dubbel) mantel(b, p.slice(0, 4), dubbel, diep * .985, golf, null, -n); const om = n < 0; n = Math.abs(n); const g = new THREE.LatheGeometry(p.map(([r, y]) => new THREE.Vector2(r, y)), n), P = g.attributes.position; if (golf) for (let i = 0; i < P.count; i++) { const a = Math.atan2(P.getX(i), P.getZ(i)), [f, dy] = golf(a, P.getY(i)); P.setXYZ(i, P.getX(i) * f, P.getY(i) + dy, P.getZ(i) * f); } if (om) { const I = g.index.array; for (let i = 0; i < I.length; i += 3) { const x = I[i]; I[i] = I[i + 1]; I[i + 1] = x; } } g.computeVertexNormals(); b.geo(g, k, 0, 0, 0, { schaal: [1, 1, diep] }); };
   const bol = (b, r, x, y, z, k, o = {}) => { const n = r < .01 ? 4 : r < .03 ? 5 : r < .1 ? 8 : 13; b.geo(new THREE.SphereGeometry(r, n, Math.max(3, Math.round(n * .7))), k, x, y, z, o); };
-  const maak = (naam, leden, n, fn, kleur, plek) => { if (!leden.length) return; const b = new Bouw(); fn(b); const m = elfDeel[naam] = new THREE.InstancedMesh(mergeGeometries(b.vast), popMat, leden.length * n), c = new THREE.Color(); m.frustumCulled = false; m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); leden.forEach((e, i) => { (e[plek] ||= []).push([m, i * n]); if (kleur) for (let k = 0; k < n; k++) m.setColorAt(i * n + k, c.set(kleur(e))); }); };
+  const maak = (naam, leden, n, fn, kleur, plek) => { if (!leden.length) return; const b = new Bouw(); fn(b); const m = elfDeel[naam] = new THREE.InstancedMesh(mergeGeometries(b.vast), popMat, leden.length * n), c = new THREE.Color(); m.deel = naam; m.frustumCulled = false; m.receiveShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); leden.forEach((e, i) => { (e[plek] ||= []).push([m, i * n]); if (kleur) for (let k = 0; k < n; k++) m.setColorAt(i * n + k, c.set(kleur(e))); }); };
   const GROEN = '#2f5a3e', DIEP = '#254a3c', MOS = '#66703a', WIJN = '#7a2532', ROOD = '#97303a', ROEST = '#91502c', BRUIN = '#5b4131', OKER = '#b58b3f', ROOM = '#ddd0b6', PETROL = '#2f5a5e', ANTRACIET = '#3c3d42';
   // rol, tuniek, kraag, muts, beenkleding, laarzen, kapsel, haar, huid, ogen, extra
   [['laadt', GROEN, WIJN, GROEN, BRUIN, '#5a3a26', 'kort', '#6b3a1f', '#eebf9e', '#4c7a56', { l: -.75, q: 3.35, n: 0, over: 'vest', vestKleur: '#6a4a33' }],
@@ -4138,7 +4138,19 @@ let vorigeZin = '', volkGehaald = false; const volkUrl = {};
 function haalVolk() { if (volkGehaald) return; volkGehaald = true; (async () => { for (const n in VOLK) await fetch(`stem/volk/${n}.mp3`).then(a => a.ok ? a.blob() : Promise.reject()).then(b => { volkUrl[n] = URL.createObjectURL(b); }).catch(() => { /* dan speelt het bestand rechtstreeks */ }); })(); }
 const magSpreken = () => !kshow.aan && !kshow.straks && !kman.soort && !(voor.naam && !/^(volk|rij)/.test(voor.naam)); // wie al iets belangrijks vertelt, wordt niet onderbroken
 function spreekt(id, plek, naam) { // toont de zin en spreekt ze uit; naam = een zin uit STEM, zoals die van de fotografe
-  if (!magSpreken()) return false; const z = naam ? STEM[naam] : VOLK[id]; vorigeZin = id; if (naam) spreek(naam); else speelVoor(`volk-${id}`, volkUrl[id] || `stem/volk/${id}.mp3`); zeg(naam ? RIJTEKST[naam][0] : z.tekst, plek, Math.max(2.2, z.duur + .8)); return true;
+  if (!magSpreken()) return false; const z = naam ? STEM[naam] : VOLK[id]; vorigeZin = id; if (naam) spreek(naam); else speelVoor(`volk-${id}`, volkUrl[id] || `stem/volk/${id}.mp3`); zeg(naam ? RIJTEKST[naam][0] : z.tekst, plek, Math.max(2.2, z.duur + .8)); zegger.id = naam || `volk-${id}`; zegger.z = z; zegger.fig = naam ? null : bijPlek(id, plek()); zegger.K = maakKlanken([{ delen: [[0, z.duur]] }], [['', naam ? RIJTEKST[naam][0] : z.tekst]], z.mond)[0]; return true;
+}
+function bijPlek(id, p) { // tik je op een kraam in plaats van op iemand, dan spreekt wie ernaast staat en bij de stem past
+  let b = null, a = 2.4; for (const m of [...mensen, ...kermisVolk]) { if (m.groep || m.px === undefined || !STEMSOORT[m.kind || m.soort === 'kind' ? 'k' : m.vrouw ? 'v' : 'm'].includes(id)) continue; const d = Math.hypot(m.px - p.x, m.pz - p.z) - (m.kraam === id ? 1 : 0); if (d < a) { a = d; b = m; } } return b;
+}
+// Wie je aantikt, praat met een echte mond: lippen, tanden en tong volgen de klanken van zijn eigen zin, precies gelijk met het geluid. De getekende glimlach verdwijnt zolang
+const zegger = { fig: null, st: [0, 1, .6, 0], D: [0, 0, 0, 0], k: [0, 0, 0], M: new THREE.Matrix4(), nul: new THREE.Matrix4().makeScale(0, 0, 0), tot: 0, t0: 0 }, ZM = maakMonden(THREE, [{ x: 0, y: .098, z: .1072, W: .0265, H: .04, bocht: 7.5, dik: .0042, lip: '#c8605c', onder: '#d0716c' }, { x: 0, y: .098, z: .1072, W: .0265, H: .04, bocht: 7.5, dik: .0042, lip: '#8e3f3a', onder: '#a04c46' }, { x: 0, y: .0975, z: .1035, W: .0275, H: .042, bocht: 8, dik: .0044, lip: '#c4575a', onder: '#d0686a' }], popMat); scene.add(ZM.mesh);
+function zetZegger(t) {
+  const Z = zegger, f = Z.fig; if (!f) return; const dt = klem(t - Z.t0, 0, .1); Z.t0 = t; const praat = voor.naam === Z.id, s = voor.el.currentTime; if (praat) Z.tot = t + .45;
+  if (praat && s > 0) { const u = klem(s * 15, 0, Z.z.mond.length - 1.001), i = Math.floor(u), o = meng(+Z.z.mond[i], +(Z.z.mond[i + 1] ?? 0), u - i) / 9; PRAAT(o, klankOp(Z.K, s, Z.k), .6, Z.D); } else MONDDICHT(.7, Z.D);
+  volgMond(Z.st, Z.D, dt, praat); const elf = !!f.kopM || !f.soort, L = f.opKop.find(q => q[0].deel === (elf ? 'lippen' : 'glimlach')), klaar = t > Z.tot;
+  if (f.kopM) Z.M.copy(f.kopM); else f.opKop[0][0].getMatrixAt(f.opKop[0][1], Z.M); if (L) { if (klaar) L[0].setMatrixAt(L[1], Z.M); else L[0].setMatrixAt(L[1], Z.nul); L[0].instanceMatrix.needsUpdate = true; }
+  const nr = elf ? 2 : /^#[0-9a]/.test(f.huid || '#f') ? 1 : 0; for (let i = 0; i < 3; i++) ZM.zet(i, i === nr && !klaar ? Z.M : Z.nul, Z.st[0], Z.st[1], Z.st[2], Z.st[3]); if (klaar) Z.fig = null;
 }
 function kiesZin(m, ids = []) { // enkel zinnen die bij zijn stem passen, en liefst niet twee keer dezelfde na elkaar
   const s = m.kind || m.soort === 'kind' ? 'k' : m.vrouw ? 'v' : 'm', eigen = ids.filter(n => STEMSOORT[s].includes(n)), L = eigen.length ? eigen : [...VOLKSZIN[s], SEIZOENSZIN[periode().soort]?.[s]].filter(Boolean), M = L.filter(n => n !== vorigeZin); return pak(M.length ? M : L);
@@ -4177,14 +4189,14 @@ function tikOp(e) {
   if (slee.t < 0 && dichtbij([slee, ...rijP], (o, v) => v.copy(o.p || o.position).add(new V3(0, 1.4, 0)), 1.8, ver + 2)) { ACTIES.vliegen(); return; }
   const elf = dichtbij(elfen, (o, v) => v.copy(o.p), .5, ver + 1);
   if (elf) { // de fotografe heeft haar eigen zinnen
-    elf.actie = t; const p = () => elf.p.clone().add(new V3(0, .85, 0)); if (elf.rol === 'kiekt') { const n = vorigeZin === 'rij1' ? 'rij2' : 'rij1'; spreekt(n, p, n); return; }
-    const L = ['pakjes', 'rendieren', ...(periode().soort === 'kerst' ? ['kerstE'] : [])].filter(n => n !== vorigeZin); spreekt(pak(L), p); return;
+    elf.actie = t; const p = () => elf.p.clone().add(new V3(0, .85, 0)); if (elf.rol === 'kiekt') { const n = vorigeZin === 'rij1' ? 'rij2' : 'rij1'; if (spreekt(n, p, n)) zegger.fig = elf; return; }
+    const L = ['pakjes', 'rendieren', ...(periode().soort === 'kerst' ? ['kerstE'] : [])].filter(n => n !== vorigeZin); if (spreekt(pak(L), p)) zegger.fig = elf; return;
   }
   const m = dichtbij(kermis.zichtbaar ? [...mensen, ...kermis.inZicht] : mensen, (o, v) => v.set(o.px, o.py || (o.vloer || 0) + .95 * o.s, o.pz), .55, ver);
   if (m) {
     m.actie = { soort: 'groet', t, ry: Math.atan2(camera.position.x - m.px, camera.position.z - m.pz) };
     const ids = m.soort === 'kermis' ? kermis.zegt(m) : m.kraam ? [m.kraam] : m.tel && m.gsm.s > .5 ? ['oma'] : m.soort === 'rijdt' ? ['rondje', 'joehoe'] : m.soort === 'ouder' ? ['vasthouden', 'oma'] : m.wacht ? ['straks'] : m.soort === 'poseert' || m.soort === 'posee' ? ['joepie'] : [];
-    spreekt(kiesZin(m, ids), () => new V3(m.px, m.py ? m.py + 1.1 : (m.vloer || 0) + 2.3 * m.s, m.pz)); return;
+    if (spreekt(kiesZin(m, ids), () => new V3(m.px, m.py ? m.py + 1.1 : (m.vloer || 0) + 2.3 * m.s, m.pz))) zegger.fig = m; return;
   }
   const w = dichtbij(trein.delen, (o, v) => v.copy(o.g.position).add(new V3(0, 1.4, 0)), 1.7, ver + 2);
   if (w) { roepTrein(); return; }
@@ -5331,7 +5343,7 @@ function werkBij(dt) {
     for (const k in vonk.a) { const a = vonk.a[k], z = a.itemSize; if (a.updateRanges.length > 200) { a.clearUpdateRanges(); a.addUpdateRange(0, vonk.n * z); } else if (vonk.aantal < vonk.n) { const e = vonk.van + vonk.aantal; a.addUpdateRange(vonk.van * z, (Math.min(e, vonk.n) - vonk.van) * z); if (e > vonk.n) a.addUpdateRange(0, (e - vonk.n) * z); } a.needsUpdate = true; }
     vonk.vers = false; vonk.van = -1; vonk.aantal = 0;
   }
-  zetKman(dt); zetCamera(dt); if (kshow.aan && zicht === 'show' && opnameNu?.lamp?.[0] === 'mee') { const l = puntLichten[4]; l.position.copy(camera.position); l.position.y += .5; } zetDronen(dt); station.licht(); filmNa(); zetWaar(dt); zetWolk();
+  zetZegger(t); zetKman(dt); zetCamera(dt); if (kshow.aan && zicht === 'show' && opnameNu?.lamp?.[0] === 'mee') { const l = puntLichten[4]; l.position.copy(camera.position); l.position.y += .5; } zetDronen(dt); station.licht(); filmNa(); zetWaar(dt); zetWolk();
   if ((klokTik -= dt) < 0) { klokTik = .25; zetKlok(); station.klok(); zetBord(); zetFeestdag(); }
 }
 /* ---------- Opwarmen: wat pas later in beeld komt, ligt vooraf al klaar op de grafische kaart ---------- */
@@ -5397,7 +5409,7 @@ for (const o of [slee, ...Object.values(kudde)]) o.traverse?.(q => { if (q.isMes
 meet(); pasSfeerToe(); kiesSfeer('schemer', true); uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); controls.autoRotate = !rustig; werkBij(.001);
 document.fonts?.ready.then(() => { bord.oud = ''; });
 clearTimeout(window.laadTimer);
-window.kerstdorp = { overgang, postrij, rij, zichtbaar, IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR, OPNAMES, vrijVak, luchtTot }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, uTijd, wandel, SHOWVLUCHT, menigte, drukte, opwarm, warmStap, warmShow, kman, publiek, sneeuwman, raamLijst, meetKman, film, maakScript, station, kermis, zon, hoogte0 };
+window.kerstdorp = { zegger, spreekt, overgang, postrij, rij, zichtbaar, IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR, OPNAMES, vrijVak, luchtTot }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, uTijd, wandel, SHOWVLUCHT, menigte, drukte, opwarm, warmStap, warmShow, kman, publiek, sneeuwman, raamLijst, meetKman, film, maakScript, station, kermis, zon, hoogte0 };
 renderer.compile({ traverse() { /* enkel de lampen tellen */ }, traverseVisible() { /* idem */ } }, camera, scene); // zo krijgt de eerste schaduw meteen haar blijvende shader
 telLampen();
 if (!window.__stil) renderer.setAnimationLoop(lus);
