@@ -1110,8 +1110,8 @@ const alleMensen = []; // alle InstancedMeshes, om ze in één keer bij te werke
   [[[1, 0, { jas: '#2f6f73', kapsel: 'lang', haar: '#4a2f1d' }], [1, 1, { s: .64, jas: '#c8324a', haar: '#4a2f1d', kapsel: 'staart', hoed: 'kerstmuts' }]],
     [[0, 0, { jas: '#27496d', haar: '#7a4d2a' }], [0, 1, { s: .69, jas: '#d08a2e', haar: '#7a4d2a', hoed: 'elfmuts' }], [1, 0, { jas: '#8f2430', haar: '#b98546', kapsel: 'staart' }]],
     [[0, 0, { jas: '#4f5a63', haar: '#d8d6d2', s: .97 }], [1, 0, { jas: '#6b3f5c', haar: '#e4e1dc', kapsel: 'knot', s: .9 }]],
-    [[1, 1, { s: .6, jas: '#2f8f63', haar: '#1a1618', kapsel: 'lang', huid: '#8a5636', hoed: 'gewei' }], [0, 0, { jas: '#7c4a35', haar: '#1a1618', huid: '#8a5636' }], [0, 1, { s: .7, jas: '#2f6fb0', haar: '#1a1618', huid: '#8a5636', hoed: 'kerstmuts' }]],
-    [[0, 1, { s: .66, jas: '#a33b4a', haar: '#d9b36c', hoed: 'muts' }], [1, 0, { jas: '#2f5d46', haar: '#d9b36c', kapsel: 'lang' }], [1, 1, { s: .61, jas: '#b8478f', haar: '#d9b36c', kapsel: 'staart', hoed: 'ster' }]]
+    [[1, 1, { s: .6, jas: '#2f8f63', haar: '#1a1618', kapsel: 'lang', huid: '#8a5636', hoed: 'gewei' }], [0, 1, { s: .7, jas: '#2f6fb0', haar: '#1a1618', huid: '#8a5636', hoed: 'kerstmuts' }], [0, 0, { jas: '#7c4a35', haar: '#1a1618', huid: '#8a5636' }]],
+    [[0, 1, { s: .66, jas: '#a33b4a', haar: '#d9b36c', hoed: 'muts' }], [1, 1, { s: .61, jas: '#b8478f', haar: '#d9b36c', kapsel: 'staart', hoed: 'ster' }], [1, 0, { jas: '#2f5d46', haar: '#d9b36c', kapsel: 'lang' }]]
   ].forEach((F, n) => F.forEach(([v, k, o], j) => { const m = zet({ soort: 'rij', familie: n, nr: j, vrouw: !!v, kind: !!k, x: 0, z: 0, ry: 0, ...o }); Object.assign(m, o); m.ding = [null, null]; if (m.kapsel === 'knot') m.hoed = null; m.schuil = 1; }));
   // luisteraars bij het kerstverhaal: achteraan in elke reeks, zodat ze niets kosten zolang er niet verteld wordt
   for (let n = 0; n < 19; n++) zet({ soort: 'luistert', groep: 1, kind: n < 13, vrouw: [1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0][n] > 0, x: 0, z: 0, ry: 0, haar: ['#6b3a1f', '#c08a3e', '#2b1c16', '#a8552a', '#4a2f1d', '#7a4d2a', '#1f1613', '#b0702f'][n % 8] }).ding = [null, null];
@@ -4099,19 +4099,19 @@ function luisterHouding(m, i, t) {
 }
 
 /* ---- Bezoek de kerstman en de kerstvrouw: families schuiven aan, gaan op het podium op de foto en wandelen weer weg ---- */
-const rij = { k: 0, wachtend: [], podium: null, weg: [], T: 0, vrij: 0, tel: 0, foto: {}, groepen: [0, 1, 2, 3, 4].map(n => ({ n, fase: 'uit', wacht: 0, slot: -1, leden: mensen.filter(m => m.soort === 'rij' && m.familie === n) })) }, RIJPLEK = [[2.1, 4.75], [2.45, 6.3], [2.35, 7.85]];
+const rij = { k: 0, wachtend: [], podium: null, weg: [], T: 0, vrij: 0, tel: 0, foto: {}, groepen: [0, 1, 2, 3, 4].map(n => ({ n, fase: 'uit', wacht: 0, slot: -1, leden: mensen.filter(m => m.soort === 'rij' && m.familie === n) })) }, RIJPLEK = [[2.15, 4.9], [2.45, 6.3], [2.35, 7.85]];
 {
   const naarL = (x, z) => { const dx = x - PODIUM.x, dz = z - PODIUM.z, c = Math.cos(.32), n = Math.sin(.32); return [dx * c - dz * n, dx * n + dz * c]; };
   const lijn = p => { const c = new THREE.CatmullRomCurve3(p, false, 'centripetal'); c.arcLengthDivisions = 160; c.lang = c.getLength(); return c; }, V = ([x, z]) => new V3(x, 0, z);
-  const HEEN = lijn([naarL(-1.75, 34.5), naarL(-1.7, 28), RIJPLEK[2], RIJPLEK[1], RIJPLEK[0], [1.15, 3.95], [.25, 3.3], [0, 2.3]].map(V)), TERUG = lijn([[0, 2.25], [.05, 3.2], [1.1, 3.8], [2.7, 3.62], [4.5, 3.25], naarL(-1.05, 16), naarL(-1.45, 11.6)].map(V));
+  const HEEN = lijn([naarL(-1.75, 32.4), naarL(-1.7, 28), RIJPLEK[2], RIJPLEK[1], RIJPLEK[0], [1.15, 3.95], [.25, 3.3], [0, 2.3]].map(V)), TERUG = lijn([[0, 2.25], [.05, 3.2], [1.1, 3.8], [2.7, 3.62], [3.95, 3.4], naarL(-1.6, 16.4), naarL(-1.75, 11.6)].map(V));
   const naast = (c, u, zij, uit) => { const p = c.getPointAt(u), r = c.getTangentAt(u); return uit.set(p.x + r.z * zij, 0, p.z - r.x * zij); };
   const POSE = { 1: [[0, 1.25]], 2: [[-1.5, .62], [1.5, .62]], 3: [[-1.5, .62], [0, 1.3], [1.5, .62]] }, KIND2 = [[-.3, 1.28], [.3, 1.34]]; // grote mensen naast het kerstpaar, kinderen ervoor
   for (const G of rij.groepen) {
     const n = G.leden.length, kids = G.leden.filter(m => m.kind).length; let gk = 0;
     G.leden.forEach((m, j) => {
-      const zij = n === 2 ? (j ? .29 : -.29) : (j - 1) * .5, plek = kids === 2 ? m.kind ? KIND2[gk++] : [1.5, .62] : n === 2 && kids ? m.kind ? [0, 1.3] : [-1.5, .62] : POSE[n][j], w = p => L2W(p.x, p.z), v = new V3(), smal = u => zij * (1 - .25 * glad(.8, .93, u));
+      const zij = n === 2 ? (j ? -.29 : .29) : (1 - j) * .5, plek = kids === 2 ? m.kind ? KIND2[gk++] : [1.5, .62] : n === 2 && kids ? m.kind ? [0, 1.3] : [-1.5, .62] : POSE[n][j], w = p => L2W(p.x, p.z), v = new V3(), smal = u => zij * (1 - .25 * glad(.8, .93, u));
       const P = []; for (let i = 0; i <= 22; i++) { const u = i / 22; P.push(w(naast(HEEN, u, smal(u), v))); } P.push(L2W(...plek)); m.heen = lijn(P); m.plekW = L2W(...plek);
-      const Q = [L2W(...plek)]; for (let i = 0; i <= 16; i++) { const u = i / 16; Q.push(w(naast(TERUG, u, zij * (.8 + .2 * glad(0, .4, u)), v))); } m.terug = lijn(Q);
+      const Q = [L2W(...plek)]; for (let i = 0; i <= 16; i++) { const u = i / 16; Q.push(w(naast(TERUG, u, -zij * (.95 - .3 * glad(0, .3, u)), v))); } m.terug = lijn(Q);
       m.slots = RIJPLEK.map(([x, z]) => { const d = L2W(x, z); let best = 1e9, u0 = 0; for (let i = 0; i <= 400; i++) { const q = m.heen.getPointAt(i / 400), a = Math.hypot(q.x - d.x, q.z - d.z); if (a < best) { best = a; u0 = i / 400; } } return u0 * m.heen.lang; });
       Object.assign(m, { d: 0, vd: 0, weg: 0, kr: null, pad: m.heen, doel: 0, traag: toeval(m.stijl) * .45, buur: G.leden[j + 1] || null, vmax: 1.12 }); if (n === 2 && j) m.buur = null;
     });
@@ -4151,9 +4151,9 @@ function zetRij(dt, t) {
   else if (P?.fase === 'klim') { if (!vrij) { P.fase = 'rij'; rijDoel(P, 0); R.wachtend.unshift(P); R.podium = null; } else if (rijKlaar(P, .03)) { P.fase = 'pose'; R.T = 0; } } // begint er intussen iets anders, dan keren ze terug naar hun plaats
   else if (P?.fase === 'pose') { const v = R.T; R.T += dt; if (v < 1.3 && R.T >= 1.3) rijRoept('rij1'); if (v < 5 && R.T >= 5) rijRoept('rij2'); if (R.T > 7.4 || !vrij) { P.fase = 'terug'; for (const m of P.leden) Object.assign(m, { pad: m.terug, d: 0, vd: 0, vmax: vrij ? 1.12 : 1.9 }); rijDoel(P); } }
   else if (P?.fase === 'terug' && P.leden.every(m => m.d > 5.2)) { R.weg.push(P); R.podium = null; }
-  if (!R.podium || R.podium.fase !== 'klim') R.wachtend.forEach((G, i) => { if (G.slot !== i) { G.slot = i; rijDoel(G, i); } }); // iedereen schuift een plaats op
+  if (!R.podium) R.wachtend.forEach((G, i) => { if (G.slot !== i) { G.slot = i; rijDoel(G, i); } }); // iedereen schuift een plaats op zodra de vorige familie voorbij is
   R.weg = R.weg.filter(G => { if (!rijKlaar(G)) return true; G.fase = 'uit'; G.wacht = 4 + toeval(R.tel++ * 7) * 6; for (const m of G.leden) m.schuil = 1; return false; });
-  for (const G of R.groepen) if (G.fase === 'uit') { G.wacht -= dt; if (G.wacht < 0 && R.wachtend.length < 3 && !toe) rijStart(G, R.wachtend.length); }
+  for (const G of R.groepen) if (G.fase === 'uit') { G.wacht -= dt; if (G.wacht < 0 && R.wachtend.length < 3 && !toe && R.wachtend.every((q, i) => q.slot === i)) rijStart(G, R.wachtend.length); }
   if (R.podium && R.podium.fase !== 'terug' && !kman.soort) { paar.zit = 'geen'; R.zette = true; } else if (R.zette && !kman.soort) { R.zette = false; if (paar.zit === 'geen') paar.zit = null; }
   const f = R.podium?.fase === 'pose' ? rustig ? .35 * demp(R.T, 3.55, 3.7, 3.9, 4.3) : demp(R.T, 3.6, 3.64, 3.7, 4.05) : 0; R.flits.material.opacity = f * .85; R.flits.scale.setScalar(.2 + 1.15 * f); R.gloed = f;
 }
