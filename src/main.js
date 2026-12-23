@@ -4140,8 +4140,11 @@ document.addEventListener('visibilitychange', () => {
   else hervat();
 });
 // Klanken op voorhand klaarzetten, telkens in een rustig moment
-const klaarzetten = [...['plop', 'hoi', 'pling', 'boing', 'tover', 'draai', 'fluit', 'wind', 'aankomst', 'deuren', 'fluitje', 'vertrek', 'blikken'].map(n => () => klank(n)), () => klokGeluid(uurSlagen()), () => haalLied(0), () => haalKoor(), ...Array.from({ length: kerk.bouw.taken.length + 1 }, () => () => kerk.bouwStap())]; // de kerk wordt ook in stukjes gebouwd
-function zetKlaar() { if (kshow.aan || kshow.straks) { setTimeout(zetKlaar, 2000); return; } /* nooit tijdens de show */ const f = klaarzetten.shift(); if (!f) return; try { f(); } catch { /* wordt bij de tik opnieuw geprobeerd */ } setTimeout(zetKlaar, 160); }
+const klaarzetten = [...['plop', 'hoi', 'pling', 'boing', 'tover', 'draai', 'fluit', 'wind', 'aankomst', 'deuren', 'fluitje', 'vertrek', 'blikken'].map(n => () => klank(n)), () => klokGeluid(uurSlagen()), () => haalLied(0), () => haalKoor()], kerkTaken = Array.from({ length: kerk.bouw.taken.length + 1 }, () => () => kerk.bouwStap()); // de kerk wordt ook in stukjes gebouwd
+function zetKlaar() {
+  const show = kshow.aan || kshow.straks; if (show || !cadeau.hidden) { // tikt iemand meteen op Feest, dan gaat de kerk voor: ze moet klaar zijn als de show er naar binnen gaat
+    const f = !show || kshow.t < 48 ? kerkTaken.shift() : null; if (f) try { f(); } catch { /* de deur bouwt de rest */ } setTimeout(zetKlaar, f ? show ? 220 : 60 : 1000); return; }
+  const f = klaarzetten.shift() || kerkTaken.shift(); if (!f) return; try { f(); } catch { /* wordt bij de tik opnieuw geprobeerd */ } setTimeout(zetKlaar, 160); }
 
 /* ---------- Tikken op het dorp ---------- */
 const uitHuizen = new Set(), origineel = dorpDelen.licht.geometry.attributes.color.array.slice();
