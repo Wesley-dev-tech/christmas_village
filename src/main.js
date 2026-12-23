@@ -3643,7 +3643,7 @@ function standpunt(naam) {
   if (naam === 'kerstman') return paarBeeld(camera.aspect < 1 ? .1 : .3);
   const smal = klem(1.15 / camera.aspect, 1, 2.1);
   if (naam === 'show') return showBeeld(); if (naam === 'kman') return kmanBeeld();
-  if (naam === 'vijver') return heleVijver(.62, 0); if (naam === 'kermis') return kermis.standpunt(camera.aspect);
+  if (naam === 'vijver') return heleVijver(.62, 0); if (naam === 'kermis') return kermisPlek(kw.u);
   if (naam === 'markt') { const s = Math.sin(wandel.h), c = Math.cos(wandel.h); return [new V3(s * 9.2, 1.72, c * 9.2), new V3(s * WANDEL_R, 2.62, c * WANDEL_R)]; }
   if (naam === 'trein' && treinPerron) return station.standpunt(camera.aspect);
   if (naam === 'trein') { const a = trein.hoek - .08, doel = treinPunt(), k = Math.min(smal, 1.45); return [doel, doel.clone().add(new V3(Math.sin(a) * 9 - Math.cos(a) * 9, 6, Math.cos(a) * 9 + Math.sin(a) * 9).multiplyScalar(k))]; }
@@ -3667,18 +3667,34 @@ function zetWandel(dt) {
   }
   const [d, p] = standpunt('markt'); controls.target.copy(d); camera.position.copy(p);
 }
+/* Wandelen over de winterkermis en de heuvel: net als op de markt, van halte naar halte langs een vloeiende lijn */
+const HALTES = kermis.haltes, kw = { u: 0, doel: 0, v: 0, nr: 0, sleep: null, zoom: 1, knijp: 0 };
+const halteVan = nr => (nr % HALTES.length + HALTES.length) % HALTES.length;
+const [kwPlek, kwKijk, kwStap] = (() => { // de curve loopt door alle haltes en tussenpunten; kwStap: hoeveel punten vóór elke halte
+  const P = [], D = [], n = []; for (const h of HALTES) { n.push(P.length); for (const q of [h, ...(h.via || [])]) { P.push(new V3(...q.p)); D.push(new V3(...q.d)); } } n.push(P.length);
+  return [new THREE.CatmullRomCurve3(P, true, 'centripetal'), new THREE.CatmullRomCurve3(D, true, 'centripetal'), n];
+})();
+function kermisPlek(u) { const N = HALTES.length, w = ((u % N) + N) % N, i = Math.min(N - 1, Math.floor(w)), a = (kwStap[i] + (w - i) * (kwStap[i + 1] - kwStap[i])) / kwStap[N]; return [kwKijk.getPoint(a % 1), kwPlek.getPoint(a % 1)]; }
+function naarHalte(nr) { kw.nr = nr; kw.doel = nr; $('t-kraam').textContent = HALTES[halteVan(nr)].naam; }
+function zetKermisWandel(dt) {
+  if (!kw.sleep) { const k = 10, d = 2 * Math.sqrt(k); for (let i = 0; i < 2; i++) { const e = dt / 2; kw.v += ((kw.doel - kw.u) * k - kw.v * d) * e; kw.v = klem(kw.v, -1.6, 1.6); kw.u += kw.v * e; } }
+  const [d, p] = kermisPlek(kw.u); controls.target.copy(d); camera.position.copy(p);
+}
+const stapVerder = n => zicht === 'kermis' ? naarHalte(kw.nr + n) : naarKraam(wandel.nr + n), wandelt = () => zicht === 'markt' || zicht === 'kermis';
 // Op een smal scherm kijken we breder, zodat een hele kraam in beeld past
 let basisHoek = 40; const wijdeHoek = () => klem(2 * Math.atan(2 / 4.1 / camera.aspect) * 180 / Math.PI, 50, 80);
 function zetHoek(dt) {
   if (zicht === 'show' && !vlucht) { uSchaal.value = scherm.h * pr / (2 * Math.tan(camera.fov * Math.PI / 360)); return; } // elke opname heeft haar eigen beeldhoek
-  const wijd = wijdeHoek(), wil = zicht === 'kman' && kman.fov ? kman.fov : zicht === 'markt' ? wijd * wandel.zoom : loop.aan ? meng(basisHoek, wijd, loop.breed) * loop.zoom : zicht === 'kerstman' && !kaart.aan ? meng(basisHoek, wijd, paarBreed()) : zicht === 'kermis' && !kaart.aan ? meng(basisHoek, wijd, paarBreed() * 1.5) : basisHoek;
+  const wijd = wijdeHoek(), wil = zicht === 'kman' && kman.fov ? kman.fov : zicht === 'markt' ? wijd * wandel.zoom : loop.aan ? meng(basisHoek, wijd, loop.breed) * loop.zoom : zicht === 'kerstman' && !kaart.aan ? meng(basisHoek, wijd, paarBreed()) : zicht === 'kermis' && !kaart.aan ? wijd * kw.zoom : basisHoek;
   if (Math.abs(camera.fov - wil) < .02) return; camera.fov += (wil - camera.fov) * (dt > 0 ? 1 - Math.exp(-dt * 4) : 1); if (Math.abs(camera.fov - wil) < .05) camera.fov = wil;
   uSchaal.value = scherm.h * pr / (2 * Math.tan(camera.fov * Math.PI / 360));
 }
 function gaNaar(naam, direct) {
   if (naam !== 'dorp') paar.naFeest = false;
-  controls.enabled = naam === 'trein'; controls.minDistance = naam === 'markt' ? 2 : 7; loop.aan = kaart.aan = false; if (naam === 'slee') Object.assign(rondSlee, SLEEBEELD, { ver: 1, va: 0, vh: 0, sleep: false });
-  $('kraambalk').hidden = naam !== 'markt'; document.body.classList.toggle('markt', naam === 'markt'); if (naam === 'markt') { wandel.sleep = null; wandel.v = 0; wandel.zoom = 1; naarKraam(dichtsteKraam(wandel.h)); wandel.h = wandel.doel; }
+  controls.enabled = naam === 'trein'; controls.minDistance = naam === 'markt' || naam === 'kermis' ? 2 : 7; loop.aan = kaart.aan = false; if (naam === 'slee') Object.assign(rondSlee, SLEEBEELD, { ver: 1, va: 0, vh: 0, sleep: false });
+  { const loopt = naam === 'markt' || naam === 'kermis'; $('kraambalk').hidden = !loopt; document.body.classList.toggle('markt', loopt); $('kraambalk').setAttribute('aria-label', naam === 'kermis' ? 'Wandelen over de winterkermis' : 'Wandelen langs de kramen'); $('k-vorige').setAttribute('aria-label', naam === 'kermis' ? 'Vorige halte' : 'Vorige kraam'); $('k-volgende').setAttribute('aria-label', naam === 'kermis' ? 'Volgende halte' : 'Volgende kraam'); }
+  if (naam === 'kermis') { kw.sleep = null; kw.v = 0; kw.zoom = 1; naarHalte(zicht === 'kermis' && !vlucht ? kw.nr : 0); kw.u = kw.doel; }
+  if (naam === 'markt') { wandel.sleep = null; wandel.v = 0; wandel.zoom = 1; naarKraam(dichtsteKraam(wandel.h)); wandel.h = wandel.doel; }
   if (naam === 'trein') { controls.autoRotate = false; treinPerron = station.wilBeeld(); if (!treinPerron && station.eta() > 26) station.roep(); }
   zicht = naam; document.querySelectorAll('[data-zicht]').forEach(b => b.setAttribute('aria-pressed', b.dataset.zicht === naam));
   const [doel, plek] = standpunt(naam); treinVorig = null;
@@ -3806,7 +3822,7 @@ function zetCamera(dt) {
   } else if (zicht === 'show') { const [d, p, f] = showBeeld(kshow.T, true); controls.target.copy(d); camera.position.copy(p); camera.fov = f; camera.lookAt(d);
   } else if (zicht === 'kerstman' && !loop.aan && !kaart.aan) { const [d, p] = standpunt(zicht), k = 1 - Math.exp(-dt * 3); controls.target.lerp(d, k); camera.position.lerp(p, k); }
   else if (zicht === 'kman') { const [d, p] = standpunt(zicht); controls.target.copy(d); camera.position.copy(p); camera.lookAt(d); }
-  else if (zicht === 'markt') zetWandel(dt);
+  else if (zicht === 'markt') zetWandel(dt); else if (zicht === 'kermis') zetKermisWandel(dt);
   else if (zicht === 'slee') { if (!rondSlee.sleep) { rondSlee.a += rondSlee.va * dt; rondSlee.h = klem(rondSlee.h + rondSlee.vh * dt, -.35, 1.35); const w = Math.exp(-dt * 2.8); rondSlee.va *= w; rondSlee.vh *= w; } const [d, p] = standpunt('slee'), k = 1 - Math.exp(-dt * 12); controls.target.lerp(d, k); camera.position.lerp(p, k);
   } else if (zicht === 'trein' && treinPerron) { treinVorig = null; // op het perron: rustig kijken, slepen draait rond
   } else if (zicht === 'trein') { // meerijden: standpunt draait mee, slepen blijft werken
@@ -4027,14 +4043,15 @@ function tikOp(e) {
 const vingers = new Set(), plekken = new Map();
 function pakMarkt(e) { // vegen = wandelen, knijpen = dichterbij kijken
   plekken.set(e.pointerId, [e.clientX, e.clientY]); wandel.knijp = 0;
+  if (zicht === 'kermis') { kw.knijp = 0; kw.sleep = plekken.size === 1 ? { x: e.clientX, x0: e.clientX, y0: e.clientY, as: '', t: performance.now(), v: 0, nr: Math.round(kw.u) } : null; if (plekken.size === 1) kw.v = 0; return; }
   wandel.sleep = plekken.size === 1 ? { x: e.clientX, x0: e.clientX, y0: e.clientY, as: '', t: performance.now(), v: 0, nr: dichtsteKraam(wandel.h) } : null; if (plekken.size === 1) wandel.v = 0;
 }
 addEventListener('pointermove', e => {
-  if (zicht !== 'markt' || !plekken.has(e.pointerId)) return; plekken.set(e.pointerId, [e.clientX, e.clientY]);
-  if (plekken.size === 2) { const [a, b] = [...plekken.values()], l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (wandel.knijp) wandel.zoom = klem(wandel.zoom * wandel.knijp / l, .5, 1.1); wandel.knijp = l; return; }
-  const s = wandel.sleep; if (!s || vlucht) return; if (!s.as) { const a = Math.abs(e.clientX - s.x0), b = Math.abs(e.clientY - s.y0); if (Math.hypot(a, b) < 9) return; s.as = b > a * 1.4 ? 'op' : 'opzij'; if (s.as === 'op') { plekken.clear(); wandel.sleep = null; startLoop(); pakLoop(e); return; } }
-  const nu = performance.now(), dh = (e.clientX - s.x) / Math.min(scherm.w, 700) * .95;
-  s.v = meng(s.v, dh / Math.max(.008, (nu - s.t) / 1000), .35); s.x = e.clientX; s.t = nu; wandel.h += dh;
+  if (!wandelt() || !plekken.has(e.pointerId)) return; plekken.set(e.pointerId, [e.clientX, e.clientY]); const W = zicht === 'kermis' ? kw : wandel;
+  if (plekken.size === 2) { const [a, b] = [...plekken.values()], l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (W.knijp) W.zoom = klem(W.zoom * W.knijp / l, .5, 1.1); W.knijp = l; return; }
+  const s = W.sleep; if (!s || vlucht) return; if (!s.as) { const a = Math.abs(e.clientX - s.x0), b = Math.abs(e.clientY - s.y0); if (Math.hypot(a, b) < 9) return; s.as = b > a * 1.4 ? 'op' : 'opzij'; if (s.as === 'op') { plekken.clear(); W.sleep = null; startLoop(); pakLoop(e); return; } }
+  const nu = performance.now(), dh = (e.clientX - s.x) / Math.min(scherm.w, 700) * (W === kw ? -1.5 : .95); // op beide plekken: ruim een halve schermbreedte per halte
+  s.v = meng(s.v, dh / Math.max(.008, (nu - s.t) / 1000), .35); s.x = e.clientX; s.t = nu; if (W === kw) kw.u += dh; else wandel.h += dh;
 });
 /* Tijdens de vlucht: vegen draait rond de slee, knijpen of scrollen gaat dichterbij */
 const bijSlee = new Map(); let knijpSlee = 0;
@@ -4091,7 +4108,7 @@ addEventListener('pointermove', e => {
 });
 for (const soort of ['pointerup', 'pointercancel']) addEventListener(soort, e => { const p = vrij.get(e.pointerId); if (!p) return; vrij.delete(e.pointerId); knijp = 0; if (vrij.size) return; loop.sleep = false; if (performance.now() - p.t > 90 || p.as === 'twee') loop.v = loop.kijkV = 0; loop.v = klem(loop.v, -3.4, 3.4); loop.kijkV = klem(loop.kijkV, -4, 4); });
 doek.addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('keydown', e => { if (zicht === 'markt' || zicht === 'slee' || zicht === 'trein' || e.metaKey || e.ctrlKey || e.altKey) return; const t = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (t === 'Shift') { toetsen.add(t); return; } if (!(kaart.modus ? /^(Arrow(Up|Down|Left|Right)|[wasdzq+=_-])$/ : /^(Arrow(Up|Down|Left|Right)|[wasdzq])$/).test(t)) return; controls.autoRotate = false; startLoop(); toetsen.add(t); e.preventDefault(); });
+addEventListener('keydown', e => { if (wandelt() || zicht === 'slee' || zicht === 'trein' || e.metaKey || e.ctrlKey || e.altKey) return; const t = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (t === 'Shift') { toetsen.add(t); return; } if (!(kaart.modus ? /^(Arrow(Up|Down|Left|Right)|[wasdzq+=_-])$/ : /^(Arrow(Up|Down|Left|Right)|[wasdzq])$/).test(t)) return; controls.autoRotate = false; startLoop(); toetsen.add(t); e.preventDefault(); });
 addEventListener('keyup', e => toetsen.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key)); addEventListener('blur', () => toetsen.clear());
 function wielLoop(e) { // scrollen zoals op een webpagina: naar beneden = verder
   if (kaart.modus) return wielKaart(e);
@@ -4099,19 +4116,21 @@ function wielLoop(e) { // scrollen zoals op een webpagina: naar beneden = verder
   loop.v = 0; loop.doel += klem(e.deltaY * k, -160, 160) * .0024; if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) loop.kijk -= e.deltaX * k * .0022;
 }
 function losMarkt(e) {
-  if (!plekken.delete(e.pointerId)) return; const s = wandel.sleep; wandel.sleep = null; if (!s || zicht !== 'markt') return;
+  if (!plekken.delete(e.pointerId)) return;
+  if (zicht === 'kermis') { const s = kw.sleep; kw.sleep = null; if (!s) return; const weg = s.x - s.x0; if (performance.now() - s.t > 90) s.v = 0; if (Math.abs(weg) < 10) { naarHalte(kw.nr); return; } let nr = Math.round(kw.u + klem(s.v, -3.8, 3.8) * .22); if (nr === s.nr && Math.abs(weg) > 36) nr += weg < 0 ? 1 : -1; kw.v = klem(s.v, -1.6, 1.6); naarHalte(nr); return; }
+  const s = wandel.sleep; wandel.sleep = null; if (!s || zicht !== 'markt') return;
   const weg = s.x - s.x0; if (performance.now() - s.t > 90) s.v = 0; if (Math.abs(weg) < 10) { naarKraam(wandel.nr); return; }
   let nr = dichtsteKraam(wandel.h + klem(s.v, -2.4, 2.4) * .22); if (nr === s.nr && Math.abs(weg) > 36) nr += weg < 0 ? 1 : -1; wandel.v = klem(s.v, -1.5, 1.5); naarKraam(nr);
 }
 for (const soort of ['pointerup', 'pointercancel']) addEventListener(soort, losMarkt);
-$('k-vorige').onclick = () => naarKraam(wandel.nr - 1); $('k-volgende').onclick = () => naarKraam(wandel.nr + 1);
-addEventListener('keydown', e => { if (zicht !== 'markt') return; if (e.key === 'ArrowRight') naarKraam(wandel.nr + 1); else if (e.key === 'ArrowLeft') naarKraam(wandel.nr - 1); });
+$('k-vorige').onclick = () => stapVerder(-1); $('k-volgende').onclick = () => stapVerder(1);
+addEventListener('keydown', e => { if (!wandelt()) return; if (e.key === 'ArrowRight') stapVerder(1); else if (e.key === 'ArrowLeft') stapVerder(-1); });
 let wielTijd = 0;
-doek.addEventListener('pointerdown', e => { vingers.add(e.pointerId); neer = vingers.size > 1 ? null : { x: e.clientX, y: e.clientY, t: performance.now() }; controls.autoRotate = false; if (zicht === 'trein') vlucht = null; if (zicht === 'markt') pakMarkt(e); else if (zicht === 'slee') pakSlee(e); else if (zicht !== 'trein') { if (kaart.modus) pakKaart(e); else pakLoop(e); } });
+doek.addEventListener('pointerdown', e => { vingers.add(e.pointerId); neer = vingers.size > 1 ? null : { x: e.clientX, y: e.clientY, t: performance.now() }; controls.autoRotate = false; if (zicht === 'trein') vlucht = null; if (wandelt()) pakMarkt(e); else if (zicht === 'slee') pakSlee(e); else if (zicht !== 'trein') { if (kaart.modus) pakKaart(e); else pakLoop(e); } });
 for (const soort of ['pointerup', 'pointercancel']) addEventListener(soort, e => vingers.delete(e.pointerId));
 doek.addEventListener('click', e => { if (neer && Math.hypot(e.clientX - neer.x, e.clientY - neer.y) < 10 && performance.now() - neer.t < 500) tikOp(e); neer = null; });
 doek.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) doek.style.cursor = richt(e).vlak ? 'pointer' : 'grab'; });
-doek.addEventListener('wheel', e => { controls.autoRotate = false; if (zicht === 'markt') { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) > 8 && performance.now() - wielTijd > 450) { wielTijd = performance.now(); naarKraam(wandel.nr + Math.sign(d)); } return; } if (zicht === 'trein') { vlucht = null; return; } if (zicht === 'slee') { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) rondSlee.a += e.deltaX * .003; else rondSlee.ver = klem(rondSlee.ver * Math.exp(e.deltaY * .0014), .45, 1.9); return; } wielLoop(e); }, { passive: false });
+doek.addEventListener('wheel', e => { controls.autoRotate = false; if (wandelt()) { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (Math.abs(d) > 8 && performance.now() - wielTijd > 450) { wielTijd = performance.now(); stapVerder(Math.sign(d)); } return; } if (zicht === 'trein') { vlucht = null; return; } if (zicht === 'slee') { e.preventDefault(); if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) rondSlee.a += e.deltaX * .003; else rondSlee.ver = klem(rondSlee.ver * Math.exp(e.deltaY * .0014), .45, 1.9); return; } wielLoop(e); }, { passive: false });
 
 /* ---------- Kerstman roepen: eerst een groet, dan kiezen ---------- */
 const keuze = $('keuze');
@@ -4748,9 +4767,9 @@ const OPNAMES = [
   O(20, 'ijsballet van boven', [[-23, 11.5, 34.5], [-15, 0, 23.2], 46, [-17.5, 12, 36], [-15, 0, 23.2], 46], [[-19, 19, 35], [-15, 0, 23.4], 58, [-13.5, 19.5, 35.5], [-15, 0, 23.4], 58]),
   O(22, 'feesttrein', voorTrein(8, 36.2, 2.7, [2, 1.7], 46), voorTrein(8.5, 36.4, 3.2, [.2, 2], 52), { licht: 1.05, lamp: ['mee', 28], dicht: .88 }),
   O(24, 'draaimolen', volgRuiter(.36, 5.4, [3, 2.4], 34), volgRuiter(.32, 5.5, [3.1, 2.35], 48), { lamp: ['mee', 14] }),
-  O(26, 'schaatser van dichtbij', volgSchaatser(37, 3.3, 4.3, 1.15, .95, 42), volgSchaatser(37, 3.3, 4.9, 1.15, .95, 48)),
+  O(26, 'de winterkermis', kermis.shots.kermis.breed, kermis.shots.kermis.smal, { glijd: 1 }),
   O(28, 'vuurwerk boven het publiek', [[.3, 2.5, 31.9], [.2, 11, -6], 56, [-.2, 2.7, 31.1], [0, 12.5, -6], 56], [[.3, 2.4, 32.2], [.2, 13, -6], 66, [-.2, 2.6, 31.3], [0, 14.5, -6], 66]),
-  O(30, 'feest achter de ramen', [[5.6, 5, -1.8], [17.5, 5, -6], 50, [6.9, 5.8, -2.3], [17.5, 5.5, -6], 50], [[5.6, 4.8, -1.8], [17.5, 5, -6], 60, [6.8, 5.8, -2.3], [17.5, 5.6, -6], 60], { lamp: [10, 6.5, -1, 44] }),
+  O(29.5, 'de sleeheuvel', kermis.shots.heuvel.breed, kermis.shots.heuvel.smal),
   O(31.5, 'dansende molen', [[-24.6, 6.5, -20.8], [-32.6, 11, -38], 50, [-26, 6.3, -22.4], [-33, 11, -38], 50], [[-24.6, 6, -20.6], [-33, 11.2, -38], 58, [-25.6, 6, -21.6], [-33, 11, -38], 58], { lamp: [-29, 7, -31, 38], dicht: .84 }),
   O(33, 'lichtshow op de kerk', [[-11.6, 8.2, 6.6], [-.8, 11.6, -17.5], 53, [-10.4, 9.2, 5.6], [-.6, 12.2, -17.5], 53], [[-9.6, 7, 9.6], [-.2, 12.2, -17.5], 60, [-8, 8.4, 10.2], [0, 12.6, -17.5], 58]),
   O(35, 'de slee vertrekt', [[-3.2, 2.1, 46.6], [-8.4, 1.8, 41.4], 46, [-7.4, 2.5, 47.6], [-13.4, 2.1, 41], 46], [[-2.4, 2.3, 48], [-8.2, 2, 41.4], 60, [-7, 2.8, 49], [-13.2, 2.3, 41], 60], { lamp: [-6, 4, 47, 40] }),
@@ -4771,7 +4790,7 @@ const smalBeeld = () => camera.aspect < 1;
 function showBeeld(op = kshow.T, echt = false) { // geeft kijkpunt, plaats en hoek; alleen de echte camera (echt) mag de volgcamera bijsturen
   const L = script().opnames, t = klem(op, script().van, SHOW.eind), o = welkeOpname(t), volgende = L[L.indexOf(o) + 1], tot = rustig ? 1e9 : volgende ? volgende.t : SHOW.eind, K = o[smalBeeld() ? 'smal' : 'breed']; let u = rustig ? .5 : klem((t - o.t) / (tot - o.t), 0, 1), r;
   if (typeof K === 'function') { const vers = opnameNu !== o; if (echt) opnameNu = o; const oudP = volg.p.clone(), oudD = volg.d.clone(); const [d, p, f] = K(u, vers || !echt); if (!echt) { volg.p.copy(oudP); volg.d.copy(oudD); } r = [new V3(...d), new V3(...p), f]; }
-  else { if (echt) opnameNu = o; u = o.glijd ? glad(0, 1, u) * .75 + u * .25 : u; const m = (a, b) => new V3(meng(a[0], b[0], u), meng(a[1], b[1], u), meng(a[2], b[2], u)); r = [m(K[1], K[4]), m(K[0], K[3]), meng(K[2], K[5], u)]; }
+  else { if (echt && opnameNu !== o) { opnameNu = o; if (o.naam === 'de sleeheuvel') kermis.showSlee(); } u = o.glijd ? glad(0, 1, u) * .75 + u * .25 : u; const m = (a, b) => new V3(meng(a[0], b[0], u), meng(a[1], b[1], u), meng(a[2], b[2], u)); r = [m(K[1], K[4]), m(K[0], K[3]), meng(K[2], K[5], u)]; }
   if (o.dicht && smalBeeld()) r[2] *= meng(1, o.dicht, glad(.5, .8, camera.aspect)); r.opname = o; return r; // in een breder staand beeld (film voor sociale media) iets dichterbij
 }
 // Publiek: armen omhoog bij het aftellen, bij de ster, bij de grote knallen en aan het slot. [tijd, vanaf, tot]

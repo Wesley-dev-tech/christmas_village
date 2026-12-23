@@ -664,7 +664,7 @@ export function maakKermis(k) {
       { naam: 'Zweefmolen', p: [31.2, 2.8, 68.2], d: [26.2, 2.4, 63.6] },
       { naam: 'Suikerspin', p: [27.2, 2.5, 70.9], d: [27.2, 1.75, 67.3], via: [{ p: [23.4, 2.7, 70.9], d: [20.9, 1.2, 64] }] },
       { naam: 'Kampvuur', p: [20.2, 2.6, 68.4], d: [19.8, 1, 62.8], via: [{ p: [16.4, 2.8, 70.7], d: [12, 1.2, 64] }] },
-      { naam: 'Elfenhoek', p: [10.6, 2.7, 71], d: [10.5, 1.1, 62.8], via: [{ p: [6.2, 3.7, 73.2], d: [7.6, 2.2, 62] }, { p: [.6, 3.6, 70.6], d: [6, 2.9, 60] }] }
+      { naam: 'Elfenhoek', p: [9.9, 2.7, 71.4], d: [9.9, 1.1, 62.8], via: [{ p: [6.2, 3.7, 73.2], d: [7.6, 2.2, 62] }, { p: [.6, 3.6, 70.6], d: [6, 2.9, 60] }] }
     ],
     // de twee opnames voor de show, in de vorm van OPNAMES: [plaats, kijkpunt, hoek, plaats, kijkpunt, hoek], breed en smal
     shots: {
