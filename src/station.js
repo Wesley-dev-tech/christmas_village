@@ -253,7 +253,7 @@ export function leefStation(S, k) {
   }
 
   // ---- houding van een reiziger
-  const hupt = (f, n) => n % 4 === 2 ? 0 : glad(50.8, 51.6, kshow.t) * (1 - glad(56, 57, kshow.t)) * Math.max(0, sin((kshow.t - 12 + (f * .73 % 1) * .16 + n % 2 * .5) * TAU)) * (.75 + .3 * (f * .37 % 1)); // springen op de tel als de trein binnenrijdt
+  const hupt = (f, n) => n % 4 === 2 ? 0 : glad(50.8, 51.6, kshow.t) * (1 - glad(56, 57, kshow.t)) * Math.max(0, sin((kshow.s - 12 + (f * .73 % 1) * .16 + n % 2 * .5) * TAU)) * (.75 + .3 * (f * .37 % 1)); // springen op de tel als de trein binnenrijdt
   const hW = new V3(), rond = (x, z, d) => [x * cos(d) + z * sin(d), z * cos(d) - x * sin(d)], kijkPunt = (a, uit) => { const q = a.kijk; if (q === 'trein') uit.copy(trein.delen[T.fase === 'vertrekt' || T.fase === 'rijdt' && T.sinds < 14 ? 5 : 0].g.position).setY(1.9); else if (q.naam) uit.set(q.x, (q.vl ?? vloer(q.x, q.z)) + (q.elf ? 1.05 : 1.6) * q.s, q.z); else uit.copy(plek(q[0], q[1], q[2] ?? 1.9)); return uit; };
   S.houding = (m, i, t) => {
     const a = m.ag, dt = klem(a.dtv, 1e-4, .1), W = a.w; a.dtv = 0; if (!a.zicht) { m.schuil = 1; a.verborgen = true; H.x = H.z = 1e5; H.y = -50; return; } a.verborgen = false; m.schuil = 0; m.los = 0; const f = m.f, lw = a.loopt || 0, zt = W.zit || 0, s = m.s;

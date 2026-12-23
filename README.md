@@ -32,7 +32,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 | Tap a villager, an elf or a stall | They wave and speak, each in a voice of their own |
 | Tap the church door | The doors open and you walk in. Swipe to move and look around |
 | Tap the church tower | The bell strikes the real hour and the doves take off |
-| Tap the choir | They start singing, one song after the other. Tap again and they take a break |
+| Tap the choir | They start singing, one song after the other. Tap again for the next one |
 | Tap the sleigh or the reindeer | Santa takes off and you fly along |
 | Tap the station or the train | Call the train |
 | Tap the fair | From far away you go and have a look first. Up close every attraction reacts in its own way |
@@ -56,7 +56,7 @@ Santa and Mrs. Claus tell five stories for children. You pick one from a bookshe
 
 ## The show
 
-The grand show takes just over a minute. There is a countdown, the tree lights up, and then come a light show on the music, fireworks, a sleigh fly-past and a greeting in the sky.
+The grand show takes about a minute and a quarter. There is a countdown, the tree lights up, and then come a light show on the music, fireworks, a sleigh fly-past and a greeting in the sky.
 
 During the show a LIVE sign is on screen, with a blinking red dot. You can look around by yourself in the meantime. The sign then changes to "Terug naar LIVE" (back to LIVE) and one tap takes you back to the show. There is no stop button.
 
