@@ -740,7 +740,7 @@ function lantaarn(b, x, z, ry = 0) {
   });
   gloedPlekken.push([new V3(x, 0, z), 4.6, -1]);
 }
-for (const z of [17, 24.5, 30.7]) for (const s of [-1, 1]) if (z !== 24.5) lantaarn(dorp, s * 2.9, z); lantaarn(dorp, -7.6, 31); lantaarn(dorp, 9.9, 28.2); // de middelste twee staan opzij, zodat de wachtrij en de kerstpost vrij in beeld blijven
+for (const z of [17, 24.5, 30.7]) for (const s of [-1, 1]) if (z !== 24.5) lantaarn(dorp, s * 2.9, z); lantaarn(dorp, -7.6, 31); // in het midden geen paal: zo blijven de wachtrij en de kerstpost vrij in beeld
 [[-47, 31], [78, 24], [-80, 24.2], [109, 24.5], [-109, 24.5]].forEach(([a, r]) => { a *= Math.PI / 180; lantaarn(dorp, Math.sin(a) * r, Math.cos(a) * r); });
 for (const s of [-1, 1]) lantaarn(dorp, s * 4, -13);
 { // palen met lichtslingers rond het plein
@@ -3644,7 +3644,7 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
   kring(.7, -156, [-2.6, 4.2, -14], .5); kring(.7, -180, [.4, 6.8, -17.5], .2); kring(.7, -206, [4.6, 3, -11], .6); // de kerk
   kring(.8, -236); kring(1, -272); kring(1, -308); // wafels, glühwein, kerstballen
   kring(.8, -338, [3.2, 2.6, 13]); zet(.8, [.6, 2.75, 12], [1.2, 2.3, 24], .3, 'terug'); // terug naar de poort
-  zet(.9, [.9, 2.95, 20.6], [5, 1.7, 24.5]); zet(.9, [6.6, 3, 25.8], [6.3, 1.9, 17.8]); zet(.9, [7.4, 3.4, 29.6], [14, 2.4, 23.5]); // sneeuwman en draaimolen
+  zet(.9, [.9, 3, 21], [7, 2.6, 42], .3); zet(1.2, [4.2, 5.4, 28.4], [6.7, 1.9, 18.6], .3); zet(1.1, [8.2, 5, 32.6], [13.6, 2.3, 22.6], .4); // sneeuwman en draaimolen
   zet(1, [17, 9, 37.5], [12, 2.5, 20]); zet(1.1, [38, 15, 24], [6, 3, 6]); zet(1.2, [41, 19, -16], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8]); // opstijgen en rond het dorp
   zet(1.2, [-17, 25, -57], [-27, 10, -30]); zet(1.2, [-47, 22, -20], [-8, 4, -6]); zet(1.2, [-45, 19, 30], [-4, 3, 14]);
 }
