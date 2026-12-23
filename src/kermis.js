@@ -14,7 +14,7 @@ const Y0 = .35, TOP = { x: 34, z: 46.4 }, KOERS = atan2(-3.4, 15.6), DX = sin(KO
 const PL = { poort: { x: 5.6, z: 58.4, ry: -.72 }, blik: { x: 9.6, z: 51.6, ry: -.04 }, eend: { x: 15, z: 52.1 }, choco: { x: 20.6, z: 51.9, ry: -.1 }, rad: { x: 25.6, z: 50.6, R: 2, as: 4.27 }, vuur: { x: 19.8, z: 63.4 }, zweef: { x: 26.2, z: 63.6 }, suiker: { x: 27.2, z: 67.3 }, pop: { x: 34.4, z: 68.2 } };
 const BANKEN = [[7.75, 55, .75], [35.6, 63.6, 2.9]], TAFELS = [[23.2, 60.2], [26.8, 58.8], [21.2, 73.6]], TAFELHOEK = [[-2.35, .5], [-1.9, .15, 2.1], [-2.6, -.5, 1.7]];
 const ovaal = (x0, x1, z, R) => { const p = []; for (let i = 0; i <= 8; i++) { const a = PI * i / 8; p.push([x1 + sin(a) * R, z - cos(a) * R]); } p.push([meng(x1, x0, .33), z + R], [meng(x1, x0, .66), z + R]); for (let i = 0; i <= 8; i++) { const a = PI * i / 8; p.push([x0 - sin(a) * R, z + cos(a) * R]); } p.push([meng(x0, x1, .33), z - R], [meng(x0, x1, .66), z - R]); return p; };
-const VOORPAD = ovaal(11.6, 29.8, 70.65, 1.05), KRAAMPAD = ovaal(9.95, 20.2, 57.35, 1.55); // de rondjes van de wandelaars: rechte stukken met ronde bochten
+const VOORPAD = ovaal(14.5, 29.8, 70.65, 1.05), KRAAMPAD = ovaal(9.95, 20.2, 57.35, 1.55); // de rondjes van de wandelaars: rechte stukken met ronde bochten
 const YR = Y0; // het reuzenrad staat op het plein, tussen de kramen en de heuvel
 const VLAK = { x0: 2.2, x1: 51, z0: 35, z1: 73 }; // het stuk grond met een eigen tekening
 
@@ -84,7 +84,7 @@ export function maakKermis(k) {
     const vlek = (x, z, r, kl, sterk) => { const v = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), r * S); v.addColorStop(0, kl + sterk); v.addColorStop(1, kl + '00'); g.fillStyle = v; g.fillRect(X(x - r), Z(z - r), 2 * r * S, 2 * r * S); };
     // eerst alle buitenranden, dan de kernen: zo lopen de paden naadloos in elkaar over
     const pad = (p, br, kl) => { g.strokeStyle = kl; g.lineWidth = br * S; g.beginPath(); g.moveTo(X(p[0][0]), Z(p[0][1])); for (let i = 1; i < p.length - 1; i++) g.quadraticCurveTo(X(p[i][0]), Z(p[i][1]), X((p[i][0] + p[i + 1][0]) / 2), Z((p[i][1] + p[i + 1][1]) / 2)); const e = p[p.length - 1]; g.lineTo(X(e[0]), Z(e[1])); g.stroke(); };
-    const PADEN = [[[[1, 61.8], [4, 59.7], [7, 57.4], [11, 56.9], [16, 56.9], [21, 57]], 3.4], [[[8, 57.4], [12, 57.4], [17, 58.2], [20.6, 59.8], [25.4, 61], [30, 61.5]], 2.6], [[[9.6, 53.8], [9.8, 57]], 3.2], [[[13.4, 54], [16.6, 54]], 1.6], [[[15, 53], [15, 57]], 3.6], [[[20.5, 53.8], [20.6, 57]], 3.4], [[[25.6, 53], [25.2, 56.6], [23, 57.4]], 3.2], [[[19.8, 58], [19.8, 62]], 2.6], [[[26, 57], [26.4, 60.5], [28.6, 60.6]], 2.6], [[[2, 71.6], [8, 70.8], [11.6, 69.6], ...VOORPAD, VOORPAD[0]], 2.1], [[[27.2, 68.4], [27.2, 70]], 2.4], [[[30.2, 61.3], ...PADPUNTEN.slice(1)], 1.2]];
+    const PADEN = [[[[1, 61.8], [4, 59.7], [7, 57.4], [11, 56.9], [16, 56.9], [21, 57]], 3.4], [[[8, 57.4], [12, 57.4], [17, 58.2], [20.6, 59.8], [25.4, 61], [30, 61.5]], 2.6], [[[9.6, 53.8], [9.8, 57]], 3.2], [[[13.4, 54], [16.6, 54]], 1.6], [[[15, 53], [15, 57]], 3.6], [[[20.5, 53.8], [20.6, 57]], 3.4], [[[25.6, 53], [25.2, 56.6], [23, 57.4]], 3.2], [[[19.8, 58], [19.8, 62]], 2.6], [[[26, 57], [26.4, 60.5], [28.6, 60.6]], 2.6], [[[2, 71.6], [8, 70.8], [14.5, 69.6], ...VOORPAD, VOORPAD[0]], 2.1], [[[27.2, 68.4], [27.2, 70]], 2.4], [[[30.2, 61.3], ...PADPUNTEN.slice(1)], 1.2]];
     for (const [f, kl] of [[1.4, '#e6eaf3'], [1.18, '#dadeea'], [1, '#d0d4e1'], [.62, '#c9cbd9']]) for (const [p, br] of PADEN) pad(p, br * f + (f > 1 ? .12 : 0), kl);
     for (let i = 0; i < 90; i++) vlek(6 + toeval(i) * 18, 53.4 + toeval(i + 200) * 7, .5 + toeval(i + 400) * 1.3, i % 3 ? '#c9cedd' : '#ffffff', '38'); // platgelopen
     vlek(PL.vuur.x, PL.vuur.z, 3, '#8d8594', 'aa'); vlek(PL.vuur.x, PL.vuur.z, 1.5, '#4a4048', 'cc'); vlek(PL.zweef.x, PL.zweef.z, 3.4, '#c3c8d8', 'cc'); vlek(PL.pop.x, PL.pop.z, 1.8, '#cbd2e2', '99'); vlek(ELFHOEK.rolX, ELFHOEK.rolZ, 2.4, '#d3d9e8', '66');
@@ -279,7 +279,7 @@ export function maakKermis(k) {
     for (let j = 0; j < 20; j++) { stok(b, B[j], B[j + 1], .045, i % 2 ? '#2c6b49' : KERSTROOD, 'vast', 5); reeks(B[j], B[j + 1], 1, i % 2 ? BONT.slice(j % 4) : WARMWIT); } if (i % 2) hangster(x, g0 + 3.62, (z0 + z1) / 2, .3, HP); else vlok(x, g0 + 3.62, (z0 + z1) / 2, .34, HP);
   }
   vlok(...paalTop('A').map((q, i) => q + [0, .55, 0][i]), .34); hangster(...paalTop('B').map((q, i) => q + [0, .5, 0][i]), .32); vlok(...paalTop('C').map((q, i) => q + [0, .55, 0][i]), .34); hangster(...paalTop('D').map((q, i) => q + [0, .5, 0][i]), .32); vlok(...paalTop('H').map((q, i) => q + [0, .55, 0][i]), .34);
-  { const laag = (n, d = 1.05) => paalTop(n).map((q, i) => i === 1 ? q - d : q); vlaggetjes(laag('A'), laag('B'), .3); vlaggetjes(laag('B'), laag('C'), .3); vlaggetjes(laag('C'), laag('H'), .3); }
+  { const laag = (n, d = .75) => paalTop(n).map((q, i) => i === 1 ? q - d : q); vlaggetjes(laag('A'), laag('B'), .12); vlaggetjes(laag('B'), laag('C'), .12); vlaggetjes(laag('C'), laag('H'), .12); }
   // start en finish van de sleebaan
   const sleeboog = (s, nr, kl) => { const [x, z] = baan(s); b.met(x, hoogte(x, z), z, baanKoers(s), () => {
     for (const q of [-1, 1]) { for (let i = 0; i < 9; i++) b.cil(.085, .085, .36, q * 1.62, -.3 + i * .34, 0, i % 2 ? HERMELIJN : kl, 9); kogel(b, .13, q * 1.62, 2.86, 0, GOUD); b.geo(new THREE.SphereGeometry(1, 8, 4, 0, TAU, 0, HP), WIT, q * 1.62, -.1, 0, { schaal: [.36, .3, .36] }); reeks([q * 1.62, .4, .1], [q * 1.62, 2.6, .1], 8, BONT); }
@@ -297,7 +297,7 @@ export function maakKermis(k) {
   const ZW = PL.zweef, ZY = hoogte(ZW.x, ZW.z); b.met(ZW.x, ZY, ZW.z, 0, () => {
     b.cil(.95, 1.05, .2, 0, -.05, 0, '#8a5a38', 20); b.cil(.62, .72, .3, 0, .15, 0, KERSTROOD, 16); for (let i = 0; i < 9; i++) b.cil(.17, .17, .3, 0, .42 + i * .3, 0, i % 2 ? HERMELIJN : KERSTROOD, 12); for (let i = 0; i < 24; i++) { const a = i * .9; licht(sin(a) * .2, .5 + i * .105, cos(a) * .2, BONT[i % 5]); } for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; licht(sin(a) * .98, .18, cos(a) * .98, WARMWIT[i % 2]); }
     gloed.push([b.punt(0, 0, 0), 3.8, .8]); });
-  b.met(ZW.x, ZY, ZW.z, 0, () => { b.cil(.05, .06, 1.1, 0, 3.6, 0, HOUT, 8); bord(11, 2.0, .44, 0, 4.35, .05); bord(11, 2.0, .44, 0, 4.35, -.05, PI); b.sneeuw(2.14, .12, .22, 0, 4.58, 0); reeks([-1, 4.7, .06], [1, 4.7, .06], 9, BONT); });
+  b.met(ZW.x, ZY, ZW.z, .2, () => { b.cil(.05, .06, 1.45, 0, 3.6, 0, HOUT, 8); bord(11, 2.0, .44, 0, 4.7, .05); bord(11, 2.0, .44, 0, 4.7, -.05, PI); b.sneeuw(2.14, .12, .22, 0, 4.93, 0); reeks([-1, 5.05, .06], [1, 5.05, .06], 9, BONT); });
   raak('zweef', 4.4, 3.9, 4.4, ZW.x, ZW.z);
   // karretje met suikerspin
   op(PL.suiker.x, PL.suiker.z, 0, () => {
@@ -660,9 +660,9 @@ export function maakKermis(k) {
       { naam: 'Oliebollen', p: [20.06, 2.6, 57.3], d: [20.6, 1.9, 51.9] },
       { naam: 'Reuzenrad', p: [24.6, 2.6, 59.4], d: [25.6, 3.4, 50.6], via: [{ p: [29.6, 7.6, 57], d: [33.6, 5, 47] }, { p: [37.2, 9.2, 49.5], d: [33.4, 4.6, 50] }] },
       { naam: 'Heuveltop', p: [36.1, 7.3, 42.1], d: [33.1, 5.2, 50], via: [{ p: [39, 8.8, 51.5], d: [33, 3.4, 53.5] }, { p: [37.6, 6.2, 60.8], d: [32.4, 2.4, 57.5] }] },
-      { naam: 'Sleeheuvel', p: [31, 2.9, 67.2], d: [31.9, 3, 54] },
+      { naam: 'Sleeheuvel', p: [31.1, 2.6, 65.3], d: [32, 3, 54] },
       { naam: 'Zweefmolen', p: [31.2, 2.8, 68.2], d: [26.2, 2.4, 63.6] },
-      { naam: 'Suikerspin', p: [27.2, 2.5, 70.9], d: [27.2, 1.75, 67.3], via: [{ p: [23.4, 2.7, 70.9], d: [20.9, 1.2, 64] }] },
+      { naam: 'Suikerspin', p: [27.2, 2.5, 70.9], d: [27.2, 2.1, 67.3], via: [{ p: [23.4, 2.7, 70.9], d: [20.9, 1.2, 64] }] },
       { naam: 'Kampvuur', p: [20.2, 2.6, 68.4], d: [19.8, 1, 62.8], via: [{ p: [16.4, 2.8, 70.7], d: [12, 1.2, 64] }] },
       { naam: 'Elfenhoek', p: [10.6, 2.7, 71], d: [10.5, 1.1, 62.8], via: [{ p: [6.2, 3.7, 73.2], d: [7.6, 2.2, 62] }, { p: [.6, 3.6, 70.6], d: [6, 2.9, 60] }] }
     ],
