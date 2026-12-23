@@ -4322,8 +4322,8 @@ function kijkPunt(m, t) { // naar wie spreekt, en af en toe naar een ander
 }
 const lM = new THREE.Matrix4(), lV = [new V3(), new V3()], lQ = [{}, {}];
 function gangHouding(m, r, t, T) { // T = tijd in het verhaal. Eerst het lijf en de armen, dan de benen naar de plek waar de voeten echt staan
-  const G = r.G, s = m.s, [x, z] = plekOp(G, T), v = vaart(G, T), l = glad(.08, .55, v / Math.sqrt(s)), snel = glad(1.5, 2.6, v / Math.sqrt(s)), st = 1 - l; H.x = x; H.z = z; staat(m, t); H.ry = richting(G, T); for (const n of ['lz', 'romp', 'buk', 'hx', 'hy', 'hz']) H[n] *= st; H.y = r.y || 0;
-  for (const j of [0, 1]) been(G, j, T, lQ[j]); const g0 = r.grond ? r.grond(lQ[0].x, lQ[0].z) : 0, g1 = r.grond ? r.grond(lQ[1].x, lQ[1].z) : 0, basis = Math.min(g0, g1); H.y += basis; /* oneffen grond: elke voet staat op zijn eigen hoogte */ const c = Math.cos(H.ry), n = Math.sin(H.ry), pas = klem(((lQ[0].x - lQ[1].x) * n + (lQ[0].z - lQ[1].z) * c) / (.5 * s), -1.2, 1.2), dv = (vaart(G, T + .12) - vaart(G, T - .12)) / .24;
+  const G = r.G, s = m.s, [x, z] = plekOp(G, T), v = r.v ?? vaart(G, T), l = glad(.08, .55, v / Math.sqrt(s)), snel = glad(1.5, 2.6, v / Math.sqrt(s)), st = 1 - l; H.x = x; H.z = z; staat(m, t); H.ry = richting(G, T); for (const n of ['lz', 'romp', 'buk', 'hx', 'hy', 'hz']) H[n] *= st; H.y = r.y || 0;
+  for (const j of [0, 1]) been(G, j, T, lQ[j]); const g0 = r.grond ? r.grond(lQ[0].x, lQ[0].z) : 0, g1 = r.grond ? r.grond(lQ[1].x, lQ[1].z) : 0, basis = Math.min(g0, g1); H.y += basis; /* oneffen grond: elke voet staat op zijn eigen hoogte */ const c = Math.cos(H.ry), n = Math.sin(H.ry), pas = klem(((lQ[0].x - lQ[1].x) * n + (lQ[0].z - lQ[1].z) * c) / (.5 * s), -1.2, 1.2), dv = r.v !== undefined ? 0 : (vaart(G, T + .12) - vaart(G, T - .12)) / .24;
   for (const j of [0, 1]) { const A = [-.02 - (j ? 1 : -1) * pas * meng(.36, .62, snel), .12 + .06 * snel, -.24 - Math.max(0, (j ? 1 : -1) * pas) * .32 - 1.05 * snel]; for (let q = 0; q < 3; q++) H.a[j][q] = meng(H.a[j][q], A[q], l); } rustArmen(m, t, [st, st]);
   H.romp -= pas * .11 * l; H.buk += (.025 + .1 * snel) * l + klem(dv * .028, -.09, .13); H.hx -= .02 * l + .07 * snel; H.lz += .016 * l * Math.sign(pas) * (1 - Math.abs(klem(pas, -1, 1)));
   if (r.kijk) blik(m, r.kijk.x, r.kijk.y, r.kijk.z, r.kijkW ?? 1, .1 * st * (r.vast ? 0 : 1)); r.doe?.(m, t);
@@ -4355,7 +4355,8 @@ function luisterHouding(m, i, t) {
     H.lz *= 1 - zit; H.buk = meng(H.buk, .16 + .03 * Math.sin(t * 1.5 + m.f) + .05 * ruis1(t * .2, m.stijl), zit); H.zij = .05 * ruis1(t * .27 + m.f, m.stijl + 4) * zit; for (const k of [0, 1]) reik(k, (k ? 1 : -1) * .055, .985, .37, zit);
   }
   if (m.op_ && !PR?.G) { const zl = (H.x - PODIUM.x) * Math.sin(.32) + (H.z - PODIUM.z) * Math.cos(.32); H.y += PODIUM.y * (1 - glad(2.45, 3.35, zl)); }
-  if (st > .02) blik(m, m.kx, m.ky, m.kz, st, .25 * (1 - zit));
+  if (st > .02) { // het kijkpunt schuift van de een naar de ander: het komt nooit vlak voor of boven het eigen hoofd, dan zou dat achterover klappen
+    const dx = m.kx - H.x, dz = m.kz - H.z, d = Math.hypot(dx, dz) || .01, f = Math.max(1, 1.3 / d), ho = H.y + 1.62 * m.s, D_ = d * f; blik(m, H.x + dx * f, klem(m.ky, ho - .75 * D_, ho + .55 * D_), H.z + dz * f, st, .25 * (1 - zit)); }
   H.hz += .06 * ruis1(t * .3 + m.f, m.stijl + 12) * st;
   m.mondO = 0; if (kman.soort !== 'verhaal' || st < .6) return; const koor = PR && film.F.kind === i - publiek.i0 ? film.mondVan('KIND') : m.kind ? film.mondVan('KINDEREN') * (.8 + .2 * Math.sin(m.f * 7)) : 0; if (koor > 0) { m.mondO = koor; H.hx -= .05 * koor; H.buk += .05 * koor; }
   PR?.doe?.(m, t); const [soort, w] = film.reactie(m); if (w <= 0) return; const i2 = m.stijl % 3, mo = m.mondO; // meeleven: schrikken, lachen, wijzen, juichen en klappen
@@ -4368,7 +4369,7 @@ function luisterHouding(m, i, t) {
   else if (soort === 'hop') { const u = film.F.maat; for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * .13, .98 + .3 * Math.sin(u * Math.PI) ** 2, .3 + .1 * Math.sin(u * Math.PI), w); H.y += w * .035 * Math.sin(u * Math.PI) ** 2; } // handen springen mee
   else if (soort === 'vinger') { const n = film.F.maat; for (const k of [0, 1]) if (m.stijl % 2 === k) grijp(k, (k ? 1 : -1) * .2, 1.42 + .16 * (n % 1 > 0 ? Math.exp(-(n % 1) * 5) : 0), .24, w); H.hx -= .04 * w; } // tellen, met de hand omhoog
   else if (soort === 'roep') { for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * .1, 1.47, .17, w); H.buk += .06 * w; }
-  else if (soort === 'zwaai') grijp(m.stijl % 2, (m.stijl % 2 ? 1 : -1) * (.3 + .08 * Math.sin(t * 9 + m.f)), 1.62, .14, w);
+  else if (soort === 'zwaai') grijp(m.stijl % 2, (m.stijl % 2 ? 1 : -1) * (.27 + .08 * Math.sin(t * 9 + m.f)), 1.73, .16, w);
   else if (soort === 'blaas') { const u = film.F.maat; H.buk += w * (u < 0 ? -.1 : .13); H.hx += w * (u < 0 ? -.12 : .02); m.mondO = u < 0 ? .5 * w : .22 * w; for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * .09, 1.4, .2, w * .8); }
   else if (soort === 'nies') { const u = film.F.maat; H.buk += w * (u < 0 ? -.13 * glad(-1.6, 0, u) : .42 * Math.exp(-u * 3.4)); H.hx += w * (u < 0 ? -.24 * glad(-1.6, 0, u) : .3 * Math.exp(-u * 4)); m.mondO = u < 0 ? .5 * w : Math.max(mo, .9 * Math.exp(-u * 4)); if (i2) for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * .05, 1.45, .17, w * glad(-.3, .1, u)); }
   else if (soort === 'trek') { const u = film.F.maat; for (const k of [0, 1]) grijp(k, (k ? .045 : -.045), 1.3 - .05 * k + .02 * u, .47 - .27 * u, w); H.buk -= (.2 * u - .06) * w; H.lx -= .06 * u * w; m.mondO = Math.max(mo, .35 * w * u); }

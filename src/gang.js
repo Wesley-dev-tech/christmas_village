@@ -55,13 +55,14 @@ export const plaats = (G, t) => [op(G.X, G.N, t - G.T0), op(G.Z, G.N, t - G.T0)]
 
 /* ---------- Stappenplan: welke voet staat waar, van wanneer tot wanneer ---------- */
 // Mensen en elfen. cyclus = tijd van twee stappen, steun = welk deel daarvan een voet op de grond staat
-const mensGang = (v, s) => { const q = v / Math.sqrt(s); return { cyclus: Math.sqrt(s) * meng(1.3, .66, glad(.25, 2.6, q)), steun: meng(.63, .4, glad(1.5, 2.7, q)), hoog: s * (.05 + .05 * glad(1, 2.6, q)), fase: [0, .5] }; };
+// kwik: vluggere, kortere passen, zodat niemand diep door de knieen moet om zijn voeten bij te houden
+const mensGang = (v, s, kwik) => { const q = v / Math.sqrt(s); return { cyclus: Math.sqrt(s) * (kwik ? meng(1.24, .57, glad(.25, 2.25, q)) : meng(1.3, .66, glad(.25, 2.6, q))), steun: meng(.63, .4, glad(1.5, 2.7, q)), hoog: s * (.05 + .05 * glad(1, 2.6, q)), fase: [0, .5] }; };
 // Rendieren: stap in vier tellen (achter, voor, achter, voor aan elke kant), draf per diagonaal, galop met een zweefmoment
 const dierGang = (v, s) => { const q = v / Math.sqrt(s), d = glad(1.0, 1.45, q), g = glad(2.6, 3.5, q); return { cyclus: Math.sqrt(s) * meng(meng(1.15, .56, glad(.2, 1.7, q)), .47, g), steun: meng(meng(.64, .46, d), .3, g), hoog: s * meng(meng(.09, .14, d), .17, g), fase: [0, meng(meng(.25, .5, d), .44, g), meng(.5, .1, g), meng(meng(.75, 1, d), .55, g)], draf: d * (1 - g), galop: g }; };
 // spreid(t) = hoe ver de voeten voor en achter elkaar staan (0 = naast elkaar): wie duwt of trekt, zet zich schrap
-export function stappen(G, { s = 1, dier = false, breed, spreid, sprongen = [] } = {}) {
+export function stappen(G, { s = 1, dier = false, breed, spreid, sprongen = [], kwik } = {}) {
   const gang = dier ? dierGang : mensGang, L = dier ? [[-1, -.5], [-1, .46], [1, -.5], [1, .46]].map(([zij, l]) => ({ zij: zij * .15 * s, lang: l * s })) : [-1, 1].map(q => ({ zij: q * (breed ?? .092) * s, lang: 0, kant: q })), { N, X, Z, R, V } = G, n = L.length, ver_ = (b, i) => spreid && !dier ? b.kant * s * spreid(G.T0 + i / HZ) : b.lang;
-  G.benen = L; G.dier = dier; G.s = s; const F = G.F = new Float32Array(N), ideaal = (b, i) => { i = klem(round(i), 0, N - 1); const c = cos(R[i]), q = sin(R[i]), l = ver_(b, i); return [X[i] + b.zij * c + l * q, Z[i] - b.zij * q + l * c, R[i]]; };
+  G.benen = L; G.dier = dier; G.s = s; G.kwik = kwik; const F = G.F = new Float32Array(N), ideaal = (b, i) => { i = klem(round(i), 0, N - 1); const c = cos(R[i]), q = sin(R[i]), l = ver_(b, i); return [X[i] + b.zij * c + l * q, Z[i] - b.zij * q + l * c, R[i]]; };
   for (const b of L) { const [x, z, r] = ideaal(b, 0); Object.assign(b, { x, z, r, land: 0, st: [] }); }
   const zet = (b, i, dur, na, hoog, soort = 0) => { const i1 = i + max(6, round(dur * HZ)), [x, z, r] = ideaal(b, i1 + na * HZ), a = hypot(x - b.x, z - b.z); if (a < .025 * s && abs(draaiing(b.r, r)) < .12) return false; b.st.push({ a: i / HZ, b: i1 / HZ, x0: b.x, z0: b.z, r0: b.r, x1: x, z1: z, r1: r, h: soort ? hoog : min(hoog, .03 * s + a * .16), soort }); b.x = x; b.z = z; b.r = r; b.land = i1; return true; };
   let f = 0, loopt = false, stil = 0; const vmin = .16 * Math.sqrt(s), SP = sprongen.map(q => ({ ...q, ia: round((q.van - G.T0) * HZ), ib: round((q.tot - G.T0) * HZ) }));
@@ -70,10 +71,10 @@ export function stappen(G, { s = 1, dier = false, breed, spreid, sprongen = [] }
     if (sp) { loopt = false; if (i === sp.ia) L.forEach((b, j) => { b.land = 0; const voor = dier && j % 2, start = i + (voor ? 0 : 2), eind = sp.ib + (voor ? -1 : 2), [x, z, r] = ideaal(b, sp.ib + 10); b.st.push({ a: start / HZ, b: eind / HZ, x0: b.x, z0: b.z, r0: b.r, x1: x, z1: z, r1: r, h: 0, soort: 2 }); b.x = x; b.z = z; b.r = r; b.land = eind; }); F[i] = f; continue; }
     if (v > .004) stil = 0;
     if (v > vmin) {
-      const g = gang(v, s); if (!loopt) { loopt = true; let w = 0, e = -1; L.forEach((b, j) => { if (b.land > i) return; const [x, z] = ideaal(b, i + 20), d = hypot(x - b.x, z - b.z) + (dier && j % 2 ? 0 : .02); if (d > e) { e = d; w = j; } }); f = g.fase[w] + g.steun; }
+      const g = gang(v, s, kwik), eerst = kwik && !loopt ? .6 : 1; if (!loopt) { loopt = true; let w = 0, e = -1; L.forEach((b, j) => { if (b.land > i) return; const [x, z] = ideaal(b, i + 20), d = hypot(x - b.x, z - b.z) + (dier && j % 2 ? 0 : .02); if (d > e) { e = d; w = j; } }); f = g.fase[w] + g.steun; }
       f += 1 / HZ / g.cyclus; const los = L.filter(b => b.land > i).length;
       L.forEach((b, j) => { if (b.land > i || i - b.land < 4) return; const u = deel1(f - g.fase[j]), c = cos(R[i]), q = sin(R[i]), l_ = ver_(b, i), ver = hypot(X[i] + b.zij * c + l_ * q - b.x, Z[i] - b.zij * q + l_ * c - b.z) > (dier ? .46 : .36) * s; // te ver achtergebleven: dan nu een stap
-        if ((ver && u > .3 || u >= g.steun && u < g.steun + (1 - g.steun) * .6) && (g.steun < .5 || los < n / 2 + (dier ? 1 : 0))) zet(b, i, max(.62 * (1 - g.steun), 1 - max(u, g.steun)) * g.cyclus, g.steun * g.cyclus * .5, g.hoog); });
+        if ((ver && u > .3 || u >= g.steun && u < g.steun + (1 - g.steun) * .6) && (g.steun < .5 || los < n / 2 + (dier ? 1 : 0))) zet(b, i, max(.62 * (1 - g.steun), 1 - max(u, g.steun)) * g.cyclus * eerst, g.steun * g.cyclus * .5 * eerst ** 2.6, g.hoog); });
     } else if (stil > 40 && R[i] === R[i - 1]) { F[i] = f; continue; } else { loopt = false; stil = v > .004 || abs(R[i] - (R[i - 1] ?? R[i])) > 1e-5 || L.some(b => b.land > i) ? 0 : stil + 1; if (!L.some(b => b.land > i)) { let w = null, e = .075; for (const b of L) { const [x, z, r] = ideaal(b, i + 12), d = hypot(x - b.x, z - b.z) / s + abs(draaiing(b.r, r)) * .2; if (d > e) { e = d; w = b; } } if (w) zet(w, i, dier ? .24 : .28, .12, dier ? .08 * s : .05 * s); } }
     F[i] = f;
   }
@@ -88,4 +89,4 @@ export function been(G, j, t, uit = uit_) {
   const van = p ? p.b : -9, tot = q ? q.a : 1e4; uit.steun = klem((t - van) / max(.05, min(tot - van, 1.4)), 0, 1); uit.naar = tot - t; uit.sinds = t - van; uit.rust = tot - van > 1.4 ? 1 : 0; return uit;
 }
 export const fase = (G, t) => op(G.F, G.N, t - G.T0);
-export const gangVan = (G, t) => (G.dier ? dierGang : mensGang)(vaart(G, t), G.s);
+export const gangVan = (G, t) => (G.dier ? dierGang : mensGang)(vaart(G, t), G.s, G.kwik);
