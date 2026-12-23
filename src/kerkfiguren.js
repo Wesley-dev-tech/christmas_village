@@ -105,7 +105,7 @@ export function kerkgangers(THREE, V, stapel, { vlam, RIJ }) {
     zit(5, 1.78, 2, { man: 1, armen: 'hoed', jas: '#2f3a44', haar: '#b9b4aa', kap: 'kaal', gez: { oud: .9, snor: 1, wenk: '#c4beb4' }, huid: '#dfae8a', s: 1.0, neig: .1, broek: '#2a2a2e' }),
     zit(5, -1.14, 3, { vrouw: 1, armen: 'boek', jas: '#6a2230', haar: '#5c351e', kap: 'lang', gez: {}, huid: '#ecc0a0', sjaal: ['#d9ccb4', '#7a5a3a'], s: .96, neig: .2, broek: '#2c2a34' }),
     zit(5, -1.76, 4, { man: 1, armen: 'schoot', jas: '#3a3428', haar: '#2a1a12', kap: 'kort', gez: { stoppel: '#2a1a12' }, huid: '#d59c74', s: 1.02, zijw: .05 }),
-    K({ houding: 'staat', nr: 5, x: 1.1, z: RIJ(4) - .02, y: .36, ry: .12, s: .66, kind: 1, armen: 'leunt', jas: '#a8323c', haar: '#9a6a3a', kap: 'kort', gez: { lid: .08, blik: [-.35, .1], lip: .5 }, huid: '#f0c4a6', sjaal: ['#e0d4bc', '#2f5a7a'], neig: -.05, lang: .3 }),
+    zit(4, 1.08, 5, { kind: 1, armen: 'schoot', jas: '#a8323c', haar: '#9a6a3a', kap: 'kort', gez: { lid: .12, lip: .5 }, huid: '#f0c4a6', sjaal: ['#e0d4bc', '#2f5a7a'], s: .72, neig: -.04, broek: '#2c3440' }),
     zit(4, 1.6, 6, { vrouw: 1, armen: 'schoot', jas: '#35556a', haar: '#a87440', kap: 'bob', gez: {}, huid: '#ecc2a4', s: .95, draai: .28, sjaal: ['#c8bba0', '#5a6a7a'], broek: '#3a3440' }),
     zit(4, 2.18, 7, { man: 1, armen: 'schoot', jas: '#4a3426', haar: '#3a261a', kap: 'kort', gez: { baard: '#3a261a', lang: .006 }, huid: '#dba784', s: 1.02, broek: '#2a3040' }),
     zit(4, -1.2, 8, { vrouw: 1, armen: 'bidt', jas: '#3f5a48', haar: '#1c1412', kap: 'lang', gez: { lid: .9, wenk: '#1c1412' }, huid: '#8f5c3c', s: .95, neig: .3, sjaal: ['#c8963c', '#7a3a24'], broek: '#2c2a30' }),

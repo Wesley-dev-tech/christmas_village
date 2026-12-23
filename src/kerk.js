@@ -99,7 +99,7 @@ export function maakKerk(o) {
     const d = deur; if (o.show()) { d.vast = false; d.doel = d.s = 0; } else if (!d.vast) d.doel = K.binnen || erin() ? 1 : 0;
     if (!d.vast) d.s = klem(d.s + klem(d.doel - d.s, -dt / 2.1, dt / 2.6), 0, 1); if (d.s > 0 && !af) bouwAlles();
     for (const g of vleugels) { const u = klem(d.s * 1.07 - (g.kant > 0 ? .07 : 0), 0, 1), e = u * u * (3 - 2 * u); g.rotation.y = -g.kant * VLEUGEL * e; }
-    const open = glad(.03, .8, d.s), fl = 1 + .035 * Math.sin(uTijd.value * 7.3) + .025 * Math.sin(uTijd.value * 11.9 + 1); binnen.visible = d.s > 0; uOpen.value = open * fl; schijn.visible = d.s > .01; const S = sfeer(); lichtMat.color.setScalar(open * fl * meng(.17, .36, klem(S.punt, 0, 1))); if (binnen.visible) bouw.zet(S);
+    const open = glad(.03, .8, d.s), fl = 1 + .035 * Math.sin(uTijd.value * 7.3) + .025 * Math.sin(uTijd.value * 11.9 + 1); binnen.visible = d.s > 0; uOpen.value = open * fl; schijn.visible = d.s > .01; const S = sfeer(); lichtMat.color.setScalar(open * fl * meng(.17, .36, klem(S.punt, 0, 1))); if (binnen.visible) { bouw.zet(S); if (K.feest) bouw.vier(K.feest); }
   }
 
   /* De wandeling: 0 = buiten voor de deur, 1 = in het portaal, 2 = in de middengang, 3 = bij de stal */
@@ -147,6 +147,7 @@ export function maakKerk(o) {
     /* cameraplekken voor de rondgang en de films: p = camera, d = kijkpunt, breed = 1 voor de brede beeldhoek */
     plekken: { buiten: { p: PAD[1][1], d: PAD[1][2], breed: 1 }, portaal: { p: PAD[2][1], d: PAD[2][2], breed: 1 }, gang: { p: PAD[3][1], d: PAD[3][2], breed: 1 }, stal: { p: PAD[4][1], d: PAD[4][2], breed: 1 }, kindje: { p: [.1, 1.72, -28.95], d: [0, 1.2, -30.7], breed: .6 }, toren: { p: [6.4, 5.4, -2.5], d: [0, 10.6, -17.5], breed: .3 } },
     zet(s) { if (s === null || s === undefined) { deur.vast = false; return; } deur.vast = s > 0; deur.s = deur.doel = klem(s, 0, 1); }, // stand van de deuren, 0 = dicht en 1 = open. Boven nul blijft die staan tot zet(0) of zet(null)
+    feest: null, // tijdens de show: { m: sterkte, puls: 0-1 op de maat, tel }
     slaan(n, klank) { slag.n = klem(Math.round(n), 1, 12); slag.t = 0; slag.vers = true; slag.klank = !!klank; return SLAG.aanloop + (slag.n - 1) * SLAG.om; }, // zonder geluid: dat start wie erom vraagt
     stopSlag() { if (slag.t < 1e8) { slag.n = Math.max(1, Math.min(slag.n, Math.floor((slag.t - SLAG.aanloop) / SLAG.om) + 1)); slag.klank = false; } },
     duiven: s => duif.op(s), // true = vlieg op, false = meteen weer op de rand, een getal = zoveel seconden na het opvliegen

@@ -30,10 +30,9 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 | The same button on "Vrij" (free) | Move freely, like on a map: drag the village, pinch or scroll to zoom, twist with two fingers to turn |
 | Tap a house | Switch the lights on or off |
 | Tap a villager, an elf or a stall | They wave and speak, each in a voice of their own |
-| Tap the snow | Throw a snowball, and yes, you can knock people over |
 | Tap the church door | The doors open and you walk in. Swipe to move and look around |
 | Tap the church tower | The bell strikes the real hour and the doves take off |
-| Tap the choir | They start singing. Tap again and they take a break. The next tap brings the next song |
+| Tap the choir | They start singing, one song after the other. Tap again and they take a break |
 | Tap the sleigh or the reindeer | Santa takes off and you fly along |
 | Tap the station or the train | Call the train |
 | Tap the fair | From far away you go and have a look first. Up close every attraction reacts in its own way |
