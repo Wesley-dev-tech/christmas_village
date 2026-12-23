@@ -76,6 +76,7 @@ An installed app always fetches the newest version by itself, when you open it a
 - Tuut's steam whistle and puffs in the fifth story are real recordings, pitched and cut for this project, via [OpenSFX](https://github.com/OpenTTD/OpenSFX), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): "[steam train horn 01](https://freesound.org/people/eliasheuninck/sounds/170464/)" by eliasheuninck, edited by Wuzzy, and "Steam (of steam engine)" by Janis Lukss
 - Sound effects and the carousel organ calculated in the browser
 - The voices of Santa, Mrs. Claus, the children and the elves: computer voices, generated beforehand with [ElevenLabs](https://elevenlabs.io) (Flemish voices), then cut, timed and mixed with the music and sound effects for this project
+- The laughing and playing children under the stories are real recordings from [Freesound](https://freesound.org), via the [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k) dataset, all [CC0](https://creativecommons.org/publicdomain/zero/1.0/): clips by yacou, tuhinpaul, Iamgiorgio, FunWithSound and Ben Keaton
 - A web app manifest and a small handwritten service worker for the PWA
 - The fonts Grenze Gotisch and Alegreya Sans, hosted with the app via [Fontsource](https://fontsource.org) (no request to Google)
 
