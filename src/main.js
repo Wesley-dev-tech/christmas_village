@@ -3765,7 +3765,9 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
   kring(.8, -236); kring(1, -272); kring(1, -308); // wafels, glühwein, kerstballen
   kring(.8, -338, [3.2, 2.6, 13]); zet(.8, [.6, 2.75, 12], [1.2, 2.3, 24], .3, 'terug'); // terug naar de poort
   zet(.9, [.9, 3, 21], [7, 2.6, 42], .3); zet(1, [5.4, 3.3, 29.6], [14.2, 2.6, 23.8], .2); zet(1, [9, 2.75, 25], [6.3, 2.2, 17.7], .5); zet(1.1, [8.2, 3.6, 30.8], [14.5, 2.6, 23.5], .3); zet(1, [15.6, 4.6, 33.8], [14.5, 2.4, 23.4], .4); // sneeuwman en draaimolen
-  zet(1.1, [1.6, 7.6, 50], [13, 3, 58], .2); zet(1.1, [-1.2, 5.4, 70.5], [6.2, 2.6, 57], .4); zet(1, [9.4, 3.3, 61.6], [10.2, 1.9, 51.8], .6); zet(.9, [15, 3.7, 61.6], [17.2, 2, 52], .6); zet(.9, [22.4, 3.9, 62.6], [25.4, 3.7, 50.6], .6); zet(1, [28.8, 5.9, 67], [33.4, 2.6, 52], .5); // over het spoor naar de winterkermis: poort, kramen, reuzenrad en sleeheuvel
+  zet(1.1, [1.6, 7.6, 50], [13, 3, 58], .2); zet(1.1, [-2.6, 5, 63], [8, 2.8, 57.5], .7); // over het spoor naar de winterkermis
+  for (const h of kermis.haltes) for (const [i, q] of [h, ...(h.via || [])].entries()) zet(i ? .7 : .85, q.p, q.d, 1); // langs elke halte: wat er op de kermis bijkomt, zit vanzelf in de rondgang
+  zet(1, [5, 9.6, 73.5], [18, 2, 58], .5); zet(1.1, [23, 14, 69], [35, 2, 34], .3); // en van boven nog eens over de hele kermis, naar het station
   zet(1.2, [29, 10, 42], [39, 2, 9], .2); zet(1, [36.4, 3.9, 19], [39.2, 1.7, 5.5], .3); zet(.9, [36.2, 3.6, 13.6], [41.6, 2, 3], .4); zet(.9, [32.4, 4.6, 9.5], [44, 3, 4.6], .5); // het station: van boven, op het perron en recht op de gevel
   zet(1.1, [36, 15, -4], [6, 3, 4]); zet(1.1, [41, 19, -20], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8], 0, 'lucht'); // opstijgen en rond het dorp
   zet(1.2, [-13, 17, -52], [-33, 9, -41], .3); zet(1.1, [-23.6, 7, -25.4], [-33.2, 10.6, -39.6], .6, 'molen'); zet(1.2, [-46, 21, -20], [-8, 4, -6]); zet(1.2, [-45, 19, 30], [-4, 3, 14]);
