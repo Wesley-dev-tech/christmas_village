@@ -4261,7 +4261,7 @@ function losMarkt(e) {
   if (zicht === 'kermis') { const s = kw.sleep; kw.sleep = null; if (!s) return; const weg = s.x - s.x0; if (performance.now() - s.t > 90) s.v = 0; if (Math.abs(weg) < 10) { naarHalte(kw.nr); return; } let nr = Math.round(kw.u + klem(s.v, -3.8, 3.8) * .22); if (nr === s.nr && Math.abs(weg) > 36) nr += weg < 0 ? 1 : -1; kw.v = klem(s.v, -1.6, 1.6); naarHalte(nr); return; }
   const s = wandel.sleep; wandel.sleep = null; if (!s || zicht !== 'markt') return;
   const weg = s.x - s.x0; if (performance.now() - s.t > 90) s.v = 0; if (Math.abs(weg) < 10) { naarKraam(wandel.nr); return; }
-  let nr = dichtsteKraam(wandel.h + klem(s.v, -2.4, 2.4) * .22); if (nr === s.nr && Math.abs(weg) > 36) nr += weg < 0 ? 1 : -1; wandel.v = klem(s.v, -1.5, 1.5); naarKraam(nr);
+  let nr = dichtsteKraam(wandel.h + klem(s.v, -2.4, 2.4) * .22); if (nr === s.nr && Math.abs(weg) > 36) nr += weg < 0 ? 1 : -1; { const hier = dichtsteKraam(wandel.h); nr = klem(nr, Math.min(s.nr - 1, hier), Math.max(s.nr + 1, hier)); } /* de haltes liggen ongelijk verdeeld: een korte veeg slaat er nooit een over */ wandel.v = klem(s.v, -1.5, 1.5); naarKraam(nr);
 }
 for (const soort of ['pointerup', 'pointercancel']) addEventListener(soort, losMarkt);
 $('k-vorige').onclick = () => stapVerder(-1); $('k-volgende').onclick = () => stapVerder(1);
