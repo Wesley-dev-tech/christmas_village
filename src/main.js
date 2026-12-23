@@ -3557,7 +3557,7 @@ function zetElfen(t, dt) {
 
 /* ---------- Winterkermis met sleeheuvel: zie src/kermis.js ---------- */
 const kermis = maakKermis({ THREE, V3, Bouw, scene, camera, hoogte, hoogte0, grondVlak, vastMat, lichtMat, popMat, figMat: figuur.stof, woudMat, gloedMat, boomVorm, SIERKLEUR, BONT, PLANK, BALLEN, WIT, HOUT, GOUD, DENGROEN, KERSTROOD, lampjes, raakvlak, raakvlakken, stok, kogel, rol, ring, groen, strik, sneeuwdek, plat, sterVorm, HART, ton, kist, lamp, uTijd, uSchaal, rustig,
-  renderer, volk: kermisVolk, volkMeshes: kermisMeshes, vlekMat: figuur.vlek.material, H, HAND, VOET, STAP, staat, stapt, zetBeen, reik, grijp, rustArmen, wuif, gebaar, blik, lacht, wijst, klapt, ruis1, demp, maakM, schiet, willekeur, kshow, slee, zeg, geluid, meld, regenVonken, naarKermis: () => gaNaar('kermis') });
+  renderer, volk: kermisVolk, volkMeshes: kermisMeshes, vlekMat: figuur.vlek.material, H, HAND, VOET, STAP, staat, stapt, zetBeen, reik, grijp, rustArmen, wuif, gebaar, blik, lacht, wijst, klapt, ruis1, demp, maakM, schiet, willekeur, kshow, slee, toestel, springt, uSlag, zeg, geluid, meld, regenVonken, naarKermis: () => gaNaar('kermis') });
 
 /* ---------- Sferen ---------- */
 const SFEREN = {
