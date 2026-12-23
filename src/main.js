@@ -4285,8 +4285,8 @@ function kijkPunt(m, t) { // naar wie spreekt, en af en toe naar een ander
 }
 const lM = new THREE.Matrix4(), lV = [new V3(), new V3()], lQ = [{}, {}];
 function gangHouding(m, r, t, T) { // T = tijd in het verhaal. Eerst het lijf en de armen, dan de benen naar de plek waar de voeten echt staan
-  const G = r.G, s = m.s, [x, z] = plekOp(G, T), v = vaart(G, T), l = glad(.08, .55, v / Math.sqrt(s)), snel = glad(1.5, 2.6, v / Math.sqrt(s)), st = 1 - l; H.x = x; H.z = z; staat(m, t); H.ry = richting(G, T); for (const n of ['lz', 'romp', 'buk', 'hx', 'hy', 'hz']) H[n] *= st; H.y = r.y || 0;
-  for (const j of [0, 1]) been(G, j, T, lQ[j]); const c = Math.cos(H.ry), n = Math.sin(H.ry), pas = klem(((lQ[0].x - lQ[1].x) * n + (lQ[0].z - lQ[1].z) * c) / (.5 * s), -1.2, 1.2), dv = (vaart(G, T + .12) - vaart(G, T - .12)) / .24;
+  const G = r.G, s = m.s, [x, z] = plekOp(G, T), v = r.v ?? vaart(G, T), l = glad(.08, .55, v / Math.sqrt(s)), snel = glad(1.5, 2.6, v / Math.sqrt(s)), st = 1 - l; H.x = x; H.z = z; staat(m, t); H.ry = richting(G, T); for (const n of ['lz', 'romp', 'buk', 'hx', 'hy', 'hz']) H[n] *= st; H.y = r.y || 0;
+  for (const j of [0, 1]) been(G, j, T, lQ[j]); const c = Math.cos(H.ry), n = Math.sin(H.ry), pas = klem(((lQ[0].x - lQ[1].x) * n + (lQ[0].z - lQ[1].z) * c) / (.5 * s), -1.2, 1.2), dv = r.v !== undefined ? 0 : (vaart(G, T + .12) - vaart(G, T - .12)) / .24; // r.v: dansen, dan telt de snelheid van het lijf niet als wandelen
   for (const j of [0, 1]) { const A = [-.02 - (j ? 1 : -1) * pas * meng(.36, .62, snel), .12 + .06 * snel, -.24 - Math.max(0, (j ? 1 : -1) * pas) * .32 - 1.05 * snel]; for (let q = 0; q < 3; q++) H.a[j][q] = meng(H.a[j][q], A[q], l); } rustArmen(m, t, [st, st]);
   H.romp -= pas * .11 * l; H.buk += (.025 + .1 * snel) * l + klem(dv * .028, -.09, .13); H.hx -= .02 * l + .07 * snel; H.lz += .016 * l * Math.sign(pas) * (1 - Math.abs(klem(pas, -1, 1)));
   if (r.kijk) blik(m, r.kijk.x, r.kijk.y, r.kijk.z, r.kijkW ?? 1, .1 * st * (r.vast ? 0 : 1)); r.doe?.(m, t);
