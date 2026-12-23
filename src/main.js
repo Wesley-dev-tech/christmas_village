@@ -3680,13 +3680,13 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
   kring(.8, -236); kring(1, -272); kring(1, -308); // wafels, glühwein, kerstballen
   kring(.8, -338, [3.2, 2.6, 13]); zet(.8, [.6, 2.75, 12], [1.2, 2.3, 24], .3, 'terug'); // terug naar de poort
   zet(.9, [.9, 3, 21], [7, 2.6, 42], .3); zet(1, [5.4, 3.3, 29.6], [14.2, 2.6, 23.8], .2); zet(1, [9, 2.75, 25], [6.3, 2.2, 17.7], .5); zet(1.1, [8.2, 3.6, 30.8], [14.5, 2.6, 23.5], .3); zet(1, [15.6, 4.6, 33.8], [14.5, 2.4, 23.4], .4); // sneeuwman en draaimolen
-  zet(1, [17, 9, 37.5], [12, 2.5, 20]);
-  zet(1.3, [1.5, 6.5, 69], [9, 2, 56], .4); zet(1, [9.4, 3.3, 61.6], [10.2, 1.9, 51.8], .6); zet(.9, [15, 3.7, 61.6], [17.2, 2, 52], .6); zet(1, [26.2, 5.9, 65], [29.4, 2.6, 52], .5); zet(1, [33.8, 5.4, 60.5], [40.6, 4.1, 48.5], .5); zet(1.1, [31, 13, 56], [20, 3, 28], .1); // de winterkermis: poort, kramen, sleeheuvel en reuzenrad
-  zet(1.1, [38, 15, 24], [6, 3, 6]); zet(1.2, [41, 19, -16], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8]); // opstijgen en rond het dorp
+  zet(1.1, [1.6, 7.6, 50], [13, 3, 58], .2); zet(1.1, [-1.2, 5.4, 70.5], [6.2, 2.6, 57], .4); zet(1, [9.4, 3.3, 61.6], [10.2, 1.9, 51.8], .6); zet(.9, [15, 3.7, 61.6], [17.2, 2, 52], .6); zet(1, [26.2, 5.9, 65], [29.4, 2.6, 52], .5); zet(1, [33.8, 5.4, 60.5], [40.6, 4.1, 48.5], .5); // over het spoor naar de winterkermis: poort, kramen, sleeheuvel en reuzenrad
+  zet(1.2, [29, 10, 42], [39, 2, 9], .2); zet(1, [36.4, 3.9, 19], [39.2, 1.7, 5.5], .3); zet(.9, [36.2, 3.6, 13.6], [41.6, 2, 3], .4); zet(.9, [32.4, 4.6, 9.5], [44, 3, 4.6], .5); // het station: van boven, op het perron en recht op de gevel
+  zet(1.1, [36, 15, -4], [6, 3, 4]); zet(1.1, [41, 19, -20], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8], 0, 'lucht'); // opstijgen en rond het dorp
   zet(1.2, [-17, 25, -57], [-27, 10, -30]); zet(1.2, [-47, 22, -20], [-8, 4, -6]); zet(1.2, [-45, 19, 30], [-4, 3, 14]);
 }
 let som = 0; for (const k of ROUTE) k.u = som += k.stap; const RONDE = som + 1.3; // en terug naar het overzicht
-ROUTE.haltes = [ROUTE.slee.u + .3, ROUTE.podium2.u, ROUTE.terug.u - 1.5]; // slee, podium, en vanaf waar de slee weer de volgende is
+ROUTE.haltes = [ROUTE.slee.u + .3, ROUTE.podium2.u, ROUTE.lucht.u]; // slee, podium, en vanaf waar de slee weer de volgende is
 const kV2 = new V3(), rP = new V3(), rD = new V3(), rT = new V3(), rE = new V3();
 function heleVijver(h, breed) { // zo ver weg dat de vijver in de breedte op elk scherm past
   const f = meng(basisHoek, wijdeHoek(), breed) * Math.PI / 360, ver = klem(8.1 / (Math.tan(f) * Math.min(camera.aspect, 1.15)), 15, 40), op = .6;
