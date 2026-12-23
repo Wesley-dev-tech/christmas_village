@@ -3742,10 +3742,11 @@ let schaduwBeurt = false;
 
 /* ---------- De kerk: deuren, interieur met kerststal, torenklok en duiven, zie src/kerk.js ---------- */
 const kerk = maakKerk({ THREE, scene, camera, uTijd, stuiter: uStuiter, sfeer: () => sfeer, scherm, show: () => kshow.aan, gaNaar: (n, direct) => gaNaar(n, direct), naam: n => { $('t-kraam').textContent = n; },
-  muziek(aan) { // Stille nacht zolang je binnen bent, op het spoor van de voorgrond: het liedje van het dorp wacht even en gaat daarna verder
+  muziek: aan => kerkMuziek(aan) });
+function kerkMuziek(aan) { // Stille nacht zolang je binnen bent, op het spoor van de voorgrond: het liedje van het dorp wacht even en gaat daarna verder
     if (!aan) { if (voor.naam === 'kerknacht') { stopVoor(); hervat(); } return; } if (window.__stil || voor.naam === 'kerknacht') return;
-    speelVoor('kerknacht', 'muziek/kerknacht.mp3'); const nr = voor.nr, af = voor.el.onended; voor.el.onended = () => { if (nr === voor.nr && kerk.binnen) { voor.el.currentTime = 0; voor.el.play().catch(af); } else af(); };
-  } });
+    speelVoor('kerknacht', 'muziek/kerknacht.mp3'); const nr = voor.nr, af = voor.el.onended; voor.el.onended = () => { if (nr === voor.nr && (kerk.binnen || kerkLoop.in)) { voor.el.currentTime = 0; voor.el.play().catch(af); } else af(); };
+}
 kerk.klaar = L => { if (opwarm.af) warmOpnieuw(false); else if (opwarm.rij) { opwarm.rij.push(...L); opwarm.taal.push(...L); } }; // mee opwarmen
 const klokUrl = {}; function klokGeluid(n) { if (!klokUrl[n]) { const [b, piek] = EFFECT.klok(n); klokUrl[n] = URL.createObjectURL(alsWav(b, piek)); for (const k in klokUrl) if (+k !== n && (k % 12) + 1 !== n && (n % 12) + 1 !== +k) { URL.revokeObjectURL(klokUrl[k]); delete klokUrl[k]; } } return klokUrl[n]; }
 const uurSlagen = (d = new Date()) => d.getHours() % 12 || 12;
@@ -3755,7 +3756,13 @@ function zetUurwerk() { // op het hele uur slaat ze vanzelf. Is er een stem, een
   const d = new Date(), u = d.getHours(); if (u !== uurWas) { uurWas = u; if (d.getMinutes() === 0 && !document.hidden && !kshow.aan && !kshow.straks && !kman.soort) { const n = uurSlagen(d), mag = voor.vrij && !voor.naam && !treinStil() && cadeau.hidden; if (mag) luid(); else kerk.slaan(n); } }
   if (d.getMinutes() > 54 && uurKlaar !== u && !kshow.aan && opwarm.af) { uurKlaar = u; setTimeout(() => klokGeluid(u % 12 + 1), 0); } // de slagen van het volgende uur liggen vooraf klaar
 }
-function zetKerk(dt) { if (kerk.slag.klank && voor.naam !== 'klok') kerk.stopSlag(); kerk.werk(dt); }
+const kerkLoop = { s: 0, in: false };
+function zetKerkLoop() { // tijdens de rondgang gaan de deuren open als je eraan komt en achter je weer dicht, en binnen klinkt Stille nacht
+  const w = ((loop.u % RONDE) + RONDE) % RONDE, a = ROUTE.kerkIn.u, b = ROUTE.kerkUit.u, s = loop.aan ? glad(a - 1, a + .15, w) * (1 - glad(b - .1, b + .75, w)) : 0, in_ = loop.aan && w > a + .55 && w < ROUTE.deurUit.u + .35;
+  if (s > 0 || kerkLoop.s > 0) kerk.zet(s > 0 ? s : null); kerkLoop.s = s;
+  if (in_ !== kerkLoop.in) { kerkLoop.in = in_; if (!in_) kerkMuziek(false); else if (voor.vrij && (!voor.naam || loopt(voor.naam))) kerkMuziek(true); }
+}
+function zetKerk(dt) { zetKerkLoop(); if (kerk.slag.klank && voor.naam !== 'klok') kerk.stopSlag(); kerk.werk(dt); }
 
 /* ---------- Beeld en formaat ---------- */
 // Figuren staan met velen in een mesh. Vlak voor het tekenen gaan enkel de delen die in beeld zijn, in dezelfde volgorde, naar een tekenmesh: de rest kost dan niets, en er moet per beeld minder naar de grafische kaart
@@ -3888,7 +3895,10 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
   zet(1, [1.3, 3.3, 28], [4.4, 1.5, 20.6], .2); zet(.8, [1.3, 2.85, 26], [5.25, 1.45, 20.8]); // de kerstpost, met het schrijfhoekje
   zet(1, [.3, 2.9, 19.6], [0, 3.4, 3]); zet(.8, [-.2, 2.75, 11], [-5, 2.7, 1.5], .3); // door de poort
   kring(1, -26, [-9.6, 1.9, 3.4], .8); kring(.8, -52); kring(1, -88); kring(1, -124); // braadworst, snoep, speelgoed
-  kring(.7, -156, [-2.6, 4.2, -14], .5); kring(.7, -180, [.4, 6.8, -17.5], .2); kring(.7, -206, [4.6, 3, -11], .6); // de kerk
+  { const K = koor.camera, P = kerk.plekken; zet(.9, K.breed.p, K.breed.d, 1, 'koor'); zet(.8, K.dicht.p, K.dicht.d, .6); // het kerstkoor en de muzikanten
+    zet(1, [-.6, 2.5, -4.6], [-.1, 4.6, -17.5], .9); zet(.9, P.buiten.p, P.buiten.d, 1, 'kerkIn'); zet(.9, P.portaal.p, P.portaal.d, 1); zet(.9, P.gang.p, P.gang.d, 1, 'gang'); zet(.8, P.stal.p, P.stal.d, 1, 'stal'); // de deuren gaan open: binnen naar de kerststal
+    zet(.9, [0, 2.25, -23], [0, 1.9, -30.5], 1); zet(.9, [0, 2.1, -15.4], [0, 2.2, -26], 1, 'deurUit'); zet(.9, [0, 2.4, -8.6], [0, 3.6, -17.5], 1, 'kerkUit'); } // rustig achteruit weer naar buiten, met de blik op de stal
+  kring(.9, -206, [4.6, 3, -11], .6);
   kring(.8, -236); kring(1, -272); kring(1, -308); // wafels, glühwein, kerstballen
   kring(.8, -338, [3.2, 2.6, 13]); zet(.8, [.6, 2.75, 12], [1.2, 2.3, 24], .3, 'terug'); // terug naar de poort
   zet(.9, [.9, 3, 21], [7, 2.6, 42], .3); zet(1, [5.4, 3.3, 29.6], [14.2, 2.6, 23.8], .2); zet(1, [9, 2.75, 25], [6.3, 2.2, 17.7], .5); zet(1.1, [8.2, 3.6, 30.8], [14.5, 2.6, 23.5], .3); zet(1, [15.6, 4.6, 33.8], [14.5, 2.4, 23.4], .4); // sneeuwman en draaimolen
