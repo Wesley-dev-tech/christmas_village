@@ -3752,7 +3752,7 @@ function zetKerkLoop() { // tijdens de rondgang gaan de deuren open als je eraan
   if (in_ !== kerkLoop.in) { kerkLoop.in = in_; if (!in_) kerkMuziek(false); else if (voor.vrij && (!voor.naam || loopt(voor.naam))) kerkMuziek(true); }
 }
 function zetKerkFeest() { // de finale van de show: de klok luidt, de deuren zwaaien open, de duiven vliegen op en binnen viert het licht mee
-  const t = kshow.t, s = kshow.aan && t >= 49 ? glad(49.2, 50.5, t) : 0; feest.uDeur && (feest.uDeur.value = glad(0, .35, s)); if (s > 0) kerk.zet(Math.max(.001, s)); else if (kerkLoop.feest) kerk.zet(null); // de projectie laat de deur vrij
+  const t = kshow.t, s = kshow.aan && t >= 49 ? glad(49.2, 50.5, t) * (kshow.S?.nieuw ? 1 - glad(52.7, 53.7, t) : 1) : 0; feest.uDeur && (feest.uDeur.value = glad(0, .35, s)); if (s > 0) kerk.zet(Math.max(.001, s)); else if (kerkLoop.feest) kerk.zet(null); // de projectie laat de deur vrij; met nieuwjaar gaat ze daarna weer dicht, zodat het jaartal volledig op de toren past
   if (s > 0 && !kerkLoop.feest) { kerk.slaan(5); kerkLoop.tel = 0; } kerkLoop.feest = s > 0;
   const m = kshow.aan ? demp(t, 49.6, 50.6, 60.5, 62.5) * kshow.m : 0, tel = (kshow.s - 12) / .5; kerk.feest = m > .01 ? { m, puls: .5 + .5 * Math.cos(tel * Math.PI * 2), tel } : null;
   if (m > .3 && t < 53 && !rustig) for (let T = 50.5; T < 52.45; T += .18) if (t >= T && kerkLoop.tel < T) { kerkLoop.tel = T; const z = T < 51.3 ? -23.5 : -28.4; for (let i = 0; i < 26; i++) { vP.set(willekeur(-1.7, 1.7), willekeur(3.6, 5), z + willekeur(-2, 2)); schiet(vP, willekeur(-.5, .5), willekeur(-.4, .5), willekeur(-.5, .5), pak(['#ffd98a', '#fff3cf', '#ffb84a']), willekeur(.9, 1.7), willekeur(.05, .11), 1); } } // gouden sterrenregen in het schip, op de maat
@@ -5198,6 +5198,9 @@ const DRAAIBOEK = [
 // Een script zegt wanneer wat gebeurt: van = begin op de showklok, uit = de lichten doven, boom, golf en op = ze gaan weer aan, start = vanaf hier feest, boek = elk moment een keer
 const SCRIPT = { kerst: { van: 0, uit: 0, boom: SHOW.boom, golf: SHOW.golf, op: [11.6, 16], start: 12, ster: 11.4, roep: [49, 60.6], opnames: OPNAMES, rust: RUSTOPNAMES, vuur: SHOWVUUR, juich: JUICH, sprong: SPRONG, kerk: KERKSHOW, tint: TINTEN, boek: DRAAIBOEK } };
 kshow.S = SCRIPT.kerst;
+// Na Kerstmis zie je het koor maar een keer: op die plaats komt het reuzenrad van dichtbij
+const RADBEELD = O(52.5, 'het reuzenrad in het feest', kermis.shots.rad.breed, kermis.shots.rad.smal, kermis.shots.rad.meer), metRad = L => L.map(o => o.t === 52.5 ? RADBEELD : o);
+SCRIPT.gewoon = { ...SCRIPT.kerst, rad: true, opnames: metRad(OPNAMES) };
 // Op oudejaarsavond loopt het aftellen vanaf 23.59.30 gelijk met de echte klok. Lukt het geluid niet, dan begint de show gewoon na middernacht
 const magAftellen = (rest = totMiddernacht()) => rest <= 30 && rest > .3 && !!showGeluid['show-middernacht']?.klaar && !showGeluid['show-middernacht'].nood;
 function gelijkMetKlok(e, van) { // de muziek volgt de klok: een groot verschil springt ze over, een klein verschil haalt ze ongemerkt in
@@ -5212,7 +5215,7 @@ function zetTorenklok(k) { // de torenklok slaat twaalf, de eerste slag op 1,5 s
 function maakScript(soort) { // de nieuwjaarsshow wordt pas gemaakt als ze in de buurt komt
   if (SCRIPT[soort]) return SCRIPT[soort];
   if (soort === 'middernacht') maakScript('nieuwjaar'); else maakTorenbeeld();
-  const nacht = soort === 'middernacht', KL = [4, 6, 7, 2, 4, 7], GOUD_ = ['#ffc040', '#fff4d6'], opname = (naam, t, meer) => ({ ...(OPNAMES.find(o => o.naam === naam) || OPNAMES[0]), t, ...meer }), later = t => OPNAMES.filter(o => o.t >= t && o.t !== 56);
+  const nacht = soort === 'middernacht', KL = [4, 6, 7, 2, 4, 7], GOUD_ = ['#ffc040', '#fff4d6'], opname = (naam, t, meer) => ({ ...(OPNAMES.find(o => o.naam === naam) || OPNAMES[0]), t, ...meer }), later = t => metRad(OPNAMES).filter(o => o.t >= t && o.t !== 56);
   const wijd = [[[-5, 20, 66], [0, 23.5, -14], 48, [0, 21.5, 71], [0, 24, -14], 48], [[-3, 22, 72], [0, 27, -14], 62, [0, 24, 77], [0, 28, -14], 62]];
   const toren = (t, naam, van = 0, tot = 1) => { const A = [[-3.4, 9, 4.6], [.1, 9.2, -17.5], 54], B = [[-2.7, 9.6, -.6], [.1, 9.4, -17.5], 54], C = [[-3.3, 9.8, 4.4], [0, 10.6, -17.5], 66], D = [[-2.7, 10, .8], [0, 10.4, -17.5], 62], /* recht van voren: een cijfer tegelijk */ m = (P, Q, u) => [0, 1].map(j => P[j].map((x, i) => meng(x, Q[j][i], u))).concat(meng(P[2], Q[2], u)); return O(t, naam, [...m(A, B, van), ...m(A, B, tot)], [...m(C, D, van), ...m(C, D, tot)]); };
   const achterPubliek = (t, naam) => O(t, naam, [[7.6, 4.6, 29.5], [1.4, 7.4, -17], 40, [7, 4.4, 27.9], [1.2, 7.6, -17], 38], [[7, 22.5, 39], [.6, 7.6, -14], 50, [6.4, 22, 36.5], [.6, 7.8, -14], 48]);
@@ -5226,14 +5229,14 @@ function maakScript(soort) { // de nieuwjaarsshow wordt pas gemaakt als ze in de
   const boek = [klap, ...vuurboek(vuur, ver), ...slotboek(GOUD_), ...(nacht ? [...[-29.9, -10.4].map(t => [t, () => melding.classList.add('weg')]), [-.4, () => wens(GOUD_, 1.1, .1, 2, 4.9)], [5.2, () => { dronen.doel = 0; }]]
     : [zend, [10.6, () => wens(GOUD_, 1.5, 11.3, 13, 15.4)], [15.5, () => { dronen.doel = 0; }]])].sort((a, b) => a[0] - b[0]);
   const naar16 = [...later(16), toren(56, 'het jaartal op de toren', .1, .8)].sort((a, b) => a.t - b.t);
-  const S = SCRIPT[soort] = { nieuw: true, tint: [['#ffc24a', '#fff3d6'], ['#dfe8ff', '#4f7dff'], ['#ffb52e', '#e9efff'], ['#6f9bff', '#ffd46a'], ['#ffd27a', '#8fb4ff'], ['#ffb832', '#fff2cc']].map(p => p.map(k => new THREE.Color(k))), vuur, boek,
+  const S = SCRIPT[soort] = { nieuw: true, rad: true, tint: [['#ffc24a', '#fff3d6'], ['#dfe8ff', '#4f7dff'], ['#ffb52e', '#e9efff'], ['#6f9bff', '#ffd46a'], ['#ffd27a', '#8fb4ff'], ['#ffb832', '#fff2cc']].map(p => p.map(k => new THREE.Color(k))), vuur, boek,
     ...(nacht ? { van: -30, uit: -14, boom: [0, 1.4], golf: [0, 2.6], op: [0, 1.6], start: 0, ster: 0, roep: [.1, 49, 60.6],
       opnames: [O(-30, 'oudejaarsavond', [[0, 9, 40], [0, 8.6, -6], 46, [0, 16.5, 56], [0, 10.5, -8], 46], [[0, 10, 42], [0, 10, -6], 60, [0, 18, 60], [0, 12, -8], 60]), achterPubliek(-19, 'het dorp kijkt naar de klok'), toren(-12, 'de laatste tien seconden', 0, .55), achterPubliek(-6, 'iedereen telt mee'), toren(-3, 'drie, twee, een', .55, 1), O(0, 'gelukkig nieuwjaar', ...wijd, { tekst: 1 }), opname('juichende gezichten', 5.5), toren(7.5, 'het nieuwe jaar op de toren', .2, .9), opname('heel het dorp', 10), opname('kraan over het publiek', 13.5), ...naar16],
       rust: [-30, -12, 0, 25.5, 38, 43.5, 47, 50, 52.5], kerk: [[-30, 0], [-29, 12], [.05, 13], [10, 17], [13.5, 15], [20, 16]], juich: [...Array.from({ length: 10 }, (_, i) => [i - 10, -.25, .2]), [0, -.1, 5], [7.5, 0, 3.5], ...JUICH.filter(q => q[0] > 12)], sprong: [...Array.from({ length: 10 }, (_, i) => [i - 10, 1, .55 + i * .04]), [.05, 9, 1.2], ...SPRONG.filter(q => q[0] > 12)] }
     : { van: 0, uit: 0, boom: [10.2, 11.5], golf: [11.4, 14.5], op: [11.45, 13.5], start: 11.45, ster: 11.45, roep: [11.6, 49, 60.6],
       opnames: [opname('dorp van boven', 0), toren(3, 'de torenklok slaat', 0, .5), achterPubliek(6.4, 'het dorp luistert'), toren(9, 'twaalf uur', .55, 1), O(11.2, 'gelukkig nieuwjaar', ...wijd, { tekst: 1 }), ...naar16], rust: [0, 3, 11.2, 25.5, 38, 45, 47],
       kerk: [[0, 0], [.3, 12], [11.45, 13], [16, 16], [20, 15]], juich: JUICH.filter(q => q[0] > 8), sprong: SPRONG.filter(q => q[0] > 8) }) };
-  S.kerk.push([24, 17], [28, 18], [32.9, 14], [36, 15], [40, 16], [44, 17], [47, 13], [50.5, 14], [53.6, 13], [64, 13]); return S;
+  S.kerk.push([24, 17], [28, 18], [32.9, 14], [36, 15], [40, 16], [44, 17], [47, 13], [49.3, 15], [50.5, 14], [53.6, 13], [64, 13]); return S;
 }
 /* Eigen taferelen op de toren: 12 grote klok met cijfers, 13 jaartal, 14 klinkende glazen, 15 zonnestralen, 16 kleurbalken, 17 vuurpijlen, 18 gouden regen */
 function maakTorenbeeld() {
@@ -5283,7 +5286,7 @@ function zetShowklok(A) { const k = kshow; k.A = A; if (k.S.van) { k.T = k.s = A
 function startShow(film, soort) {
   if (kshow.aan || kshow.straks) return; if (kman.soort) stopKman(true); sluitKeuze(); const nacht = soort ? soort === 'middernacht' : magAftellen(), P = nacht || soort === 'nieuwjaar' && periode().soort !== 'nieuwjaar' ? periode(new Date(new Date().getFullYear() + 1, 0, 1)) : periode(new Date(Date.now() + 500));
   if (nacht) kshow.nul = Date.now() + totMiddernacht() * 1000; // middernacht op de echte klok
-  kshow.P = nacht ? { ...P, geluid: 'show-middernacht' } : P; kshow.S = maakScript(nacht ? 'middernacht' : P.soort === 'nieuwjaar' ? 'nieuwjaar' : 'kerst'); if (P.feest) feestWacht = false; $('k-feest').setAttribute('aria-pressed', true); if (film) return beginShow(true);
+  kshow.P = nacht ? { ...P, geluid: 'show-middernacht' } : P; kshow.S = maakScript(nacht ? 'middernacht' : P.soort === 'nieuwjaar' ? 'nieuwjaar' : P.soort === 'kerst' ? 'kerst' : 'gewoon'); if (P.feest) feestWacht = false; $('k-feest').setAttribute('aria-pressed', true); if (film) return beginShow(true);
   kshow.straks = performance.now(); const nr = ++voor.nr, e = voor.el, los = () => { if (nr === voor.nr && voor.naam) { voor.naam = null; hervat(); } };
   const stuk = () => { if (nr !== voor.nr) return; los(); if (kshow.straks) beginShow(); }; // geen geluid mogelijk: dan loopt de show op zijn eigen klok
   dempTrein(true); stil.muziek?.pause(); e.pause(); voor.naam = 'show'; e.onended = los; e.onerror = stuk; e.src = haalShow(kshow.P.geluid).url; if (nacht) e.currentTime = klem(-kshow.S.van - totMiddernacht(), 0, 29.9); // meteen op de juiste plek in de aanloop
