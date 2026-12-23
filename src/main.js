@@ -958,7 +958,7 @@ function zetTrein() { // ook tijdens het feest blijft de trein gewoon op de rail
 
 /* ---------- Station: het gebouw hoort bij het dorp, de rest staat in station.js ---------- */
 const station = (() => { // eigen toevalsreeks, zodat de rest van het dorp op zijn plaats blijft
-  const z = zaad, n = raamLijst.length, S = bouwStation({ Bouw, mergeGeometries, scene, dorp, SPOOR, A: STATION, trein, dak, raam, schouw, slinger, groen, strik, zetLamp, kogel, stok, ton, plat, sterVorm, gloedPlekken, raakvlak, hoogte, meng, glad, klem, popMat, WIT, DENGROEN, BONT, rustig }); zaad = z; raamLijst.length = n; return S;
+  const z = zaad, n = raamLijst.length, l = lampLijst.length, S = bouwStation({ Bouw, mergeGeometries, scene, dorp, SPOOR, A: STATION, trein, dak, raam, schouw, slinger, groen, strik, zetLamp, kogel, stok, ton, plat, sterVorm, gloedPlekken, raakvlak, hoogte, meng, glad, klem, popMat, WIT, DENGROEN, BONT, rustig }); zaad = z; raamLijst.length = n; S.lampLijst = lampLijst.splice(l); return S; // de lampjes van het station krijgen hun eigen stand, zie station.js
 })();
 
 /* ---------- Vliegroute van de slee: vertrek net buiten het spoor, links van de toegangsweg, twee ronden, landen op dezelfde plek ---------- */
@@ -1041,7 +1041,7 @@ const SIERKLEUR = { warm: ['#ffd58a'], bont: BONT, ijs: ['#8fd0ff', '#f2f9ff'], 
 }
 const dorpDelen = dorp.klaar(scene, true, vastMat, 26);
 lampjes(gloedPlekken.filter(g => g[1] === 4.6).map(([p]) => ({ p: new V3(p.x, 3.6, p.z), k: '#c9762f' })), scene, .75, 0, .2);
-lampjes(lampLijst, scene, .15);
+lampjes(lampLijst, scene, .15); station.lampen = lampjes(station.lampLijst, scene, .15); station.lampen.frustumCulled = true; station.lampen.geometry.computeBoundingSphere();
 
 /* ---------- Houdingen: heupen, knieën, schouders, ellebogen en hoofd ---------- */
 // Eén herbruikbaar houdingsobject. Hoeken in radialen, negatief = naar voren
@@ -2987,7 +2987,7 @@ let gloedMesh;
 {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), v = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   v.addColorStop(0, '#ffffff'); v.addColorStop(.35, '#8a8a8a'); v.addColorStop(.7, '#2a2a2a'); v.addColorStop(1, '#000'); g.fillStyle = v; g.fillRect(0, 0, 128, 128); gloedMat.map = new THREE.CanvasTexture(c);
-  gloedMesh = new THREE.Mesh(mergeGeometries(gloedPlekken.map(([p, r, , y = 0]) => { const q = new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2).translate(p.x, .09 + y, p.z); q.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12).fill(1), 3)); return q; })), gloedMat); scene.add(gloedMesh);
+  gloedMesh = new THREE.Mesh(mergeGeometries(gloedPlekken.map(([p, r, , y = 0, f = 1]) => { const q = new THREE.PlaneGeometry(r * 2, r * 2).rotateX(-Math.PI / 2).translate(p.x, .09 + y, p.z); q.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12).fill(f), 3)); return q; })), gloedMat); scene.add(gloedMesh);
 }
 // Enkele echte lichtbronnen voor warme kleur op gevels en boom
 let schok = 0;
@@ -3001,13 +3001,13 @@ const uTrein = { value: new THREE.Vector3() }, uRook = { value: new THREE.Color(
   for (let k = 0; k < tr; k++, i++) d.set([k / tr, 1], i * 2);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('d', new THREE.BufferAttribute(d, 2));
   const p = new THREE.Points(g, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { uTijd, uSchaal, uTrein, uRook },
-    vertexShader: `attribute vec2 d; uniform float uTijd,uSchaal; uniform vec3 uTrein; varying float vA;
+    transparent: true, depthWrite: false, uniforms: { uTijd, uSchaal, uTrein, uRook, uT1 },
+    vertexShader: `attribute vec2 d; uniform float uTijd,uSchaal; uniform vec3 uTrein; uniform vec4 uT1; varying float vA;
       void main(){ float trein=d.y, duur=mix(7.,3.4,trein), u=fract(uTijd/duur+d.x), s=u*duur; vec3 p=position;
       if(trein>.5){ float a=uTrein.x+1.65/uTrein.z-uTrein.y*s; p=vec3(sin(a)*uTrein.z,3.3,cos(a)*uTrein.z); }
       p.y+=s*mix(.62,.8,trein); p.x+=u*u*2.6+sin(s*1.3+d.x*40.)*.14*s*.5; p.z+=sin(s+d.x*70.)*.12*s*.4;
       vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=min((.45+u*1.9)*uSchaal/-mv.z,260.);
-      vA=smoothstep(0.,.1,u)*pow(1.-u,1.5)*.42; }`,
+      vA=smoothstep(0.,.1,u)*pow(1.-u,1.5)*.42*(1.-.72*trein*clamp(uT1.x,0.,1.)); /* in de show een dunne pluim, zodat het publiek erachter zichtbaar blijft */ }`,
     fragmentShader: `varying float vA; uniform vec3 uRook; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=smoothstep(1.,.1,d)*vA; if(a<.004) discard; gl_FragColor=vec4(uRook,a);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -4758,7 +4758,7 @@ const SHOWVUUR = [ // tijd van de knal, vorm, x (-1 tot 1 van de beeldbreedte), 
   [59.5, 'bol', -.8, 29, 1, .8], [60.5, 'palm', -.9, 28, 0, .9], [60.5, 'palm', .9, 28, 4, .9], [60.9, 'bol', 0, 26, 3, 1], [61.3, 'ring', .6, 28, 5, 1], [61.3, 'bol', -.6, 28, 2, .9], [61.7, 'goud', -.6, 41, 4, 1.15], [61.7, 'goud', .6, 41, 4, 1.15], [62.1, 'bol', 0, 42, 2, 1.25], [62.5, 'goud', 0, 42, 4, 1.45], [62.5, 'bol', -.85, 38, 0, 1], [62.5, 'bol', .85, 38, 1, 1]
 ];
 // Extra voor de finale van de kerstshow: grote knallen, gespreid links, rechts en in het midden
-const FINALEVUUR = [[45.3, 'goud', -.75, 40, 4, 1.1], [45.8, 'bol', .75, 38, 2, 1.05], [46.4, 'palm', -.4, 41, 0, 1.05], [47.8, 'goud', -.95, 30, 4, .9], [48.2, 'goud', .95, 30, 4, .9], [49, 'bol', -.55, 26, 0, 1], [49, 'bol', .55, 26, 1, 1], [49.6, 'palm', 0, 25, 4, 1], [50.3, 'goud', -.8, 29, 4, 1], [50.7, 'bol', .3, 26, 3, .95], [51.3, 'goud', .8, 29, 4, 1], [54.6, 'goud', .8, 40, 4, 1.1], [55.2, 'bol', -.8, 38, 3, 1.05], [58.3, 'goud', .7, 29, 4, 1], [58.8, 'palm', -.5, 27, 0, 1], [59.3, 'goud', .45, 28, 4, 1], [59.9, 'bol', 0, 26, 2, 1.1], [62.9, 'goud', -.5, 40, 4, 1.35], [62.9, 'goud', .5, 40, 4, 1.35]];
+const FINALEVUUR = [[45.3, 'goud', -.75, 40, 4, 1.1], [45.8, 'bol', .75, 38, 2, 1.05], [46.4, 'palm', -.4, 41, 0, 1.05], [47.8, 'goud', -.95, 30, 4, .9], [48.2, 'goud', .95, 30, 4, .9], [49, 'bol', -.55, 26, 0, 1], [49, 'bol', .55, 26, 1, 1], [49.6, 'palm', 0, 25, 4, 1], [50.3, 'goud', -.8, 29, 4, 1], [50.7, 'bol', .3, 26, 3, .95], [51.3, 'goud', .8, 29, 4, 1], [52.5, 'goud', -.5, 40, 4, 1], [53.1, 'bol', .6, 38, 2, .95], [53.8, 'palm', -.1, 41, 0, 1.05], [54.6, 'goud', .8, 40, 4, 1.1], [55.2, 'bol', -.8, 38, 3, 1.05], [58.3, 'goud', .7, 29, 4, 1], [58.8, 'palm', -.5, 27, 0, 1], [59.3, 'goud', .45, 28, 4, 1], [59.9, 'bol', 0, 26, 2, 1.1], [62.9, 'goud', -.5, 40, 4, 1.35], [62.9, 'goud', .5, 40, 4, 1.35]];
 // Klein vuurwerk rondom, ver achter de huizen en de heuvels: [tijd, x op het scherm, hoogte boven de heuvels, kleur], per twee gespiegeld en in een ketting
 const VERVUUR = [...[[29, .8, .1, 1], [30.5, .55, .06, 5], [32.5, .85, .08, 4], [34.5, .6, .05, 0], [40.5, .8, .07, 2], [43.5, .7, .1, 3], [45, .85, .05, 4], [47, .6, .04, 5], [50, .85, .06, 1], [52.5, .7, .04, 3], [54, .88, .06, 0], [28.5, .5, .04, 3], [31.5, .7, .12, 2], [33.5, .45, .05, 1], [35.5, .9, .1, 5], [39.5, .5, .04, 4], [42.5, .9, .1, 0], [44, .55, .06, 2], [46, .9, .1, 0]].flatMap(([t, x, h, k]) => [[t, -x, h, k], [t, x, h, k]]), ...Array.from({ length: 6 }, (_, i) => [36.25 + i * .25, -.9 + i * .36, .05 + .03 * Math.sin(i / 5 * Math.PI), i]), ...Array.from({ length: 14 }, (_, i) => [59.6 + i * .22, ((i * .618) % 1) * 1.9 - .95, .03 + ((i * .37) % 1) * .1, i % 6])];
 const TINTEN = [['#ffc45a', '#fff3d6'], ['#ff2f2f', '#35d06a'], ['#4fb4ff', '#eef8ff'], ['#ff3a3a', '#ffcf62'], ['#b45cff', '#5fe0ff'], ['#ffb23e', '#fff0c8']].map(p => p.map(k => new THREE.Color(k)));
@@ -4807,8 +4807,7 @@ const OPNAMES = [
   O(43.5, 'gejuich voor de kerstman', [[.6, 2.5, 12.9], [.4, 1.9, 18], 46, [-.2, 2.6, 12.6], [0, 1.9, 18], 48], [[.6, 2.5, 12.7], [.4, 2, 18], 56, [-.2, 2.6, 12.4], [0, 2, 18], 58]),
   O(45, 'harten op de kerk', [[7.6, 9.2, 15.4], [.6, 11.8, -17.5], 54, [5.6, 12, 18], [0, 13, -17.5], 52], [[6.4, 9.6, 16.4], [.2, 12.8, -17.5], 64, [4.8, 12.4, 19], [-.2, 13.6, -17.5], 62], { glijd: 1 }),
   O(47, 'vrolijk kerstfeest', [[-5, 20, 66], [0, 23.5, -14], 48, [0, 21.5, 71], [0, 24, -14], 48], [[-3, 22, 72], [0, 27, -14], 62, [0, 24, 77], [0, 28, -14], 62], { tekst: 1 }),
-  O(52, 'het station feest mee', [[40.57, 3.15, -3.85], [40.18, 2.6, 1.38], 52, [40.21, 3.9, -5.26], [39.41, 2.45, 5.54], 50], [[40.38, 3.1, -4.26], [40.59, 2.6, 1.07], 62, [40.08, 3.9, -5.84], [40.2, 2.4, 5.65], 62], { glijd: 1, lamp: [40.86, 3.6, -1.72, 16] }),
-  O(54, 'gouden regen op de kerk', [[-8, 5, 8], [-.4, 11.4, -17.5], 56, [-6.6, 9.4, 9.6], [0, 12.4, -17.5], 54], [[-9.4, 5.4, 7], [-.4, 11.2, -17.5], 62, [-8.8, 9.4, 8.4], [-.2, 12, -17.5], 60], { glijd: 1 }),
+  O(52, 'het station feest mee', [[38.71, 4.9, -9.66], [40.49, 3.0, 0.75], 50, [32.4, 6.1, -24.63], [39.61, 1.9, -3.86], 37], [[38.18, 5.8, -11.92], [42.19, 2.9, 0.78], 64, [32.31, 9.2, -23.24], [40.46, 3.0, -1.81], 58], { glijd: 1, lamp: [40.35, 4.2, -2.01, 14] }),
   O(56, 'hart van schaatsers', [[-16.4, 14.4, 33.4], [-15.2, 0, 23.4], 46, [-15.4, 17, 31.4], [-15.2, 0, 23.2], 44], [[-17, 20.5, 34], [-15.7, 0, 23.6], 60, [-15.7, 23, 32], [-15.7, 0, 23.6], 58], { glijd: 1, dicht: .8 }),
   O(58, 'groot slot', [[0, 13, 50], [0, 19.5, -14], 50, [0, 29, 88], [0, 25, -14], 48], [[0, 15, 54], [0, 22.5, -14], 64, [0, 31, 94], [0, 28.5, -14], 62], { tekst: 1, glijd: 1 })
 ], RUSTOPNAMES = [0, 4, 8.1, 12.5, 28, 38, 45, 47]; // wie minder beweging wil, krijgt enkele stille beelden
@@ -4975,11 +4974,6 @@ function vuurOpScherm(t, vorm, x, y, kleur, s) { // in het vrije stuk lucht, en 
   const S = s * klem(ruimte * .62 / (9.5 * k), .55, 3), P = opPlek(showCam(t), X, Y, D); if (P.y < 8) return; /* de camera kijkt naar beneden: daar is geen lucht */ if (t >= 44) pijlen.push({ t: uTijd.value + 1, p: P.clone(), vorm, kleur, s: S }); else lanceer(vorm, P, kleur, S, 1); // in de finale geen spoor van vonken dat opstijgt
 }
 function verVuur(t, x, hoog, kleur) { const D = 165; pijlen.push({ t: uTijd.value + .05, p: opPlek(showCam(t), scherm.w * (.5 + x * .5), luchtTot('land', t) - hoog * scherm.h, D), vorm: 'klein', kleur, s: smalBeeld() ? 1.7 : 1.9 }); }
-let watervalRest = 0;
-function waterval(dt, t) { // gordijn van gouden vonken over de hele breedte, tussen de tekst en de heuvels
-  const D = 118, cam = showCam(t), onder = luchtTot(t), w = dronen.vast, boven_ = Math.max(w ? w.y + w.h / 2 + scherm.h * .02 : 0, onder - scherm.h * .13); watervalRest += dt * (mobiel ? 26 : 44) * (rustig ? .4 : 1);
-  for (; watervalRest > 1; watervalRest--) { opPlek(cam, scherm.w * (Math.floor(willekeur(0, 30)) + .5 + willekeur(-.12, .12)) / 30, boven_ + willekeur(0, 14), D, vP); const y = vP.y, val = willekeur(1.5, 2.1); for (let j = 0; j < 8; j++) { vP.y = y - j * val; schiet(vP, willekeur(-.3, .3), -5, willekeur(-.3, .3), j < 3 ? '#fff0c4' : '#ffc65a', .95 - j * .04, 1.15 - j * .06, 2, j * .11); } } // elke druppel laat een spoor na
-}
 let tvUit = -1e9, tvWas = false, liveWas = true; addEventListener('pointerdown', e => { if (kshow.aan && !e.target?.closest?.('#k-live')) tvUit = performance.now(); }, { passive: true, capture: true });
 function zetTv() { // de knoppen verdwijnen zoals bij een uitzending: de show loopt altijd tot het einde, enkel LIVE blijft staan. Neemt iemand zelf de camera, dan neemt de regie na zes seconden rust weer over
   const nu = performance.now(), rust_ = nu - Math.max(laatsteTik, tvUit), zelf = kshow.aan && zicht !== 'show' && zicht !== 'slee'; if (zelf && rust_ > 6000 && !vingers.size && kshow.klok === null) gaNaar('show', true);
@@ -5016,7 +5010,7 @@ function zetTorenklok(k) { // de torenklok slaat twaalf, de eerste slag op 1,5 s
 function maakScript(soort) { // de nieuwjaarsshow wordt pas gemaakt als ze in de buurt komt
   if (SCRIPT[soort]) return SCRIPT[soort];
   if (soort === 'middernacht') maakScript('nieuwjaar'); else maakTorenbeeld();
-  const nacht = soort === 'middernacht', KL = [4, 6, 7, 2, 4, 7], GOUD_ = ['#ffc040', '#fff4d6'], opname = (naam, t, meer) => ({ ...(OPNAMES.find(o => o.naam === naam) || OPNAMES[0]), t, ...meer }), later = t => OPNAMES.filter(o => o.t >= t && o.t !== 54);
+  const nacht = soort === 'middernacht', KL = [4, 6, 7, 2, 4, 7], GOUD_ = ['#ffc040', '#fff4d6'], opname = (naam, t, meer) => ({ ...(OPNAMES.find(o => o.naam === naam) || OPNAMES[0]), t, ...meer }), later = t => OPNAMES.filter(o => o.t >= t && o.t !== 56);
   const wijd = [[[-5, 20, 66], [0, 23.5, -14], 48, [0, 21.5, 71], [0, 24, -14], 48], [[-3, 22, 72], [0, 27, -14], 62, [0, 24, 77], [0, 28, -14], 62]];
   const toren = (t, naam, van = 0, tot = 1) => { const A = [[-3.4, 9, 4.6], [.1, 9.2, -17.5], 54], B = [[-2.7, 9.6, -.6], [.1, 9.4, -17.5], 54], C = [[-3.3, 9.8, 4.4], [0, 10.6, -17.5], 66], D = [[-2.7, 10, .8], [0, 10.4, -17.5], 62], /* recht van voren: een cijfer tegelijk */ m = (P, Q, u) => [0, 1].map(j => P[j].map((x, i) => meng(x, Q[j][i], u))).concat(meng(P[2], Q[2], u)); return O(t, naam, [...m(A, B, van), ...m(A, B, tot)], [...m(C, D, van), ...m(C, D, tot)]); };
   const achterPubliek = (t, naam) => O(t, naam, [[7.6, 4.6, 29.5], [1.4, 7.4, -17], 40, [7, 4.4, 27.9], [1.2, 7.6, -17], 38], [[7, 22.5, 39], [.6, 7.6, -14], 50, [6.4, 22, 36.5], [.6, 7.8, -14], 48]);
@@ -5029,7 +5023,7 @@ function maakScript(soort) { // de nieuwjaarsshow wordt pas gemaakt als ze in de
   const zend = [.05, toonTitel], klap = [nacht ? 0 : 11.45, () => { for (let i = 0; i < 90; i++) { const h = willekeur(0, TAU), k = willekeur(3, 8), z = Math.cos(h) * k; schiet(ster.position, Math.sin(h) * k, willekeur(-1, 6), z > 0 ? -z * .6 : z, pak(['#fff3c4', '#ffd77a', '#ffffff']), willekeur(1, 2.2), willekeur(.3, .6), 0); } }];
   const boek = [klap, ...vuurboek(vuur, ver), ...slotboek(GOUD_), ...(nacht ? [...[-29.9, -10.4].map(t => [t, () => melding.classList.add('weg')]), [-.4, () => wens(GOUD_, 1.1, .1, 2, 4.9)], [5.2, () => { dronen.doel = 0; }]]
     : [zend, [10.6, () => wens(GOUD_, 1.5, 11.3, 13, 15.4)], [15.5, () => { dronen.doel = 0; }]])].sort((a, b) => a[0] - b[0]);
-  const naar16 = [...later(16), toren(54, 'het jaartal op de toren', .1, .8)].sort((a, b) => a.t - b.t);
+  const naar16 = [...later(16), toren(56, 'het jaartal op de toren', .1, .8)].sort((a, b) => a.t - b.t);
   const S = SCRIPT[soort] = { nieuw: true, tint: [['#ffc24a', '#fff3d6'], ['#dfe8ff', '#4f7dff'], ['#ffb52e', '#e9efff'], ['#6f9bff', '#ffd46a'], ['#ffd27a', '#8fb4ff'], ['#ffb832', '#fff2cc']].map(p => p.map(k => new THREE.Color(k))), vuur, boek,
     ...(nacht ? { van: -30, uit: -14, boom: [0, 1.4], golf: [0, 2.6], op: [0, 1.6], start: 0, ster: 0, roep: [.1, 49, 60.6],
       opnames: [O(-30, 'oudejaarsavond', [[0, 9, 40], [0, 8.6, -6], 46, [0, 16.5, 56], [0, 10.5, -8], 46], [[0, 10, 42], [0, 10, -6], 60, [0, 18, 60], [0, 12, -8], 60]), achterPubliek(-19, 'het dorp kijkt naar de klok'), toren(-12, 'de laatste tien seconden', 0, .55), achterPubliek(-6, 'iedereen telt mee'), toren(-3, 'drie, twee, een', .55, 1), O(0, 'gelukkig nieuwjaar', ...wijd, { tekst: 1 }), opname('juichende gezichten', 5.5), toren(7.5, 'het nieuwe jaar op de toren', .2, .9), opname('heel het dorp', 10), opname('kraan over het publiek', 13.5), ...naar16],
@@ -5158,7 +5152,7 @@ function zetKerstshow(dt) {
   // publiek: kijken naar de boom, meetellen, dansen
   k.kijk = glad(1.5, 3.5, t - S.uit) * (1 - glad(61, 63, t)) * k.m; k.arm = S.juich.reduce((a, [q, van, tot]) => Math.max(a, demp(t - q, van, van + .28, tot, tot + .55)), 0) * k.m;
   k.dans = t < S.start ? 0 : t < 28 ? 1 : t < 44 ? .45 : t < 60.5 ? .85 : 0;
-  uRook.value.copy(sfeer.rook).lerp(tint[0], sterk * .5 * k.m); zetFeest(dt, k, t, tel, zacht); if (k.aan && t > 51.9 && t < 56) waterval(dt, t);
+  uRook.value.copy(sfeer.rook).lerp(tint[0], sterk * .5 * k.m); zetFeest(dt, k, t, tel, zacht);
   uVlok.value.copy(sfeer.vlok);
 }
 const kLicht = new THREE.Color(), bundels = new THREE.Group(), bundelMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uS: { value: 0 }, uK: { value: new THREE.Color() } },
