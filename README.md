@@ -97,7 +97,7 @@ manifest.webmanifest    Name, colours and icons of the installed app
 sw.js                   Service worker for offline use
 src/
   main.js               The village: scene, figures, sound and interaction
-  verhalen.js           The three children's stories as short films: cast, sets, shots and timing
+  verhalen.js           The five children's stories as short films: cast, sets, shots and timing
   aftelklok.js          The calendar and the countdown
   pwa.js                Offline use, automatic updates and an install tip on iPhone
   scherm.js             Uses the full screen height of an installed app on iPhone
