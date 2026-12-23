@@ -5263,7 +5263,7 @@ function werkBij(dt) {
     for (const k in vonk.a) { const a = vonk.a[k], z = a.itemSize; if (a.updateRanges.length > 200) { a.clearUpdateRanges(); a.addUpdateRange(0, vonk.n * z); } else if (vonk.aantal < vonk.n) { const e = vonk.van + vonk.aantal; a.addUpdateRange(vonk.van * z, (Math.min(e, vonk.n) - vonk.van) * z); if (e > vonk.n) a.addUpdateRange(0, (e - vonk.n) * z); } a.needsUpdate = true; }
     vonk.vers = false; vonk.van = -1; vonk.aantal = 0;
   }
-  zetKman(dt); zetCamera(dt); filmNa(); zetWaar(dt); zetWolk();
+  zetKman(dt); zetCamera(dt); station.licht(); filmNa(); zetWaar(dt); zetWolk();
   if ((klokTik -= dt) < 0) { klokTik = .25; zetKlok(); station.klok(); zetBord(); zetFeestdag(); }
 }
 /* ---------- Opwarmen: wat pas later in beeld komt, ligt vooraf al klaar op de grafische kaart ---------- */
