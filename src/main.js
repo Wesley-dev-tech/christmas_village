@@ -4927,7 +4927,7 @@ function werkBij(dt) {
   extra.paardFase += dt * 2 * extra.carrousel; { // tijdens de show regelt de molen zijn tempo heel licht bij: om 25 s rijden er drie kinderen naar de camera toe
     const vaart = .38 * extra.carrousel, rest = 25 - kshow.t; let bij = 0; if (kshow.aan && kshow.t > 13 && rest > .3) { const d = MOLENBEELD - (draaimolen.rotation.y + vaart * rest); bij = klem((d - Math.PI * Math.round(d / Math.PI)) / rest, -.16, .16); } draaimolen.rotation.y += dt * (vaart + bij); }
   draaimolen.paarden.forEach((p, i) => p.position.y = 1.7 + Math.sin(extra.paardFase + i * 1.6) * .28); // voor de ruiters
-  zetRij(dt, t); kermis.zet(dt, t, kman.soort === 'verhaal' && (kman.verhaal === 0 || kman.verhaal === 4)); zetMensen(t); // het eerste en het laatste verhaal spelen zelf op deze plek zetPaar(t, dt); zetVeren(dt); zetCadeaus(dt); zetBallen(dt); zetVuurwerk(dt); zetSlee(dt); zetElfen(t, dt);
+  zetRij(dt, t); kermis.zet(dt, t, kman.soort === 'verhaal' && (kman.verhaal === 0 || kman.verhaal === 4)); /* het eerste en het laatste verhaal spelen zelf op deze plek */ zetMensen(t); zetPaar(t, dt); zetVeren(dt); zetCadeaus(dt); zetBallen(dt); zetVuurwerk(dt); zetSlee(dt); zetElfen(t, dt);
   extra.molen = naarDoel(extra.molen, 1 + extra.storm * 2.5 + extra.feest * 2.2 + (t < extra.molenTot ? 2 : 0), dt * .7); extra.carrousel = naarDoel(extra.carrousel, 1 + (voor.naam === 'draai' ? .6 : extra.feest * .4), dt * .8); // hooguit 6 toeren per minuut
   wieken.rotation.z -= dt * .42 * extra.molen;
   ster.rotation.y += dt * (.5 + extra.feest * 2.5); vervorm(basisSter, 22, 0, 0, ster.position);
