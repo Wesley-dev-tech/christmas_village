@@ -3596,7 +3596,7 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
   kring(.8, -236); kring(1, -272); kring(1, -308); // wafels, glühwein, kerstballen
   kring(.8, -338, [3.2, 2.6, 13]); zet(.8, [.6, 2.75, 12], [1.6, 2.4, 22], .3); // terug naar de poort
   zet(.8, [.9, 2.8, 19.6], [7, 1.9, 18.2]); zet(.9, [4.4, 2.8, 23], [13.5, 2.4, 23.4]); zet(.9, [5.6, 3.4, 29.6], [14, 2.4, 23.5]); // sneeuwman en draaimolen
-  zet(1, [17, 9, 37.5], [12, 2.5, 20]); zet(1, [31.5, 6.2, 28.5], [38, 1.8, 8]); zet(.9, null, null); ROUTE.station = ROUTE.length - 1; zet(1.2, [38, 15, 24], [6, 3, 6]); zet(1.2, [41, 19, -16], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8]); // het station, dan opstijgen en rond het dorp
+  zet(1, [17, 9, 37.5], [12, 2.5, 20]); zet(1.1, [38, 15, 24], [6, 3, 6]); zet(1.2, [41, 19, -16], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8]); // opstijgen en rond het dorp
   zet(1.2, [-17, 25, -57], [-27, 10, -30]); zet(1.2, [-47, 22, -20], [-8, 4, -6]); zet(1.2, [-45, 19, 30], [-4, 3, 14]);
 }
 let som = 0; for (const k of ROUTE) k.u = som += k.stap; const RONDE = som + 1.3; // en terug naar het overzicht
@@ -3617,7 +3617,6 @@ function zetPodiumHalte() { for (const [i, h] of [[8, .06], [9, .24]]) { const [
 function zetOverzicht() {
   const [d, p] = standpunt('dorp'); ROUTE[0].p = p.toArray(); ROUTE[0].d = d.toArray();
   zetPodiumHalte(); { const w = glad(1.1, 1.7, camera.aspect); ROUTE[7].d[2] = meng(23.6, 27.6, w); } // op een breed scherm kijk je even van het podium weg
-  { const [d, p] = station.standpunt(camera.aspect), k = ROUTE[ROUTE.station]; k.p = p.toArray(); k.d = d.toArray(); }
   ROUTE.vijver.forEach((i, q) => { const [d, p] = heleVijver(q ? .95 : .3, .6); ROUTE[i].p = p.toArray(); ROUTE[i].d = d.toArray(); });
 }
 /* ---------- Vrij bewegen, zoals op een kaart: het dorp plakt aan je vinger, twee vingers zoomen, draaien en kantelen ---------- */
