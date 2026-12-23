@@ -297,7 +297,7 @@ export function maakKermis(k) {
   const ZW = PL.zweef, ZY = hoogte(ZW.x, ZW.z); b.met(ZW.x, ZY, ZW.z, 0, () => {
     b.cil(.95, 1.05, .2, 0, -.05, 0, '#8a5a38', 20); b.cil(.62, .72, .3, 0, .15, 0, KERSTROOD, 16); for (let i = 0; i < 9; i++) b.cil(.17, .17, .3, 0, .42 + i * .3, 0, i % 2 ? HERMELIJN : KERSTROOD, 12); for (let i = 0; i < 24; i++) { const a = i * .9; licht(sin(a) * .2, .5 + i * .105, cos(a) * .2, BONT[i % 5]); } for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; licht(sin(a) * .98, .18, cos(a) * .98, WARMWIT[i % 2]); }
     gloed.push([b.punt(0, 0, 0), 3.8, .8]); });
-  b.met(ZW.x, ZY, ZW.z, .2, () => { b.cil(.05, .06, 1.45, 0, 3.6, 0, HOUT, 8); bord(11, 2.0, .44, 0, 4.7, .05); bord(11, 2.0, .44, 0, 4.7, -.05, PI); b.sneeuw(2.14, .12, .22, 0, 4.93, 0); reeks([-1, 5.05, .06], [1, 5.05, .06], 9, BONT); });
+  b.met(ZW.x, ZY, ZW.z, .2, () => { b.cil(.05, .06, .95, 0, 3.6, 0, HOUT, 8); bord(11, 1.55, .34, 0, 4.38, .05); bord(11, 1.55, .34, 0, 4.38, -.05, PI); b.sneeuw(1.68, .1, .2, 0, 4.55, 0); reeks([-.78, 4.66, .06], [.78, 4.66, .06], 7, BONT); });
   raak('zweef', 4.4, 3.9, 4.4, ZW.x, ZW.z);
   // karretje met suikerspin
   op(PL.suiker.x, PL.suiker.z, 0, () => {
@@ -438,7 +438,7 @@ export function maakKermis(k) {
   const sleetjes = losMesh(q => { for (const s of [-1, 1]) { q.geo(new THREE.BoxGeometry(.045, .04, 1.0), '#7b4d30', s * .17, .03, -.04); for (let i = 0; i < 4; i++) { const a = i / 3 * 1.5; q.geo(new THREE.BoxGeometry(.045, .04, .12), '#7b4d30', s * .17, .04 + (1 - cos(a)) * .13, .46 + sin(a) * .13, { rx: -a }); } for (const z of [-.34, .02, .34]) q.doos(.035, .17, .04, s * .15, .05, z, '#8a5a38'); q.geo(new THREE.BoxGeometry(.05, .012, .98), '#c9ced6', s * .17, .006, -.04); }
     for (const x of [-.15, -.05, .05, .15]) q.geo(new THREE.BoxGeometry(.085, .028, .98), abs(x) > .1 ? '#c9853c' : '#d99a50', x, .235, -.02); for (const z of [-.34, .34]) q.doos(.36, .03, .05, 0, .195, z, '#8a5a38'); q.eigen(() => q.geo(new THREE.CylinderGeometry(.017, .017, .4, 6), KERSTROOD, 0, .2, .52, { rz: HP })); }, 6, figMat, () => '#ffffff');
   const SLEE = [...Array(6)].map((_, i) => ({ i, lang: i === 2 ? 1.42 : i === 4 ? 1.3 : 1, leden: met('slee').filter(m => m.slee === i), x: 0, y: 0, z: 0, ry: 0, rx: 0, u: 0, s: 0, v: 0, hand: new V3(), touw: false, M: new THREE.Matrix4() }));
-  const regieCam = new V3(30, 5, 72); let schuif = 0, regie = '', regieT = 0; /* regie = welke opname van de show hier speelt, regieT = het begin ervan */ const TOON = { 0: 5.6, 2: 4.15, 4: 2.65, 1: 1.15, 3: -.35, 5: ZT.weg + 7 - ZT.start }, sleeTijd = (S, t) => regie === 'heuvel' ? S.i === 5 ? ZT.start + TOON[5] + t - regieT : min(ZT.op - .05, ZT.start + TOON[S.i] + t - regieT) : ((t + schuif + S.i * ZT.D) % ZT.T + ZT.T) % ZT.T, opSlee = (S, zij, op_, voor, uit) => uit.set(zij, op_, voor).applyMatrix4(S.M);
+  const regieCam = new V3(30, 5, 72); let schuif = 0, regie = '', regieT = 0; /* regie = welke opname van de show hier speelt, regieT = het begin ervan */ const TOON = { 0: 5.6, 2: 4.15, 4: 2.65, 1: 1.15, 3: -.35, 5: ZT.weg + 8.6 - ZT.start }, sleeTijd = (S, t) => regie === 'heuvel' ? S.i === 5 ? ZT.start + TOON[5] + t - regieT : min(ZT.op - .05, ZT.start + TOON[S.i] + t - regieT) : ((t + schuif + S.i * ZT.D) % ZT.T + ZT.T) % ZT.T, opSlee = (S, zij, op_, voor, uit) => uit.set(zij, op_, voor).applyMatrix4(S.M);
   function zetSleetjes(t) {
     for (const S of SLEE) {
       const u = S.u = sleeTijd(S, t); let x, z, ry; S.v = 0;
@@ -687,8 +687,8 @@ export function maakKermis(k) {
     TIJD: [25.5, 28.5, 31.5],
     shots: {
       kermis: { klaar: .12, breed: [[33.6, 5.6, 72.2], [22.6, 3.4, 52], 42, [34, 6.6, 72.8], [22.8, 2.9, 52], 42], smal: u => { // het rad boven, het lichtbord ernaast en de zweefmolen eronder: de hoek volgt het scherm, zodat het rad overal zo groot mogelijk is
-        const e = rustig ? .5 : glad(0, 1, u) * .75 + u * .25, a = camera.aspect, half = meng(11.4, 12.5, glad(.46, .574, a)) * PI / 180; return [[meng(23, 22.9, e), meng(2.2, 1.9, e), 50.6], [meng(30.3, 29.8, e), meng(6.9, 8.1, e), meng(76, 76.6, e)], klem(2 * Math.atan(Math.tan(half) / a) * 180 / PI, 34, 54)]; }, midden: [30, 7.5, 76.3], meer: { glijd: 1, lamp: [28.6, 6, 62.5, 27] } },
-      heuvel: { klaar: .11, breed: [[32.6, 6.4, 70.2], [33.8, 2.6, 53], 50, [32.4, 5.1, 68.8], [33.6, 1.7, 53], 50], smal: [[31.4, 5.8, 69], [32.3, 3.2, 53], 62, [31.4, 4.1, 67], [32.2, 2, 53], 62], meer: { lamp: [31.4, 6, 60, 28] } }
+        const e = rustig ? .5 : glad(0, 1, u) * .75 + u * .25, a = camera.aspect, half = meng(12.3, 12.6, glad(.46, .574, a)) * PI / 180; return [[meng(22.7, 22.6, e), meng(3.3, 3, e), 50.6], [meng(30.3, 29.8, e), meng(6.9, 8.1, e), meng(76, 76.6, e)], klem(2 * Math.atan(Math.tan(half) / a) * 180 / PI, 34, 54)]; }, midden: [30, 7.5, 76.3], meer: { glijd: 1, lamp: [28.6, 6, 62.5, 27] } },
+      heuvel: { klaar: .11, breed: u => { const e = rustig ? .5 : glad(0, 1, u) * .6 + u * .4; return [[33.6, meng(3.3, 2.9, e), 50], [meng(30.4, 30.1, e), meng(5.7, 4.9, e), meng(67.1, 66.3, e)], klem(2 * Math.atan(.9 / camera.aspect) * 180 / PI, 40, 52)]; }, smal: [[31.4, 5.8, 69], [32.3, 3.2, 53], 62, [31.4, 4.1, 67], [32.2, 2, 53], 62], meer: { lamp: [31.4, 6, 60, 28] } }
     },
     straal_: () => new THREE.Raycaster(),
 standpunt(a) { const s = 1 - glad(.7, 1.5, a); return [new V3(meng(21.8, 21.5, s), meng(2, 1.2, s), meng(54, 55, s)), new V3(meng(17.5, 14.5, s), meng(11.5, 13, s), meng(86, 82, s))]; }, // liggend past alles naast elkaar, staand kijk je van wat verder
