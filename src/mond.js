@@ -1,7 +1,7 @@
 // Monden die echt praten: lippen, tanden en een tong in een vorm die meegaat met de klank.
 // o = hoe ver open (0-1), b = hoe breed (1 = gewoon), l = lach (-1 pruilen, 1 lachen), r = hoe rond de lippen staan (0-1)
 const klem = (x, a, b) => Math.min(b, Math.max(a, x)), meng = (a, b, t) => a + (b - a) * t;
-const KLANK = { a: [1, 1, 0], e: [.7, 1.08, 0], i: [.46, 1.16, 0], y: [.46, 1.1, 0], o: [.8, .74, .75], u: [.5, .64, 1], m: [.02, .98, 0], b: [.03, .98, 0], p: [.03, .96, .1], f: [.14, 1, 0], v: [.16, 1, 0], w: [.2, .9, .3], ' ': [.2, 1, 0] }, ANDERS = [.36, 1.02, 0];
+export const KLANK = { a: [1, 1, 0], e: [.7, 1.08, 0], i: [.46, 1.16, 0], y: [.46, 1.1, 0], o: [.8, .74, .75], u: [.5, .64, 1], m: [.02, .98, 0], b: [.03, .98, 0], p: [.03, .96, .1], f: [.14, 1, 0], v: [.16, 1, 0], w: [.2, .9, .3], ' ': [.2, 1, 0] }, ANDERS = [.36, 1.02, 0];
 
 /* Welke klank hoort bij dit moment? De letters van de zin worden verdeeld over de tijd waarin er geluid is */
 export function maakKlanken(zinnen, teksten, mond, stap = 15) {
