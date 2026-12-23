@@ -46,7 +46,7 @@ export function bouwStation(k) {
 
   // ---- perron met rand, veiligheidslijn, tegels en hellingen
   const H1 = HALF, H2 = HALF + HELLING, af = s => PERRON * (1 - klem((abs(s) - H1) / HELLING, 0, 1)); S.af = af;
-  boog(-H1, H1, RAND, GEVEL + .2, -.1, PERRON - .02, '#7d7684'); boog(-H1, H1, RAND + .02, GEVEL + .1, PERRON - .02, PERRON, '#a49daa'); boog(-H1, H1, RAND - .05, RAND + .3, PERRON - .13, PERRON + .012, '#c9c2c8');
+  boog(-H1, H1, RAND, GEVEL + .2, -.1, PERRON - .02, '#7d7684'); boog(-H1, H1, RAND + .02, GEVEL + .1, PERRON - .02, PERRON, '#a49daa'); boog(-H1 - .015, H1 + .015, RAND - .05, RAND + .3, PERRON - .13, PERRON + .012, '#c9c2c8'); // de rand steekt aan de kopse kant net uit: gelijk met het perron zou ze flikkeren
   for (const t of [-1, 1]) { const [a, c] = t > 0 ? [H1, H2] : [-H2, -H1]; boog(a, c, RAND + .5, 4.6, -.1, s => af(s) + .005, '#a49daa'); boog(a, c, RAND + .42, RAND + .52, -.1, s => af(s) + .06, '#c9c2c8'); boog(a, c, 4.6, 4.72, -.1, s => af(s) + .06, '#c9c2c8'); }
   boog(-H1 + .1, H1 - .1, RAND + .42, RAND + .53, PERRON, PERRON + .014, '#fbfaf6');
   for (let i = 0; i < 21; i++) { const s = -H1 + .45 + i * .915; op(s, 3.6, PERRON, () => b.doos(.025, .006, 3.9, 0, 0, 0, '#8b8492')); } for (const q of [2.35, 3.2, 4.05, 4.9]) boog(-H1, H1, q, q + .025, PERRON, PERRON + .006, '#8b8492');

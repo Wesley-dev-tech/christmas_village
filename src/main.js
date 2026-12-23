@@ -4670,11 +4670,12 @@ function startKman(soort, stem, film) {
   keer.uit = null; paar.zit = soort === 'verhaal' ? 'beide' : 'geen'; paar.actie = soort; paar.t0 = uTijd.value; const S = STEM[stem]; Object.assign(kman, { soort, stem, t: 0, pt: 0, zin: -1, merk: S.merk, duur: S.duur, wacht: 0, klok: null, film: !!(film || S.stil), vast: null, keus: {}, tik: {} });
   if (kman.film) stopVoor(); else spreek(stem); kman.nr = voor.nr; document.body.classList.add('kman');
 }
+const verWeg = () => camera.position.distanceTo(standpunt('kerstman')[1]) > 12; // eindigt een verhaal op een andere plek, dan dooft het beeld even uit: anders vliegt de camera in een flits dwars door de huizen
 function stopKman(stil_) { // rustig terug naar het gewone dorp, op elk moment
   const K = kman; if (!K.soort) return; const was = K.soort; K.soort = null; K.klok = null; document.body.classList.remove('kman', 'verhaal'); regel.hidden = true; tel.hidden = true; tel.textContent = ''; wolk.tot = 0;
   if (paar.actie === was) paar.actie = 'rust'; if (voor.naam === K.stem && voor.nr === K.nr) { stopVoor(); if (!stil_) hervat(); }
   for (const m of publiek.lijst) if (stil_ || was !== 'verhaal') m.komt = false; if (was === 'verhaal') { film.stop(); film_lampen.aan = false; vlokken.visible = true; bord.verhaal = false; paar.naambord.visible = true; paar.bus.leeg.value = 0; K.fov = 0; if (K.sfeer && sfeerNaam === K.fs) kiesSfeer(K.sfeer, K.fs === 'dag'); zetFilmUi(); if (K.mistig) { K.mistig = false; pasSfeerToe(); } } K.sfeer = null; if (stil_ || was !== 'verhaal') paar.zit = null;
-  titel.hidden = true; if (zicht === 'kman') { gaNaar('kerstman'); if (!stil_) toonMenu(was === 'verhaal', was); }
+  titel.hidden = true; if (zicht === 'kman') { const ver = was === 'verhaal' && verWeg(); if (ver) startOvergang(() => {}, true); gaNaar('kerstman', ver); if (!stil_) toonMenu(was === 'verhaal', was); }
 }
 const eenmaal = (naam, als, fn) => { if (als && !kman.tik[naam]) { kman.tik[naam] = 1; fn(); } };
 /* ---- Eerst de regie, dan pas de mensen: zo klopt elk beeld meteen na een montage ---- */
@@ -4690,7 +4691,7 @@ function zetVerhaal(dt, t) {
   const intro = V.zinnen[0].delen[0][0]; regel.hidden = K.t < intro - .25; zetFilmUi();
   if (z !== K.zin && z >= 0) { K.zin = z; const [wie, zin] = T[z]; $('t-regel').setAttribute('aria-live', voor.naam === K.stem ? 'off' : 'polite'); $('t-wie').textContent = NAMEN[wie]; regel.dataset.wie = wie; $('t-tekst').textContent = zin; }
   if (!titel.hidden) { if (K.t > intro - .5) titel.classList.add('uit'); if (K.t > intro + .4) titel.hidden = true; }
-  for (const m of publiek.lijst) m.komt = true; if (K.t > K.duur + .8) stopKman();
+  for (const m of publiek.lijst) m.komt = true; if (K.t > K.duur + .8) { if (!verWeg()) stopKman(); else if (overgang.t < 0) { const nr = K.nr; startOvergang(() => { if (kman.soort === 'verhaal' && kman.nr === nr) stopKman(); }); } }
 }
 function zetKman(dt) {
   const K = kman, t = uTijd.value; if (K.soort) ({ verhaal: zetVerhaal, foto: zetFoto, brief: zetBrief })[K.soort](dt, t); const F = film.F, echt = K.soort === 'verhaal';
