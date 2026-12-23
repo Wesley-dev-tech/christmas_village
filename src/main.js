@@ -993,7 +993,7 @@ const opVliegroute = (x, z, straal, top) => VLUCHT.punten.some((q, i) => i % 4 =
 /* ---------- Dennenbos ---------- */
 // x, z, grootte en kleur van de lichtjes
 const SIER = [[-28.5, 19.5, .8, 'warm'], [-32.5, 5.5, .9, 'bont'], [21.2, 22.6, .7, 'ijs'], [27.5, 20, .75, 'bont'], [31.6, 10.3, .85, 'warm'], [11, -30.5, 1.1, 'rood'], [15.5, -28, .9, 'ijs'], [-10.5, -31, 1.1, 'warm'], [-15, -28.5, .9, 'bont'], [8.5, -22.5, .8, 'warm'], [-8.5, -22.5, .8, 'ijs'],
-  ...[[57, 'warm'], [82, 'rood', 53], [107, 'bont'], [122, 'warm'], [142, 'ijs'], [162, 'warm'], [198, 'bont'], [242, 'warm'], [262, 'ijs'], [282, 'rood'], [302, 'warm']].map(([g, kl, r = 43]) => [Math.sin(g * Math.PI / 180) * r, Math.cos(g * Math.PI / 180) * r, 1.15, kl])]; // achter het station staat de boom wat verder
+  ...[[82, 'rood', 53], [107, 'bont'], [122, 'warm'], [142, 'ijs'], [162, 'warm'], [198, 'bont'], [242, 'warm'], [262, 'ijs'], [282, 'rood'], [302, 'warm']].map(([g, kl, r = 43]) => [Math.sin(g * Math.PI / 180) * r, Math.cos(g * Math.PI / 180) * r, 1.15, kl])]; // achter het station staat de boom wat verder
 const SIERKLEUR = { warm: ['#ffd58a'], bont: BONT, ijs: ['#8fd0ff', '#f2f9ff'], rood: ['#ff4a4a', '#fff1dc'] };
 {
   const b = new Bouw(), c = new Bouw(), lijst = [];
