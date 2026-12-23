@@ -3696,12 +3696,12 @@ const kermis = maakKermis({ THREE, V3, Bouw, scene, camera, hoogte, hoogte0, gro
   renderer, volk: kermisVolk, volkMeshes: kermisMeshes, vlekMat: figuur.vlek.material, H, HAND, VOET, STAP, staat, stapt, zetBeen, reik, grijp, rustArmen, wuif, gebaar, blik, lacht, wijst, klapt, ruis1, demp, maakM, schiet, willekeur, kshow, slee, toestel, springt, uSlag, zeg, spreekt, geluid, meld, regenVonken, naarKermis: () => gaNaar('kermis') });
 /* ---------- Kerstkoor met muzikanten: zie src/koor.js ---------- */
 const koor = maakKoor({ THREE, V3, Bouw, scene, camera, volk: koorVolk, delen: koorDelen, popMat, woudMat, gloedMat, boomVorm, PLANK, lampjes, raakvlak, groen, strik, vlekMat: figuur.vlek.material, krans: drukte.krans, rustig, H, staat, blik, ruis1, demp, kshow, uDans, springt,
-  inZicht: (...a) => inZicht(...a), nacht: () => sfeer, verborgen: () => kman.soort === 'verhaal', voor: () => voor.naam, speel: () => { haalKoor(); speelVoor('koor', koorGeluid.url || 'muziek/koor.mp3'); }, stop: () => { stopVoor(); hervat(); }, bron: () => muziekNu() });
+  inZicht: (...a) => inZicht(...a), nacht: () => sfeer, verborgen: () => kman.soort === 'verhaal', voor: () => voor.naam, speel: (id = 'koor', url) => { haalKoor(); speelVoor(id.startsWith('koor') ? id : `koor-${id}`, url || (id === 'koor' ? koorGeluid.url || 'muziek/koor.mp3' : `muziek/${id}.mp3`)); }, stop: () => { stopVoor(); hervat(); }, bron: () => muziekNu() });
 const koorGeluid = {}; function haalKoor() { if (koorGeluid.haalt) return; koorGeluid.haalt = true; fetch('muziek/koor.mp3').then(a => a.ok ? a.blob() : Promise.reject()).then(b => { koorGeluid.url = URL.createObjectURL(b); }).catch(() => { koorGeluid.haalt = false; }); }
 // Welke muziek klinkt er op dit moment, en hoever staat ze? Altijd de tijd van het geluid zelf
 function muziekNu() {
   if (kshow.aan) return { id: kshow.P.geluid || 'show', t: kshow.T - (kshow.S?.van || 0), loopt: true, vast: true }; const e = voor.el, m = stil.muziek;
-  if (voor.naam && /^(koor|draai|dans|kerknacht)$/.test(voor.naam)) return { id: voor.naam, t: e.currentTime, loopt: !e.paused && e.currentTime > 0 };
+  if (voor.naam && /^(koor.*|draai|dans|kerknacht)$/.test(voor.naam)) return { id: voor.naam, t: e.currentTime, loopt: !e.paused && e.currentTime > 0 };
   if (m && !m.paused && !m.muted && m.currentTime > 0 && stil.lied >= 0) return { id: LIEDJES[stil.lied].id, t: m.currentTime, loopt: true }; return null;
 }
 
