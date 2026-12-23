@@ -4340,6 +4340,10 @@ function zetKeer(t) { // wie zelf naar een ander uitzicht gaat, blijft daar. Een
   if (!(a === 'dansen' ? paar.actie !== 'dansen' : a === 'cadeaus' ? t > regenTot + 3 : slee.t < 0)) return;
   if (vingers.size) return; if (veegt && camera.position.distanceTo(standpunt(thuis)[1]) > 18) { keer.uit = null; return; } toonMenu(false, a);
 }
+{ // de boekenplank: drie boekjes per blad, Meer schuift naar de rest en weer terug
+  const P = keuze.querySelector('.plank'), M = $('v-meer'), einde = () => P.scrollLeft > (P.scrollWidth - P.clientWidth) / 2, zet = () => { M.classList.toggle('om', einde()); M.firstElementChild.textContent = einde() ? 'Vorige' : 'Meer'; };
+  P.addEventListener('scroll', zet, { passive: true }); M.onclick = e => { e.stopPropagation(); P.scrollTo({ left: einde() ? 0 : P.scrollWidth, behavior: rustig ? 'auto' : 'smooth' }); };
+}
 const verhaalLijst = () => !keuze.hidden && keuze.classList.contains('verhalen');
 Object.assign(ACTIES, {
   terug() { toonMenu(false, 'verhaal'); },
