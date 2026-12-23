@@ -15,6 +15,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 - **The villagers:** they walk, chat, drink hot chocolate, stamp their feet against the cold and film it all with their phones. Children ride the carousel while their parents wave at them.
 - **The ice show:** figure skaters, alone and in pairs, cross the pond with jumps, spins, lifts and a death spiral, without ever bumping into each other.
 - **The elves:** they load the sleigh, wrap presents and take care of the reindeer.
+- **The station:** the steam train stops at a real platform on every round. Passengers get off, others get on, a grandchild runs to grandma for a hug, a dad lifts his toddler over the step, and one elf is always late. The stationmaster blows his whistle, raises his disc, and the train leaves again. Four different stops, then it starts over.
 - **Santa and Mrs. Claus:** Santa talks, and his mouth and beard move along with his voice.
 - **Installable:** add it to the home screen of an iPhone or Android phone and it opens full screen like an app, also without internet.
 - **A surprise on the big days:** on 25 and 26 December and from 1 to 6 January the village opens with a present on your screen. Unwrap it and the grand show starts, sound and picture together.
@@ -46,7 +47,9 @@ On New Year's Eve the last thirty seconds run on your real clock: the village ga
 | Tap a house | Switch the lights on or off |
 | Tap a villager | Get a wave and a greeting |
 | Tap the snow | Throw a snowball, and yes, you can knock people over |
-| Tap the train, the church, the carousel or the snowman | Find out for yourself |
+| Button "Trein" (train) | Ride along, and watch from the platform when the train comes in |
+| Tap the train or the station | Blow the whistle: the train hurries to the station |
+| Tap the church, the carousel or the snowman | Find out for yourself |
 | Button "Kerstman" | Santa and Mrs. Claus dance a Christmas polka, the sleigh takes off with you beside it, or presents fall from the sky. Santa also tells one of three stories by the fire, poses for a photo postcard you can share, and reads the letter you write him. |
 | Button "Feest" | Unwrap the present for the grand Christmas show, about a minute: countdown, the tree lights up, a light show on the music, fireworks, a sleigh fly-past and a greeting in the sky. Tap again to stop |
 
@@ -97,6 +100,7 @@ manifest.webmanifest    Name, colours and icons of the installed app
 sw.js                   Service worker for offline use
 src/
   main.js               The village: scene, figures, sound and interaction
+  station.js            The station: building, carriages, timetable and the passengers
   verhalen.js           The five children's stories as short films: cast, sets, shots and timing
   aftelklok.js          The calendar and the countdown
   pwa.js                Offline use, automatic updates and an install tip on iPhone
