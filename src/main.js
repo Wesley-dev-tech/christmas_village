@@ -4490,7 +4490,7 @@ function stopKman(stil_) { // rustig terug naar het gewone dorp, op elk moment
   const K = kman; if (!K.soort) return; const was = K.soort; K.soort = null; K.klok = null; document.body.classList.remove('kman', 'verhaal'); regel.hidden = true; tel.hidden = true; tel.textContent = ''; wolk.tot = 0;
   if (paar.actie === was) paar.actie = 'rust'; if (voor.naam === K.stem && voor.nr === K.nr) { stopVoor(); if (!stil_) hervat(); }
   for (const m of publiek.lijst) if (stil_ || was !== 'verhaal') m.komt = false; if (was === 'verhaal') { film.stop(); film_lampen.aan = false; vlokken.visible = true; bord.verhaal = false; paar.naambord.visible = true; paar.bus.leeg.value = 0; K.fov = 0; if (K.sfeer && sfeerNaam === K.fs) kiesSfeer(K.sfeer, K.fs === 'dag'); zetFilmUi(); if (K.mistig) { K.mistig = false; pasSfeerToe(); } } K.sfeer = null; if (stil_ || was !== 'verhaal') paar.zit = null;
-  $('tikmee').hidden = true; titel.hidden = true; if (zicht === 'kman') { gaNaar('kerstman'); if (!stil_) toonMenu(was === 'verhaal', was); }
+  titel.hidden = true; if (zicht === 'kman') { gaNaar('kerstman'); if (!stil_) toonMenu(was === 'verhaal', was); }
 }
 const eenmaal = (naam, als, fn) => { if (als && !kman.tik[naam]) { kman.tik[naam] = 1; fn(); } };
 /* ---- Eerst de regie, dan pas de mensen: zo klopt elk beeld meteen na een montage ---- */
@@ -4506,7 +4506,6 @@ function zetVerhaal(dt, t) {
   const intro = V.zinnen[0].delen[0][0]; regel.hidden = K.t < intro - .25; zetFilmUi();
   if (z !== K.zin && z >= 0) { K.zin = z; const [wie, zin] = T[z]; $('t-regel').setAttribute('aria-live', voor.naam === K.stem ? 'off' : 'polite'); $('t-wie').textContent = NAMEN[wie]; regel.dataset.wie = wie; $('t-tekst').textContent = zin; }
   if (!titel.hidden) { if (K.t > intro - .5) titel.classList.add('uit'); if (K.t > intro + .4) titel.hidden = true; }
-  { const n = film.tikNu(), e = $('tikmee'); if (n ? e.hidden || e.textContent !== n.tekst : !e.hidden) { if (n) { e.textContent = n.tekst; e.hidden = false; } else e.hidden = true; } } // hier mag de kijker meedoen
   for (const m of publiek.lijst) m.komt = true; if (K.t > K.duur + .8) stopKman();
 }
 function zetKman(dt) {
@@ -4586,7 +4585,7 @@ function kmanBeeld() { // met je vinger draai je rond, na enkele seconden glijdt
   addEventListener('pointerdown', e => { if (!mee(e)) return; e.stopPropagation(); kc.sleep = true; kc.tik = performance.now(); op.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); knijpK = 0; }, true);
   addEventListener('pointermove', e => { const p = op.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y, m = Math.min(scherm.w, scherm.h, 700); p.x = e.clientX; p.y = e.clientY; kc.rust = 0; if (op.size > 1) { const [a, b] = [...op.values()], l = Math.hypot(a.x - b.x, a.y - b.y); if (knijpK) kc.z = klem(kc.z * knijpK / l, .5, 1.5); knijpK = l; return; } kc.a = klem(kc.a - dx / m * 1.7, -1.05, .95); kc.h = klem(kc.h + dy / m * 1.1, -.12, .7); });
   for (const s of ['pointerup', 'pointercancel']) addEventListener(s, e => { if (op.delete(e.pointerId)) { knijpK = 0; kc.sleep = op.size > 0; } });
-  addEventListener('click', e => { if (!mee(e)) return; e.stopPropagation(); if (kman.soort === 'verhaal') { muis.set(e.clientX / scherm.w * 2 - 1, 1 - e.clientY / scherm.h * 2); straal.setFromCamera(muis, camera); regenVonken(straal.ray.at(9, new V3()), 12, ['#ffe9a8', '#ffffff', '#ffd0dc'], 2.4); if (film.tik()) { geluid('pling'); const e = $('tikmee'); e.classList.remove('raak'); void e.offsetWidth; e.classList.add('raak'); } } }, true); // een tik geeft vonkjes, het verhaal gaat gewoon door
+  addEventListener('click', e => { if (!mee(e)) return; e.stopPropagation(); }, true); // tijdens een filmpje of verhaal doet een tik op het beeld niets
   addEventListener('wheel', e => { if (!mee(e)) return; e.preventDefault(); e.stopPropagation(); kc.rust = 0; kc.z = klem(kc.z * Math.exp(klem(e.deltaY, -120, 120) * .0012), .5, 1.5); }, { capture: true, passive: false });
   addEventListener('keydown', e => { if (e.key === 'Tab') kc.tik = performance.now(); if (!kman.soort || zicht !== 'kman' || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return; if (e.key === 'Escape') { stopKman(); return; } const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!d) return; e.preventDefault(); e.stopImmediatePropagation(); kc.rust = 0; kc.a = klem(kc.a + d[0] * .09, -1.05, .95); kc.h = klem(kc.h + d[1] * .06, -.12, .7); }, true);
   // elke andere knop sluit rustig af. Tijdstip, sneeuw en bewegen mogen gerust tijdens het verhaal
