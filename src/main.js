@@ -4153,7 +4153,7 @@ document.addEventListener('visibilitychange', () => {
   else hervat();
 });
 // Klanken op voorhand klaarzetten, telkens in een rustig moment
-const klaarzetten = [...['plop', 'hoi', 'gooi', 'pling', 'boing', 'tover', 'draai', 'fluit', 'wind', 'aankomst', 'deuren', 'fluitje', 'vertrek', 'blikken'].map(n => () => klank(n)), () => klokGeluid(uurSlagen()), () => haalLied(0), () => haalKoor(), ...Array.from({ length: 24 }, () => () => kerk.bouwStap())]; // de kerk wordt ook in stukjes gebouwd
+const klaarzetten = [...['plop', 'hoi', 'gooi', 'pling', 'boing', 'tover', 'draai', 'fluit', 'wind', 'aankomst', 'deuren', 'fluitje', 'vertrek', 'blikken'].map(n => () => klank(n)), () => klokGeluid(uurSlagen()), () => haalLied(0), () => haalKoor(), ...Array.from({ length: kerk.bouw.taken.length + 1 }, () => () => kerk.bouwStap())]; // de kerk wordt ook in stukjes gebouwd
 function zetKlaar() { if (kshow.aan || kshow.straks) { setTimeout(zetKlaar, 2000); return; } /* nooit tijdens de show */ const f = klaarzetten.shift(); if (!f) return; try { f(); } catch { /* wordt bij de tik opnieuw geprobeerd */ } setTimeout(zetKlaar, 160); }
 
 /* ---------- Tikken op het dorp ---------- */
