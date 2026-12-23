@@ -2,7 +2,7 @@
 
 I used to balance the books. Now I keep a train on the rails while the whole village parties.
 
-An interactive 3D Christmas village as an installable web app (PWA). It runs straight in your browser, on desktop and on your phone, and it also works offline. A snowy village with a Christmas market, a skating pond, a carousel, a steam train, and Santa and Mrs. Claus on their own stage. No 3D models, no image textures and no build step: every house, tree and reindeer is built from shapes in code.
+An interactive 3D Christmas village as an installable web app (PWA). It runs straight in your browser, on desktop and on your phone, and it also works offline. You'll find a snowy village with a Christmas market, a skating pond, a train station, a winter fair, and a stage for Santa and Mrs. Claus. No 3D models and no build step: every house, tree and reindeer is built from shapes in code.
 
 **[Open the live demo](https://wesley-dev-tech.github.io/christmas_village/)**
 
@@ -11,31 +11,14 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 ## What's in the village
 
 - **The village square:** a big Christmas tree, six market stalls and strings of lights, surrounded by stepped gables and half-timbered houses.
-- **A live countdown:** the days, hours, minutes and seconds until Christmas, at the top of the page and on a sign above the village gate. After Boxing Day it counts down to New Year, and after Epiphany to the next Christmas. See [The calendar](#the-calendar).
-- **The villagers:** they walk, chat, drink hot chocolate, stamp their feet against the cold and film it all with their phones. Children ride the carousel while their parents wave at them.
-- **The ice show:** figure skaters, alone and in pairs, cross the pond with jumps, spins, lifts and a death spiral, without ever bumping into each other.
-- **The elves:** they load the sleigh, wrap presents and take care of the reindeer.
-- **The station:** the steam train stops at a real platform on every round. Passengers get off, others get on, a grandchild runs to grandma for a hug, a dad lifts his toddler over the step, and one elf is always late. The stationmaster blows his whistle, raises his disc, and the train leaves again. Four different stops, then it starts over.
-- **Santa and Mrs. Claus:** Santa talks, and his mouth and beard move along with his voice.
-- **Installable:** add it to the home screen of an iPhone or Android phone and it opens full screen like an app, also without internet.
-- **A surprise on the big days:** on 25 and 26 December and from 1 to 6 January the village opens with a present on your screen. Unwrap it and the grand show starts, sound and picture together.
+- **The villagers:** they walk, chat, drink hot chocolate and film it all with their phones. Around the carousel, parents keep an eye on their children.
+- **The skating pond:** figure skaters, alone and in pairs, with jumps, spins and lifts.
+- **The train station:** the steam train stops at the platform and the doors open. Fifteen travellers get on and off, following a script of four rides, while an elf as stationmaster gives the signal to leave. Grandma gets a hug and dad comes back with a big present.
+- **The winter fair:** a Ferris wheel, a swing carousel and a sledding hill, along with a can toss, a duck pond, cotton candy, a stall with hot chocolate and oliebollen (fried dough balls) and a campfire. Swipe to walk from stop to stop, just like on the market.
+- **The photo queue:** families line up to have their picture taken with Santa and Mrs. Claus. An elf takes the photo.
+- **The Christmas post:** a red letterbox shaped like a little house, where children and grown-ups come to post their letters.
+- **The elves:** they load the sleigh, brush the reindeer and feed them.
 - **Day, dusk and night:** with northern lights after dark. The church clock shows your local time.
-
-## The calendar
-
-The village follows the date on your device, every year again. One function, `periode()` in `src/aftelklok.js`, decides everything:
-
-| When | Clock | Show |
-| --- | --- | --- |
-| 1 - 24 December | Counts down to Christmas | "Vrolijk kerstfeest" |
-| 25 and 26 December | A Christmas wish instead of the clock | Opens with a present and the Christmas show |
-| 27 - 31 December | Counts down to New Year | "Fijne feestdagen" |
-| 1 - 6 January | A New Year wish instead of the clock | Opens with a present and the New Year show |
-| 7 January - 30 November | Counts down to Christmas | "Welkom in het kerstdorp" |
-
-Santa's lines in the show, the sign above the gate, the greetings and the stamp on the postcard change along. The browser only downloads the soundtrack of the current period.
-
-On New Year's Eve the last thirty seconds run on your real clock: the village gathers, a giant clock on the church tower counts down from ten, and at midnight sharp the New Year show bursts out. If the browser doesn't allow sound yet, a present asks for one tap first. If you're busy, for example in the sleigh or listening to a story, the show waits for you.
 
 ## Things to try
 
@@ -43,17 +26,51 @@ On New Year's Eve the last thirty seconds run on your real clock: the village ga
 | --- | --- |
 | Button "Rondgang" (route) | Swipe up or scroll to follow a route through the whole village. Swipe sideways to look around |
 | The same button on "Vrij" (free) | Move freely, like on a map: drag the village, pinch or scroll to zoom, twist with two fingers to turn |
-| Tap the sleigh or the reindeer | Santa takes off, and you can look around the sleigh while it flies |
 | Tap a house | Switch the lights on or off |
-| Tap a villager | Get a wave and a greeting |
+| Tap a villager, an elf or a stall | They wave and speak, each in a voice of their own |
 | Tap the snow | Throw a snowball, and yes, you can knock people over |
-| Button "Trein" (train) | Ride along, and watch from the platform when the train comes in |
-| Tap the train or the station | Blow the whistle: the train hurries to the station |
-| Tap the church, the carousel or the snowman | Find out for yourself |
-| Button "Kerstman" | Santa and Mrs. Claus dance a Christmas polka, the sleigh takes off with you beside it, or presents fall from the sky. Santa also tells one of three stories by the fire, poses for a photo postcard you can share, and reads the letter you write him. |
-| Button "Feest" | Unwrap the present for the grand Christmas show, about a minute: countdown, the tree lights up, a light show on the music, fireworks, a sleigh fly-past and a greeting in the sky. Tap again to stop |
+| Tap the sleigh or the reindeer | Santa takes off and you fly along |
+| Tap the station or the train | Call the train |
+| Tap the fair | From far away you go and have a look first. Up close every attraction reacts in its own way |
+| Tap the letterbox | Write a letter to Santa. Pick up to three wishes and he reads them out loud, then he answers. Your text never leaves your device |
+| Button "Kerstman" (Santa) | Dance, call the sleigh, let presents fall from the sky, pick a Christmas story, pose for a photo or write a letter |
+| Button "Feest" (party) | Unwrap a present and the grand show begins |
 
-The interface and Santa's lines are in Dutch.
+The photo becomes a Christmas card with your name on it, to share or save.
+
+The buttons and all spoken lines are in Dutch.
+
+## Five Christmas stories
+
+Santa and Mrs. Claus tell five stories for children. You pick one from a bookshelf, each with its own cover. The story then plays out in the village as a short film, with subtitles. You can join in too: when "Tik mee" (tap along) appears on the screen, a tap lends a hand.
+
+1. Stip en de lichtjes (Stip and the little lights)
+2. De verlegen ster (The shy star)
+3. De sneeuwman en de rode sjaal (The snowman and the red scarf)
+4. Pim, de onhandige elf (Pim, the clumsy elf)
+5. Het dappere treintje (The brave little train)
+
+## The show
+
+The grand show takes just over a minute. There is a countdown, the tree lights up, and then come a light show on the music, fireworks, a sleigh fly-past and a greeting in the sky.
+
+During the show a LIVE sign is on screen, with a blinking red dot. You can look around by yourself in the meantime. The sign then changes to "Terug naar LIVE" (back to LIVE) and one tap takes you back to the show. There is no stop button.
+
+## The calendar
+
+The village follows the date on your device, every year again. One function, `periode()` in `src/aftelklok.js`, decides everything:
+
+| When | Clock | Greeting in the show | Closing line |
+| --- | --- | --- | --- |
+| 1 - 6 January | A New Year wish instead of the clock | "Gelukkig nieuwjaar", with the year | "Een schitterend jaar" |
+| 7 January - 30 November | Counts down to Christmas | "Welkom in het kerstdorp" | "Nog even geduld" |
+| 1 - 24 December | Counts down to Christmas | "Vrolijk kerstfeest" | "De mooiste tijd van het jaar" |
+| 25 and 26 December | A Christmas wish instead of the clock | "Vrolijk kerstfeest" | "De mooiste tijd van het jaar" |
+| 27 - 31 December | Counts down to New Year | "Fijne feestdagen" | "De mooiste tijd van het jaar" |
+
+On 25 and 26 December and from 1 to 6 January the village opens with a present on your screen. Unwrap it and the show starts.
+
+On New Year's Eve the last thirty seconds run on your real clock. A giant clock on the church tower counts down from ten, and at midnight the New Year show bursts out.
 
 ## Install it on your iPhone
 
@@ -61,24 +78,23 @@ The interface and Santa's lines are in Dutch.
 2. Tap the Share button and choose **Add to Home Screen** (in Dutch: _Zet op beginscherm_).
 3. Open Kerstdorp from your home screen.
 
-An installed app always fetches the newest version by itself, when you open it and when you come back to it. You never have to add it to your home screen again.
+An installed app fetches the newest version by itself, when you open it and when you come back to it. You never have to add it to your home screen again.
 
 ## Built with
 
-- HTML, CSS and JavaScript (ES modules, no framework, no bundler)
+- HTML, CSS and JavaScript in ES modules, no framework and no build step
 - [Three.js](https://threejs.org/) 0.187, loaded through an import map and hosted with the app
-- Merged and instanced geometry, so the whole village stays under a hundred draw calls
-- Custom GLSL shaders for the bouncing houses, the lights, the snow, the smoke, the fireworks and the northern lights
+- Merged geometry and instancing (`InstancedMesh`) for everything that repeats, such as the villagers
+- Custom GLSL shaders for the lights, the snow, the smoke, the fireworks and the northern lights, among others
 - A small pose system with hips, knees, shoulders and elbows for every figure
-- Background music and the dance: small big band arrangements of traditional songs (Jingle Bells, We Wish You a Merry Christmas, O Christmas Tree, Silent Night and Deck the Halls), rendered beforehand by a small sampler in Python. Every note is a recording of a real instrument, from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all CC0
-- The music of the shows is made the same way: Jingle Bells for Christmas, Auld Lang Syne for the New Year
-- The crowd and some of the fireworks in the shows are real recordings, cut and mixed for this project. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): "audience ClapYell outoors 01", "audience clapping 02" and "audience clapping 06" by [klankbeeld](https://freesound.org/people/klankbeeld/) and "Clapping Small Room" by [sorohanro](https://freesound.org/people/sorohanro/). [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): "Approx 850 - Enthusiast Audience" by lonemonk, edited by Wuzzy for [OpenSFX](https://github.com/OpenTTD/OpenSFX). CC0, with thanks to AlaskaRobotics, snakebarney, IENBA, soundmary and daveincamas
-- Tuut's steam whistle and puffs in the fifth story are real recordings, pitched and cut for this project, via [OpenSFX](https://github.com/OpenTTD/OpenSFX), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): "[steam train horn 01](https://freesound.org/people/eliasheuninck/sounds/170464/)" by eliasheuninck, edited by Wuzzy, and "Steam (of steam engine)" by Janis Lukss
-- Sound effects and the carousel organ calculated in the browser
-- The voices of Santa, Mrs. Claus, the children and the elves: computer voices, generated beforehand with [ElevenLabs](https://elevenlabs.io) (Flemish voices), then cut, timed and mixed with the music and sound effects for this project
-- The laughing and playing children under the stories are real recordings from [Freesound](https://freesound.org), via the [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k) dataset, all [CC0](https://creativecommons.org/publicdomain/zero/1.0/): clips by yacou, tuhinpaul, Iamgiorgio, FunWithSound and Ben Keaton
+- Sound effects and the carousel organ, calculated in the browser
 - A web app manifest and a small handwritten service worker for the PWA
-- The fonts Grenze Gotisch and Alegreya Sans, hosted with the app via [Fontsource](https://fontsource.org) (no request to Google)
+
+### Accessibility
+
+- If your device asks for reduced motion (`prefers-reduced-motion`), the CSS animations are switched off, the LIVE dot stops blinking, and there are fewer sparks and jumps in the village.
+- The route and the map also work with the arrow keys.
+- The stories have subtitles, and the buttons and dialogs have labels for screen readers.
 
 ## Run it locally
 
@@ -90,28 +106,65 @@ cd christmas_village
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000. Everything the village needs is in the repository, so it runs without an internet connection.
+Then open http://localhost:8000. Everything the village needs is in the repository.
 
 ## Project structure
 
 ```text
 index.html              Entry point, buttons and import map
-style.css               Styling of the title, countdown and buttons
+style.css               Styling of the title, clock, buttons and dialogs
 manifest.webmanifest    Name, colours and icons of the installed app
 sw.js                   Service worker for offline use
 src/
   main.js               The village: scene, figures, sound and interaction
-  station.js            The station: building, carriages, timetable and the passengers
-  verhalen.js           The five children's stories as short films: cast, sets, shots and timing
-  volk.js               What the villagers and the elf say when you tap them, and the pieces of the letter Santa reads out
+  station.js            The station, the travellers and the timetable
+  kermis.js             The winter fair with the Ferris wheel and the sledding hill
+  verhalen.js           The five stories as short films: cast, sets, shots and timing
+  volk.js               What the villagers say when you tap them, and the pieces of the letter Santa reads out
+  gang.js               How the film characters walk
   aftelklok.js          The calendar and the countdown
   pwa.js                Offline use, automatic updates and an install tip on iPhone
   scherm.js             Uses the full screen height of an installed app on iPhone
-stem/                   Voice lines of Santa and Mrs. Claus (mp3)
+boek/                   Covers of the five stories
+stem/                   Voices, stories and the sound of the shows (mp3)
+muziek/                 Background music (mp3)
 vendor/three/           Three.js and the three add-ons that are used
 fonts/, icons/          Fonts and app icons
 docs/                   Screenshot and link preview
 ```
+
+## Credits and licences
+
+**Code and fonts**
+
+- [Three.js](https://threejs.org/): MIT, see `vendor/three/LICENSE`
+- Grenze Gotisch and Alegreya Sans: SIL Open Font License 1.1, via [Fontsource](https://fontsource.org), see `fonts/LICENSE-grenze-gotisch.txt` and `fonts/LICENSE-alegreya-sans.txt`
+
+**Music**
+
+- The background music and the dance are small big band arrangements of traditional songs: Jingle Bells, We Wish You a Merry Christmas, O Christmas Tree, Silent Night and Deck the Halls. The shows use Jingle Bells, and Auld Lang Syne for the New Year.
+- Everything was rendered beforehand by a small sampler in Python. The notes are recordings of real instruments from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all four CC0.
+
+**Crowd and fireworks in the shows**
+
+Real recordings, cut and mixed for this project:
+
+- [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): "audience ClapYell outoors 01", "audience clapping 02" and "audience clapping 06" by [klankbeeld](https://freesound.org/people/klankbeeld/), and "Clapping Small Room" by [sorohanro](https://freesound.org/people/sorohanro/)
+- [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): "Approx 850 - Enthusiast Audience" by lonemonk, edited by Wuzzy for [OpenSFX](https://github.com/OpenTTD/OpenSFX)
+- CC0, with thanks to AlaskaRobotics, snakebarney, IENBA, soundmary and daveincamas
+
+**Steam whistle and steam in the fifth story**
+
+- Real recordings via [OpenSFX](https://github.com/OpenTTD/OpenSFX), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), pitched and cut for this project: "[steam train horn 01](https://freesound.org/people/eliasheuninck/sounds/170464/)" by eliasheuninck, edited by Wuzzy, and "Steam (of steam engine)" by Janis Lukss
+
+**Voices**
+
+- The voices of Santa, Mrs. Claus, the villagers, the children and the elves are computer voices, generated beforehand with [ElevenLabs](https://elevenlabs.io) (Flemish voices), then cut, timed and mixed for this project
+- The laughing and playing children under the stories are real recordings from [Freesound](https://freesound.org), via the [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k) dataset, all [CC0](https://creativecommons.org/publicdomain/zero/1.0/): clips by yacou, tuhinpaul, Iamgiorgio, FunWithSound and Ben Keaton
+
+**Sounds of the station and the winter fair**
+
+- The train, the doors, the whistle and the falling cans: calculated in the browser, no recordings. The station announcements use the same ElevenLabs voices.
 
 ## How it was made
 
