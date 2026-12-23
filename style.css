@@ -284,3 +284,4 @@ body.verhaal #regel{transition:bottom .35s}
 body.tv header,body.tv #knoppen,body.tv nav{transition:none}
 body.show #melding,body.show #hint,body:has(#overgang:not([hidden])) #hint{transition:none}
 body:has(#showtitel:not([hidden]):not(.uit)) #melding,body.show #hint{display:none}
+@media (max-width:374px){nav button{font-size:.82rem;padding-inline:0}}
