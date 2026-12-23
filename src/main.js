@@ -3894,7 +3894,7 @@ function speelVoor(naam, url) {
   if (kshow.aan || kshow.straks) stopShow(); // een andere stem of klank onderbreekt de show, muziek speelt nooit door elkaar
   const nr = ++voor.nr, klaar = () => { if (nr === voor.nr && voor.naam) { voor.naam = null; hervat(); } };
   stil.muziek?.pause(); voor.el.pause(); voor.naam = naam; voor.el.onended = voor.el.onerror = klaar; voor.el.src = url;
-  voor.el.play().then(() => { gemeld = false; }).catch(e => { if (nr === voor.nr) { mislukt(e); klaar(); } });
+  voor.el.play().then(() => { gemeld = false; voor.vrij = true; }).catch(e => { if (nr === voor.nr) { mislukt(e); klaar(); } });
 }
 const spreek = naam => speelVoor(naam, STEM[naam].url || `stem/${naam}.mp3`);
 function geluid(naam) { // altijd vanuit een tik aangeroepen: dan laat iOS het afspelen toe
@@ -4271,9 +4271,10 @@ const rij = { k: 0, wachtend: [], podium: null, weg: [], T: 0, vrij: 0, tel: 0, 
   { const p = L2W(B.x, B.z); raakvlak('fotobord', 2, 1, .5, p.x, 2.1, p.z, .32 + B.ry); }
   const fl = rij.flits = new THREE.Sprite(new THREE.SpriteMaterial({ map: gloedMat.map, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, color: '#fff6dc', opacity: 0 })); fl.position.copy(L2W(fx + Math.sin(kop) * .12, fz + Math.cos(kop) * .12, 1.2)); fl.scale.setScalar(.01); scene.add(fl);
 }
-const RIJTEKST = { rij1: ['En nu allemaal lachen!', 'vrouw'], rij2: ['Prachtig! Wie is de volgende?', 'man'], rij3: ['Kom maar bij ons staan!', 'man'], rij4: ['Wat fijn dat jullie er zijn!', 'vrouw'] };
-function rijRoept(naam) { // enkel een wolkje als je er dichtbij staat en er niets anders verteld wordt
-  if (kshow.aan || kman.soort || wolk.straks || performance.now() < wolk.tot || camera.position.distanceTo(kD.set(PODIUM.x, 1.5, PODIUM.z)) > 15) return; const [tekst, wie] = RIJTEKST[naam]; zeg(tekst, boven(paar[wie]), 2.6);
+const RIJTEKST = { rij1: ['En nu allemaal lachen!'], rij2: ['Prachtig! Wie is de volgende?'], rij3: ['Kom maar bij ons staan!', 'man'], rij4: ['Wat fijn dat jullie er zijn!', 'vrouw'] };
+function rijRoept(naam) { // als je er dichtbij staat en er niets anders verteld wordt. De eerste twee zinnen zegt de fotografe
+  if (kshow.aan || kman.soort || wolk.straks || performance.now() < wolk.tot || camera.position.distanceTo(kD.set(PODIUM.x, 1.5, PODIUM.z)) > 15) return; const [tekst, wie] = RIJTEKST[naam], elf = !wie && elfen.find(e => e.rol === 'kiekt'); zeg(tekst, elf ? () => new V3(elf.x, 1.95, elf.z) : boven(paar[wie || 'man']), 2.6);
+  if (voor.vrij && !voor.naam && (!stil.muziek || stil.muziek.paused) && camera.position.distanceTo(kD.set(PODIUM.x, 1.5, PODIUM.z)) < 11) spreek(naam);
 }
 const rijDoel = (G, d) => { for (const m of G.leden) m.doel = typeof d === 'number' ? m.slots[d] : m.pad.lang; }, rijKlaar = (G, r = .06) => G.leden.every(m => Math.abs(m.doel - m.d) < r && Math.abs(m.vd) < .12);
 function rijStart(G, slot, meteen) { G.fase = 'rij'; G.slot = slot; for (const m of G.leden) Object.assign(m, { pad: m.heen, d: meteen ? m.slots[slot] : 0, vd: 0, kr: null, vmax: 1.12, sl: 0 }); rijDoel(G, slot); rij.wachtend.push(G); }
