@@ -11,6 +11,7 @@ import { maakMonden, volgMond, LACH, OH, DICHT as MONDDICHT, PRAAT, maakKlanken,
 import { maakBreisel, maakBreiwerk } from './sjaal.js';
 import { maakKerk, kerkGevel, klokSlagen } from './kerk.js';
 import { maakKoor, KOORVOLK, KOORPLEK } from './koor.js';
+import { LIEDEREN } from './koorklank.js';
 import { maakKermis, kermisHoogte, KG, ELFHOEK, KERMISVOLK, kermisGeluid } from './kermis.js';
 
 const V3 = THREE.Vector3, TAU = Math.PI * 2;
@@ -3696,8 +3697,12 @@ const kermis = maakKermis({ THREE, V3, Bouw, scene, camera, hoogte, hoogte0, gro
   renderer, volk: kermisVolk, volkMeshes: kermisMeshes, vlekMat: figuur.vlek.material, H, HAND, VOET, STAP, staat, stapt, zetBeen, reik, grijp, rustArmen, wuif, gebaar, blik, lacht, wijst, klapt, ruis1, demp, maakM, schiet, willekeur, kshow, slee, toestel, springt, uSlag, zeg, spreekt, geluid, meld, regenVonken, naarKermis: () => gaNaar('kermis') });
 /* ---------- Kerstkoor met muzikanten: zie src/koor.js ---------- */
 const koor = maakKoor({ THREE, V3, Bouw, scene, camera, volk: koorVolk, delen: koorDelen, popMat, woudMat, gloedMat, boomVorm, PLANK, lampjes, raakvlak, groen, strik, vlekMat: figuur.vlek.material, krans: drukte.krans, rustig, H, staat, blik, ruis1, demp, kshow, uDans, springt,
-  inZicht: (...a) => inZicht(...a), nacht: () => sfeer, verborgen: () => kman.soort === 'verhaal', voor: () => voor.naam, speel: (id = 'koor', url) => { haalKoor(); speelVoor(id.startsWith('koor') ? id : `koor-${id}`, url || (id === 'koor' ? koorGeluid.url || 'muziek/koor.mp3' : `muziek/${id}.mp3`)); }, stop: () => { stopVoor(); hervat(); }, bron: () => muziekNu() });
-const koorGeluid = {}; function haalKoor() { if (koorGeluid.haalt) return; koorGeluid.haalt = true; fetch('muziek/koor.mp3').then(a => a.ok ? a.blob() : Promise.reject()).then(b => { koorGeluid.url = URL.createObjectURL(b); }).catch(() => { koorGeluid.haalt = false; }); }
+  inZicht: (...a) => inZicht(...a), nacht: () => sfeer, verborgen: () => kman.soort === 'verhaal', voor: () => voor.naam, speel: (id = 'koor', url) => speelVoor(id.startsWith('koor') ? id : `koor-${id}`, url || koorUrl(id)), stop: () => { stopVoor(); hervat(); }, bron: () => muziekNu() });
+// Het koor kent verschillende liedjes. Elke tik is het volgende. Dat lied staat al klaar, dan begint het meteen
+const KOORLIED = [...LIEDEREN, { id: 'stille', bestand: 'kerknacht', naam: 'Silent Night' }], koorGeluid = { nr: 0, blob: {} };
+const koorBestand = id => `muziek/${(KOORLIED.find(l => `koor-${l.id}` === id) || KOORLIED[0]).bestand}.mp3`, koorUrl = id => koorGeluid.blob[koorBestand(id)] || koorBestand(id);
+function haalKoor() { const u = koorBestand(`koor-${KOORLIED[koorGeluid.nr].id}`); if (u in koorGeluid.blob) return; koorGeluid.blob[u] = ''; fetch(u).then(a => a.ok ? a.blob() : Promise.reject()).then(b => { koorGeluid.blob[u] = URL.createObjectURL(b); }).catch(() => { delete koorGeluid.blob[u]; }); }
+function zingKoor() { const L = KOORLIED[koorGeluid.nr]; koor.zing(true, { lied: `koor-${L.id}` }); koorGeluid.nr = (koorGeluid.nr + 1) % KOORLIED.length; setTimeout(haalKoor, 1500); return L; }
 // Welke muziek klinkt er op dit moment, en hoever staat ze? Altijd de tijd van het geluid zelf
 function muziekNu() {
   if (kshow.aan) return { id: kshow.P.geluid || 'show', t: kshow.T - (kshow.S?.van || 0), loopt: true, vast: true }; const e = voor.el, m = stil.muziek;
@@ -4209,7 +4214,7 @@ function tik(o, punt) {
   else if (n === 'boom') kleurBoom();
   else if (n === 'kerk' && punt && punt.y < 5) { kerk.ga(); meld('De deuren gaan open. Kom binnen', 2600); } // de deuren gaan open en je wandelt naar binnen
   else if (n === 'kerk') { const t = new Date(); meld(`De klok slaat. Het is ${t.getHours()}.${String(t.getMinutes()).padStart(2, '0')} uur`); stuiter(15, .16); luid(); }
-  else if (n === 'koor') { if (koor.zingt) { koor.zing(false); meld('Het koor rust even', 1600); } else { koor.zing(true); meld('Het kerstkoor zingt. Tik nog eens om te stoppen', 2600); } }
+  else if (n === 'koor') { if (koor.zingt) { koor.zing(false); meld('Het koor rust even', 1600); } else meld(`Het koor zingt ${zingKoor().naam}. Tik nog eens om te stoppen`, 3000); }
   else if (n === 'station') roepTrein();
   else if (n === 'molen') { extra.molenTot = uTijd.value + 5; geluid('wind'); meld('De wind steekt op', 1600); }
   else if (n === 'draaimolen') { if (voor.naam === 'draai') { meld('De draaimolen draait al', 1600); return; } geluid('draai'); meld('Alles instappen voor een ritje!', 2000); }

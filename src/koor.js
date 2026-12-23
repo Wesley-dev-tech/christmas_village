@@ -557,7 +557,7 @@ export function maakKoor(k) {
   /* ---------- Bediening ---------- */
   const API = {
     volk, groep, houding, na, klaar, beurt, stap, liedVan, S, MO, bot: B, plek: { x: KX, z: KZ, ry: KRY, h: KOORPLEK.h, R: KOORPLEK.R },
-    get zingt() { return !!S.film || /^koor/.test(k.voor() || ''); }, get tijd() { return S.t; }, set tijd(t) { if (S.film) S.film.t = t; S.t = t; }, get duur() { return liedVan('koor').duur; }, get lied() { return S.id; }, get wieg() { return wiegt(); },
+    get zingt() { return !!S.film || /^koor/.test(k.voor() || ''); }, get tijd() { return S.t; }, set tijd(t) { if (S.film) S.film.t = t; S.t = t; }, get duur() { return liedVan(S.id || 'koor').duur; }, get lied() { return S.id; }, get wieg() { return wiegt(); },
     // zing(true) speelt muziek/koor.mp3. zing(true, { klok: 0 }) loopt zonder geluid op de tijd van werkBij(dt), voor een opname; met vast: true zet je koor.tijd zelf. lied = 'koor', 'kerknacht', 'jingle' ...
     zing(aan = true, { klok, vast = false, lied: id = 'koor', url } = {}) { if (!aan) { if (S.film) S.film = null; else if (/^koor/.test(k.voor() || '')) k.stop(); return; } if (klok !== undefined) { S.film = { id, t: klok, vast }; S.nr++; S.id = id; S.t = klok; S.W = max(S.W, .001); } else { S.film = null; k.speel(id, url); } },
     // camera: p = plaats, d = waar ze naar kijkt, breed = 1 is het wijde beeld van de kramen. Getest op 393x750
