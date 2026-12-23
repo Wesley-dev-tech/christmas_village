@@ -103,6 +103,7 @@ src/
   main.js               The village: scene, figures, sound and interaction
   station.js            The station: building, carriages, timetable and the passengers
   verhalen.js           The five children's stories as short films: cast, sets, shots and timing
+  volk.js               What the villagers and the elf say when you tap them, and the pieces of the letter Santa reads out
   aftelklok.js          The calendar and the countdown
   pwa.js                Offline use, automatic updates and an install tip on iPhone
   scherm.js             Uses the full screen height of an installed app on iPhone
