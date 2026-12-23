@@ -52,18 +52,15 @@ export const KERMISVOLK = [
   ...[[GROOT(1, { jas: '#8a4b2a' }), KIND(1, .66, { jas: '#d98a9a', ding: [null, 'spin'] })], [GROOT(0, { jas: '#1f2a38', ding: [null, null] }), GROOT(1, { jas: '#c23a4e', ding: [null, 'puntzak'] })], [GROOT(0, { haar: '#8f8f92', jas: '#8a8f78' }), KIND(0, .7, { jas: '#2f6fb0', ding: [null, 'spin'] })],
     [GROOT(1, { jas: '#2f6f73' }), KIND(0, .69, { jas: '#e8a531' })], [GROOT(0, { jas: '#27496d' }), KIND(1, .62, { jas: '#e06ab8', ding: [null, 'spin'] }), GROOT(1, { jas: '#8f2430', kapsel: 'lang' })], [GROOT(0, { jas: '#4f5a63' }), GROOT(1, { jas: '#e0c8a0' })], [GROOT(1, { haar: '#d8d6d2', jas: '#6b3f5c', s: .92 }), KIND(1, .71, { jas: '#2f8f63' })], [GROOT(0, { jas: '#a8692a' }), GROOT(1, { jas: '#1f5a41', ding: [null, 'puntzak'] })]].flatMap((g, stel) => g.map((o, nr) => ({ taak: 'wandel', stel, nr, ...o })))
 ];
-const PRAAT = { // wat ze zeggen als je op hen tikt
-  blikman: ['Drie ballen, en alles moet om!', 'Wie gooit ze allemaal omver?'], gooier: ['Kijk goed, nu gaan ze om!', 'Ik mik op de onderste!'], supporter: ['Rustig mikken, je kan het!'], eendvrouw: ['Elke eend is prijs!', 'Voorzichtig met je hengel!'], visser: ['Ik heb er bijna een!', 'Ik wil die met de rode bek!'], eendmama: ['Hou je hengel stil, dan lukt het'],
-  chocoman: ['Met slagroom of zonder?', 'Pas op, ze is nog heet!'], chocoklant: ['Twee met slagroom, alstublieft'], drinker: ['Mmm, dat doet deugd!', 'De oliebollen zijn nog warm'], bediener: ['Goed blijven zitten allemaal!', 'Instappen, daar gaan we!'], rad: ['Joehoe, ik zie heel het dorp!', 'Wat zijn we hoog!', 'Kijk, daar staat de kerstboom!'],
-  zweef: ['Joehoe, ik vlieg!', 'Kijk, met losse handen!', 'Nog hoger!'], zweefouder: ['Goed vasthouden, he!', 'Daar is hij weer!'], suikerman: ['Een grote roze wolk voor jou!', 'Vers gesponnen!'], suikerklant: ['Die is zo groot als mijn hoofd!', 'Eentje om te delen'], bankzit: ['Even de benen strekken', 'Mooi zicht van hier'], prater: ['Zie ik jou zo aan het rad?', 'Wat een gezellige kermis!'], popmaker: ['Hij krijgt nog een neus!', 'Onze sneeuwpop is de mooiste!'],
-  slee: ['Nog een keer!', 'Joehoe, zo snel!', 'Straks ga ik nog harder!'], kijker: ['Goed vasthouden!', 'Daar komt ze!'], vuurzit: ['Kom er gezellig bij zitten', 'Zo krijg je warme tenen'], vuurstaat: ['Heerlijk, zo bij het vuur'], wandel: ['Een suikerspin zo groot als mijn hoofd!', 'Eerst het rad, en dan de sleeheuvel', 'Ik ruik verse oliebollen']
+// Wie je aantikt, zegt een ingesproken zin die past bij wat hij doet: ids uit volk.js. main.js kiest daaruit wat bij zijn stem hoort, en heeft anders een algemene zin
+const ZINNEN = {
+  blikman: ['ballen'], gooier: ['joepie'], supporter: ['brr'], eendvrouw: ['eend'], visser: ['bijna'], chocoman: ['choco'], chocoklant: ['wafels'], drinker: ['brr', 'wafels', 'schaatsen'], bediener: ['instappen'], rad: ['zie', 'vasthouden', 'boom'],
+  zweef: ['rondje', 'joehoe'], zweefouder: ['vasthouden', 'boom'], suikerklant: ['joepie', 'wafels'], popmaker: ['joepie', 'sneeuwbal', 'brr'], vuurzit: ['brr', 'boom', 'joepie'], vuurstaat: ['brr', 'gezien'], wandel: ['choco', 'brr', 'wafels', 'boom', 'gezien', 'sneeuwbal']
 };
 
 // Korte klanken, berekend zoals de andere effecten in main.js
 export const kermisGeluid = ({ leeg, toon, ruis, glij, bel, galm }) => ({
-  blikken: () => { const u = leeg(1.5); ruis(u, .3, .05, .8, .1); for (let i = 0; i < 13; i++) { const t = .32 + Math.random() ** 1.5 * .75, f = 700 + Math.random() * 900; for (const [q, w] of [[1, .4], [2.31, .26], [3.9, .14]]) toon(u, f * q, t, .12 + Math.random() * .1, w); ruis(u, t, .02, .4, .1); } return [galm(u, .08), .55]; },
-  joehoe: () => { const u = leeg(1.7), stem = x => sin(x) + .45 * sin(2 * x) + .18 * sin(3 * x); for (const [t, v] of [[0, 1], [.12, 1.26], [.2, 1.5]]) { glij(u, t, .32, 430 * v, 720 * v, .3, stem); glij(u, t + .34, .75, 760 * v, 560 * v, .3, stem); } return [galm(u, .14), .42]; },
-  kwak: () => { const u = leeg(.9), bek = x => max(-.7, min(.7, 2.4 * sin(x + .8 * sin(2 * x)))); for (const [t, f] of [[0, 330], [.24, 300], [.5, 350]]) glij(u, t, .15, f * 1.15, f * .82, .5, bek); ruis(u, .02, .35, .3, .8); return [u, .4]; }
+  blikken: () => { const u = leeg(1.5); ruis(u, .3, .05, .8, .1); for (let i = 0; i < 13; i++) { const t = .32 + Math.random() ** 1.5 * .75, f = 700 + Math.random() * 900; for (const [q, w] of [[1, .4], [2.31, .26], [3.9, .14]]) toon(u, f * q, t, .12 + Math.random() * .1, w); ruis(u, t, .02, .4, .1); } return [galm(u, .08), .55]; }
 });
 
 export function maakKermis(k) {
@@ -639,16 +636,17 @@ export function maakKermis(k) {
   // tikken: van ver ga je eerst kijken, van dichtbij gebeurt er iets leuks
   const lampR = wiel.children.find(m => m.isPoints), WAAR = { poort: [PL.poort.x, 4.6, PL.poort.z], blik: [PL.blik.x, 4, PL.blik.z], eend: [PL.eend.x, 4.3, PL.eend.z], choco: [PL.choco.x, 4, PL.choco.z], rad: [RAD.x, 6, RAD.z + 1.2], vuur: [PL.vuur.x, 2.8, PL.vuur.z], zweef: [ZW.x, 4.6, ZW.z], suiker: [PL.suiker.x, 3.4, PL.suiker.z], heuvel: [...baan(3)] };
   function tik(deel) {
-    const t = uTijd.value, w = WAAR[deel], p = deel === 'heuvel' ? new V3(w[0], hoogte(w[0], w[1]) + 2.4, w[1]) : new V3(...w), roep = (s, d = 2.6) => k.zeg(s, () => p.clone(), d), kies = l => l[floor(Math.random() * l.length)]; if (camera.position.distanceTo(p) > 40 || deel === 'poort' && camera.position.distanceTo(p) > 26) k.naarKermis();
-    if (deel === 'poort') { k.geluid('tover'); k.regenVonken(p, rustig ? 14 : 46, ['#ffd58a', '#ff6b6b', '#ffffff', '#7fd69a', '#8fc8ff'], 6); roep('Welkom op de winterkermis!', 3); }
-    else if (deel === 'blik') { if (t - BS.raak < 9.8) { roep('Even geduld, ik zet ze weer recht'); return; } BS.raak = t; BS.t0 = t + 10; BS.van = camera.position.clone().lerp(inKraam(0, 1.6, 4, new V3()), .85); BS.van.y = 1.9; k.geluid('blikken'); roep('Raak! Alles is om!'); setTimeout(() => k.regenVonken(inKraam(0, 1.6, .2, new V3()), rustig ? 10 : 30, ['#ffd58a', '#ffffff', '#ff6b6b'], 4), 420); }
-    else if (deel === 'eend') { ES.plons = t; k.geluid('kwak'); roep(kies(['Kwak kwak!', 'Elke eend is prijs!'])); for (let i = 0; i < (rustig ? 8 : 28); i++) schiet(new V3(PL.eend.x + willekeur(-.8, .8), EY + .05, PL.eend.z + willekeur(-.8, .8)), willekeur(-.6, .6), willekeur(1.4, 2.8), willekeur(-.6, .6), i % 2 ? '#bfe6ff' : '#ffffff', .8, .1, 1); }
-    else if (deel === 'choco') { k.geluid('pling'); k.regenVonken(p.clone().setY(3.3), rustig ? 8 : 24, ['#ffd58a', '#fff8ee', '#c98a4a'], 5); roep(kies(['Met een toef slagroom!', 'Verse oliebollen, nog warm!'])); }
-    else if (deel === 'rad') { R.feest = t + 5; k.geluid('joehoe'); roep(kies(['Joehoe! Ik zie heel het dorp!', 'Wat een uitzicht!'])); if (!rustig) k.regenVonken(new V3(RAD.x, RY, RAD.z + 1), 40, ['#ffd58a', '#ff9ab0', '#9fd8ff', '#ffffff'], 7); }
-    else if (deel === 'heuvel') { const S = SLEE.filter(q => q.v > .3)[0]; for (const q of SLEE) q.feest = t + 4; k.geluid('joehoe'); if (S) k.zeg('Joehoe, daar ga ik!', () => new V3(S.x, S.y + 1.9, S.z), 2.6); else roep('Klaar voor de volgende rit?'); if (!rustig) { const q = S ? new V3(S.x, S.y + .2, S.z) : p; for (let i = 0; i < 40; i++) schiet(q.clone(), willekeur(-2, 2), willekeur(.8, 3), willekeur(-2, 2), '#ffffff', 1, .12, 1); } }
-    else if (deel === 'zweef') { Z.feest = t + 5; k.geluid('joehoe'); roep(kies(['Joehoe, wij vliegen!', 'Nog een rondje!'])); if (!rustig) k.regenVonken(new V3(ZW.x, ZY + 3.4, ZW.z), 30, ['#ffd58a', '#ff9ab0', '#9fd8ff', '#ffffff'], 5); }
-    else if (deel === 'suiker') { k.geluid('pling'); k.regenVonken(p.clone(), rustig ? 8 : 26, ['#ffb3d1', '#ffc7dd', '#bfe0ff', '#fff3b8'], 5); roep(kies(['Een roze wolk voor jou!', 'Vers gesponnen!'])); }
-    else if (deel === 'vuur') { k.geluid('plop'); roep('Lekker warm hier!'); for (let i = 0; i < (rustig ? 8 : 34); i++) schiet(new V3(PL.vuur.x, Y0 + .6, PL.vuur.z), willekeur(-.7, .7), willekeur(2, 5), willekeur(-.7, .7), i % 2 ? '#ffb04e' : '#ff7a2a', 1.6, .1, 1); }
+    const t = uTijd.value, w = WAAR[deel], p = deel === 'heuvel' ? new V3(w[0], hoogte(w[0], w[1]) + 2.4, w[1]) : new V3(...w), zegt = (id, plek = () => p.clone()) => k.spreekt(id, plek); // toont de zin en spreekt ze uit
+    if (camera.position.distanceTo(p) > 40 || deel === 'poort' && camera.position.distanceTo(p) > 26) k.naarKermis();
+    if (deel === 'poort') { k.geluid('tover'); k.regenVonken(p, rustig ? 14 : 46, ['#ffd58a', '#ff6b6b', '#ffffff', '#7fd69a', '#8fc8ff'], 6); }
+    else if (deel === 'blik') { if (t - BS.raak < 9.8) return; /* hij zet ze nog recht */ BS.raak = t; BS.t0 = t + 10; BS.van = camera.position.clone().lerp(inKraam(0, 1.6, 4, new V3()), .85); BS.van.y = 1.9; k.geluid('blikken'); zegt('ballen'); setTimeout(() => k.regenVonken(inKraam(0, 1.6, .2, new V3()), rustig ? 10 : 30, ['#ffd58a', '#ffffff', '#ff6b6b'], 4), 420); }
+    else if (deel === 'eend') { ES.plons = t; zegt('eend'); for (let i = 0; i < (rustig ? 8 : 28); i++) schiet(new V3(PL.eend.x + willekeur(-.8, .8), EY + .05, PL.eend.z + willekeur(-.8, .8)), willekeur(-.6, .6), willekeur(1.4, 2.8), willekeur(-.6, .6), i % 2 ? '#bfe6ff' : '#ffffff', .8, .1, 1); }
+    else if (deel === 'choco') { k.geluid('pling'); k.regenVonken(p.clone().setY(3.3), rustig ? 8 : 24, ['#ffd58a', '#fff8ee', '#c98a4a'], 5); zegt('choco'); }
+    else if (deel === 'rad') { R.feest = t + 5; zegt('zie'); if (!rustig) k.regenVonken(new V3(RAD.x, RY, RAD.z + 1), 40, ['#ffd58a', '#ff9ab0', '#9fd8ff', '#ffffff'], 7); }
+    else if (deel === 'heuvel') { const S = SLEE.filter(q => q.v > .3)[0]; for (const q of SLEE) q.feest = t + 4; if (S) zegt('joehoe', () => new V3(S.x, S.y + 1.9, S.z)); else zegt('straks'); if (!rustig) { const q = S ? new V3(S.x, S.y + .2, S.z) : p; for (let i = 0; i < 40; i++) schiet(q.clone(), willekeur(-2, 2), willekeur(.8, 3), willekeur(-2, 2), '#ffffff', 1, .12, 1); } }
+    else if (deel === 'zweef') { Z.feest = t + 5; zegt('rondje'); if (!rustig) k.regenVonken(new V3(ZW.x, ZY + 3.4, ZW.z), 30, ['#ffd58a', '#ff9ab0', '#9fd8ff', '#ffffff'], 5); }
+    else if (deel === 'suiker') { k.geluid('pling'); k.regenVonken(p.clone(), rustig ? 8 : 26, ['#ffb3d1', '#ffc7dd', '#bfe0ff', '#fff3b8'], 5); }
+    else if (deel === 'vuur') { k.geluid('plop'); zegt('brr'); for (let i = 0; i < (rustig ? 8 : 34); i++) schiet(new V3(PL.vuur.x, Y0 + .6, PL.vuur.z), willekeur(-.7, .7), willekeur(2, 5), willekeur(-.7, .7), i % 2 ? '#ffb04e' : '#ff7a2a', 1.6, .1, 1); }
   }
   let teller = 0, schuld = 0, klokT = 0, terugT = 0; R.beeld = 0; K_init();
   function K_init() { for (const m of beweegt) { m.visible = false; } for (const m of volkMeshes) { m.visible = false; groep.add(m); } }
@@ -671,7 +669,7 @@ export function maakKermis(k) {
       { naam: 'Heuveltop', p: [36.1, 7.3, 42.1], d: [33.1, 5.2, 50], via: [{ p: [39, 8.8, 51.5], d: [33, 3.4, 53.5] }, { p: [37.6, 6.2, 60.8], d: [32.4, 2.4, 57.5] }] },
       { naam: 'Sleeheuvel', p: [31.1, 2.6, 65.3], d: [32, 3, 54] },
       { naam: 'Zweefmolen', p: [31.2, 2.8, 68.2], d: [26.2, 2.4, 63.6] },
-      { naam: 'Suikerspin', p: [27.2, 2.5, 71.2], d: [27.2, 2.15, 67.3], via: [{ p: [23.4, 2.7, 70.9], d: [20.9, 1.2, 64] }] },
+      { naam: 'Suikerspin', p: [27.2, 2.5, 71.3], d: [27.2, 2.38, 67.3], via: [{ p: [23.4, 2.7, 70.9], d: [20.9, 1.2, 64] }] },
       { naam: 'Kampvuur', p: [20.2, 2.6, 68.4], d: [19.8, 1, 62.8], via: [{ p: [16.4, 2.8, 70.7], d: [12, 1.2, 64] }] },
       { naam: 'Elfenhoek', p: [9.9, 2.7, 71.4], d: [9.9, 1.1, 62.8], via: [{ p: [6.2, 3.7, 73.2], d: [7.6, 2.2, 62] }, { p: [.6, 3.6, 70.6], d: [6, 2.9, 60] }] }
     ],
@@ -695,7 +693,7 @@ standpunt(a) { const s = 1 - glad(.7, 1.5, a); return [new V3(meng(21.8, 21.5, s
     houding(m, t) { m.vlekWeg = false; m.mondO = 0; if (m.actie && t - m.actie.t > 3) m.actie = null; const a = m.actie, f = HOUDING[m.taak] || kramer; m.actie = null; f(m, t, K.dt); juicht(m, t); m.actie = a; if (a && !(m.zit_ > .5) && !['visser', 'zweef', 'popmaker'].includes(m.taak)) { const w = demp(t - a.t, 0, .3, 2.2, 2.9) * (m.loopt_ ? .5 : 1); blik(m, camera.position.x, camera.position.y, camera.position.z, w, m.taak === 'rad' && m.zt > 0 || m.taak === 'bankzit' || m.taak === 'vuurzit' ? 0 : .5); if (!m.ding[0]) wuif(m, t, 0, w, .3); } },
     na(m) { const i = inZicht.indexOf(m); m.py = (m.grond ?? H.y) + (m.zt > .5 && m.taak === 'rad' || m.taak === 'zweef' || m.taak === 'bankzit' ? .9 : .95 * m.s); if (m.vlekWeg) { vlekken.setMatrixAt(i, NUL); return; } const x = H.x, z = H.z, op_ = m.taak === 'rad' && dekY(x, z) > hoogte(x, z) + .02 || m.taak === 'bediener', y = op_ ? m.grond : hoogte(x, z), hx = op_ ? 0 : (hoogte(x, z + .2) - hoogte(x, z - .2)) / .4, hz = op_ ? 0 : (hoogte(x + .2, z) - hoogte(x - .2, z)) / .4; vlekken.setMatrixAt(i, M1.compose(vA.set(x, y + .045, z), Q1.setFromUnitVectors(OP, vB.set(-hz, 1, -hx).normalize()), S1.setScalar(m.s * (1 - klem(H.y - m.grond, 0, .6) * .6)))); },
     klaar() { for (const m of beweegt) m.instanceMatrix.needsUpdate = true; for (const m of volkMeshes) m.instanceMatrix.needsUpdate = true; },
-    zegt: m => PRAAT[m.taak]
+    zegt(m) { if (m.taak === 'slee') return SLEE[m.slee].v > .3 ? ['joehoe', 'vasthouden'] : ['straks', 'rondje', 'vasthouden']; if (m.taak === 'kijker') return m.tel ? ['oma', 'vasthouden'] : ['vasthouden', 'straks', 'boom']; return ZINNEN[m.taak] || []; }
   };
   return K;
 }
