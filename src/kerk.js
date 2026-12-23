@@ -1,11 +1,11 @@
 // De kerk: deuren die echt opengaan, een warm interieur met kerststal, de torenklok die het uur slaat en de duiven op de rand.
 // Alles staat in een groep op de plaats van de toren (0,0,-17.5): voor = +z, het schip ligt op z -2.6 tot -16.2. De beweging hangt enkel af van dt, dus ze klopt ook als een film de tijd per beeld vooruit stapt
 import { kerkStal } from './kerkstal.js';
+import { maakDuiven } from './duiven.js';
 const TAU = Math.PI * 2, klem = (x, a, b) => Math.min(b, Math.max(a, x)), meng = (a, b, t) => a + (b - a) * t, glad = (a, b, x) => { const t = klem((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const POORT = { b: 2.2, h: 3.6 }, HAL = { b: 2.9, h: 4.6 }, VLOER = .2; // de opening in de gevel en de hal erachter, gemeten vanaf de vloer
 const VLEUGEL = Math.PI * .545; // zo ver draait een deur open: tegen de zijmuur van de hal
 const SLAG = { aanloop: .5, om: 1.7 }; // seconden: de klok komt eerst in beweging, en slaat dan om de 1,7 s
-const DUIVEN = 10, VLIEG = 17;
 
 /* ---------- Buitenkant: het dorp bouwt de kerk met deze stukken, zodat er een echte opening in zit ---------- */
 const boogPunten = (b, h, y0 = 0, n = 14) => { const r = b / 2, L = [[-r, y0]]; for (let i = 0; i <= n; i++) { const a = Math.PI - i / n * Math.PI; L.push([Math.cos(a) * r, y0 + h - r + Math.sin(a) * r]); } L.push([r, y0]); return L; }; // van links onder over de boog naar rechts onder
@@ -82,48 +82,11 @@ export function maakKerk(o) {
   function zetKlokT(dt) {
     if (slag.t > 1e8) return; slag.t += dt; const eind = SLAG.aanloop + (slag.n - 1) * SLAG.om; if (slag.t > eind + 14) { slag.t = 1e9; klok.rotation.set(0, 0, 0); klepel.rotation.set(0, 0, 0); return; }
     const h = klokHoek(); klok.rotation.x = h; const s = slag.t; slag.t -= .22; klepel.rotation.x = (klokHoek() - h) * 1.1; slag.t = s; // de klepel komt altijd net iets later
-    if (slag.vers && slag.t >= SLAG.aanloop) { slag.vers = false; if (duif.t > 1e8) duif.t = slag.t - SLAG.aanloop; } // bij de eerste slag vliegen de duiven op
+    if (slag.vers && slag.t >= SLAG.aanloop) { slag.vers = false; if (duif.rustig) duif.op(); } // bij de eerste slag vliegen de duiven op
   }
 
-  /* Duiven: een lijf en per kant twee stukken vleugel. Elke baan is een vaste formule van de tijd */
-  const duif = { t: 1e9, rust: 0 }, duifMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: THREE.DoubleSide, emissive: '#a9aec4', emissiveIntensity: .5 }); duifMat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=diffuseColor.rgb;'); }; duifMat.customProgramCacheKey = () => 'duif';
-  const vogels = (() => {
-    const L = stapel(THREE), wit = (x, y, z, nx, ny) => { const f = .84 + .16 * glad(-.6, .5, ny); return [f, f, f * 1.01]; };
-    L.voeg(L.slang([[0, .012, -.19, .012, .012], [0, .006, -.15, .035, .022], [0, 0, -.07, .062, .055], [0, 0, .03, .08, .078], [0, .02, .1, .066, .07], [0, .058, .148, .042, .046], [0, .095, .172, .037, .04], [0, .108, .2, .035, .034], [0, .102, .228, .018, .018], [0, .1, .238, .004, .004]], 26, 12, { zij: [1, 0, 0] }), wit);
-    { const g = new THREE.BufferGeometry(), p = [], ix = []; for (let i = 0; i <= 6; i++) { const u = i / 3 - 1; p.push(u * .035, .012, -.13, u * .085, .016 - .01 * u * u, -.33 + .02 * u * u - (i % 2) * .008); if (i < 6) { const a = i * 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); L.voeg(g, (x, y, z) => { const f = meng(.8, .95, glad(-.33, -.2, z)); return [f, f, f]; }); } // staart
-    L.voeg(new THREE.ConeGeometry(.011, .04, 6).rotateX(Math.PI / 2 + .25), '#d98f7a', 0, .095, .25); const PO = stapel(THREE); for (const s of [-1, 1]) { L.bol(.0085, s * .031, .114, .205, '#241a1e', 6, 5); PO.cil(.006, .006, .07, s * .03, -.135, .0, '#d98f7a', 5); for (const h of [-.5, 0, .5]) PO.voeg(new THREE.CylinderGeometry(.004, .004, .05, 4).rotateX(Math.PI / 2).translate(0, 0, .02).rotateY(h), '#d98f7a', s * .03, -.133, 0); }
-    const vleugel = (s, buiten) => { const g = new THREE.BufferGeometry(), p = [], k = [], ix = [], n = 8, l = buiten ? .27 : .2; for (let i = 0; i <= n; i++) { const u = i / n, x = u * l, voor = buiten ? .085 - .16 * u ** 1.6 : .07 + .018 * Math.sin(u * 3.1), achter = buiten ? meng(-.12, -.115, u) - .05 * u * (1 - u) + (i % 2 ? .02 * u : 0) : -.1 - .02 * Math.sin(u * 3) + (i % 2 ? .008 : 0), smal = buiten && i === n ? 1 : 0; for (let j = 0; j <= 3; j++) { const w = j / 3; p.push(s * x, .022 * Math.sin(w * Math.PI) * (1 - .5 * u), meng(voor, smal ? voor - .035 : achter, w)); const f = .98 - .16 * w * (buiten ? .6 + .4 * u : .7) - (i % 2 ? .035 : 0); k.push(f, f, f * 1.01); if (i < n && j < 3) { const a = i * 4 + j; s > 0 ? ix.push(a, a + 1, a + 4, a + 4, a + 1, a + 5) : ix.push(a, a + 4, a + 1, a + 1, a + 4, a + 5); } } }
-      g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(k, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
-    const maak = g => { const m = new THREE.InstancedMesh(g, duifMat, DUIVEN); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; root.add(m); return m; };
-    return { lijf: maak(L.klaar(false)), poot: maak(PO.klaar(false)), deel: [-1, 1].map(s => ({ s, in: maak(vleugel(s, false)), uit: maak(vleugel(s, true)) })) };
-  })();
-  const PLEKKEN = [[0, -1.72, .95], [0, -1.18, -1.15], [0, -.28, 1.25], [0, .3, -1.05], [0, 1.45, 1.1], [1, -1.5, -1.2], [1, -.2, 1.0], [1, 1.2, 1.3], [3, .6, -1.1], [3, 1.6, 1.0]].map(([kant, x, kijk], i) => { // kant 0 = voor, 1 = rechts, 3 = links
-    const a = kant * Math.PI / 2, r = 2.68, px = Math.cos(a) * x + Math.sin(a) * r, pz = -Math.sin(a) * x + Math.cos(a) * r, w = n => Math.abs(Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1;
-    return { p: new V3(px, 10.3, pz), ry: a + kijk, a: Math.atan2(px, pz), r: Math.hypot(px, pz), R: 7 + 2.6 * w(1), H: 3.4 + 4 * w(2), weg: .04 + .62 * w(3), T: VLIEG - 1.2 + 2.4 * w(4), f: w(5) * TAU, F: 4.1 + .7 * w(6), s: 1.26 + .14 * w(7), ronden: 2 }; });
-  const vP = [new V3(), new V3(), new V3()], vV = new V3(), vA = new V3(), M = new THREE.Matrix4(), M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), sch = new V3();
-  function duifPlek(d, t, uit) { // van de rand omhoog, twee ronden rond de toren, en terug op dezelfde plek
-    if (t <= 0 || t >= d.T) return uit.copy(d.p); const op = glad(0, 2.3, t), neer = 1 - glad(d.T - 3.4, d.T, t), e = op * neer, x = t / d.T, k = .17, s = x < k ? x * x / (2 * k) : x > 1 - k ? 1 - k - (1 - x) ** 2 / (2 * k) : x - k / 2, a = d.a + TAU * d.ronden * s / (1 - k);
-    const R = d.r + (d.R - d.r) * e + e * (.8 * Math.sin(t * .7 + d.f) + .5 * Math.sin(t * 1.23 + d.f * 2)), y = d.p.y + d.H * Math.pow(e, 1.25) + e * (.7 * Math.sin(t * .53 + d.f * 1.7) + .25 * Math.sin(t * 1.7 + d.f)) + .35 * Math.sin(Math.PI * klem(t / .7, 0, 1)) * (1 - e); return uit.set(Math.sin(a) * R, y, Math.cos(a) * R);
-  }
-  function zetDuiven(dt) {
-    const g = duif; g.rust += dt; if (g.t < 1e8) { g.t += dt; if (g.t > VLIEG + 4) g.t = 1e9; } const ver = camera.position.distanceTo(root.position), aan = ver < 120; vogels.lijf.visible = vogels.poot.visible = aan; for (const v of vogels.deel) v.in.visible = v.uit.visible = aan; if (!aan) return;
-    PLEKKEN.forEach((d, i) => {
-      const t = g.t - d.weg, vliegt = g.t < 1e8 && t > 0 && t < d.T; let w, slaat = 0, glijdt = 0, fase = 0, intrek = 0; E.set(0, 0, 0);
-      if (vliegt) {
-        duifPlek(d, t, vP[1]); duifPlek(d, t - .06, vP[0]); duifPlek(d, t + .06, vP[2]); vV.subVectors(vP[2], vP[0]).divideScalar(.12); vA.copy(vP[2]).add(vP[0]).addScaledVector(vP[1], -2).divideScalar(.0036); const v = Math.hypot(vV.x, vV.z), koers = Math.atan2(vV.x, vV.z), los = glad(.1, .9, t) * (1 - glad(d.T - .7, d.T - .05, t)), dwars = v > .1 ? (vA.x * vV.z - vA.z * vV.x) / v : 0;
-        let dh = koers - d.ry; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); const land = glad(d.T - 1.5, d.T - .35, t) * (1 - glad(d.T - .25, d.T, t)); E.y = d.ry + dh * los; E.x = -klem(Math.atan2(vV.y, Math.max(2, v)), -.5, .8) * los * .75 - .62 * land - .3 * (1 - glad(.2, 1, t)) * glad(0, .1, t); E.z = -klem(Math.atan2(dwars, 9.8), -.75, .75) * los;
-        w = glad(0, .22, t) * (1 - glad(d.T - .28, d.T, t)); const ritme = (t * .42 + d.f) % 1, zweef = glad(.5, .58, ritme) * (1 - glad(.93, 1, ritme)) * glad(2.6, 3.4, t) * (1 - glad(d.T - 3.6, d.T - 2.6, t)) * (1 - glad(.6, 2, vV.y)); intrek = glad(.4, 1.1, t) * (1 - glad(d.T - 1.6, d.T - .7, t)); slaat = w * (1 - zweef) * (1 + .25 * land + .2 * (1 - glad(.6, 1.6, t))); glijdt = zweef; fase = TAU * d.F * t; vP[1].y += .02 * Math.sin(fase + 2.4) * slaat;
-      } else { // zitten: af en toe een ander kantje op kijken, een buiging, een schud met de vleugels
-        const q = g.rust * .11 + d.f, n = Math.floor(q), u = q - n, h = k => Math.abs(Math.sin((n + k) * 7.13 + i * 3.1) * 991.7) % 1 - .5, na = g.t < 1e8 && t >= d.T ? glad(0, 1.5, t - d.T) : 1; vP[1].copy(d.p); E.y = d.ry + na * .5 * meng(h(0), h(1), glad(.86, .93, u)); vP[1].y += .025 * Math.sin(glad(.86, .93, u) * Math.PI); const buig = h(2) > .1 ? glad(.3, .34, u) * (1 - glad(.4, .45, u)) : 0; E.x = .06 * Math.sin(g.rust * .9 + d.f) * .3 + buig * .4 * Math.abs(Math.sin((u - .3) * 45)) + .05; w = h(3) > .3 ? .2 * glad(.6, .62, u) * (1 - glad(.65, .68, u)) : 0; slaat = w * .8; fase = g.rust * 34;
-      }
-      sch.setScalar(d.s); M.compose(vP[1], Q.setFromEuler(E), sch); vogels.lijf.setMatrixAt(i, M); { const p = 1 - .75 * intrek; vogels.poot.setMatrixAt(i, M1.makeScale(1, p, 1).setPosition(0, -.02 * intrek, -.05 * intrek).premultiply(M)); } // in de vlucht trekken ze hun pootjes in
-      for (const { s, in: a, uit: b } of vogels.deel) { // gevouwen: het binnenstuk naar achteren langs het lijf, het buitenstuk er weer overheen
-        const op = Math.sin(fase) * .82 * slaat + .2 * glijdt + .12 * w, op2 = Math.sin(fase - 1.05) * .75 * slaat + .06 * glijdt - .1 * w; E.set(meng(-.16, 0, w), s * meng(1.36, .03, w), s * meng(-1.36, op, w), 'ZYX'); M2.compose(vV.set(s * meng(.064, .05, w), meng(.03, .04, w), meng(.085, .035, w)), Q.setFromEuler(E), vA.set(meng(.92, 1, w), 1, meng(.78, 1, w))).premultiply(M); a.setMatrixAt(i, M2);
-        E.set(0, s * meng(.1, .1 + .16 * glijdt, w), s * meng(-.06, op2, w), 'ZYX'); M1.compose(vV.set(s * meng(.13, .195, w), meng(.006, .002, w), meng(.012, 0, w)), Q.setFromEuler(E), vA.set(meng(.62, 1, w), 1, meng(.62, 1, w))).premultiply(M2); b.setMatrixAt(i, M1); }
-      E.order = 'YXZ';
-    });
-    vogels.lijf.instanceMatrix.needsUpdate = vogels.poot.instanceMatrix.needsUpdate = true; for (const v of vogels.deel) v.in.instanceMatrix.needsUpdate = v.uit.instanceMatrix.needsUpdate = true;
-  }
+  /* Duiven op de rand en op het plein, zie duiven.js */
+  const duif = maakDuiven({ THREE, root, camera, show: o.show }), { vogels, PLEKKEN } = duif;
 
   /* Interieur en kerststal: pas bouwen in rustige ogenblikken na het laden, zie kerkstal.js */
   const bouw = kerkStal({ THREE, stapel, boogPunten, POORT, HAL, VLOER, uTijd, C, klem, meng, glad, TAU }); let af = false;
@@ -186,12 +149,12 @@ export function maakKerk(o) {
     zet(s) { if (s === null || s === undefined) { deur.vast = false; return; } deur.vast = s > 0; deur.s = deur.doel = klem(s, 0, 1); }, // stand van de deuren, 0 = dicht en 1 = open. Boven nul blijft die staan tot zet(0) of zet(null)
     slaan(n, klank) { slag.n = klem(Math.round(n), 1, 12); slag.t = 0; slag.vers = true; slag.klank = !!klank; return SLAG.aanloop + (slag.n - 1) * SLAG.om; }, // zonder geluid: dat start wie erom vraagt
     stopSlag() { if (slag.t < 1e8) { slag.n = Math.max(1, Math.min(slag.n, Math.floor((slag.t - SLAG.aanloop) / SLAG.om) + 1)); slag.klank = false; } },
-    duiven(s) { duif.t = typeof s === 'number' ? s : s === false ? 1e9 : 0; return VLIEG + 3; }, // true = vlieg op, false = meteen weer op de rand, een getal = zoveel seconden na het opvliegen
+    duiven: s => duif.op(s), // true = vlieg op, false = meteen weer op de rand, een getal = zoveel seconden na het opvliegen
     betreed(naam, direct) { // aangeroepen door gaNaar
       const was = K.binnen; K.binnen = naam === 'binnen'; if (K.binnen) { Object.assign(loop, { v: 0, kijk: 0, hoog: 0, kv: 0, hv: 0, zoom: 1, naam: HALTE[direct ? 2 : 0][0] }); o.naam(loop.naam); if (!was) { loop.auto = 0; loop.wacht = !direct; loop.u = loop.doel = direct ? 3 : 0; } if (direct) deur.s = 1; o.muziek(true); } else if (was) { loop.vingers.clear(); loop.sleep = null; loop.auto = 0; o.muziek(false); if (direct && !deur.vast) deur.s = 0; }
     },
     werk(dt) { // voor de camera beweegt
-      const r = 1 + stuiter.value[15], w = 1 / Math.sqrt(r); root.scale.set(w, r, w); zetLoop(dt); zetKlokT(dt); zetDuiven(dt);
+      const r = 1 + stuiter.value[15], w = 1 / Math.sqrt(r); root.scale.set(w, r, w); zetLoop(dt); zetKlokT(dt); duif.zet(dt);
     },
     na: zetDeur // nadat de camera haar plaats kreeg
   };
