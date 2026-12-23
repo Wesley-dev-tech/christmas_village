@@ -5196,7 +5196,7 @@ function zetKerstshow(dt) {
     if (k.titel && k.T > 2.15) { k.titel = false; $('showtitel').classList.add('uit'); }
     if (k.t >= SHOW.eind) { stopShow(true); meld(k.P.show[1], 3000); }
   }
-  k.m = naarDoel(k.m, k.aan ? 1 : 0, dt * (k.aan ? 6 : 2.2)); if (!k.aan && k.m < .01) k.m = 0; zetDronen(dt);
+  k.m = naarDoel(k.m, k.aan ? 1 : 0, dt * (k.aan ? 6 : 2.2)); if (!k.aan && k.m < .01) k.m = 0;
   if (!k.m) { if (k.vuil) { k.vuil = false; uT1.value.set(0, 0, 0, 0); uT2.value.set(0, 0, 0, 0); ster.children[0].material.color.copy(kSter); bundels.visible = feest.groep.visible = false; opnameNu = null; for (const q of [kLoop, kMolen]) q[0].value.set(0, 0, 0, 0); k.dans = k.kijk = k.arm = 0; pasSfeerToe(); } return; }
   k.vuil = true; const t = k.T, S = k.S, rond4 = x => ((x % 4) + 4) % 4, tel = (t - SHOW.muziek) / .5, zacht = rustig ? .4 : 1, golf = glad(...S.golf, t), slagP = Math.max(0, 1 - (((tel % 2) + 2) % 2) * .9);
   // lichten: uit, boom van onder naar boven, golf naar buiten, patronen op de maat
@@ -5264,7 +5264,7 @@ function werkBij(dt) {
     for (const k in vonk.a) { const a = vonk.a[k], z = a.itemSize; if (a.updateRanges.length > 200) { a.clearUpdateRanges(); a.addUpdateRange(0, vonk.n * z); } else if (vonk.aantal < vonk.n) { const e = vonk.van + vonk.aantal; a.addUpdateRange(vonk.van * z, (Math.min(e, vonk.n) - vonk.van) * z); if (e > vonk.n) a.addUpdateRange(0, (e - vonk.n) * z); } a.needsUpdate = true; }
     vonk.vers = false; vonk.van = -1; vonk.aantal = 0;
   }
-  zetKman(dt); zetCamera(dt); if (kshow.aan && zicht === 'show' && opnameNu?.lamp?.[0] === 'mee') { const l = puntLichten[4]; l.position.copy(camera.position); l.position.y += .5; } station.licht(); filmNa(); zetWaar(dt); zetWolk();
+  zetKman(dt); zetCamera(dt); if (kshow.aan && zicht === 'show' && opnameNu?.lamp?.[0] === 'mee') { const l = puntLichten[4]; l.position.copy(camera.position); l.position.y += .5; } zetDronen(dt); station.licht(); filmNa(); zetWaar(dt); zetWolk();
   if ((klokTik -= dt) < 0) { klokTik = .25; zetKlok(); station.klok(); zetBord(); zetFeestdag(); }
 }
 /* ---------- Opwarmen: wat pas later in beeld komt, ligt vooraf al klaar op de grafische kaart ---------- */
