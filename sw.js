@@ -19,6 +19,7 @@ const BESTANDEN = [
   'src/main.js',
   'src/pwa.js',
   'src/scherm.js',
+  'src/station.js',
   'src/verhalen.js',
   'boek/verhaal1.webp',
   'boek/verhaal2.webp',
