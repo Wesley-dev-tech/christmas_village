@@ -87,8 +87,9 @@ export function bouwStation(k) {
     b.met(0, 0, 0, PI / 2, () => {
       b.vorm([[-1.5, 3.7], [1.5, 3.7], [1.5, 5.25], [0, 6.62], [-1.5, 5.25]], 2.9, muur, .05); b.met(0, 0, 1.5, 0, () => dak(b, 3, 2.9, 5.25, 1.37, lei, .3, .14)); b.doos(3.1, .12, .1, 0, 5.2, 2.96, kap);
       b.geo(new THREE.CylinderGeometry(.56, .56, .1, 24), '#3d2417', 0, 5.65, 2.96, { rx: PI / 2 }); b.geo(new THREE.TorusGeometry(.545, .045, 8, 26), GOUD, 0, 5.65, 3.02);
-      for (const s of [-1, 1]) slinger(b, [s * 1.72, 5.1, 3.12], [0, 6.75, 3.12], 8, ['#ffdf9e', '#ffc873']); strik(b, 0, 6.35, 3.1, 1.5);
-      const z = W / 2 + .03; for (const s of [-1, 1]) { raam(b, s * 1.78, 1.45, z, .85, 1.35); raam(b, s * 3.68, 1.45, z, 1.15, 1.35); omraam(s * 1.78, 1.45, z + .12, 1.05, 1.45); omraam(s * 3.68, 1.45, z + .12, 1.36, 1.45); krans(s * 1.78, 2.42, z + .14, .19); krans(s * 3.68, 2.42, z + .14, .19); } krans(0, 3.86, 3.06, .34);
+      for (const s of [-1, 1]) slinger(b, [s * 1.72, 5.1, 3.12], [0, 6.75, 3.12], 8, ['#ffdf9e', '#ffc873']);
+      { const R = .655, K = [0, 5.65, 3.0]; b.met(...K, 0, () => { b.geo(new THREE.TorusGeometry(R, .062, 8, 40), DENGROEN); for (let i = 0; i < 40; i++) { const a = i * TAU / 40; b.geo(new THREE.ConeGeometry(.036, .12, 4), i % 2 ? '#2a6d49' : '#1a4a32', sin(a) * R, cos(a) * R, .045, { rz: -a + (i % 3 - 1) * .9, rx: .5 }); } for (let i = 0; i < 14; i++) { const a = (i + .5) * TAU / 14; kogel(b, .032, sin(a) * R, cos(a) * R, .075, i % 3 ? '#d8263a' : GOUD); } strik(b, 0, -R, .11, 1.25); }); } // een krans rond de klok, met de strik onderaan zodat de cijfers vrij blijven
+      const z = W / 2 + .03; for (const s of [-1, 1]) { raam(b, s * 1.78, 1.45, z, .85, 1.35); raam(b, s * 3.68, 1.45, z, 1.15, 1.35); omraam(s * 1.78, 1.45, z + .12, 1.05, 1.45); omraam(s * 3.68, 1.45, z + .12, 1.36, 1.45); krans(s * 1.78, 2.42, z + .14, .19); krans(s * 3.68, 2.42, z + .14, .19); }
     });
     b.met(0, 0, 0, -PI / 2, () => { for (const x of [-3.5, -1.2, 1.2, 3.5]) raam(b, x, 1.45, W / 2 + .03, 1, 1.35); });
     schouw(b, -.9, h + g * .55, -2.9, 2.4); schouw(b, -.9, h + g * .55, 2.9, 2.1);
