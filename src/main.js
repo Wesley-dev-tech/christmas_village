@@ -4767,9 +4767,9 @@ const OPNAMES = [
   O(20, 'ijsballet van boven', [[-23, 11.5, 34.5], [-15, 0, 23.2], 46, [-17.5, 12, 36], [-15, 0, 23.2], 46], [[-19, 19, 35], [-15, 0, 23.4], 58, [-13.5, 19.5, 35.5], [-15, 0, 23.4], 58]),
   O(22, 'feesttrein', voorTrein(8, 36.2, 2.7, [2, 1.7], 46), voorTrein(8.5, 36.4, 3.2, [.2, 2], 52), { licht: 1.05, lamp: ['mee', 28], dicht: .88 }),
   O(24, 'draaimolen', volgRuiter(.36, 5.4, [3, 2.4], 34), volgRuiter(.32, 5.5, [3.1, 2.35], 48), { lamp: ['mee', 14] }),
-  O(26, 'de winterkermis', kermis.shots.kermis.breed, kermis.shots.kermis.smal, { glijd: 1 }),
+  O(26, 'de winterkermis', kermis.shots.kermis.breed, kermis.shots.kermis.smal, kermis.shots.kermis.meer),
   O(28, 'vuurwerk boven het publiek', [[.3, 2.5, 31.9], [.2, 11, -6], 56, [-.2, 2.7, 31.1], [0, 12.5, -6], 56], [[.3, 2.4, 32.2], [.2, 13, -6], 66, [-.2, 2.6, 31.3], [0, 14.5, -6], 66]),
-  O(29.5, 'de sleeheuvel', kermis.shots.heuvel.breed, kermis.shots.heuvel.smal),
+  O(29.5, 'de sleeheuvel', kermis.shots.heuvel.breed, kermis.shots.heuvel.smal, kermis.shots.heuvel.meer),
   O(31.5, 'dansende molen', [[-24.6, 6.5, -20.8], [-32.6, 11, -38], 50, [-26, 6.3, -22.4], [-33, 11, -38], 50], [[-24.6, 6, -20.6], [-33, 11.2, -38], 58, [-25.6, 6, -21.6], [-33, 11, -38], 58], { lamp: [-29, 7, -31, 38], dicht: .84 }),
   O(33, 'lichtshow op de kerk', [[-11.6, 8.2, 6.6], [-.8, 11.6, -17.5], 53, [-10.4, 9.2, 5.6], [-.6, 12.2, -17.5], 53], [[-9.6, 7, 9.6], [-.2, 12.2, -17.5], 60, [-8, 8.4, 10.2], [0, 12.6, -17.5], 58]),
   O(35, 'de slee vertrekt', [[-3.2, 2.1, 46.6], [-8.4, 1.8, 41.4], 46, [-7.4, 2.5, 47.6], [-13.4, 2.1, 41], 46], [[-2.4, 2.3, 48], [-8.2, 2, 41.4], 60, [-7, 2.8, 49], [-13.2, 2.3, 41], 60], { lamp: [-6, 4, 47, 40] }),
@@ -4789,8 +4789,8 @@ function welkeOpname(t) { const { opnames, rust } = script(); let q = opnames[0]
 const smalBeeld = () => camera.aspect < 1;
 function showBeeld(op = kshow.T, echt = false) { // geeft kijkpunt, plaats en hoek; alleen de echte camera (echt) mag de volgcamera bijsturen
   const L = script().opnames, t = klem(op, script().van, SHOW.eind), o = welkeOpname(t), volgende = L[L.indexOf(o) + 1], tot = rustig ? 1e9 : volgende ? volgende.t : SHOW.eind, K = o[smalBeeld() ? 'smal' : 'breed']; let u = rustig ? .5 : klem((t - o.t) / (tot - o.t), 0, 1), r;
-  if (typeof K === 'function') { const vers = opnameNu !== o; if (echt) opnameNu = o; const oudP = volg.p.clone(), oudD = volg.d.clone(); const [d, p, f] = K(u, vers || !echt); if (!echt) { volg.p.copy(oudP); volg.d.copy(oudD); } r = [new V3(...d), new V3(...p), f]; }
-  else { if (echt && opnameNu !== o) { opnameNu = o; if (o.naam === 'de sleeheuvel') kermis.showSlee(); } u = o.glijd ? glad(0, 1, u) * .75 + u * .25 : u; const m = (a, b) => new V3(meng(a[0], b[0], u), meng(a[1], b[1], u), meng(a[2], b[2], u)); r = [m(K[1], K[4]), m(K[0], K[3]), meng(K[2], K[5], u)]; }
+  if (typeof K === 'function') { const vers = opnameNu !== o; if (echt) { opnameNu = o; if (vers && o.naam === 'de sleeheuvel') kermis.showSlee(); } const oudP = volg.p.clone(), oudD = volg.d.clone(); const [d, p, f] = K(u, vers || !echt); if (!echt) { volg.p.copy(oudP); volg.d.copy(oudD); } r = [new V3(...d), new V3(...p), f]; }
+  else { if (echt && opnameNu !== o) { opnameNu = o; } u = o.glijd ? glad(0, 1, u) * .75 + u * .25 : u; const m = (a, b) => new V3(meng(a[0], b[0], u), meng(a[1], b[1], u), meng(a[2], b[2], u)); r = [m(K[1], K[4]), m(K[0], K[3]), meng(K[2], K[5], u)]; }
   if (o.dicht && smalBeeld()) r[2] *= meng(1, o.dicht, glad(.5, .8, camera.aspect)); r.opname = o; return r; // in een breder staand beeld (film voor sociale media) iets dichterbij
 }
 // Publiek: armen omhoog bij het aftellen, bij de ster, bij de grote knallen en aan het slot. [tijd, vanaf, tot]
