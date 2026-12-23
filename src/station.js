@@ -412,7 +412,7 @@ export function leefStation(S, k) {
     let h; if (t >= R) h = plan.eind - D * Math.max(0, (E - t) / (E - R)) ** p / SPOOR; else { const L = R - plan.t, u = klem((t - plan.t) / L, 0, 1), u2 = u * u, u3 = u2 * u; h = plan.h + (u3 - 2 * u2 + u) * L * plan.v + (3 * u2 - 2 * u3) * plan.d + (u3 - u2) * L * p * D / (E - R) / SPOOR; }
     if (t >= E && !S.halt && abs(h - trein.hoek) < .001) { S.halt = 9; stoom(14); } return dt > 0 ? klem((h - trein.hoek) / (v * dt), 0, 7) : 0;
   };
-  S.spoed = () => { S.halt = 0; if (T.fase === 'rijdt') return; T.fase = 'rijdt'; T.t = 0; S.begin(); }; // de show of een verhaal heeft de trein nodig: iedereen staat meteen weer klaar
+  S.spoed = () => { S.halt = 0; if (T.fase === 'rijdt') return; T.fase = 'rijdt'; T.t = 0; S.begin(); if (kshow.aan) S.feestKlaar = false; }; // (tijdens de show komen de gasten daarna terug) de show of een verhaal heeft de trein nodig: iedereen staat meteen weer klaar
   const sW = new V3(); function stoom(n) { if (!S.beeld_) return; const G = trein.delen[0].g, h = trein.hoek; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; sW.set(2.2 + willekeur(-.2, .2), .5, s * 1.05).applyMatrix4(G.matrixWorld); schiet(sW, sin(h) * s * willekeur(.6, 1.7), willekeur(.1, .7), cos(h) * s * willekeur(.6, 1.7), '#e8ecf6', willekeur(.8, 1.6), willekeur(.35, .7), 2); } }
 
   // ---- geluid: enkel dichtbij, en nooit door een stem of de show heen
