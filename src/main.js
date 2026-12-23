@@ -4751,7 +4751,7 @@ document.querySelectorAll('[data-zicht]').forEach(b => b.onclick = () => { contr
 // Tijden in seconden, gelijk met stem/show.mp3: aftellen 4,5 / 5,75 / 7 - boom aan 8,25 - ster 11,45 - lichtgolf - 12 muziek (tel van 0,5) - 28 vuurwerk - 44 finale - 60 slotsalvo - 64 einde
 const SHOW = { eind: 64, telT: [4.5, 5.75, 7, 8.25], boom: [8.25, 11.4], golf: [11.5, 16.5], muziek: 12, tekst: 46.8 };
 const SHOWVUUR = [ // tijd van de knal, vorm, x (-1 tot 1 van de beeldbreedte), hoogte, kleur, grootte
-  [28, 'goud', 0, 42, 4, 1.05], [29.5, 'bol', -.7, 36, 0, .9], [30, 'bol', .7, 38, 2, .9], [31, 'ring', 0, 41, 5, 1], [32, 'hart', 0, 38, 3, 1.05], [33.5, 'bol', -.75, 35, 1, .9], [34, 'bol', .75, 37, 4, .9], [35, 'palm', -.55, 38, 0, 1], [36, 'palm', .55, 40, 4, 1], [37, 'ster', 0, 41, 4, 1.05],
+  [26.4, 'bol', -.6, 38, 2, .7], [27.2, 'ring', .55, 40, 0, .75], [28, 'goud', 0, 42, 4, 1.05], [28.9, 'palm', .6, 39, 4, .8], [29.5, 'bol', -.7, 36, 0, .9], [30, 'bol', .7, 38, 2, .9], [31, 'ring', 0, 41, 5, 1], [32, 'hart', 0, 38, 3, 1.05], [33.5, 'bol', -.75, 35, 1, .9], [34, 'bol', .75, 37, 4, .9], [35, 'palm', -.55, 38, 0, 1], [36, 'palm', .55, 40, 4, 1], [37, 'ster', 0, 41, 4, 1.05],
   [38, 'komeet', 0, 34, 4, 1], [39, 'hart', -.6, 37, 0, .75], [40, 'hart', .6, 39, 3, .75], [41, 'ring', -.2, 42, 2, .9], [41.5, 'bol', .3, 37, 3, .8], [42, 'goud', -.6, 40, 4, .95], [43, 'goud', .6, 42, 4, .95], [44, 'bol', 0, 42, 4, 1.25],
   [48.5, 'bol', -1, 27, 2, .55], [51, 'bol', 1, 27, 0, .55], [55, 'ring', -.95, 28, 1, .7], [55.5, 'bol', .95, 29, 0, .7], [56, 'palm', -.9, 27, 4, .7], [56.5, 'palm', .9, 28, 4, .7], [57, 'bol', -1, 30, 3, .7], [57.5, 'goud', 1, 30, 4, .7], [58, 'goud', -1, 30, 4, .7], [58.5, 'bol', .9, 27, 2, .7], [59, 'ring', 0, 24, 5, .8],
   [60, 'goud', -.75, 41, 4, 1.15], [60, 'goud', .75, 41, 4, 1.15], [60, 'bol', 0, 47, 0, 1.1],
@@ -4796,9 +4796,8 @@ const OPNAMES = [
   O(20, 'ijsballet van boven', [[-23, 11.5, 34.5], [-15, 0, 23.2], 46, [-17.5, 12, 36], [-15, 0, 23.2], 46], [[-19, 19, 35], [-15, 0, 23.4], 58, [-13.5, 19.5, 35.5], [-15, 0, 23.4], 58]),
   O(22, 'feesttrein', voorTrein(8, 36.2, 2.7, [2, 1.7], 46), voorTrein(8.5, 36.4, 3.2, [.2, 2], 52), { licht: 1.05, lamp: ['mee', 28], dicht: .88 }),
   O(24, 'draaimolen', volgRuiter(.36, 5.4, [3, 2.4], 34), volgRuiter(.32, 5.5, [3.1, 2.35], 48), { lamp: ['mee', 14] }),
-  O(26, 'de winterkermis', kermis.shots.kermis.breed, kermis.shots.kermis.smal, kermis.shots.kermis.meer),
-  O(28, 'vuurwerk boven het publiek', [[.3, 2.5, 31.9], [.2, 11, -6], 56, [-.2, 2.7, 31.1], [0, 12.5, -6], 56], [[.3, 2.4, 32.2], [.2, 13, -6], 66, [-.2, 2.6, 31.3], [0, 14.5, -6], 66]),
-  O(29.5, 'de sleeheuvel', kermis.shots.heuvel.breed, kermis.shots.heuvel.smal, kermis.shots.heuvel.meer),
+  O(kermis.TIJD[0], 'de winterkermis', kermis.shots.kermis.breed, kermis.shots.kermis.smal, kermis.shots.kermis.meer),
+  O(kermis.TIJD[1], 'de sleeheuvel', kermis.shots.heuvel.breed, kermis.shots.heuvel.smal, kermis.shots.heuvel.meer),
   O(31.5, 'dansende molen', [[-24.6, 6.5, -20.8], [-32.6, 11, -38], 50, [-26, 6.3, -22.4], [-33, 11, -38], 50], [[-24.6, 6, -20.6], [-33, 11.2, -38], 58, [-25.6, 6, -21.6], [-33, 11, -38], 58], { lamp: [-29, 7, -31, 38], dicht: .84 }),
   O(33, 'lichtshow op de kerk', [[-11.6, 8.2, 6.6], [-.8, 11.6, -17.5], 53, [-10.4, 9.2, 5.6], [-.6, 12.2, -17.5], 53], [[-9.6, 7, 9.6], [-.2, 12.2, -17.5], 60, [-8, 8.4, 10.2], [0, 12.6, -17.5], 58]),
   O(35, 'de slee vertrekt', [[-3.2, 2.1, 46.6], [-8.4, 1.8, 41.4], 46, [-7.4, 2.5, 47.6], [-13.4, 2.1, 41], 46], [[-2.4, 2.3, 48], [-8.2, 2, 41.4], 60, [-7, 2.8, 49], [-13.2, 2.3, 41], 60], { lamp: [-6, 4, 47, 40] }),
@@ -4811,14 +4810,14 @@ const OPNAMES = [
   O(54, 'gouden regen op de kerk', [[-8, 5, 8], [-.4, 11.4, -17.5], 56, [-6.6, 9.4, 9.6], [0, 12.4, -17.5], 54], [[-9.4, 5.4, 7], [-.4, 11.2, -17.5], 62, [-8.8, 9.4, 8.4], [-.2, 12, -17.5], 60], { glijd: 1 }),
   O(56, 'hart van schaatsers', [[-16.4, 14.4, 33.4], [-15.2, 0, 23.4], 46, [-15.4, 17, 31.4], [-15.2, 0, 23.2], 44], [[-17, 20.5, 34], [-15.7, 0, 23.6], 60, [-15.7, 23, 32], [-15.7, 0, 23.6], 58], { glijd: 1, dicht: .8 }),
   O(58, 'groot slot', [[0, 13, 50], [0, 19.5, -14], 50, [0, 29, 88], [0, 25, -14], 48], [[0, 15, 54], [0, 22.5, -14], 64, [0, 31, 94], [0, 28.5, -14], 62], { tekst: 1, glijd: 1 })
-], RUSTOPNAMES = [0, 4, 8.1, 12.5, 28, 38, 45, 47]; // wie minder beweging wil, krijgt enkele stille beelden
+], RUSTOPNAMES = [0, 4, 8.1, 12.5, 25.5, 38, 45, 47]; // wie minder beweging wil, krijgt enkele stille beelden
 let opnameNu = null;
 const script = () => kshow.S || SCRIPT.kerst;
 function welkeOpname(t) { const { opnames, rust } = script(); let q = opnames[0]; for (const o of opnames) if (o.t <= t + 1e-4 && (!rustig || rust.includes(o.t))) q = o; return q; }
 const smalBeeld = () => camera.aspect < 1;
 function showBeeld(op = kshow.T, echt = false) { // geeft kijkpunt, plaats en hoek; alleen de echte camera (echt) mag de volgcamera bijsturen
   const L = script().opnames, t = klem(op, script().van, SHOW.eind), o = welkeOpname(t), volgende = L[L.indexOf(o) + 1], tot = rustig ? 1e9 : volgende ? volgende.t : SHOW.eind, K = o[smalBeeld() ? 'smal' : 'breed']; let u = rustig ? .5 : klem((t - o.t) / (tot - o.t), 0, 1), r;
-  if (typeof K === 'function') { const vers = opnameNu !== o; if (echt) { opnameNu = o; if (vers && o.naam === 'de sleeheuvel') kermis.showSlee(); } const oudP = volg.p.clone(), oudD = volg.d.clone(); const [d, p, f] = K(u, vers || !echt); if (!echt) { volg.p.copy(oudP); volg.d.copy(oudD); } r = [new V3(...d), new V3(...p), f]; }
+  if (typeof K === 'function') { const vers = opnameNu !== o; if (echt) opnameNu = o; const oudP = volg.p.clone(), oudD = volg.d.clone(); const [d, p, f] = K(u, vers || !echt); if (!echt) { volg.p.copy(oudP); volg.d.copy(oudD); } r = [new V3(...d), new V3(...p), f]; }
   else { if (echt && opnameNu !== o) { opnameNu = o; } u = o.glijd ? glad(0, 1, u) * .75 + u * .25 : u; const m = (a, b) => new V3(meng(a[0], b[0], u), meng(a[1], b[1], u), meng(a[2], b[2], u)); r = [m(K[1], K[4]), m(K[0], K[3]), meng(K[2], K[5], u)]; }
   if (o.dicht && smalBeeld()) r[2] *= meng(1, o.dicht, glad(.5, .8, camera.aspect)); r.opname = o; return r; // in een breder staand beeld (film voor sociale media) iets dichterbij
 }
@@ -5038,9 +5037,9 @@ function maakScript(soort) { // de nieuwjaarsshow wordt pas gemaakt als ze in de
   const S = SCRIPT[soort] = { nieuw: true, tint: [['#ffc24a', '#fff3d6'], ['#dfe8ff', '#4f7dff'], ['#ffb52e', '#e9efff'], ['#6f9bff', '#ffd46a'], ['#ffd27a', '#8fb4ff'], ['#ffb832', '#fff2cc']].map(p => p.map(k => new THREE.Color(k))), vuur, boek,
     ...(nacht ? { van: -30, uit: -14, boom: [0, 1.4], golf: [0, 2.6], op: [0, 1.6], start: 0, ster: 0, roep: [.1, 49, 60.6],
       opnames: [O(-30, 'oudejaarsavond', [[0, 9, 40], [0, 8.6, -6], 46, [0, 16.5, 56], [0, 10.5, -8], 46], [[0, 10, 42], [0, 10, -6], 60, [0, 18, 60], [0, 12, -8], 60]), achterPubliek(-19, 'het dorp kijkt naar de klok'), toren(-12, 'de laatste tien seconden', 0, .55), achterPubliek(-6, 'iedereen telt mee'), toren(-3, 'drie, twee, een', .55, 1), O(0, 'gelukkig nieuwjaar', ...wijd, { tekst: 1 }), opname('juichende gezichten', 5.5), toren(7.5, 'het nieuwe jaar op de toren', .2, .9), opname('heel het dorp', 10), opname('kraan over het publiek', 13.5), ...naar16],
-      rust: [-30, -12, 0, 28, 38, 45, 47], kerk: [[-30, 0], [-29, 12], [.05, 13], [10, 17], [13.5, 15], [20, 16]], juich: [...Array.from({ length: 10 }, (_, i) => [i - 10, -.25, .2]), [0, -.1, 5], [7.5, 0, 3.5], ...JUICH.filter(q => q[0] > 12)], sprong: [...Array.from({ length: 10 }, (_, i) => [i - 10, 1, .55 + i * .04]), [.05, 9, 1.2], ...SPRONG.filter(q => q[0] > 12)] }
+      rust: [-30, -12, 0, 25.5, 38, 45, 47], kerk: [[-30, 0], [-29, 12], [.05, 13], [10, 17], [13.5, 15], [20, 16]], juich: [...Array.from({ length: 10 }, (_, i) => [i - 10, -.25, .2]), [0, -.1, 5], [7.5, 0, 3.5], ...JUICH.filter(q => q[0] > 12)], sprong: [...Array.from({ length: 10 }, (_, i) => [i - 10, 1, .55 + i * .04]), [.05, 9, 1.2], ...SPRONG.filter(q => q[0] > 12)] }
     : { van: 0, uit: 0, boom: [10.2, 11.5], golf: [11.4, 14.5], op: [11.45, 13.5], start: 11.45, ster: 11.45, roep: [11.6, 49, 60.6],
-      opnames: [opname('dorp van boven', 0), toren(3, 'de torenklok slaat', 0, .5), achterPubliek(6.4, 'het dorp luistert'), toren(9, 'twaalf uur', .55, 1), O(11.2, 'gelukkig nieuwjaar', ...wijd, { tekst: 1 }), ...naar16], rust: [0, 3, 11.2, 28, 38, 45, 47],
+      opnames: [opname('dorp van boven', 0), toren(3, 'de torenklok slaat', 0, .5), achterPubliek(6.4, 'het dorp luistert'), toren(9, 'twaalf uur', .55, 1), O(11.2, 'gelukkig nieuwjaar', ...wijd, { tekst: 1 }), ...naar16], rust: [0, 3, 11.2, 25.5, 38, 45, 47],
       kerk: [[0, 0], [.3, 12], [11.45, 13], [16, 16], [20, 15]], juich: JUICH.filter(q => q[0] > 8), sprong: SPRONG.filter(q => q[0] > 8) }) };
   S.kerk.push([24, 17], [28, 18], [32.9, 14], [36, 15], [40, 16], [44, 17], [47, 13], [50.5, 14], [53.6, 13], [64, 13]); return S;
 }
