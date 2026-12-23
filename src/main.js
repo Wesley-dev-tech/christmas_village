@@ -2132,7 +2132,7 @@ function zetMensen(t) {
     m.kantel = 0; m.palm[0] = m.palm[1] = 0; VOET[0] = VOET[1] = null; VDRAAI[0] = VDRAAI[1] = 0; H.grond = H.hoog = 0; m.gsm.s = m.gsm.flits = 0; leefHouding(m, i, t); m.px = H.x; m.pz = H.z; m.pr = H.ry; m.isWeg = m.schuil >= 1; const s = m.schuil ? Math.max(.001, m.s * (1 - m.schuil)) : m.s, top = DIJ + SCHEEN + m.zool, schaats = m.soort === 'schaats';
     // het laagste been raakt altijd de grond
     const reikt = k => { const b = H.b[k]; return (DIJ * Math.cos(b[0]) + SCHEEN * Math.cos(b[0] + b[1])) * Math.cos(b[2]) + m.zool; }, r0 = reikt(0), r1 = reikt(1), rm = Math.max(r0, r1), zak = (meng(rm, H.hoog + m.zool, H.grond) - HEUP) * (1 - m.los);
-    if (m.irisPlek) { let oog = 0; if (m.groep && kman.soort === 'verhaal') { const te = -.4 - H.hx; if (te > 0) { H.hx = -.4 - .1 * (1 - Math.exp(-te / .1)); H.buk -= .13 * (1 - Math.exp(-te / .35)); oog = glad(.05, .5, te); } } const o = m.irisPlek[0].geometry.attributes.oogKijk, y = .0052 * oog; if (Math.abs(o.getY(m.irisPlek[1]) - y) > 1e-5) { o.setXY(m.irisPlek[1], 0, y); o.needsUpdate = true; } } // in een verhaal kijkt niemand met zijn hoofd in de nek: de nek doet hoogstens 29 graden, de rug leunt wat achterover en de ogen doen de rest
+    if (m.irisPlek || m.dame) { let oog = 0; if (m.groep && kman.soort === 'verhaal') { const top = m.dame ? -.2 : -.4, te = top - H.hx; if (te > 0) { H.hx = top - .1 * (1 - Math.exp(-te / .1)); H.buk -= .13 * (1 - Math.exp(-te / .35)); oog = glad(.05, .5, te); } } const o = m.irisPlek?.[0].geometry.attributes.oogKijk, y = .0052 * oog; if (o && Math.abs(o.getY(m.irisPlek[1]) - y) > 1e-5) { o.setXY(m.irisPlek[1], 0, y); o.needsUpdate = true; } } // in een verhaal kijkt niemand met zijn hoofd in de nek: de nek doet hoogstens 29 graden, de rug leunt wat achterover en de ogen doen de rest
     maakM(mB, H.x, H.y + (schaats ? .055 : .04), H.z, H.lx, H.ry, H.lz, s); mB.multiply(mD.makeTranslation(0, zak, 0));
     const speelt = !!m.groep && kman.soort === 'verhaal', weer = speelt && (film.F.nieuw || m.uit_ || dtm > .25); if (speelt) { m.uit_ = false; filmLeun(m, s, dtm, weer); }
     maakM(mT, 0, HEUP, 0, H.buk, 0, H.zij).premultiply(mB).multiply(mD.makeTranslation(0, -HEUP, 0));
@@ -4402,7 +4402,7 @@ function zetMond(m, r, t) { // wie aan het woord is, blijft praten tussen twee l
 }
 function rolHouding(m, t) { // de spelers in de verhalen: plaats, pas en gebaar komen uit de regie van de film
   const r = m.rol; m.mondO = 0; if (!r) { m.schuil = 1; H.y = -40; return; } m.schuil = 0; if (r.G) { gangHouding(m, r, t, film.F.t); if (r.praat > .05) { H.hx += .07 * r.praat; H.hz += .05 * Math.sin(t * 2.3); } if (r.blij) H.hz += .05 * Math.sin(t * 2.1); zetMond(m, r, t); return; } H.x = r.x; H.z = r.z; H.ry = r.ry; const l = r.loop || 0, st = 1 - l; staat(m, t); for (const n of ['lz', 'romp', 'buk', 'hx', 'hy', 'hz']) H[n] *= st; if (l > 0) stapt(m, r.weg / m.s, (m.kind ? 1.3 : 1.14) * m.gang.pas, l, 1); rustArmen(m, t, [st, st]);
-  if (r.kijk) blik(m, r.kijk.x, r.kijk.y, r.kijk.z, 1, .12 * st); H.y += r.y || 0; r.doe?.(m, t); if (r.praat > .05) { H.hx += .07 * r.praat; H.hz += .05 * Math.sin(t * 2.3); } if (r.blij) H.hz += .06 * Math.sin(t * 2.1); zetMond(m, r, t);
+  H.y += r.y || 0; if (r.kijk) blik(m, r.kijk.x, r.kijk.y, r.kijk.z, 1, .12 * st); r.doe?.(m, t); if (r.praat > .05) { H.hx += .07 * r.praat; H.hz += .05 * Math.sin(t * 2.3); } if (r.blij) H.hz += .06 * Math.sin(t * 2.1); zetMond(m, r, t);
 }
 function luisterHouding(m, i, t) {
   if (m.groep === 2) { rolHouding(m, t); return; }
