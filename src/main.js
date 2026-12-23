@@ -3516,7 +3516,7 @@ function zetElf(e, buk, op, t, dt, fk = 0) { // houding H toepassen, voeten op d
     if (window.__elfMeet) (e.meet ||= [])[k] = { P: P.clone(), el: el.clone(), l0, max: L1 + L2, hoek };
   }
   eAantal = 0;
-  const gr = op === null && !e.ouder ? (e.ag ? station.grond(bx, bz) : hoogte(bx, bz)) + .08 : -5; maakM(eM, bx, gr, bz, 0, 0, 0, s * (1 - klem(H.y, 0, .5) * .7)); elfDeel.vlek.setMatrixAt(e.i, eM); e.p.setFromMatrixPosition(eW).add(eV.set(0, .8, 0)); e.ryNu = H.ry;
+  const gr = op === null && !e.ouder ? (e.ag ? station.grond(bx, bz) : hoogte(bx, bz)) + .08 + (H.y < -20 ? H.y : 0) : -5; maakM(eM, bx, gr, bz, 0, 0, 0, s * (1 - klem(H.y, 0, .5) * .7)); elfDeel.vlek.setMatrixAt(e.i, eM); e.p.setFromMatrixPosition(eW).add(eV.set(0, .8, 0)); e.ryNu = H.ry;
 }
 const eVoet = [new V3(), new V3()], eP = new V3(), eP2 = new V3(), eN = new V3();
 const aanSpul = (naam, m) => { elfSpul[naam].matrix.copy(m); elfSpul[naam].matrixWorldNeedsUpdate = true; elfSpul[naam].visible = true; };
@@ -4577,6 +4577,7 @@ function zetKman(dt) {
   { const w = echt ? 1 : 0; if (w || SMAN.wweg) { SMAN.wweg = w || klem(SMAN.wweg - dt / .4, 0, 1); for (const m of SMAN.basis) m.schuil = SMAN.wweg; for (const m of SMAN.extra) m.schuil = SMAN.wweg; if (!w) SMAN.elf = null; } SMAN.weg = SMAN.wweg; }
   if (!K.m) { if (K.vuil) herstelKman(); return; } K.vuil = true; const m = glad(0, 1, K.m), L = F.lamp; if (echt) { K.L = { podium: F.podium, rest: F.rest, R: F.R, rand: F.rand, hart: F.hart, donker: F.donker, belicht: F.belicht, straal: F.straal || 0, I: L.I, k: L.k, p: L.p }; } const Q = K.L; if (!Q) return;
   uT1.value.set(-m, Q.rest, Q.R, Q.podium ? Q.rand : -Q.rand - .001); uT2.value.set(0, Q.hart.x, Q.hart.y, Q.hart.z);
+  if (K.mistig && echt && F.mist < .01) { K.mistig = false; pasSfeerToe(); } // de mist is weg: eerst de lucht herstellen, dan pas het licht van het verhaal, anders flitst er een beeld
   const fakkel = 1 + .1 * Math.sin(t * 9.1) + .07 * Math.sin(t * 14.7 + 1) + .05 * Math.sin(t * 5.3), dk = m * Q.donker, dorpL = klem(Math.max(Q.rest, glad(6, 60, Q.R)), 0, 1);
   renderer.toneMappingExposure = sfeer.belicht * meng(1, Q.belicht * (1 - .2 * Q.donker), m); gloedMat.color.set('#ff9a45').multiplyScalar(sfeer.gloed * (1 - .45 * m)); hemi.intensity = sfeer.hi * 1.6 * (1 - .4 * dk); zon.intensity = sfeer.zi * 1.5 * (1 - .5 * dk);
   puntLichten.forEach((l, i) => { const I = l.userData.i * sfeer.punt; if (l === lampA || l === lampB) return; l.intensity = I * meng(1, i === 5 ? .5 + .08 * fakkel : dorpL, m); });
