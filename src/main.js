@@ -978,7 +978,7 @@ const vaartOp = (B, l, tempo) => Math.min(17.4 * tempo, Math.sqrt(2 * 5.2 * l) +
   let a = 0, t = 0, i = 0; while (a < SHOWVLUCHT.L && t < 200) { while (i < P.length - 2 && P[i + 1].l <= a) i++; if (!SHOWVLUCHT.midden && P[i].tempo < .5 && P[i].p.x > 1) SHOWVLUCHT.midden = P[i].l; a += vaartOp(SHOWVLUCHT, a, P[i].tempo ?? 1) / 60; t += 1 / 60; } SHOWVLUCHT.duur = t;
 }
 // De passage in de show loopt op de klok van de muziek: hij komt aanvliegen vanaf 38 s, hangt bijna stil vanaf 39,2 s, roept, en is weg bij de beeldwissel op 43,5 s
-const MOLENBEELD = 2.07, TREINHALTE = .6, PASSAGE = { stap: 35, weg: 36.5, op: 38, traag: [39.2, 43.5], af: 43.5, v: .3, l(t) {
+const MOLENBEELD = 2.07, PASSAGE = { stap: 35, weg: 36.5, op: 38, traag: [39.2, 43.5], af: 43.5, v: .3, l(t) {
   const [a, b] = PASSAGE.traag, m = SHOWVLUCHT.midden, v = PASSAGE.v; if (t < 38) return PASSAGE.l(38) - 27 * (38 - t);
   if (t < a) return m - v * (b - a) / 2 - v * (a - t) - 1.2 * 26 / 2.3 * ((a - t) / 1.2) ** 2.3; const na = m + v * (t - (a + b) / 2); return t <= b ? na : na + 1.6 * 30 / 2.4 * ((t - b) / 1.6) ** 2.4;
 } };
@@ -2041,7 +2041,7 @@ const inZicht = (x, y, z, r) => { zichtB.center.set(x, y, z); zichtB.radius = r;
 function zetMensen(t) {
   zetShow(t); const dtn = klem(t - mensTijd, 0, .1); let dtm = dtn, volg = 1 - Math.exp(-dtm * 11); mensTijd = t;
   const teken = (m, i) => {
-    if (m.schuil >= 1 && !m.groep && m.isWeg && m.soort !== 'loopt' && m.soort !== 'post') { if (m.soort === 'rij') zetRijStap(m, t); return; } // verborgen en al weggetekend
+    if (m.schuil >= 1 && !m.groep && m.isWeg && m.soort !== 'loopt' && m.soort !== 'post' && m.soort !== 'perron') { if (m.soort === 'rij') zetRijStap(m, t); return; } // verborgen en al weggetekend
     m.kantel = 0; m.palm[0] = m.palm[1] = 0; VOET[0] = VOET[1] = null; VDRAAI[0] = VDRAAI[1] = 0; H.grond = H.hoog = 0; m.gsm.s = m.gsm.flits = 0; leefHouding(m, i, t); m.px = H.x; m.pz = H.z; m.pr = H.ry; m.isWeg = m.schuil >= 1; const s = m.schuil ? Math.max(.001, m.s * (1 - m.schuil)) : m.s, top = DIJ + SCHEEN + m.zool, schaats = m.soort === 'schaats';
     // het laagste been raakt altijd de grond
     const reikt = k => { const b = H.b[k]; return (DIJ * Math.cos(b[0]) + SCHEEN * Math.cos(b[0] + b[1])) * Math.cos(b[2]) + m.zool; }, r0 = reikt(0), r1 = reikt(1), rm = Math.max(r0, r1), zak = (meng(rm, H.hoog + m.zool, H.grond) - HEUP) * (1 - m.los);
@@ -5144,7 +5144,7 @@ const kLicht = new THREE.Color(), bundels = new THREE.Group(), bundelMat = new T
 const kGoud = new THREE.Color('#ffd877');
 
 /* ---------- Reizigers en dienstregeling, zie station.js ---------- */
-leefStation(station, { springt, kant, tint: () => [uTA.value, uTB.value, uT1.value.x > 0 ? klem(uT1.value.x * uT2.value.x, 0, 1) : 0, uT2.value.y], stoffen: [popMat, figuur.hoofd.material], nacht: () => sfeer.ster, Bouw, scene, popMat, SPOOR, A: STATION, trein, extra, camera, mensen, elfen, H, HAND, VOET, grijp, reik, blik, wuif, staat, rustArmen, klapt, gebaar, lacht, wijst, kantZ, kantY, zetBeen, elfHandWereld, wil, omvat, draagtPak, elfZwaai, eT, meng, glad, klem, demp, ruis1, schiet, willekeur, hinder: () => { if (!hinder) kaartHinder(); return hinder; }, hoogte, kshow, uDans, opkijk, zetOpkijk, geluid, stil: omroep => treinStil(omroep) || !navigator.userActivation?.hasBeenActive && !!navigator.userActivation, klinkt: treinKlinkt });
+leefStation(station, { springt, kant, tint: () => [uTA.value, uTB.value, uT1.value.x > 0 ? klem(uT1.value.x * uT2.value.x, 0, 1) : 0, uT2.value.y], stoffen: [popMat, figuur.hoofd.material, vastMat], lampjes, nacht: () => sfeer.ster, Bouw, scene, popMat, SPOOR, A: STATION, trein, extra, camera, mensen, elfen, H, HAND, VOET, grijp, reik, blik, wuif, staat, rustArmen, klapt, gebaar, lacht, wijst, kantZ, kantY, zetBeen, elfHandWereld, wil, omvat, draagtPak, elfZwaai, eT, meng, glad, klem, demp, ruis1, schiet, willekeur, hinder: () => { if (!hinder) kaartHinder(); return hinder; }, hoogte, kshow, uDans, opkijk, zetOpkijk, geluid, stil: omroep => treinStil(omroep) || !navigator.userActivation?.hasBeenActive && !!navigator.userActivation, klinkt: treinKlinkt });
 /* ---------- Tijd ---------- */
 let klokTik = 0, wasPeriode = periode().soort + periode().feest + magAftellen(); zetWens(periode());
 const basisSter = new V3(0, 12.5, 0), naarDoel = (nu, doel, v) => nu + (doel - nu) * Math.min(1, v);
@@ -5158,10 +5158,10 @@ function werkBij(dt) {
     else if (m && !m.paused && !m.muted && m.currentTime > 0 && stil.lied >= 0) { const T = LIEDJES[stil.lied].tel; volg((m.currentTime - INZET) / T, T, 3); } else uSlag.value += dt / .6; }
   extra.storm = naarDoel(extra.storm, sneeuwStand === 2 ? 1 : 0, dt * 1.2); uWind.value += dt * (1 + extra.storm * 2.5);
   uDrift.value.y += dt * (1 + extra.storm * 2.2); uDrift.value.x += dt * (.55 + extra.storm * 13);
-  // De trein rijdt om 22,7 s door het beeld en houdt daarna halt bij de draaimolen, zodat hij nooit samen met de slee te zien is. Als de slee landt, is hij aan de andere kant van het dorp
-  const [hoekDoel, over] = kshow.aan && kshow.t > .3 && kshow.t < 22.2 ? [.3, 22.7 - kshow.t] : kshow.aan && kshow.t >= 22.2 && kshow.t < 44 ? [TREINHALTE, Math.max(.6, 27 - kshow.t)] : kshow.aan && kshow.t >= 44 ? [2.75, Math.max(3, 68 - kshow.t)] : baan.show && slee.t >= 0 ? [2.75, Math.max(.6, (baan.L - slee.l) / 15)] : [];
-  if (over) { if (trein.voor !== hoekDoel) { trein.voor = hoekDoel; let d = (((hoekDoel - trein.hoek) % TAU) + TAU) % TAU; const zoon = hoekDoel < 1 ? .15 : .1; if (hoekDoel === TREINHALTE && d > 4) d = 0; else while (hoekDoel !== TREINHALTE && hoekDoel < 2.7 && d / over < zoon) d += TAU; trein.doel = trein.hoek + d; } extra.trein = naarDoel(extra.trein, klem((trein.doel - trein.hoek) / over / trein.snelheid, 0, 5.4), dt * 1.8); }
-  else { trein.voor = null; extra.trein = station.rijdt(dt, 1 + extra.feest * 1.3); } // stopt aan het station, zie station.js
+  // De trein rijdt om 22,7 s door het beeld, maakt een ronde en komt dan het station binnen. Hij stopt nergens anders dan juist aan het perron, zie station.js
+  const over = kshow.aan && kshow.t > .3 && kshow.t < 22.2 ? 22.7 - kshow.t : 0;
+  if (over) { if (trein.voor !== .3) { trein.voor = .3; let d = (((.3 - trein.hoek) % TAU) + TAU) % TAU; while (d / over < .15) d += TAU; trein.doel = trein.hoek + d; } extra.trein = naarDoel(extra.trein, klem((trein.doel - trein.hoek) / over / trein.snelheid, 0, 5.4), dt * 1.8); }
+  else { trein.voor = null; extra.trein = kshow.aan && kshow.t >= 22.2 ? station.showtrein(dt) : station.rijdt(dt, 1 + extra.feest * 1.3); }
   if (over || kman.soort === 'verhaal' && film.F.trein) station.spoed();
   if (kman.soort === 'verhaal' && film.F.trein) { trein.thuis ??= trein.hoek; trein.hoek = film.F.trein.a; extra.trein = film.F.trein.v; } else { if (trein.thuis !== undefined) { trein.hoek = trein.thuis; trein.thuis = undefined; extra.trein = 1; } trein.hoek += trein.snelheid * extra.trein * dt; } zetTrein(); uTrein.value.set(trein.hoek, trein.snelheid * extra.trein, SPOOR);
   extra.paardFase += dt * 2 * extra.carrousel; { // tijdens de show regelt de molen zijn tempo heel licht bij: om 25 s rijden er drie kinderen naar de camera toe
