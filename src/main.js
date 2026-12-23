@@ -4144,7 +4144,9 @@ const klaarzetten = [...['plop', 'hoi', 'pling', 'boing', 'tover', 'draai', 'flu
 function zetKlaar() {
   const show = kshow.aan || kshow.straks; if (show || !cadeau.hidden) { // tikt iemand meteen op Feest, dan gaat de kerk voor: ze moet klaar zijn als de show er naar binnen gaat
     const f = !show || kshow.t < 48 ? kerkTaken.shift() : null; if (f) try { f(); } catch { /* de deur bouwt de rest */ } setTimeout(zetKlaar, f ? show ? 220 : 60 : 1000); return; }
+  if (!klaarzetten.length && kerkTaken.length && (kman.soort || slee.t >= 0 || vingers.size && uitgesteld++ < 60)) { setTimeout(zetKlaar, 300); return; } // de kerk bouwen vraagt telkens een stukje rekenwerk: nooit tijdens een verhaal, een foto of een vlucht, en liever niet onder je vinger
   const f = klaarzetten.shift() || kerkTaken.shift(); if (!f) return; try { f(); } catch { /* wordt bij de tik opnieuw geprobeerd */ } setTimeout(zetKlaar, 160); }
+let uitgesteld = 0;
 
 /* ---------- Tikken op het dorp ---------- */
 const uitHuizen = new Set(), origineel = dorpDelen.licht.geometry.attributes.color.array.slice();
@@ -5471,13 +5473,22 @@ function warmBeeld(nu) { // vanuit de lus: rustig als er niets op komst is, vlug
 }
 async function warmShow(ms = 8) { const S = { stappen: 0, langst: 0, begin: performance.now() }; warmOpnieuw(false); for (let af = false; !af;) { const a = performance.now(); af = warmStap(ms); S.stappen++; S.langst = Math.max(S.langst, performance.now() - a); if (!af) await new Promise(r => setTimeout(r, 4)); } S.duur = performance.now() - S.begin; return S; } // in een keer, voor film en proef
 
-// De kwaliteit past zich hooguit twee keer aan, en altijd vlak voor het tekenen
+// De kwaliteit past zich aan, altijd vlak voor het tekenen
 let duur = 0, beelden = 0, vorige = 0, stappen = 0, laadTijd = 0;
 let laadbeeld = 1; function dorpKlaar() { laadbeeld = 0; const L = $('laden'); if (!L) return; L.classList.add('weg'); setTimeout(() => L.remove(), 700); } if (window.__stil) $('laden')?.remove(); // het dorp staat er: het laadbeeld verdwijnt
 function lus(nu) {
   const echt = (nu - vorige) / 1000; vorige = nu; if (moetMeten) meet();
   werkBij(Math.min(echt, .05)); laadTijd ||= nu; warmBeeld(nu - laadTijd); teken(); if (laadbeeld && ++laadbeeld === 3) dorpKlaar();
-  if (stappen < 2 && nu > 5000 && echt < .3 && opwarm.af) { duur += echt; if (++beelden === 90) { if (duur / beelden > .027 && pr > 1.25) { pr = Math.max(1.25, pr * .8); moetMeten = true; } stappen++; duur = beelden = 0; } }
+  if (nu > 5000 && echt < .3 && opwarm.af) pasKwaliteit(echt);
+}
+// Loopt het traag, dan wordt het beeld iets minder fijn. Helpt dat niet (een iPhone in de spaarstand tekent altijd 30 beelden), dan komt de volle kwaliteit terug. In een verhaal of de show gebeurt het enkel op een beeldwissel, zo zie je er niets van
+const fijn = { was: 0, traag: 0, stop: false, beeld: null };
+function pasKwaliteit(echt) {
+  const F = fijn; if (F.stop) return; const verhaalt = kman.soort === 'verhaal', film_ = kshow.aan || verhaalt; if (!film_ && stappen >= 2 && !F.was) { duur = beelden = 0; return; }
+  duur += echt; beelden++; const nuBeeld = kshow.aan ? opnameNu : verhaalt ? kman.beeld : null, wissel = nuBeeld !== F.beeld; F.beeld = nuBeeld; if (beelden < 90 || film_ && !wissel) return;
+  const g = duur / beelden; duur = beelden = 0; if (!film_) stappen++;
+  if (F.was) { if (g > F.traag * .93) { pr = F.was; F.stop = moetMeten = true; } F.was = 0; if (F.stop) return; }
+  if (g > .027 && pr > 1.25) { F.was = pr; F.traag = g; pr = Math.max(1.25, pr * .8); moetMeten = true; }
 }
 for (const o of [slee, ...Object.values(kudde)]) o.traverse?.(q => { if (q.isMesh) q.material = Array.isArray(q.material) ? q.material.map(warm) : warm(q.material); });
 meet(); pasSfeerToe(); kiesSfeer('schemer', true); uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); controls.autoRotate = !rustig; werkBij(.001);
