@@ -5135,6 +5135,7 @@ const opwarm = { rij: null, taken: [], gehad: new WeakMap(), progs: new WeakSet(
 const SHOWTEKST = () => [['3'], ...(rustig ? [['2'], ['1']] : []), ...periode().lucht, ...periode().slotlucht, ...totMiddernacht() < 600 ? periode(new Date(new Date().getFullYear() + 1, 0, 1)).lucht.concat(periode(new Date(new Date().getFullYear() + 1, 0, 1)).slotlucht) : []]; // teksten van de lichtpunten, enkel om ze vooraf uit te rekenen
 const tekenbaar = o => o.isMesh || o.isPoints || o.isLine || o.isSprite, inBeeld = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
 const warmProg = o => [].concat(o.material).every(m => { const p = renderer.properties.get(m).currentProgram; return !p || p.isReady(); });
+const opGpu = o => { const L = o.geometry._listeners?.dispose; return !!L && L.length > 0 && [].concat(o.material).every(m => renderer.properties.get(m).currentProgram) && puntLichten.every(l => l.visible); }; // echt al getekend: de renderer luistert dan naar het opruimen van de vorm. Enkel 'staat in beeld' is niet genoeg, het kan achter iets nieuws of buiten het vorige beeld gestaan hebben
 function warmMet(doen) { // met alle lampen aan, net als in de show: het aantal lampen zit in elke shader
   const L = puntLichten.filter(l => !l.visible); L.forEach(l => { l.visible = true; }); try { doen(); } finally { L.forEach(l => { l.visible = false; }); }
 }
@@ -5142,7 +5143,7 @@ function warmLijst() { // alles wat nu niet getekend wordt en nog niet opgewarmd
   const eerst = new Set([drukte.lijf, drukte.lampen, drukte.vlek, ijsLicht.punten, ijsLicht.staaf, ijsLicht.vlak]), blik_ = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), rij = [];
   scene.traverse(o => { if (o.isLight && inBeeld(o)) o.layers.enable(WARMLAAG); if (!tekenbaar(o) || !o.material || opwarm.gehad.get(o) === o.material) return;
     for (const m of [].concat(o.material)) if (m.transparent && m.side === THREE.DoubleSide && m.blending === THREE.AdditiveBlending && !m.depthWrite) m.forceSinglePass = true; // licht optellen kan in een keer: zelfde beeld, half zoveel werk
-    if (inBeeld(o) && o.count !== 0 && (!o.frustumCulled || !o.isSprite && blik_.intersectsObject(o))) { opwarm.gehad.set(o, o.material); return; } rij.push(o); });
+    if (inBeeld(o) && o.count !== 0 && opGpu(o) && (!o.frustumCulled || !o.isSprite && blik_.intersectsObject(o))) { opwarm.gehad.set(o, o.material); return; } rij.push(o); });
   return rij.sort((a, b) => eerst.has(b) - eerst.has(a));
 }
 function warmTeken(dingen) {
