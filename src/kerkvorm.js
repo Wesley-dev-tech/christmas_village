@@ -23,7 +23,7 @@ export function vormen(THREE, levend = false) {
     leeft(L, fn) { const oud = wie; wie = L && { nr: L.nr, kop: L.kop || 0, romp: L.romp ?? 1, p: m ? new V3(...L.p).applyMatrix4(m) : new V3(...L.p) }; fn(); wie = oud; }, // draait mee om punt p
     // r: gl = eigen licht (boven nul) of glans (onder nul), t = [stof, schaal, draai], uv = eigen plek op de kaart, tu = [a, b] gebruik de eigen uv van de vorm, s = fijnheid
     voeg(g, k, x = 0, y = 0, z = 0, r = {}) {
-      const s = r.s ?? fijnheid; if (s) g = fijn(THREE, g, s); const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, v0 = pos.length / 3; if (m) nm.getNormalMatrix(m); const f = typeof k === 'function' ? k : null, vast = f ? null : kleur(k), T = r.t ? [].concat(r.t) : st, laag = T[0], sch = (T[1] || 1) / MAAT[laag];
+      const s = r.s ?? fijnheid; if (s) g = fijn(THREE, g, s); const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, v0 = pos.length / 3; if (m) nm.getNormalMatrix(m); const f = typeof k === 'function' ? k : null, vast = f ? null : kleur(k), T = r.t !== undefined ? [].concat(r.t) : st, laag = T[0], sch = (T[1] || 1) / MAAT[laag];
       let lang = 0, wx = 0, wy = 0; if (!r.uv && !r.tu) { g.computeBoundingBox(); const b = g.boundingBox, d = [b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z]; lang = laag === STOF.muur ? 1 : d[1] >= d[0] && d[1] >= d[2] ? 1 : d[0] >= d[2] ? 0 : 2; if (T[2]) lang = T[2] - 1; if (laag !== STOF.muur) { const q = pos.length * .37 + x * 3.1 + z * 1.7 + y; wx = (q * .618) % 1; wy = (q * .377) % 1; } }
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); n.fromBufferAttribute(N, i); const uu = U ? U.getX(i) : 0, uvv = U ? U.getY(i) : 0, q = f ? f(v.x, v.y, v.z, n.x, n.y, n.z, uu, uvv) : vast, kk = typeof q === 'string' ? kleur(q) : q, e = typeof r.gl === 'function' ? r.gl(v.x, v.y, v.z) : r.gl || 0; let a, b, l = laag;
         if (r.uv) { const t = r.uv(v.x, v.y, v.z, uu, uvv); a = t[0]; b = t[1]; } else if (r.tu) { a = uu * r.tu[0] * sch + wx; b = uvv * r.tu[1] * sch + wy; }
@@ -71,14 +71,14 @@ export function kerkStof(THREE, { uTijd, RAMEN, raam, MUURX }) {
       float a=sin(t*1.35+i*1.9); p.y+=.0045*a*s; p.xz+=vec2(.006*sin(t*.37+i*1.3),.004*sin(t*.29+i*2.7))*s; if(w==0.) p+=n*.0035*a*s; }` : ''}
       vP=p; vN=n; vK=kl.rgb*kl.rgb*2.; vG=kl.w*8.-2.; vT=tx; vE=licht.rgb*licht.rgb*8.; vW=licht.a*licht.a; vD=richting.xyz; vec4 w4=modelMatrix*vec4(p,1.); vO=cameraPosition-w4.xyz; gl_Position=projectionMatrix*viewMatrix*w4; }`;
   const fs = `precision highp sampler2DArray; varying vec3 vP,vN,vK,vO,vT,vE,vD; varying float vG,vW; uniform float uTijd,uGlas,uStraal,uSterk; uniform vec3 uBuiten; uniform vec4 uPlek[8]; uniform sampler2DArray uStof; uniform sampler2D uGlasK; ${GLSLRAAM}
-    const float RUW[11]=float[11](1.25,.9,.75,.35,1.1,.8,1.2,1.1,1.5,.25,0.); const float GLANS[11]=float[11](.05,.08,.34,.6,.02,.03,.03,1.,.06,.2,.1); const float FIJN[11]=float[11](14.,16.,34.,120.,8.,8.,8.,30.,10.,22.,20.);
+    const float RUW[11]=float[11](1.6,.9,.5,.25,1.1,.7,1.2,.45,1.2,.25,0.); const float GLANS[11]=float[11](.03,.05,.17,.6,.02,.03,.03,1.,.06,.2,.1); const float FIJN[11]=float[11](14.,16.,34.,120.,8.,8.,8.,30.,10.,22.,20.);
     void main(){ float zacht=1.+.025*sin(uTijd*3.1+vP.z*1.3+vP.x)+.018*sin(uTijd*7.7+vP.z*2.1)+.012*sin(uTijd*12.3+vP.x*3.);
-      if(vT.z>10.5){ vec3 g=texture2D(uGlasK,vT.xy).rgb; g=pow(g,vec3(1.12)); gl_FragColor=vec4(g*uGlas*uBuiten*2.2+g*vE*.10*zacht,1.); }
+      if(vT.z>10.5){ vec3 g=texture2D(uGlasK,vT.xy).rgb; g=pow(g,vec3(1.12)); gl_FragColor=vec4(mix(vec3(dot(g,vec3(.3,.55,.15))),g,.86)*uGlas*uBuiten*1.7+g*vE*.10*zacht,1.); }
       else { int l=int(vT.z+.5); vec4 m=texture(uStof,vec3(vT.xy,float(l))); vec3 b=vK*(m.r*1.22);
         if(vG>.01) gl_FragColor=vec4(b*vG*zacht,1.); else { vec3 N0=normalize(vN), O=normalize(vO), N=N0; if(!gl_FrontFacing) N0=N=-N0;
           vec3 s=dFdx(vP), t=dFdy(vP); vec2 a=dFdx(vT.xy), c=dFdy(vT.xy); vec3 r1=cross(t,N0), r2=cross(N0,s); float d=dot(s,r1), ver=1.-smoothstep(3.,14.,length(vO)); vec2 h=(m.gb*2.-1.)*RUW[l]*(.35+.65*ver); vec3 T=(r1*a.x+r2*c.x), B=(r1*a.y+r2*c.y); float q=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20))*sign(d); N=normalize(N0-(T*h.x+B*h.y)*q);
           vec3 L=normalize(vD+N0*.02); float d0=max(dot(N0,L),0.), d1=dot(N,L), mv=clamp((max(d1,0.)+.3)/(d0+.3)+.25*(d1-d0),.25,2.2); vec3 E=vE*uSterk*zacht*mv; float lum=dot(E,vec3(.35,.5,.15));
-          E+=uBuiten*vW*(.55+.45*mv); vec3 z=uStraal>.002?door(vP,3.2)*max(0.,dot(N,-ZON)):vec3(0.); E+=z*uBuiten*uStraal*5.;
+          E+=uBuiten*vW*(.55+.45*mv); vec3 z=uStraal>.002?door(vP,3.2)*max(0.,dot(N,-ZON)):vec3(0.); E+=z*uBuiten*uStraal*1.15;
           float gs=max(GLANS[l]*(.7+.6*m.a),vG<-.01?-vG*.9:0.), p=vG<-.01&&l!=3?38.:FIJN[l]; vec3 H=normalize(L+O), k=mix(vec3(1.),b*3.,(l==7||vG<-.45)?.85:0.); float fr=pow(1.-max(dot(N,O),0.),4.); vec3 g=k*vE*gs*(pow(max(dot(N,H),0.),p)*1.6+fr*.35);
           if(gs>.2){ vec3 R=reflect(-O,N); for(int i=0;i<8;i++){ vec3 e=uPlek[i].xyz-vP; float a2=inversesqrt(dot(e,e)); g+=k*vec3(1.,.66,.32)*uPlek[i].w*gs*pow(max(dot(R,e*a2),0.),p*2.2)*a2*a2*(.5+.5*min(1.,lum*2.)); } }
           gl_FragColor=vec4(b*E+g,1.); } }

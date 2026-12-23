@@ -18,15 +18,15 @@ def blokken():
         while sum(w)<N-60: w.append(int(R.integers(84,150)))
         w[-1]+=N-sum(w)
         for ww in w:
-            xx=(X-x+wob)%N; yy=(Y-y0+np.roll(wob,77,0))%N; d=np.minimum(np.minimum(xx,ww-xx),np.minimum(yy,hh-yy)); m=(xx<ww)&(yy>=0)&(yy<hh); e=gl(1.2,5.5,d+ruis_k*1.1); b=R.uniform(.80,1.06); k=R.uniform(-1,1); sch=(xx-ww/2)*R.uniform(-.0012,.0012)+(yy-hh/2)*R.uniform(-.0016,.0016)
-            h[m]=(e*(.62+.07*k+sch))[m]; t[m]=(b*(.62+.38*gl(0,4,d)))[m]; x+=ww
+            xx=(X-x+wob)%N; yy=(Y-y0+np.roll(wob,77,0))%N; d=np.minimum(np.minimum(xx,ww-xx),np.minimum(yy,hh-yy)); m=(xx<ww)&(yy>=0)&(yy<hh); e=gl(2.0,8,d+ruis_k*1.3); b=R.uniform(.66,1.08); k=R.uniform(-1,1); sch=(xx-ww/2)*R.uniform(-.0012,.0012)+(yy-hh/2)*R.uniform(-.0016,.0016)
+            h[m]=(e*(.62+.07*k+sch))[m]; t[m]=(b*gl(1.5,5,d)+.52*(1-gl(1.5,5,d)))[m]; x+=ww
         y0+=hh
     return t,h
 ruis_k=ruis(1.1,8,200); t,h=blokken(); put=np.clip(ruis(.7,20,220)-1.7,0,1); h+=ruis(1.5,6,250)*.03-put*.16; t*=1+.055*ruis(1.7,2,60)+.04*ruis(.8,20,250)-.22*put; t*=1-.10*gl(.3,2,ruis(2.2,1,10)); L.append((t*.86,h))
 # 1 gehouwen kalksteen, glad met beitelslag en verweerde plekken: 1 meter
 b=ruis(1.4,4,250); sl=np.sin((X+Y*.35+ruis(1.8,1,20)*10)*2*np.pi*48/N); L.append((.84+.05*ruis(1.8,1,30)+.035*ruis(.8,24,250)-.12*np.clip(ruis(.8,20,200)-1.6,0,1),.5+.055*b+.018*sl-.14*np.clip(ruis(.8,16,200)-1.6,0,1)))
 # 2 geolied eikenhout, nerf langs x: 1 meter
-w=ruis(1.9,1,30,sx=5,sy=1); ring_=(Y/N*9+w*.75+.25*ruis(1.7,1,60,sx=9,sy=1)); r_=ring_%1; band=np.where(r_<.8,r_/.8,(1-r_)/.2); por=np.clip(ruis(.6,8,256,sx=22,sy=1)-.8,0,2); spiegel=np.clip(ruis(1,6,90,sx=1.4,sy=4)-1.5,0,1); L.append((.80+.13*(band-.5)-.13*por+.05*ruis(.9,4,256,sx=14,sy=1)+.06*spiegel+.05*ruis(1.9,1,6),.55+.12*(band-.5)-.2*por+.03*ruis(.9,8,256,sx=14,sy=1)))
+w=ruis(1.9,1,30,sx=5,sy=1); ring_=(Y/N*9+w*.75+.25*ruis(1.7,1,60,sx=9,sy=1)); r_=ring_%1; band=np.where(r_<.8,r_/.8,(1-r_)/.2); por=np.clip(ruis(.6,8,256,sx=22,sy=1)-.8,0,2); spiegel=np.clip(ruis(1,6,90,sx=1.4,sy=4)-1.5,0,1); L.append((.80+.11*(band-.5)-.10*por+.04*ruis(.9,4,256,sx=14,sy=1)+.02*spiegel+.05*ruis(1.9,1,6),.55+.05*(band-.5)-.12*por+.03*ruis(.9,8,256,sx=14,sy=1)))
 # 3 gepolijste vloersteen met aders: 1 meter
 q=ruis(2,1,24); a=np.abs(ruis(1.8,1,40)+.4*q); ad=np.exp(-(a/.05)**2); a2=np.exp(-(np.abs(ruis(1.7,2,60))/.04)**2); fos=np.clip(ruis(.9,14,120)-1.9,0,1); L.append((.82+.07*q*.6+.05*ruis(1.1,8,250)-.16*ad+.10*a2-.12*fos,.6+.012*ruis(1.2,6,250)-.05*ad-.03*fos))
 # 4 tapijt: korte pool in rijtjes: .25 meter
