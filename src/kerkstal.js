@@ -3,6 +3,9 @@
 import { vormen, kerkStof, STOF, ZONWEG } from './kerkvorm.js';
 import { volkBouw } from './kerkvolk.js';
 import { stalBeelden, kerkgangers } from './kerkfiguren.js';
+// Van kerstdag tot en met Driekoningen (6 januari) ligt het Kind in de kribbe
+export const kindInKribbe = d => { const m = d.getMonth(), n = d.getDate(); return m === 11 && n >= 25 || m === 0 && n <= 6; };
+
 export function kerkStal({ THREE, stapel, boogPunten, POORT, HAL, VLOER, uTijd, C: _, klem, meng, glad, TAU }) {
   const V3 = THREE.Vector3, V2 = THREE.Vector2, M4 = THREE.Matrix4, HP = Math.PI / 2, S = vormen(THREE), F = vormen(THREE), V = vormen(THREE, true), C = h => S.kleur(h), vlammen = [], lampen = [], ruis = n => { const x = Math.sin(n * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
   const mul = (k, f) => [k[0] * f, k[1] * f, k[2] * f], mix = (a, b, t) => [meng(a[0], b[0], t), meng(a[1], b[1], t), meng(a[2], b[2], t)], plaats = (x, y, z, ry = 0, s = 1, rx = 0, rz = 0) => new M4().compose(new V3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new V3(s, s, s)), schuif = (x, y, z) => new M4().makeTranslation(x, y, z);
@@ -161,6 +164,9 @@ export function kerkStal({ THREE, stapel, boogPunten, POORT, HAL, VLOER, uTijd, 
   const meshes = [], dicht = (st, mat) => () => { const g = st.klaar(), m = new THREE.Mesh(g, mat); if (st.ruw) m.ruw = st.ruw; meshes.push(m); }; let klaarMet; const geladen = new Promise(r => { klaarMet = r; }); // geladen: als de plaatjes en het licht er zijn
   taken.push(dicht(S, stof.gewoon), dicht(F, stof.gewoon), dicht(V, stof.levend), () => { stof.laad(meshes.slice(0, 3)).then(klaarMet); }, () => { meshes.push(maakVlammen()); }, () => { meshes.push(maakBundels()); });
   const PL_ = [[0, 3.95, -5.4, 5], [0, 3.95, -9.2, 5], [0, 4.75, -10.95, 5], [-2.45, 2.15, -11.95, 2.4], [2.45, 2.15, -11.95, 2.4], [0, 4.1, -13, 2], [0, 1.8, -12.9, .8], [0, 3.35, 0, 1.6]].map(p => new THREE.Vector4(...p)); stof.u.uPlek.value = PL_;
-  return { taken, meshes, geladen, stof, vlammen, lampen, ruw: () => [S, F, V],
+  // Het Kind ligt pas vanaf kerstdag in de kribbe, elk jaar opnieuw. Tot dan is er enkel stro. De punten blijven bestaan (het vooraf berekende licht hoort erbij), enkel de vlakken vallen weg
+  let kindNu = null, volledig = null; const zetKind = (dag = new Date()) => { const ja = kindInKribbe(dag), m = meshes[1]; if (!m || !F.kind || ja === kindNu) return ja; kindNu = ja; const ix = m.geometry.index, [a, b] = F.kind; volledig ||= ix.array.slice(); for (let i = 0; i < volledig.length; i++) { const p = volledig[i]; ix.array[i] = !ja && p >= a && p < b ? a : p; } ix.needsUpdate = true; return ja; };
+  taken.push(() => { zetKind(); });
+  return { taken, zetKind, meshes, geladen, stof, vlammen, lampen, ruw: () => [S, F, V],
     zet(s) { const n = klem(s.punt, 0, 1), dag = 1 - n, st = klem(s.ster ?? n, 0, 1), sch = n * (1 - glad(.5, 1, st)), u = stof.u; u.uBuiten.value.copy(s.hs).lerp(_w.set('#fff0d8'), dag * .7).multiplyScalar(1.05 * dag + .62 * sch + .16); u.uGlas.value = 1; u.uStraal.value = dag * 1.0 + sch * .5 + .1; uBundel.value = dag * .4 + sch * .45 + .1; uStofK.value.copy(u.uBuiten.value); u.uSterk.value = 1 / (s.belicht || 1); } };
 }

@@ -89,7 +89,7 @@ export function maakKerk(o) {
   const duif = maakDuiven({ THREE, root, camera, show: o.show }), { vogels, PLEKKEN } = duif;
 
   /* Interieur en kerststal: pas bouwen in rustige ogenblikken na het laden, zie kerkstal.js */
-  const bouw = kerkStal({ THREE, stapel, boogPunten, POORT, HAL, VLOER, uTijd, C, klem, meng, glad, TAU }); let af = false;
+  const bouw = kerkStal({ THREE, stapel, boogPunten, POORT, HAL, VLOER, uTijd, C, klem, meng, glad, TAU }); let af = false, kindT = 20, kindDag = null;
   function bouwStap() { if (af) return true; const f = bouw.taken.shift(); f?.(); if (bouw.taken.length) return false; af = true; for (const m of bouw.meshes) binnen.add(m); K.klaar?.(binnen.children); return true; }
   const bouwAlles = () => { while (!bouwStap()) { /* alles in een keer, als iemand er nu al naartoe gaat */ } };
 
@@ -154,8 +154,10 @@ export function maakKerk(o) {
       const was = K.binnen; K.binnen = naam === 'binnen'; if (K.binnen) { Object.assign(loop, { v: 0, kijk: 0, hoog: 0, kv: 0, hv: 0, zoom: 1, naam: HALTE[direct ? 2 : 0][0] }); o.naam(loop.naam); if (!was) { loop.auto = 0; loop.wacht = !direct; loop.u = loop.doel = direct ? 3 : 0; } if (direct) deur.s = 1; o.muziek(true); } else if (was) { loop.vingers.clear(); loop.sleep = null; loop.auto = 0; o.muziek(false); if (direct && !deur.vast) deur.s = 0; }
     },
     werk(dt) { // voor de camera beweegt
+      if ((kindT -= dt) < 0) { kindT = 20; bouw.zetKind(kindDag || undefined); } // om middernacht op 25 december verschijnt het Kind
       const r = 1 + stuiter.value[15], w = 1 / Math.sqrt(r); root.scale.set(w, r, w); zetLoop(dt); zetKlokT(dt); duif.zet(dt);
     },
+    zetKind(d) { kindDag = d; return bouw.zetKind(d); }, // voor een opname: doe alsof het deze dag is
     na: zetDeur // nadat de camera haar plaats kreeg
   };
   return K;

@@ -23,3 +23,6 @@ export const LIED = {
 LIED['show-winter'] = LIED['show-eindejaar'] = LIED.show; // dezelfde band, enkel de stem verschilt
 for (const L of LIEDEREN) LIED['koor-' + L.id] = L; // de liedjes van het kerstkoor
 LIED.kerknacht = LIED['koor-stille'] = KERKNACHT; LIED.koor = LIEDEREN[0];
+// Wie er echt te horen is, gemeten in de opnames: het koor en de begeleiding zijn van elkaar gescheiden en apart nagekeken. Wie je niet hoort, zingt of speelt niet mee
+const HOOR = { jingle: [['accordeon'], 1], wish: [['viool', 'accordeon'], 1], deck: [['accordeon'], 0], boom: [[], 1], stille: [[], 0] }; // [instrumenten, zingen de mannen mee]
+for (const id in HOOR) { const L = LIED['koor-' + id]; L.band = Object.fromEntries(HOOR[id][0].map(w => [w, [[0, L.duur]]])); L.mannen = HOOR[id][1]; }
