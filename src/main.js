@@ -977,7 +977,7 @@ const vaartOp = (B, l, tempo) => Math.min(17.4 * tempo, Math.sqrt(2 * 5.2 * l) +
   let a = 0, t = 0, i = 0; while (a < SHOWVLUCHT.L && t < 200) { while (i < P.length - 2 && P[i + 1].l <= a) i++; if (!SHOWVLUCHT.midden && P[i].tempo < .5 && P[i].p.x > 1) SHOWVLUCHT.midden = P[i].l; a += vaartOp(SHOWVLUCHT, a, P[i].tempo ?? 1) / 60; t += 1 / 60; } SHOWVLUCHT.duur = t;
 }
 // De passage in de show loopt op de klok van de muziek: hij komt aanvliegen vanaf 38 s, hangt bijna stil vanaf 39,2 s, roept, en is weg bij de beeldwissel op 43,5 s
-const MOLENBEELD = 2.07, TREINHALTE = .6, PASSAGE = { op: 38, traag: [39.2, 43.5], af: 43.5, v: .3, l(t) {
+const MOLENBEELD = 2.07, TREINHALTE = .6, PASSAGE = { stap: 35, weg: 36.5, op: 38, traag: [39.2, 43.5], af: 43.5, v: .3, l(t) {
   const [a, b] = PASSAGE.traag, m = SHOWVLUCHT.midden, v = PASSAGE.v; if (t < 38) return PASSAGE.l(38) - 27 * (38 - t);
   if (t < a) return m - v * (b - a) / 2 - v * (a - t) - 1.2 * 26 / 2.3 * ((a - t) / 1.2) ** 2.3; const na = m + v * (t - (a + b) / 2); return t <= b ? na : na + 1.6 * 30 / 2.4 * ((t - b) / 1.6) ** 2.4;
 } };
@@ -2544,7 +2544,7 @@ vec3 busD(vec3 p,float w){ if(spil.y>1.5){ float c=cos(uBus.y),s=sin(uBus.y); ve
 Object.assign(paar, { actie: 'rust', t0: 0, reus: PAARMAAT, zit: null, dansT: 0, praat: 0, spreekt: 0, praatV: 0, spreektV: 0 });
 // Er is maar een kerstman: in zijn slee of op het podium. Hij staat er al voor de plek in beeld komt: hij wisselt enkel als geen van beide te zien is.
 // Kan dat niet omdat ze samen in beeld zijn en je naar hem toe gaat, dan gebeurt het tijdens een korte beeldwissel. Hij verschijnt dus nooit zomaar uit het niets
-const opScherm = (x, y, z) => { kW.set(x, y, z).project(camera); return kW.z < 1 && Math.abs(kW.x) < 1.12 && Math.abs(kW.y) < 1.12; }, kW = new V3(); paar.waar = 'podium';
+const opScherm = (x, y, z) => { kW.set(x, y, z).project(camera); return kW.z < 1 && Math.abs(kW.x) < 1.12 && Math.abs(kW.y) < 1.12; }, kW = new V3(); paar.waar = 'slee';
 const pxA = new V3(), pxR = new V3(), pxCam = new THREE.PerspectiveCamera(), PLEKKEN = ['podium', 'slee'];
 function pxVan(plek, cam) { // hoe groot hij daar op het scherm zou staan, in punten; 0 = buiten beeld
   if (plek === 'slee') { if (slee.wasUit) return 0; pxA.copy(slee.position).setY(slee.position.y + .5); } else pxA.set(PODIUM.x, PODIUM.y, PODIUM.z); // het hele podium: hij kan ook in zijn zetel zitten
@@ -2559,7 +2559,7 @@ function vluchtBlind(w, wil) { // is er op weg naar het nieuwe uitzicht een mome
 const kD_ = new V3(), kP_ = new V3();
 function waarHeen(nu) { // [plek, dringend]: waar moet hij zijn, en mag het niet meer wachten tot niemand kijkt
   const w = paar.waar, ander = w === 'podium' ? 'slee' : 'podium', onderweg = vlucht && !loop.aan && !kaart.aan, haast = wil => [wil, wil !== w && (!onderweg || nu[wil] > 0 && (!nu[w] || !(vlucht.sleutel === w + wil ? vlucht.blind : vluchtBlind(w, wil))))]; // onderweg pas als de nieuwe plek echt in beeld is, en liefst ongezien
-  if (kshow.aan) return haast(kshow.t < PASSAGE.op ? 'podium' : 'slee'); if (slee.t >= 0) return haast('slee'); // na zijn passage is hij weg, tot hij na de show komt landen
+  if (kshow.aan) return haast(kshow.t < PASSAGE.stap ? 'podium' : 'slee'); if (slee.t >= 0) return haast('slee'); // na zijn passage is hij weg, tot hij na de show komt landen
   if (zicht === 'kman' || zicht === 'kerstman' || paar.actie !== 'rust' || /^(samen|dans|cadeau|verhaal|foto|brief)/.test(voor.naam || '')) return haast('podium'); if (zicht === 'slee') return haast('slee');
   if (onderweg) { if (vlucht.eind === undefined) { const e = pxBij(...standpunt(zicht)); vlucht.eind = e.podium && !e.slee ? 'podium' : e.slee && !e.podium ? 'slee' : w; } return haast(vlucht.eind); }
   if (loop.aan) { // rondgang: de volgende halte in de richting waarin je veegt
@@ -2567,8 +2567,9 @@ function waarHeen(nu) { // [plek, dringend]: waar moet hij zijn, en mag het niet
     let weg = Math.abs(doel - u); weg = Math.min(weg, RONDE - weg); return [wil, nu[wil] > 0 && weg < 1.6, Math.max(nu.podium, nu.slee) < scherm.h * (u < 1.2 ? .115 : .05)]; // heel ver weg, amper een stipje: dan merkt niemand de wissel
   }
   if (kaart.aan) { // vrij: de plek waar je naartoe zoomt of schuift
-    const a = Math.hypot(kaart.d.x - PODIUM.x, kaart.d.z - PODIUM.z), b = Math.hypot(kaart.d.x - slee.position.x, kaart.d.z - slee.position.z), wil = a < b ? 'podium' : 'slee'; return kaart.ver < 62 ? [wil, Math.min(a, b) < 14 && nu[wil] > 0, Math.max(nu.podium, nu.slee) < scherm.h * .05] : [w, false];
+    const a = Math.hypot(kaart.d.x - PODIUM.x, kaart.d.z - PODIUM.z), b = Math.hypot(kaart.d.x - slee.position.x, kaart.d.z - slee.position.z), wil = a < b ? 'podium' : 'slee'; return kaart.ver < 62 ? [wil, Math.min(a, b) < 24 && nu[wil] > 0, Math.max(nu.podium, nu.slee) < scherm.h * .09] : [w, false];
   }
+  if (zicht === 'dorp' && !paar.naFeest) return ['slee', false, Math.max(nu.podium, nu.slee) < scherm.h * .12]; // in het overzicht staat de slee het dichtst bij: wie ernaartoe gaat, vindt hem daar al
   return [nu[ander] && !nu[w] ? ander : w, false];
 }
 // Beeldwissel zoals in een film: het beeld dooft even uit, intussen staat iedereen al op zijn plaats, en het beeld komt weer op
@@ -2591,7 +2592,7 @@ function zetWaar(dt) { // na de camera, vlak voor het tekenen
   if (thuis && (slee.t >= 0 || slee.schuil) && overgang.t < 0) startOvergang(daar('podium'));
   toonHem(); camera.updateMatrixWorld(); const nu = { podium: pxVan('podium', camera), slee: pxVan('slee', camera) }, oud = paar.px || nu, sprong = (paar.cam ||= camera.position.clone()).distanceTo(camera.position) > 5; paar.cam.copy(camera.position); paar.px = nu;
   const [wil, nood, klein] = waarHeen(nu), w = paar.waar; if (wil === w || overgang.doe) return;
-  if (sprong && !loop.aan && !kaart.aan && (kshow.aan || !nu[w]) || !nu[w] && !oud[wil] || !nu[w] && !nu[wil] || klein) plaats(wil); else if (nood) startOvergang(daar(wil));
+  if (kshow.aan || sprong && !loop.aan && !kaart.aan && !nu[w] || !nu[w] && !oud[wil] || !nu[w] && !nu[wil] || klein) plaats(wil); else if (nood) startOvergang(daar(wil));
 }
 // Gebaren bij de ingesproken zinnen: [vanaf seconde, rechterarm, linkerarm]. Bij haar tellen de seconden vanaf haar eigen zin
 const GEBAAR = {
@@ -2922,12 +2923,12 @@ function frame(l, uit, plek = sA) {
 /* Tijdens de show staat de slee niet in het dorp. Hij verdwijnt zodra de regie begint, en buiten beeld. Enkel tijdens zijn passage is hij te zien, en na de show komt hij landen */
 function sleeInShow() {
   const t = kshow.t; if (!kshow.aan) { if (!slee.schuil) return; const B = SHOWVLUCHT; if (slee.t < 0) { let l = B.L - 80; for (; l > B.L - 260; l -= 6) { if (![-6, 0, 6, 14].some(q => { opRoute(l + q, sA, B); return opScherm(sA.x, sA.y, sA.z); })) break; } slee.wacht = (slee.wacht || 0) + 1 / 60; if (l <= B.L - 260 && slee.wacht < 2) return; slee.l = l; slee.tijd = 0; } slee.wacht = 0; slee.schuil = false; baan = B; slee.t = slee.l / B.L; return; }
-  if (!slee.schuil) { const P = slee.position; if (t < 3.6 && (zicht !== 'show' || [slee.position, ...rijP.map(q => q.p)].some(q => opScherm(q.x, q.y + 1, q.z)))) return; slee.schuil = true; slee.t = -1; slee.l = 0; baan = VLUCHT; }
+  if (!slee.schuil) { const P = slee.position; if (t < PASSAGE.weg || t < PASSAGE.op && (zicht !== 'show' || [slee.position, ...rijP.map(q => q.p)].some(q => opScherm(q.x, q.y + 1, q.z)))) return; slee.schuil = true; slee.t = -1; slee.l = 0; baan = VLUCHT; }
   const bezig = t >= PASSAGE.op - 1 && t < PASSAGE.af; if (bezig && slee.t < 0) { baan = SHOWVLUCHT; slee.t = .5; slee.vaart = 1; } else if (!bezig && slee.t >= 0) { baan = VLUCHT; slee.t = -1; slee.l = 0; }
 }
 function roepKerstman() { if (slee.t >= 0 || slee.schuil) return false; baan = VLUCHT; slee.t = 0; slee.l = 0; slee.tijd = 0; slee.klok = 1.5; return true; }
 function zetSlee(dt) {
-  sleeInShow(); const vliegt = slee.t >= 0; let v = 0; { const l = !kshow.aan && kman.soort === 'verhaal' ? film.F.slee : null; if (l !== null && !vliegt) { baan = VLUCHT; slee.l = l; v = 15; slee.film = true; paar.rijder.anker.visible = slee.deken.visible = true; } else if (slee.film) { slee.film = false; if (!vliegt) slee.l = 0; toonHem(); } }
+  sleeInShow(); const vliegt = slee.t >= 0; let v = 0; { const w = kshow.t - PASSAGE.stap - .5, l = kshow.aan ? w > 0 && kshow.t < PASSAGE.weg ? 2.4 * w * w : null : kman.soort === 'verhaal' ? film.F.slee : null; if (l !== null && !vliegt) { baan = VLUCHT; slee.l = l; v = kshow.aan ? 4.8 * w : 15; slee.film = true; paar.rijder.anker.visible = slee.deken.visible = true; } else if (slee.film) { slee.film = false; if (!vliegt) slee.l = 0; toonHem(); } }
   if (vliegt && slee.schuil) { slee.l = PASSAGE.l(kshow.t); v = (PASSAGE.l(kshow.t + .02) - PASSAGE.l(kshow.t - .02)) / .04; slee.tijd += dt; slee.t = slee.l / baan.L; }
   else if (vliegt) {
     v = vaartOp(baan, slee.l, slee.tempo); slee.l += v * dt; slee.tijd += dt; slee.t = slee.l / baan.L;
@@ -3668,6 +3669,7 @@ function zetHoek(dt) {
   uSchaal.value = scherm.h * pr / (2 * Math.tan(camera.fov * Math.PI / 360));
 }
 function gaNaar(naam, direct) {
+  if (naam !== 'dorp') paar.naFeest = false;
   controls.enabled = naam === 'trein'; controls.minDistance = naam === 'markt' ? 2 : 7; loop.aan = kaart.aan = false; if (naam === 'slee') Object.assign(rondSlee, SLEEBEELD, { ver: 1, va: 0, vh: 0, sleep: false });
   $('kraambalk').hidden = naam !== 'markt'; document.body.classList.toggle('markt', naam === 'markt'); if (naam === 'markt') { wandel.sleep = null; wandel.v = 0; wandel.zoom = 1; naarKraam(dichtsteKraam(wandel.h)); wandel.h = wandel.doel; }
   if (naam === 'trein') { controls.autoRotate = false; treinPerron = station.wilBeeld(); if (!treinPerron && station.eta() > 26) station.roep(); }
@@ -3696,7 +3698,7 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
   zet(1.1, [1.6, 7.6, 50], [13, 3, 58], .2); zet(1.1, [-1.2, 5.4, 70.5], [6.2, 2.6, 57], .4); zet(1, [9.4, 3.3, 61.6], [10.2, 1.9, 51.8], .6); zet(.9, [15, 3.7, 61.6], [17.2, 2, 52], .6); zet(1, [26.2, 5.9, 65], [29.4, 2.6, 52], .5); zet(1, [33.8, 5.4, 60.5], [40.6, 4.1, 48.5], .5); // over het spoor naar de winterkermis: poort, kramen, sleeheuvel en reuzenrad
   zet(1.2, [29, 10, 42], [39, 2, 9], .2); zet(1, [36.4, 3.9, 19], [39.2, 1.7, 5.5], .3); zet(.9, [36.2, 3.6, 13.6], [41.6, 2, 3], .4); zet(.9, [32.4, 4.6, 9.5], [44, 3, 4.6], .5); // het station: van boven, op het perron en recht op de gevel
   zet(1.1, [36, 15, -4], [6, 3, 4]); zet(1.1, [41, 19, -20], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8], 0, 'lucht'); // opstijgen en rond het dorp
-  zet(1.2, [-17, 25, -57], [-27, 10, -30]); zet(1.2, [-47, 22, -20], [-8, 4, -6]); zet(1.2, [-45, 19, 30], [-4, 3, 14]);
+  zet(1.2, [-13, 17, -52], [-33, 9, -41], .3); zet(1.1, [-23.6, 7, -25.4], [-33.2, 10.6, -39.6], .6, 'molen'); zet(1.2, [-46, 21, -20], [-8, 4, -6]); zet(1.2, [-45, 19, 30], [-4, 3, 14]);
 }
 let som = 0; for (const k of ROUTE) k.u = som += k.stap; const RONDE = som + 1.3; // en terug naar het overzicht
 ROUTE.haltes = [ROUTE.slee.u + .3, ROUTE.podium2.u, ROUTE.lucht.u]; // slee, podium, en vanaf waar de slee weer de volgende is
@@ -4699,7 +4701,7 @@ const OPNAMES = [
   O(30, 'feest achter de ramen', [[5.6, 5, -1.8], [17.5, 5, -6], 50, [6.9, 5.8, -2.3], [17.5, 5.5, -6], 50], [[5.6, 4.8, -1.8], [17.5, 5, -6], 60, [6.8, 5.8, -2.3], [17.5, 5.6, -6], 60], { lamp: [10, 6.5, -1, 44] }),
   O(31.5, 'dansende molen', [[-24.6, 6.5, -20.8], [-32.6, 11, -38], 50, [-26, 6.3, -22.4], [-33, 11, -38], 50], [[-24.6, 6, -20.6], [-33, 11.2, -38], 58, [-25.6, 6, -21.6], [-33, 11, -38], 58], { lamp: [-29, 7, -31, 38], dicht: .84 }),
   O(33, 'lichtshow op de kerk', [[-11.6, 8.2, 6.6], [-.8, 11.6, -17.5], 53, [-10.4, 9.2, 5.6], [-.6, 12.2, -17.5], 53], [[-9.6, 7, 9.6], [-.2, 12.2, -17.5], 60, [-8, 8.4, 10.2], [0, 12.6, -17.5], 58]),
-  O(35, 'op papa zijn schouders', [[5, 2.2, 12.9], [5.2, 1.95, 16], 42, [5.2, 2.2, 13.2], [5.3, 1.95, 16], 40], [[5, 2.2, 12.7], [5.5, 1.95, 16], 53, [5.2, 2.25, 13], [5.55, 1.95, 16], 51], { dicht: .94 }),
+  O(35, 'de slee vertrekt', [[-3.2, 2.1, 46.6], [-8.4, 1.8, 41.4], 46, [-7.4, 2.5, 47.6], [-13.4, 2.1, 41], 46], [[-2.4, 2.3, 48], [-8.2, 2, 41.4], 60, [-7, 2.8, 49], [-13.2, 2.3, 41], 60], { lamp: [-6, 4, 47, 40] }),
   O(36.5, 'heel het dorp', [[25, 27, 64], [0, 17, -8], 46, [18, 25, 67], [0, 18, -8], 46], [[17, 28, 72], [0, 19, -8], 60, [12, 26.5, 75], [0, 20, -8], 60]),
   O(38, 'de kerstman wuift', passeert([[38, 8.5, 7.2, 1.8, 52, 1], [39.3, 3.4, 5.6, 1.5, 42, .3], [43.5, 2.2, 5.2, 1.35, 40, .3]]), passeert([[38, 8.5, 6.6, 2.2, 58, 1], [39.3, 4.8, 6.2, 1.8, 48, .5], [43.5, 3.8, 5.9, 1.6, 46, .5]])),
   O(43.5, 'gejuich voor de kerstman', [[.6, 2.5, 12.9], [.4, 1.9, 18], 46, [-.2, 2.6, 12.6], [0, 1.9, 18], 48], [[.6, 2.5, 12.7], [.4, 2, 18], 56, [-.2, 2.6, 12.4], [0, 2, 18], 58]),
@@ -4998,7 +5000,7 @@ function beginShow(film) {
 }
 function stopShow(klaar) {
   if (!kshow.aan && !kshow.straks) return; const liep = kshow.aan; kshow.aan = false; kshow.straks = 0; kshow.klok = null; kshow.titel = false; $('showtitel').hidden = true; $('k-feest').setAttribute('aria-pressed', false);
-  if (voor.naam === 'show') { stopVoor(); hervat(); } if (!liep) return;
+  if (voor.naam === 'show') { stopVoor(); hervat(); } if (!liep) return; paar.naFeest = true; // na het feest staat hij meteen op het podium
   voor.el.playbackRate = 1; kshow.tel = 0; bord.oud = ''; pijlen.length = klaar ? pijlen.length : 0; dronen.doel = 0; if (kshow.sfeer !== 'nacht' && sfeerNaam === 'nacht') kiesSfeer(kshow.sfeer); if (zicht === 'show') gaNaar('dorp');
 }
 /* Weigert de browser geluid voor de eerste aanraking? Dan wacht de show in een cadeau: openen start beeld en muziek samen */
