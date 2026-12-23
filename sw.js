@@ -16,6 +16,7 @@ const BESTANDEN = [
   'icons/icon-512.png',
   'icons/maskable-512.png',
   'src/aftelklok.js',
+  'src/kermis.js',
   'src/main.js',
   'src/pwa.js',
   'src/scherm.js',
