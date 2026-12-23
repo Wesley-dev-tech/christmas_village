@@ -11,8 +11,8 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 ## What's in the village
 
 - **The village square:** a big Christmas tree, six market stalls and strings of lights, surrounded by stepped gables and half-timbered houses.
-- **The Christmas choir:** eight singers with a songbook and a lantern, a conductor, a violin, a trumpet, an accordion and a glockenspiel. They follow the notes and the beat of whatever song is playing.
-- **The church:** the doors open and you walk down the aisle to the nativity scene, with Silent Night. Up in the tower the bell strikes the real hour, and the doves take off.
+- **The Christmas choir:** eight singers with a songbook and a lantern, a conductor, a violin, a trumpet, an accordion and a glockenspiel. They follow the notes and the beat of whatever song is playing. Every song has its own line-up: whoever you don't hear in the recording doesn't sing or play along.
+- **The church:** the doors open and you walk down the aisle, past the visitors, the candles and the stained glass, to the nativity scene, with Silent Night. The manger stays empty until Christmas Day: the child is there from 25 December to 6 January, every year again. Up in the tower the bell strikes the real hour, and the doves take off.
 - **The villagers:** they walk, chat, drink hot chocolate and film it all with their phones. Around the carousel, parents keep an eye on their children.
 - **The skating pond:** figure skaters, alone and in pairs, with jumps, spins and lifts.
 - **The train station:** the steam train stops at the platform and the doors open. Fifteen travellers get on and off, following a script of four rides, while an elf as stationmaster gives the signal to leave. Grandma gets a hug and dad comes back with a big present.
@@ -127,7 +127,10 @@ src/
   kermis.js             The winter fair with the Ferris wheel and the sledding hill
   kerk.js               The church: doors, tower bell and the walk inside
   duiven.js             The doves on the tower and the square: flock, wings and quiet moments
-  kerkstal.js           The church interior and the nativity scene
+  kerkstal.js           The church interior: stone, oak, garlands and candles
+  kerkfiguren.js        The nativity scene and the visitors in the church
+  kerkvolk.js           Faces, hands and clothes of those figures
+  kerkvorm.js           Shapes, materials and light of the church interior
   koor.js               The choir and the musicians on the market
   koorklank.js          Notes, beat and vowels of every song, so the choir keeps up
   mond.js               Mouths that talk and sing
@@ -140,11 +143,12 @@ src/
   pwa.js                Offline use, automatic updates and an install tip on iPhone
   scherm.js             Uses the full screen height of an installed app on iPhone
 boek/                   Covers of the five stories
+kerk/                   Surfaces, stained glass and precalculated light of the church
 stem/                   Voices, stories and the sound of the shows (mp3)
 muziek/                 Background music (mp3)
 vendor/three/           Three.js and the three add-ons that are used
 fonts/, icons/          Fonts and app icons
-docs/                   Screenshot and link preview
+docs/                   Screenshot, link preview and the scripts that calculate the church light
 ```
 
 ## Credits and licences
@@ -158,7 +162,7 @@ docs/                   Screenshot and link preview
 
 - The background music and the dance are small big band arrangements of traditional songs: Jingle Bells, We Wish You a Merry Christmas, O Christmas Tree, Silent Night and Deck the Halls. The shows use Jingle Bells, and Auld Lang Syne for the New Year.
 - Everything was rendered beforehand by a small sampler in Python. The notes are recordings of real instruments from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all four CC0.
-- The choir sings Jingle Bells, We Wish You a Merry Christmas, Deck the Halls, O Christmas Tree and Silent Night. Silent Night is also the song you hear in the church. These are traditional songs, sung by AI voices generated with [ElevenLabs](https://elevenlabs.io), then checked against the original melodies, cut and timed for this project.
+- The choir sings Jingle Bells, We Wish You a Merry Christmas, Deck the Halls, O Christmas Tree and Silent Night. Silent Night is also the song you hear in the church. These are traditional songs, sung by AI voices generated with [ElevenLabs](https://elevenlabs.io), then cut and timed for this project.
 
 **Crowd and fireworks in the shows**
 
