@@ -4,7 +4,7 @@ import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeom
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { been, plaats as plekOp, richting, vaart, draaiing } from './gang.js';
 import { maakFilm, TITELS, NAMEN, TEKSTEN } from './verhalen.js';
-import { bouwStation, rijtuig, leefStation, REIZIGERS, PERRONELFEN } from './station.js';
+import { bouwStation, rijtuig, leefStation, REIZIGERS, PERRONELFEN, BALKON } from './station.js';
 import { maakKermis, kermisHoogte, KG, ELFHOEK, KERMISVOLK, kermisGeluid } from './kermis.js';
 
 const V3 = THREE.Vector3, TAU = Math.PI * 2;
@@ -3515,9 +3515,10 @@ function zetElfen(t, dt) {
       const ver = SMAN.wweg > .5 ? 1 : 0 /* tijdens een verhaal loopt hij achter de kerk, uit beeld */, A = ver ? [-9, -44] : [-6.45, 25.4], B = ver ? [-2, -44] : [-3.75, 28.7], T = 25, k = (t + 4) % T, heen = k < T / 2, u = heen ? k : k - T / 2, x = klem((u - 2.2) / 7.4, 0, 1), [P, Q] = heen ? [A, B] : [B, A]; const kop = elfLoopt(P[0], P[1], Q[0], Q[1], x); const pl = heen ? [-7.35, 25.2] : [-4.9, 29.7], kijk = Math.atan2(pl[0] - P[0], pl[1] - P[1]), eind = heen ? [-4.9, 29.7] : [-7.35, 25.2], ek = Math.atan2(eind[0] - Q[0], eind[1] - Q[1]);
       H.ry = draaiRustig(e, u < 2.2 ? hoekNaar(kijk, kop, glad(1.2, 2.2, u)) : hoekNaar(kop, ek, glad(9.4, 10.1, u)), dt); const heeft = heen ? u > .75 && u < 11 : false, b1 = heen ? demp(u, .1, .75, .85, 1.5) + demp(u, 10.2, 10.9, 11.1, 11.9) : 0; buk = .012 + b1 * .66; e.hurk = b1 * .14; const vast = heen ? demp(u, .1, .7, 11, 11.6) : 0; e.vast = vast > .5; H.lx -= vast * .06 * (1 - b1); H.hy = meng(H.hy, ruis1(t * .5, 7) * .5, vast); H.hz += vast * .1; H.hx += b1 * .2;
       draagtPak(vast, .69, .285, .175, .02); const wieg = ((e.voet?.[0].op || 0) - (e.voet?.[1].op || 0)) * .35; if (heeft) na = () => aanSpul('stapel', eM.copy(eT).multiply(maakM(eL, 0, .69, .285, 0, 0, wieg))); else elfSpul.stapel.visible = false; if (!heen) elfZwaai(e, 1, t, demp(x, .3, .36, .55, .62)); feest *= .3;
-    } else if (e.rol === 'trein') { // zit op het dak van de laatste wagon, handen naast zich
-      e.ouder = trein.delen.at(-1).g.updateMatrixWorld() || trein.delen.at(-1).g.matrixWorld; e.zit = true; op = 3.2 - E.heup * e.s; H.x = -1.9; H.z = .8; H.ry = 0; H.lz = ruis1(t * 1.6, 1) * .035; const sw = Math.sin(t * 2.3 + .6 * Math.sin(t * .4)) * .24 * (.6 + .4 * ruis1(t * .25, 9)), sw2 = Math.sin(t * 2.3 + 2.5 + .5 * Math.sin(t * .33)) * .24; H.b = [[-1.5, 1.35 + sw, .06], [-1.5, 1.35 + sw2, .06]]; H.hx -= .04; H.y = Math.abs(Math.sin(uSlag.value * Math.PI)) * .04 * w; buk = .05 + ruis1(t * .5, 5) * .03; const wu = demp(t % 9, .5, 1, 6.5, 7.2);
-      for (const k of [0, 1]) { const q = k ? 1 : -1; wil(k, 1, [q * .185, .578, -.02], [0, -1, 0], [q * .45, -.4, .8], 0, [q * .5, .2, -1]); } elfZwaai(e, 1, t, wu); feest = 0;
+    } else if (e.rol === 'trein') { // staat op het achterbalkon van de laatste wagon: rechterhand op de leuning, de linker wuift
+      trein.delen.at(-1).g.updateMatrixWorld(); e.ouder = trein.delen.at(-1).g.matrixWorld; e.mee = e.vast = true; op = BALKON.y; H.x = BALKON.x + .37; H.z = .02; H.ry = -Math.PI / 2 - .4; const c = Math.cos(H.ry), n = Math.sin(H.ry), rijdt = klem(extra.trein, 0, 1); e.sport = [-1, 1].map((q, k) => (e.balk ||= [new V3(), new V3()])[k].set(H.x + q * .085 * e.s * c, BALKON.y + E.voet * e.s, H.z - q * .085 * e.s * n));
+      e.zij += Math.sin(t * 3.1) * .012 * rijdt; H.lz += Math.sin(t * 3.1 + .5) * .02 * rijdt; H.y += (Math.abs(Math.sin(t * 6.4)) - 1) * .006 * rijdt - .012; e.hurk = Math.abs(Math.sin(uSlag.value * Math.PI)) * .05 * w; buk = .05 + ruis1(t * .5, 5) * .02; eP.set(BALKON.x, BALKON.leuning, -.2).applyMatrix4(e.ouder); omvat(0, 1, eP, eP2.set(0, 0, 1).transformDirection(e.ouder), eN.set(0, -1, 0), [-.8, -.6, -.5]);
+      elfZwaai(e, 1, t, Math.max(demp(t % 9, .3, .9, 7, 7.7), w, demp(t - e.actie, 0, .3, 2, 2.6))); feest = 0;
     } else if (e.rol === 'veegt') {
       const T = 26, k = t % T, heen = k < T / 2, u = klem((heen ? k : k - T / 2) / (T / 2 - 1.4), 0, 1), z1 = heen ? 23.8 : 27.4, z2 = heen ? 27.4 : 23.8, l = 3.6 * (u - Math.sin(u * TAU * 5) / (TAU * 5)); H.x = 5 + Math.sin(u * Math.PI) * .25 - 3 * SMAN.weg /* tijdens een verhaal veegt ze een eind verder */; H.z = meng(z1, z2, l / 3.6) + 8 * SMAN.weg; H.ry = draaiRustig(e, (heen ? 0 : Math.PI) + (u >= 1 ? glad(T / 2 - 1.3, T / 2, heen ? k : k - T / 2) * Math.PI : 0), dt, 2.6);
       const c = (t * .385) % 1, s = c < .42 ? meng(-1, 1, glad(0, .42, c)) : meng(1, -1, glad(.46, 1, c)), til = c > .46 ? Math.sin((c - .46) / .54 * Math.PI) * .05 : 0; buk = .17; H.romp = s * .24; H.hx = .1; H.hy = -s * .22; e.zij = s * .03; const sx = Math.sin(H.ry), sz = Math.cos(H.ry), bij = (voor, opzij, y) => new V3(H.x + sx * voor + sz * opzij, hoogte(H.x, H.z) + y, H.z + sz * voor - sx * opzij), voet = bij(.5, -.1 - s * .24, .05 + til), top = bij(.25, .13 - s * .03, .95), steel = top.clone().sub(voet).normalize(); // vegen in één haal, bezem licht optillen en terug
@@ -3547,7 +3548,7 @@ function zetElfen(t, dt) {
     if (zwaait > 0) { // nakijken en uitwuiven, het hoofd volgt de slee
       const d = eV.copy(slee.position).sub(e.p), h = Math.atan2(d.x, d.z), v = Math.atan2(Math.sin(h - H.ry), Math.cos(h - H.ry)); e.draai = hoekNaar(e.draai ?? H.ry, H.ry + klem(v, -2.4, 2.4) * .75, Math.min(1, dt * 2.6)); H.ry = hoekNaar(H.ry, e.draai, zwaait); const rest = klem(Math.atan2(Math.sin(h - H.ry), Math.cos(h - H.ry)), -1, 1); H.hy = meng(H.hy, rest * .8, zwaait); H.hx = meng(H.hx, -klem(Math.atan2(d.y, Math.hypot(d.x, d.z)), 0, .7), zwaait); elfZwaai(e, 1, t, zwaait * demp((t + f) % 9, 0, .5, 6.8, 7.6));
     } else e.draai = undefined;
-    const q = t - e.actie; if (q < 2.6 && !e.zit) { const p = demp(q, 0, .3, 2, 2.6), h = Math.atan2(camera.position.x - H.x, camera.position.z - H.z); if (e.rol !== 'ladder') H.ry = hoekNaar(H.ry, h, p); H.hy *= 1 - p; elfZwaai(e, e.rol === 'ladder' ? 1 : 0, t, p); }
+    const q = t - e.actie; if (q < 2.6 && !e.zit && e.rol !== 'trein') { const p = demp(q, 0, .3, 2, 2.6), h = Math.atan2(camera.position.x - H.x, camera.position.z - H.z); if (e.rol !== 'ladder') H.ry = hoekNaar(H.ry, h, p); H.hy *= 1 - p; elfZwaai(e, e.rol === 'ladder' ? 1 : 0, t, p); }
     e.ritme = null; if (feest > .01) elfDanst(e, feest);
     if (SMAN.elf?.(e) || !KG.aan && /gooit|klopt|rolt/.test(e.rol)) H.y -= 60; // staat hij in de weg van de film, dan is hij er even niet
     zetElf(e, buk, op, t, dt); na?.();
@@ -3895,13 +3896,14 @@ function stopVoor() { if ((kshow.aan || kshow.straks) && voor.naam === 'show') {
 function speelVoor(naam, url) {
   if (kshow.aan || kshow.straks) stopShow(); // een andere stem of klank onderbreekt de show, muziek speelt nooit door elkaar
   const nr = ++voor.nr, klaar = () => { if (nr === voor.nr && voor.naam) { voor.naam = null; hervat(); } };
-  stil.muziek?.pause(); voor.el.pause(); voor.naam = naam; voor.el.onended = voor.el.onerror = klaar; voor.el.src = url;
+  dempTrein(true); stil.muziek?.pause(); voor.el.pause(); voor.naam = naam; voor.el.onended = voor.el.onerror = klaar; voor.el.src = url;
   voor.el.play().then(() => { gemeld = false; voor.vrij = true; }).catch(e => { if (nr === voor.nr) { mislukt(e); klaar(); } });
 }
 const spreek = naam => speelVoor(naam, STEM[naam].url || `stem/${naam}.mp3`);
-// De trein en het station zwijgen zodra er een stem, een klank op de voorgrond of de show is, of iets dat het scherm vult. Wat al klonk, dooft in een kwart seconde uit
-const TREINKLANK = ['aankomst', 'deuren', 'fluitje', 'vertrek', 'fluit'], treinStil = () => !!voor.naam || kshow.aan || !!kshow.straks || !!kman.soort || !$('cadeau').hidden || !!document.querySelector('dialog[open]') || document.hidden;
-function dempTrein(meteen) { if (!meteen && !treinStil()) return; const nu = performance.now(); for (const a of [station.stem, ...TREINKLANK.flatMap(n => klanken[n]?.rij || [])]) if (a && !a.paused && !a.muted) { a.doof ??= nu; const u = (nu - a.doof) / 250; if (meteen || u >= 1) { a.pause(); a.volume = 1; a.doof = undefined; } else a.volume = 1 - u; } }
+// De trein en het station zwijgen zodra er een stem, een klank op de voorgrond of de show is, of iets dat het scherm vult. Begint er een stem, dan stopt de trein op dat ogenblik (speelVoor).
+// Ook de omroep is een stem: zolang die spreekt of klaarstaat, zwijgt de trein. Vult enkel iets het scherm, dan dooft het geluid uit in een kwart seconde. Op iOS ligt het volume vast, daar stopt het meteen
+const TREINKLANK = ['aankomst', 'deuren', 'fluitje', 'vertrek', 'fluit'], kanZacht = (() => { const a = new Audio(); a.volume = .5; return a.volume === .5; })(), stemNu = () => !!voor.naam || !voor.el.paused && !voor.el.ended, treinKlinkt = () => TREINKLANK.some(n => klanken[n]?.rij.some(a => !a.paused && !a.ended && !a.muted)), treinStil = omroep => stemNu() || !omroep && (station.omroept?.() || rijSpreekt()) || kshow.aan || !!kshow.straks || !!kman.soort || !$('cadeau').hidden || !!document.querySelector('dialog[open]') || document.hidden;
+function dempTrein(meteen) { if (!meteen && !treinStil(true)) return; meteen ||= !kanZacht || stemNu(); const nu = performance.now(); for (const a of [station.stem, ...TREINKLANK.flatMap(n => klanken[n]?.rij || [])]) if (a && !a.paused && !a.muted) { a.doof ??= nu; const u = (nu - a.doof) / 250; if (meteen || u >= 1) { a.pause(); a.volume = 1; a.doof = undefined; } else a.volume = 1 - u; } }
 function geluid(naam) { // altijd vanuit een tik aangeroepen: dan laat iOS het afspelen toe
   if (TREINKLANK.includes(naam) && treinStil()) return;
   if (VOORGROND.includes(naam)) { try { speelVoor(naam, klank(naam).url); } catch (e) { mislukt(e); } return; }
@@ -3976,7 +3978,7 @@ function tik(o, punt) {
   else if (n === 'vijver') { if (uTijd.value - IJS.pir > 5) IJS.pir = uTijd.value; geluid('tover'); meld('Pirouette!', 1600); }
 }
 // iPhone: een klank mag pas vanzelf spelen als hij een keer tijdens een tik gestart is
-const stationKlank = new Set(['aankomst', 'deuren', 'fluitje', 'vertrek']); function ontgrendel() { for (const n of stationKlank) { const a = klanken[n]?.rij[0]; if (!a) continue; stationKlank.delete(n); a.muted = true; a.play().then(() => { if (a.muted) { a.pause(); a.currentTime = 0; } }).catch(() => { stationKlank.add(n); }).then(() => { a.muted = false; }); } }
+const stationKlank = new Set(['aankomst', 'deuren', 'fluitje', 'vertrek', 'omroep']); function ontgrendel() { if (stationKlank.has('omroep') && klanken.fluitje && station.stem.paused) { const a = station.stem; stationKlank.delete('omroep'); a.muted = true; a.src = klanken.fluitje.url; a.play().then(() => { if (a.muted) a.pause(); }).catch(() => { stationKlank.add('omroep'); }).then(() => { a.muted = false; }); } for (const n of stationKlank) { const a = klanken[n]?.rij[0]; if (!a) continue; stationKlank.delete(n); a.muted = true; a.play().then(() => { if (a.muted) { a.pause(); a.currentTime = 0; } }).catch(() => { stationKlank.add(n); }).then(() => { a.muted = false; }); } }
 addEventListener('click', ontgrendel);
 function roepTrein() { const f = station.roep(); geluid('fluit'); meld(f === 'staat' ? 'Instappen maar! De trein vertrekt zo' : f === 'vertrekt' ? 'Tuut tuut! Tot straks' : 'De trein komt eraan', 2200); }
 const straal = new THREE.Raycaster(), muis = new THREE.Vector2(), grond = new THREE.Plane(new V3(0, 1, 0), 0), kT = new V3(); let neer = null;
@@ -4279,6 +4281,7 @@ const rij = { k: 0, wachtend: [], podium: null, weg: [], T: 0, vrij: 0, tel: 0, 
   const fl = rij.flits = new THREE.Sprite(new THREE.SpriteMaterial({ map: gloedMat.map, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, color: '#fff6dc', opacity: 0 })); fl.position.copy(L2W(fx + Math.sin(kop) * .12, fz + Math.cos(kop) * .12, 1.2)); fl.scale.setScalar(.01); scene.add(fl);
 }
 const RIJTEKST = { rij1: ['En nu allemaal lachen!'], rij2: ['Prachtig! Wie is de volgende?'], rij3: ['Kom maar bij ons staan!', 'man'], rij4: ['Wat fijn dat jullie er zijn!', 'vrouw'] };
+const rijSpreekt = () => rij.podium?.fase === 'pose' && rij.T < 5.1 && voor.vrij && (!stil.muziek || stil.muziek.paused) && camera.position.distanceTo(kD.set(PODIUM.x, 1.5, PODIUM.z)) < 11; // de fotografe zegt zo dadelijk iets
 function rijRoept(naam) { // als je er dichtbij staat en er niets anders verteld wordt. De eerste twee zinnen zegt de fotografe
   if (kshow.aan || kman.soort || wolk.straks || performance.now() < wolk.tot || camera.position.distanceTo(kD.set(PODIUM.x, 1.5, PODIUM.z)) > 15) return; const [tekst, wie] = RIJTEKST[naam], elf = !wie && elfen.find(e => e.rol === 'kiekt'); zeg(tekst, elf ? () => new V3(elf.x, 1.95, elf.z) : boven(paar[wie || 'man']), 2.6);
   if (voor.vrij && !voor.naam && (!stil.muziek || stil.muziek.paused) && camera.position.distanceTo(kD.set(PODIUM.x, 1.5, PODIUM.z)) < 11) spreek(naam);
@@ -4291,9 +4294,9 @@ function zetRij(dt, t) {
   R.k = klem(R.k + (toe ? kman.soort === 'verhaal' ? -9 : -dt / .7 : dt / .7), 0, 1); R.decor.visible = R.k > .01; R.decor.scale.y = Math.max(.01, glad(0, 1, R.k)); paar.bus.g.visible = !(toe && kman.soort === 'verhaal' || kshow.aan || drukte.weg < 4.5); // de show en de verhalen hebben die plek nodig
   if (R.k <= 0) { if (!R.leeg) { R.leeg = true; R.tel++; rijLeeg(); if (R.zette) { R.zette = false; if (paar.zit === 'geen') paar.zit = null; } } R.flits.material.opacity = 0; return; } R.leeg = false;
   const vrij = !toe && !kman.soort && paar.actie !== 'dansen' && paar.waar === 'podium' && slee.t < 0 && uDans.value < .02; R.vrij = vrij ? R.vrij + dt : 0; const P = R.podium;
-  if (!P && R.vrij > 1.6 && R.wachtend[0]?.slot === 0 && rijKlaar(R.wachtend[0])) { const G = R.podium = R.wachtend.shift(); G.fase = 'klim'; rijDoel(G); rijRoept(R.tel % 2 ? 'rij4' : 'rij3'); }
+  const omroep = station.omroept(); /* spreekt de omroep, dan wacht de fotografe even */ if (!P && !omroep && R.vrij > 1.6 && R.wachtend[0]?.slot === 0 && rijKlaar(R.wachtend[0])) { const G = R.podium = R.wachtend.shift(); G.fase = 'klim'; rijDoel(G); rijRoept(R.tel % 2 ? 'rij4' : 'rij3'); }
   else if (P?.fase === 'klim') { if (!vrij) { P.fase = 'rij'; rijDoel(P, 0); R.wachtend.unshift(P); R.podium = null; } else if (rijKlaar(P, .03)) { P.fase = 'pose'; R.T = 0; } } // begint er intussen iets anders, dan keren ze terug naar hun plaats
-  else if (P?.fase === 'pose') { const v = R.T; R.T += dt; if (v < 1.3 && R.T >= 1.3) rijRoept('rij1'); if (v < 5 && R.T >= 5) rijRoept('rij2'); if (R.T > 6.9 || !vrij) { P.fase = 'terug'; for (const m of P.leden) Object.assign(m, { pad: m.terug, d: 0, vd: 0, vmax: vrij ? 1.12 : 1.9 }); rijDoel(P); } }
+  else if (P?.fase === 'pose') { const v = R.T; if (!omroep || !vrij) R.T += dt; if (v < 1.3 && R.T >= 1.3) rijRoept('rij1'); if (v < 5 && R.T >= 5) rijRoept('rij2'); if (R.T > 6.9 || !vrij) { P.fase = 'terug'; for (const m of P.leden) Object.assign(m, { pad: m.terug, d: 0, vd: 0, vmax: vrij ? 1.12 : 1.9 }); rijDoel(P); } }
   else if (P?.fase === 'terug' && P.leden.every(m => m.d > 5.2)) { R.weg.push(P); R.podium = null; }
   if (!R.podium) R.wachtend.forEach((G, i) => { if (G.slot !== i) { G.slot = i; rijDoel(G, i); } }); // iedereen schuift een plaats op zodra de vorige familie voorbij is
   R.weg = R.weg.filter(G => { if (!rijKlaar(G)) return true; G.fase = 'uit'; G.wacht = 4 + toeval(R.tel++ * 7) * 6; for (const m of G.leden) m.schuil = 1; return false; });
@@ -5005,7 +5008,7 @@ function startShow(film, soort) {
   kshow.P = nacht ? { ...P, geluid: 'show-middernacht' } : P; kshow.S = maakScript(nacht ? 'middernacht' : P.soort === 'nieuwjaar' ? 'nieuwjaar' : 'kerst'); if (P.feest) feestWacht = false; $('k-feest').setAttribute('aria-pressed', true); if (film) return beginShow(true);
   kshow.straks = performance.now(); const nr = ++voor.nr, e = voor.el, los = () => { if (nr === voor.nr && voor.naam) { voor.naam = null; hervat(); } };
   const stuk = () => { if (nr !== voor.nr) return; los(); if (kshow.straks) beginShow(); }; // geen geluid mogelijk: dan loopt de show op zijn eigen klok
-  stil.muziek?.pause(); e.pause(); voor.naam = 'show'; e.onended = los; e.onerror = stuk; e.src = haalShow(kshow.P.geluid).url; if (nacht) e.currentTime = klem(-kshow.S.van - totMiddernacht(), 0, 29.9); // meteen op de juiste plek in de aanloop
+  dempTrein(true); stil.muziek?.pause(); e.pause(); voor.naam = 'show'; e.onended = los; e.onerror = stuk; e.src = haalShow(kshow.P.geluid).url; if (nacht) e.currentTime = klem(-kshow.S.van - totMiddernacht(), 0, 29.9); // meteen op de juiste plek in de aanloop
   e.play().then(() => { gemeld = false; }).catch(f => { if (nr !== voor.nr || f?.name === 'AbortError') return; if (f?.name !== 'NotAllowedError') return stuk(); voor.naam = null; kshow.straks = 0; $('k-feest').setAttribute('aria-pressed', false); toonCadeau(); });
 }
 function beginShow(film) {
@@ -5087,7 +5090,7 @@ const kLicht = new THREE.Color(), bundels = new THREE.Group(), bundelMat = new T
 const kGoud = new THREE.Color('#ffd877');
 
 /* ---------- Reizigers en dienstregeling, zie station.js ---------- */
-leefStation(station, { springt, kant, tint: () => [uTA.value, uTB.value, uT1.value.x > 0 ? klem(uT1.value.x * uT2.value.x, 0, 1) : 0, uT2.value.y], stoffen: [popMat, figuur.hoofd.material], nacht: () => sfeer.ster, Bouw, scene, popMat, SPOOR, A: STATION, trein, extra, camera, mensen, elfen, H, HAND, VOET, grijp, reik, blik, wuif, staat, rustArmen, klapt, gebaar, lacht, wijst, kantZ, kantY, zetBeen, elfHandWereld, wil, omvat, draagtPak, elfZwaai, eT, meng, glad, klem, demp, ruis1, schiet, willekeur, hinder: () => { if (!hinder) kaartHinder(); return hinder; }, hoogte, kshow, uDans, opkijk, zetOpkijk, geluid, stil: () => treinStil() || !navigator.userActivation?.hasBeenActive && !!navigator.userActivation });
+leefStation(station, { springt, kant, tint: () => [uTA.value, uTB.value, uT1.value.x > 0 ? klem(uT1.value.x * uT2.value.x, 0, 1) : 0, uT2.value.y], stoffen: [popMat, figuur.hoofd.material], nacht: () => sfeer.ster, Bouw, scene, popMat, SPOOR, A: STATION, trein, extra, camera, mensen, elfen, H, HAND, VOET, grijp, reik, blik, wuif, staat, rustArmen, klapt, gebaar, lacht, wijst, kantZ, kantY, zetBeen, elfHandWereld, wil, omvat, draagtPak, elfZwaai, eT, meng, glad, klem, demp, ruis1, schiet, willekeur, hinder: () => { if (!hinder) kaartHinder(); return hinder; }, hoogte, kshow, uDans, opkijk, zetOpkijk, geluid, stil: omroep => treinStil(omroep) || !navigator.userActivation?.hasBeenActive && !!navigator.userActivation, klinkt: treinKlinkt });
 /* ---------- Tijd ---------- */
 let klokTik = 0, wasPeriode = periode().soort + periode().feest + magAftellen(); zetWens(periode());
 const basisSter = new V3(0, 12.5, 0), naarDoel = (nu, doel, v) => nu + (doel - nu) * Math.min(1, v);
