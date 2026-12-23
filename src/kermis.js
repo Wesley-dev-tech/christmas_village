@@ -19,8 +19,8 @@ const VLAK = { x0: 2.2, x1: 51, z0: 35, z1: 73 }; // het stuk grond met een eige
 const slinger_ = s => .6 * sin(s * .3) * glad(0, 3, s) * (1 - glad(13, 16, s)); // de baan slingert een beetje
 const helt = s => HOOG * (1 - glad(.2, 12.5, s)), alsBaan = (x, z) => [(x - TOP.x) * DX + (z - TOP.z) * DZ, (x - TOP.x) * DZ - (z - TOP.z) * DX];
 export function kermisHoogte(x, z, h) { // h = de hoogte zonder kermis. Buiten de kermis verandert er niets
-  if (!KG.aan || x < 2.4 || x > 51 || z < 34 || z > 74) return h; const r = hypot(x, z); if (r < 47) return h;
-  const w = glad(47, 49.3, r) * glad(2.4, 5.4, x) * (1 - glad(68, 73, z)) * (1 - glad(36, 50, x)) * glad(35, 42, z), vlak = meng(h, Y0, w), [s, q0] = alsBaan(x, z), q = q0 - slinger_(s);
+  if (!KG.aan || x < 2.4 || x > 51 || z < 34 || z > 80) return h; const r = hypot(x, z); if (r < 47) return h;
+  const w = glad(47, 49.3, r) * glad(2.4, 5.4, x) * (1 - glad(67.5, 80, z)) * (1 - glad(36, 50, x)) * glad(35, 42, z), vlak = meng(h, Y0, w), [s, q0] = alsBaan(x, z), q = q0 - slinger_(s);
   const zij = q < 0 ? 1 - glad(0, meng(6, 2.6, glad(3, 10, s)), -q - 1.9) : 1 - glad(0, meng(10, 6, glad(3, 12, s)), q - 2.6), top = helt(s) * zij * (s < -3.2 ? 1 - glad(0, 6.2, -s - 3.2) : 1), rand = glad(47, 48.8, r), a = abs(q);
   let uit = vlak + top * rand; if (x > 35.6) uit = meng(uit, YR, glad(35.6, 38, x) * (1 - glad(44.6, 48, x)) * glad(43.4, 45.8, z) * (1 - glad(54.6, 58, z))); if (a > 5 || s < -.5 || s > 19) return uit;
   const op = glad(-.2, 1.2, s) * (1 - glad(14.6, 16, s)); uit += op * (-.12 * (1 - glad(.75, 1.05, a)) + .15 * glad(.95, 1.25, a) * (1 - glad(1.3, 1.85, a))); // de geul met een opstaande rand
@@ -235,10 +235,10 @@ export function maakKermis(k) {
   op(10.05, 67.75, 0, () => { for (const x of [-.8, .8]) b.cil(.05, .06, 1.15, x, -.15, 0, HOUT, 8); bord(7, 1.8, .42, 0, .86, .06); b.sneeuw(1.96, .12, .2, 0, 1.1, 0); });
 
   /* ---- Palen met lichtslingers, sneeuwhopen, pakjes, dennen en zitbankjes ---- */
-  const PALEN = { A: [7.15, 53.6], B: [12.35, 54.35], C: [16.9, 55.0], D: [17.4, 60.2], E: [12, 59.75], F: [24.7, 60.4], G: [24.2, 53.4] }, paalTop = n => { const [x, z] = PALEN[n]; return [x, Y0 + 4.55, z]; };
+  const PALEN = { A: [7.15, 53.6], B: [12.35, 54.35], C: [16.9, 55.0], D: [17.4, 60.2], F: [24.7, 60.4], G: [24.2, 53.4] }, paalTop = n => { const [x, z] = PALEN[n]; return [x, Y0 + 4.55, z]; };
   for (const [x, z] of Object.values(PALEN)) b.met(x, Y0, z, 0, () => { b.cil(.06, .09, 4.65, 0, -.1, 0, '#5b3a2a', 7); kogel(b, .13, 0, 4.65, 0, GOUD); hoopje(.34); groen(b, [-.16, 2.9, 0], [.16, 2.9, 0], 4, .05, 1.1); strik(b, 0, 2.86, .1, 1); });
   const poortTop = s => [PL.poort.x + cos(PL.poort.ry) * 1.95 * s, Y0 + 3.55, PL.poort.z - sin(PL.poort.ry) * 1.95 * s];
-  for (const [p, q, n, kl] of [[poortTop(-1), paalTop('A'), 9, BONT], [poortTop(1), paalTop('E'), 11, WARMWIT], [paalTop('A'), paalTop('B'), 13, WARMWIT], [paalTop('B'), paalTop('C'), 11, BONT], [paalTop('E'), paalTop('B'), 13, BONT], [paalTop('E'), paalTop('D'), 13, WARMWIT], [paalTop('D'), paalTop('C'), 12, BONT], [paalTop('D'), paalTop('F'), 16, WARMWIT], [paalTop('C'), paalTop('G'), 16, WARMWIT], [paalTop('G'), paalTop('F'), 16, BONT]]) {
+  for (const [p, q, n, kl] of [[poortTop(-1), paalTop('A'), 9, BONT], [poortTop(1), paalTop('B'), 11, WARMWIT], [paalTop('A'), paalTop('B'), 13, WARMWIT], [paalTop('B'), paalTop('C'), 11, BONT], [paalTop('B'), paalTop('D'), 13, WARMWIT], [paalTop('D'), paalTop('C'), 12, BONT], [paalTop('D'), paalTop('F'), 16, WARMWIT], [paalTop('C'), paalTop('G'), 16, WARMWIT], [paalTop('G'), paalTop('F'), 16, BONT]]) {
     const pt = t => [meng(p[0], q[0], t), meng(p[1], q[1], t) - .5 * 4 * t * (1 - t), meng(p[2], q[2], t)]; for (let i = 0; i < 6; i++) stok(b, pt(i / 6), pt((i + 1) / 6), .012, '#3a2a24', 'vast', 3); reeks(p, q, n, kl, .5);
   }
   for (const [x, z, r, h, d] of [[4.3, 57.0, .7, .4, .6], [7.9, 60.9, .5, .3, .5], [12.35, 50.4, .9, .5, .7], [17.2, 47.9, 1.0, .55, .7], [24.6, 50.8, 1.1, .6, .8], [25.0, 58.9, .6, .35, .5], [38.0, 50.2, .8, .4, .7], [44.6, 50.6, .9, .45, .8], [36.6, 62.0, .8, .4, .6], [23.2, 65.9, 1.3, .55, .8], [17.6, 65.9, .8, .4, .6], [25.0, 63.4, .7, .4, .7], [32.8, 63.6, 1.3, .6, .9], [21.5, 66.8, .9, .4, .6], [27.2, 66.3, 1.1, .5, .8]]) hoop(x, z, r, h, d);
@@ -543,7 +543,7 @@ export function maakKermis(k) {
   function K_init() { for (const m of beweegt) { m.visible = false; } for (const m of volkMeshes) { m.visible = false; groep.add(m); } }
   // de gewone sneeuwvlakte zakt onder de eigen grond van de kermis, en komt terug als de kermis er tijdens een verhaal niet is
   const grondP = k.grondVlak.geometry.attributes.position, grondN = k.grondVlak.geometry.attributes.normal, net = []; let rijen = [1e9, 0];
-  for (let i = 0; i < grondP.count; i++) { const x = grondP.getX(i), z = grondP.getZ(i); if (x < 3 || x > 56 || z < 30 || z > 78 || hypot(x, z) < 44) continue; const e = nieuweRand(x, z), h = hoogte(x, z), d = 1, nx = hoogte(x - d, z) - hoogte(x + d, z), nz = hoogte(x, z - d) - hoogte(x, z + d), l = hypot(nx, 2 * d, nz); net.push([i, k.hoogte0(x, z), e > 3 ? h - .7 : e > .3 ? h - .07 : h, [grondN.getX(i), grondN.getY(i), grondN.getZ(i)], [nx / l, 2 * d / l, nz / l]]); rijen = [min(rijen[0], i), max(rijen[1], i)]; }
+  for (let i = 0; i < grondP.count; i++) { const x = grondP.getX(i), z = grondP.getZ(i); if (x < 3 || x > 56 || z < 30 || z > 84 || hypot(x, z) < 44) continue; const e = nieuweRand(x, z), h = hoogte(x, z), d = 1, nx = hoogte(x - d, z) - hoogte(x + d, z), nz = hoogte(x, z - d) - hoogte(x, z + d), l = hypot(nx, 2 * d, nz); net.push([i, k.hoogte0(x, z), e > 3 ? h - .7 : e > .3 ? h - .07 : h, [grondN.getX(i), grondN.getY(i), grondN.getZ(i)], [nx / l, 2 * d / l, nz / l]]); rijen = [min(rijen[0], i), max(rijen[1], i)]; }
   function legGrond(aan) { for (const [i, uit, in_, n0, n1] of net) { grondP.setY(i, aan ? in_ : uit); grondN.setXYZ(i, ...(aan ? n1 : n0)); } for (const a of [grondP, grondN]) { a.addUpdateRange(rijen[0] * 3, (rijen[1] - rijen[0] + 1) * 3); a.needsUpdate = true; } }
   legGrond(true); for (const m of groep.children) if (m !== wiel) { m.matrixAutoUpdate = false; m.updateMatrix(); }
   const inBeeld = () => { blikveld.setFromProjectionMatrix(P1.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); return BOLLEN.some(q => blikveld.intersectsSphere(q)); };
