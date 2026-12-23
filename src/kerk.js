@@ -140,7 +140,7 @@ export function maakKerk(o) {
   }
 
   /* De wandeling: 0 = buiten voor de deur, 1 = in het portaal, 2 = in de middengang, 3 = bij de stal */
-  const PAD = [[-.6, [0, 2.3, -7.2], [0, 2.9, -17]], [0, [0, 1.95, -10.1], [0, 2.35, -17.5]], [1, [0, 1.85, -16.3], [0, 2.05, -24]], [2, [0, 2.0, -24.6], [0, 1.72, -31.2]], [3, [0, 1.82, -27.75], [0, 1.34, -30.9]]], HALTE = [['Bij de deur', 1], ['Middengang', 2], ['Kerststal', 3]];
+  const PAD = [[-.6, [0, 2.3, -7.2], [0, 2.9, -17]], [0, [0, 1.95, -10.1], [0, 2.35, -17.5]], [1, [0, 1.85, -16.3], [0, 2.05, -24]], [2, [0, 2.15, -21.3], [0, 1.6, -30.9]], [3, [0, 1.92, -26.55], [0, 1.98, -30.9]]], HALTE = [['Bij de deur', 1], ['Middengang', 2], ['Kerststal', 3]];
   const loop = { u: 0, doel: 0, v: 0, kijk: 0, hoog: 0, kv: 0, hv: 0, zoom: 1, auto: 0, sleep: null, vingers: new Map(), knijp: 0 };
   function pad(u, D = new V3(), P = new V3()) { u = klem(u, -.6, 3); let i = 0; while (i < PAD.length - 2 && u > PAD[i + 1][0]) i++; const [a, b] = [PAD[i], PAD[i + 1]], q = (u - a[0]) / (b[0] - a[0]), rij = k => PAD[klem(k, 0, PAD.length - 1)], h = b[0] - a[0], cub = (w, n) => { const va = (b[w][n] - rij(i - 1)[w][n]) / (b[0] - rij(i - 1)[0]) * h, vb = (rij(i + 2)[w][n] - a[w][n]) / (rij(i + 2)[0] - a[0]) * h, q2 = q * q, q3 = q2 * q; return (2 * q3 - 3 * q2 + 1) * a[w][n] + (q3 - 2 * q2 + q) * va + (3 * q2 - 2 * q3) * b[w][n] + (q3 - q2) * vb; }; P.set(cub(1, 0), cub(1, 1), cub(1, 2)); D.set(cub(2, 0), cub(2, 1), cub(2, 2)); return [D, P]; }
   const grensKijk = () => meng(.35, meng(1.9, 1.15, glad(2, 3, loop.u)), glad(1, 2, loop.u)), sfD = new V3(), sfP = new V3(), OP = new V3(0, 1, 0), dw = new V3();

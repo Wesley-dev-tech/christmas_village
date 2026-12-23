@@ -52,5 +52,5 @@ g=np.sqrt(np.maximum(V[:,:4],0))
 for it in range(2): d=np.asarray(A.sum(1)).ravel()+1e-9; b=.55; g=(1-b)*g+b*(A@g)/d[:,None]; V[:,4:]=(1-b)*V[:,4:]+b*(A@V[:,4:])/d[:,None]
 g=g[lijm]; D=V[lijm][:,4:]; D/=np.linalg.norm(D,axis=1,keepdims=True)+1e-9
 vloer=(np.abs(P[:,1]-.2)<.03)&(np.abs(P[:,0])<2)&(P[:,2]<-4)&(P[:,2]>-10); ref=np.median((g[vloer,:3]**2).mean(1)); S=float(os.environ.get('HELDER','.075'))/ref; print('punten',n,'vloer',ref,'schaal',S,'ongeldig',(~goed).mean(),'daglicht',np.percentile(g[:,3]**2,[50,90,99]))
-a=np.clip(g[:,:3]*np.sqrt(S/8),0,1); W=np.clip(g[:,3]*1.6,0,1); br=1024; H=n//br+1; B=np.zeros((H*3*br,3),np.uint8); o=H*br; B[:n]=np.minimum(255,np.round(a*255/4)*4); B[o:o+n]=np.round(D*7)*16+128; B[2*o:2*o+n]=np.minimum(255,np.round(W*255/8)*8)[:,None]; B[-1]=n%251
+a=np.clip(g[:,:3]*np.sqrt(S/8),0,1); W=np.clip(g[:,3]*1.6,0,1); br=1024; H=n//br+1; B=np.zeros((H*3*br,3),np.uint8); o=H*br; B[:n]=np.minimum(255,np.round(a*255/5)*5); B[o:o+n]=np.round(D*4)*28+128; B[2*o:2*o+n]=np.minimum(255,np.round(W*255/8)*8)[:,None]; B[-1]=n%251
 Image.fromarray(B.reshape(H*3,br,3)).save(MAP+'/kerk/licht.webp',lossless=True,method=6); print('licht.webp',os.path.getsize(MAP+'/kerk/licht.webp')//1024,'kB')
