@@ -218,9 +218,9 @@ function lampjes(lijst, ouder, maat = .2, kern = 1, grens = .035) {
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { uTijd, uSchaal, uLamp, uBouw, uSlag, uStuiter, uWind, uT1, uT2, uTA, uTB, uMaat: { value: maat }, uKern: { value: kern }, uGrens: { value: grens } },
-    vertexShader: VERVORM + TOON + `attribute vec3 kleur; attribute float fase; uniform float uTijd,uSchaal,uMaat,uGrens; varying vec3 vK; varying float vF;
+    vertexShader: VERVORM + TOON + `attribute vec3 kleur; attribute float fase; uniform float uTijd,uSchaal,uMaat,uGrens,uKern; varying vec3 vK; varying float vF;
       void main(){ vec4 mv=modelViewMatrix*vec4(vervorm(position),1.); gl_Position=projectionMatrix*mv;
-      vec3 w=(modelMatrix*vec4(position,1.)).xyz, kl; float h=toon(w,spil.z>.5?spil.xy:floor(w.xz*.45),fase,kl); vF=clamp(uT1.x*uT2.x*1.3,0.,1.); vK=mix(kleur,kl,vF)*h*(.84+.16*sin(uTijd*1.6+fase)); gl_PointSize=clamp(uMaat*4.*(1.+vF*.7)*uSchaal/-mv.z,3.,uSchaal*uGrens*(1.+vF*.5)); }`,
+      vec3 w=(modelMatrix*vec4(position,1.)).xyz, kl; float h=toon(w,spil.z>.5?spil.xy:floor(w.xz*.45),fase,kl); vF=clamp(uT1.x*uT2.x*1.3,0.,1.); vK=mix(kleur,kl,vF)*h*(.84+.16*sin(uTijd*1.6+fase)); gl_PointSize=clamp(uMaat*4.*(1.+vF*.7)*(uKern>.7?mix(.55,1.,smoothstep(7.,34.,-mv.z)):1.)*uSchaal/-mv.z,3.,uSchaal*uGrens*(1.+vF*.5)); }`,
     fragmentShader: `varying vec3 vK; varying float vF; uniform float uLamp,uKern; uniform vec4 uT1; void main(){ float d=length(gl_PointCoord-.5)*2.; if(d>1.) discard;
       float kern=uKern*smoothstep(.34,.2,d), gloed=pow(1.-d,2.6);
       gl_FragColor=vec4((vK*mix(kern*1.7+gloed*.4,kern*.75+gloed*.75,vF)+vec3(kern*.1*(1.-vF))*(uT1.x<0.?smoothstep(0.,.05,vK.r+vK.g+vK.b):1.))*uLamp,1.);
@@ -233,7 +233,23 @@ function lampjes(lijst, ouder, maat = .2, kern = 1, grens = .035) {
 const lampLijst = [];
 const BONT = ['#ff3b3b', '#ffb52e', '#38d66b', '#3d8bff', '#ff6fd0'];
 const zetLamp = (b, x, y, z, k) => lampLijst.push({ p: b.punt(x, y, z), k, s: b.spil[2] ? [...b.spil] : null });
+// Het snoer van de lichtslingers: een lint dat altijd naar de camera kijkt, nooit dunner dan een beeldpunt. Onder elk lampje hangt een kleine fitting. Alles samen een tekenopdracht
+const snoeren = [], FITTING = .075;
+function maakSnoeren(lijst, ouder) {
+  const N = lijst.reduce((q, l) => q + l.p.length - 1 + (l.lamp?.length || 0), 0), P = new Float32Array(N * 12), R = new Float32Array(N * 12), K = new Float32Array(N * 16), S = new Float32Array(N * 12), ix = new Uint32Array(N * 6), v = new V3(), c = new THREE.Color(); let n = 0;
+  const vak = (a, b, br, g0, g1, kl, sp) => { v.subVectors(b, a); c.set(kl); for (let j = 0; j < 4; j++) { const q = j < 2 ? a : b, o = n * 4 + j; P.set([q.x, q.y, q.z], o * 3); R.set([v.x, v.y, v.z], o * 3); K.set([j % 2 ? br : -br, j < 2 ? g0 : g1, c.r * .99 + Math.floor(c.g * 255), c.b * .8], o * 4); S.set(sp, o * 3); } ix.set([0, 1, 2, 2, 1, 3].map(q => n * 4 + q), n * 6); n++; };
+  for (const { p, lamp = [], dik = .014, k = '#ffd58a', spil = [0, 0, 0] } of lijst) { const bij = i => p.length < 3 ? 0 : lamp.length ? .15 : .1; for (let i = 0; i + 1 < p.length; i++) vak(p[i], p[i + 1], dik, bij(i), bij(i + 1), k, spil); for (const q of lamp) vak(v.clone().copy(q).setY(q.y + FITTING), q.clone().setY(q.y + .02), .03, .1, .8, k, spil); }
+  const g = new THREE.BufferGeometry(); for (const [naam, a, m] of [['position', P, 3], ['richting', R, 3], ['kk', K, 4], ['spil', S, 3]]) g.setAttribute(naam, new THREE.BufferAttribute(a, m)); g.setIndex(new THREE.BufferAttribute(ix, 1));
+  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true, uniforms: { fogColor: { value: new THREE.Color() }, fogNear: { value: 1 }, fogFar: { value: 999 }, uSchaal, uLamp, uBouw, uSlag, uStuiter, uWind, uT1, uT2, uTA, uTB },
+    vertexShader: VERVORM + TOON + `attribute vec3 richting; attribute vec4 kk; uniform float uSchaal,uLamp,fogNear,fogFar; varying vec4 vS;
+      void main(){ vec4 a=modelViewMatrix*vec4(vervorm(position),1.); vec3 d=(modelViewMatrix*vec4(richting,0.)).xyz, z=normalize(cross(d,a.xyz)+vec3(1e-5)); float b=abs(kk.x), w=max(b,.62*-a.z/uSchaal); a.xyz+=z*w*sign(kk.x); gl_Position=projectionMatrix*a;
+        vec3 kl, k=vec3(fract(kk.z),floor(kk.z)/255.,kk.w); vec3 p=(modelMatrix*vec4(position,1.)).xyz; float h=min(1.,toon(p,floor(p.xz*.45),0.,kl))*uLamp; vS=vec4(vec3(.034,.030,.027)+k*kk.y*h*.32,clamp(b/w*1.25,.3,1.)*smoothstep(.8,2.4,-a.z)*(1.-smoothstep(fogNear,fogFar,-a.z))); }`, // in de sneeuwstorm verdwijnt het snoer mee in de mist
+    fragmentShader: `varying vec4 vS; void main(){ gl_FragColor=vS;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+  const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = -1; ouder.add(o); return o;
+}
 function slinger(b, a, c, n, kleuren, door = 0) {
+  const op = t => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t - door * 4 * t * (1 - t), a[2] + (c[2] - a[2]) * t];
+  if (door) { const p = [], lamp = []; for (let i = 0; i <= n * 2; i++) p.push(b.punt(...op(i / n / 2))); for (let i = 1; i < n; i++) { const [x, y, z] = op(i / n); lamp.push(b.punt(x, y - FITTING, z)); lampLijst.push({ p: lamp.at(-1).clone(), k: kleuren[i % kleuren.length], s: b.spil[2] ? [...b.spil] : null }); } snoeren.push({ p, lamp, k: kleuren[0] }); return; } // hangt tussen twee haken: aan de haken zelf geen lampje
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     zetLamp(b, a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t - door * 4 * t * (1 - t), a[2] + (c[2] - a[2]) * t, kleuren[i % kleuren.length]);
@@ -781,7 +797,7 @@ for (const s of [-1, 1]) lantaarn(dorp, s * 4, -13);
     const p = paal(i); dorp.cil(.07, .1, top + .1, p[0], 0, p[2], '#5b3a2a', 6); dorp.bol(.17, p[0], top + .15, p[2], GOUD);
     slinger(dorp, p, paal(i + 1), 14, ['#ffdf9e', '#ffc873'], 1.1);
   }
-  for (let i = 0; i < N; i += 1) slinger(dorp, paal(i), [0, 9.4, 0].map((v, j) => v + (j === 1 ? 0 : paal(i)[j] * .13)), 13, i % 2 ? BONT : ['#ffe2b0'], .9);
+  for (let i = 0; i < N; i += 1) slinger(dorp, paal(i), [paal(i)[0] / 12.1 * 1.3, 8.62, paal(i)[2] / 12.1 * 1.3], 13, i % 2 ? BONT : ['#ffe2b0'], .9);
 }
 { // toegangspoort aan de weg
   const b = dorp;
@@ -808,7 +824,10 @@ for (const s of [-1, 1]) lantaarn(dorp, s * 4, -13);
 }
 
 /* ---------- Kerstboom ---------- */
-const boomLampen = [];
+// waar ligt de buitenkant van een boom van kegels, op hoogte y en onder hoek a (gemeten vanaf de as)?
+const boomRand = kegels => (a, y) => { let r = 0; for (const { top, rand } of kegels) { const n = rand.length; for (let i = 0; i < n; i++) { const p = rand[i], q = rand[(i + 1) % n], sx = Math.sin(a), cz = Math.cos(a), k = p[0] * cz - p[2] * sx, l = q[0] * cz - q[2] * sx; if (k * l > 0 || k === l) continue; const u = k / (k - l), x = meng(p[0], q[0], u), z = meng(p[2], q[2], u), R = x * sx + z * cz; if (R <= 0) continue; const ye = meng(p[1], q[1], u); if (y >= ye && y <= top) r = Math.max(r, R * (top - y) / (top - ye)); break; } } return r; };
+const kegelRand = (g, y, ry) => { const p = g.attributes.position, c = Math.cos(ry), n = Math.sin(ry), rand = []; let top = -9; for (let j = 0; j < p.count; j++) top = Math.max(top, p.getY(j) + y); for (let j = 0; j < p.count; j++) { const px = p.getX(j), pz = p.getZ(j); if (Math.hypot(px, pz) < .01) continue; const x = px * c + pz * n, z = pz * c - px * n; if (!rand.some(q => Math.abs(q[0] - x) + Math.abs(q[2] - z) < 1e-4)) rand.push([x, p.getY(j) + y, z]); } rand.sort((q, w) => Math.atan2(q[0], q[2]) - Math.atan2(w[0], w[2])); return { top, rand }; };
+const boomLampen = [], kegels = [];
 {
   const b = dorp; b.spil = [0, 0, 22];
   b.cil(2.6, 2.9, .5, 0, 0, 0, '#8c8593', 20); b.cil(2.55, 2.65, .14, 0, .46, 0, WIT, 20); b.cil(.45, .55, 1.6, 0, .4, 0, '#5b3a2a', 10);
@@ -820,12 +839,14 @@ const boomLampen = [];
       for (let j = 0; j < p.count; j++) if (p.getY(j) < 0) { // getande, doorhangende takken
         const n = j % (seg + 1) % seg, f = n % 2 ? 1 : sch < 1 ? .66 : .82; p.setX(j, p.getX(j) * f); p.setZ(j, p.getZ(j) * f); p.setY(j, p.getY(j) - (n % 2 ? .28 : 0) + Math.sin(n * 5 + i) * .07);
       }
-      g.computeVertexNormals(); b.geo(g, k, 0, y + h / 2 + dy, 0, { ry: i * .7 });
+      kegels.push(kegelRand(g, y + h / 2 + dy, i * .7)); g.computeVertexNormals(); b.geo(g, k, 0, y + h / 2 + dy, 0, { ry: i * .7 });
     }
     const n = Math.max(5, Math.round(r * 5));
     for (let j = 0; j < n; j++) { const a = j / n * TAU + i * .5; if (j % 2) b.bol(.17, Math.sin(a) * r * .9, y + .05, Math.cos(a) * r * .9, ['#d8263a', GOUD, '#e9eef8'][(i + j) % 3]); }
   }
-  for (let i = 0; i < 230; i++) { const t = i / 230, y = 1.6 + t * 9.7, r = 3.75 * (1 - t) ** .95 + .22, a = i * .245; boomLampen.push({ p: new V3(Math.sin(a) * r, y, Math.cos(a) * r), k: '#ffd58a', f: i * .7, s: [0, 0, 22] }); }
+  // de slinger ligt per laag in bogen op de takken, en begint en eindigt achteraan de boom
+  const op = boomRand(kegels); for (let i = 0; i < lagen; i++) { const r = 3.6 * (1 - i / lagen) ** .92 + .35, n = Math.round(r * 13), bogen = Math.max(4, Math.round(r * 2.4)), p = [], plek = (u, uit) => { const a = Math.PI + u * TAU + i, y = 1.5 + i * 1.18 + .34 - .15 * Math.abs(Math.sin(u * bogen * Math.PI)), R = op(a, y) + uit; return new V3(Math.sin(a) * R, y, Math.cos(a) * R); };
+    for (let j = 0; j <= n * 3; j++) p.push(plek(j / n / 3, .03)); for (let j = 0; j < n; j++) boomLampen.push({ p: plek((j + .5) / n, .07), k: '#ffd58a', f: boomLampen.length * .7, s: [0, 0, 22] }); snoeren.push({ p, dik: .011, spil: [0, 0, 22] }); }
   b.spil = [0, 0, 0]; raakvlak('boom', 6, 12.5, 6, 0, 0, 0);
 }
 const boomLicht = lampjes(boomLampen, scene, .17);
@@ -1038,9 +1059,10 @@ const SIERKLEUR = { warm: ['#ffd58a'], bont: BONT, ijs: ['#8fd0ff', '#f2f9ff'], 
   for (const [x, z, sch, kl] of SIER) lijst.push([x, z, sch, kl]);
   for (const q of lijst) { const r = Math.hypot(q[0], q[1]), d = Math.atan2(q[0], q[1]) - STATION; if (!q[3] && Math.abs(d) < .36 && r < 53) { q[0] *= (r + 14) / r; q[1] *= (r + 14) / r; } } // het station heeft plaats nodig
   for (let i = lijst.length - 1; i >= 0; i--) { const [x, z, sch, kl] = lijst[i], r = Math.hypot(x, z); if (!kl && (Math.abs(r - SPOOR) < 2.2 + sch * 1.6 || opVliegroute(x, z, 1.6 * sch, hoogte(x, z) + 7 * sch) || SIER.some(q => Math.hypot(q[0] - x, q[1] - z) < 3.4))) lijst.splice(i, 1); }
+  const sierRand = boomRand([0, 1, 2, 3].flatMap(i => [kegelRand(new THREE.ConeGeometry(1.55 - i * .34, 1.9 - i * .15, 9), 1.5 + i, i), kegelRand(new THREE.ConeGeometry(1.17 - i * .27, 1.35 - i * .12, 9), 1.86 + i, i + .3)]));
   lampjes(SIER.flatMap(([x, z, sch, kl]) => { // slinger van beneden naar boven, met een ster in de top
-    const uit = [], n = 40, basis = hoogte(x, z) - .1, spil = [x, z, -sch];
-    for (let i = 0; i < n; i++) { const t = i / n, y = .75 + t * 4.1, r = (1.62 * (1 - t) ** .9 + .06), a = i * .78; uit.push({ p: new V3(x + Math.sin(a) * r * sch, basis + y * sch, z + Math.cos(a) * r * sch), k: SIERKLEUR[kl][i % SIERKLEUR[kl].length], s: spil }); }
+    const uit = [], basis = hoogte(x, z) - .1, spil = [x, z, -sch];
+    [14, 11, 9, 6].forEach((n, i) => { for (let j = 0; j < n; j++) { const a = (j + .5 * (i % 2)) / n * TAU, y = .55 + i * 1.075 + .3 + .1 * Math.sin(j * 2.6), r = sierRand(a, y) + .04; uit.push({ p: new V3(x + Math.sin(a) * r * sch, basis + y * sch, z + Math.cos(a) * r * sch), k: SIERKLEUR[kl][uit.length % SIERKLEUR[kl].length], s: spil }); } }); // op de takken van elke laag
     return uit;
   }), scene, .13);
   lampjes(SIER.map(([x, z, sch]) => ({ p: new V3(x, hoogte(x, z) - .1 + 5.35 * sch, z), k: '#ffc94d', s: [x, z, -sch] })), scene, .34, 1, .06);
@@ -1053,7 +1075,7 @@ const SIERKLEUR = { warm: ['#ffd58a'], bont: BONT, ijs: ['#8fd0ff', '#f2f9ff'], 
 }
 const dorpDelen = dorp.klaar(scene, true, vastMat, 26);
 lampjes(gloedPlekken.filter(g => g[1] === 4.6).map(([p]) => ({ p: new V3(p.x, 3.6, p.z), k: '#c9762f' })), scene, .75, 0, .2);
-lampjes(lampLijst, scene, .15); station.lampen = lampjes(station.lampLijst, scene, .15); station.lampen.frustumCulled = true; station.lampen.geometry.computeBoundingSphere();
+maakSnoeren(snoeren, scene); lampjes(lampLijst, scene, .15); station.lampen = lampjes(station.lampLijst, scene, .15); station.lampen.frustumCulled = true; station.lampen.geometry.computeBoundingSphere();
 
 /* ---------- Houdingen: heupen, knieën, schouders, ellebogen en hoofd ---------- */
 // Eén herbruikbaar houdingsobject. Hoeken in radialen, negatief = naar voren
@@ -1220,7 +1242,8 @@ const kermisVolk = [], kermisMeshes = []; // wie op de kermis is, heeft eigen me
     const z = new THREE.TorusGeometry(.262, .02, 5, 54).rotateX(Math.PI / 2), zp = z.attributes.position; for (let i = 0; i < zp.count; i++) { const a = Math.atan2(zp.getX(i), zp.getZ(i)), f = 1 + Math.sin(a * 9) * .09; zp.setXYZ(i, zp.getX(i) * f, zp.getY(i) - .19 + Math.sin(a * 9) * .018, zp.getZ(i) * f); } z.computeVertexNormals(); b.eigen(() => { b.geo(z, BONTWIT); }); }, p => p.jas, 'opRok');
   // hoofd: draaipunt onderaan de hals
   for (const [naam, wie_, nu, nv] of [['hoofd', p => !p.dame && !p.groep, 30, 22], ['hoofdP', p => !p.dame && p.groep, 56, 40]]) maak(naam, wie(wie_), 1, b => { b.cil(.046, .056, .13, 0, -.06, -.004, '#f6ece6', 14); b.geo(gelaatVorm(THREE, nu, nv), '#f0a796', 0, 0, 0, { verloop: gelaatBlos }); for (const q of [-1, 1]) { b.geo(new THREE.SphereGeometry(.027, 12, 9), '#f7dfd5', q * .103, .15, -.006, { schaal: [.45, 1, .7] }); b.geo(new THREE.SphereGeometry(.0165, 10, 7), '#ecc3b4', q * .1115, .15, -.003, { schaal: [.36, 1, .68] }); } }, p => p.huid, 'opKop');
-  maak('gezicht', wie(p => !p.dame), 1, b => { for (const q of [-1, 1]) { b.bol(.0195, q * .041, .172, .0955, '#f6f3ee', { schaal: [1.1, .72, .6] }); b.bol(.0115, q * .041, .172, .1045, '#3b2b22', { schaal: [1, 1, .55] }); b.geo(new THREE.CapsuleGeometry(.0046, .028, 2, 5), '#4a342a', q * .042, .2, .103, { rz: Math.PI / 2 - q * .16 }); } }, null, 'opKop');
+  const oogMat = figMat.clone(); oogMat.onBeforeCompile = q => { figMat.onBeforeCompile(q); q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 oogKijk;').replace('#include <begin_vertex>', '#include <begin_vertex>\nif(color.r<.055) transformed.xy+=oogKijk;'); }; oogMat.customProgramCacheKey = () => 'ogen'; // enkel de irissen schuiven: omhoog kijken met de ogen
+  maak('gezicht', wie(p => !p.dame), 1, b => { for (const q of [-1, 1]) { b.bol(.0195, q * .041, .172, .0955, '#f6f3ee', { schaal: [1.1, .72, .6] }); b.bol(.0115, q * .041, .172, .1045, '#3b2b22', { schaal: [1, 1, .55] }); b.geo(new THREE.CapsuleGeometry(.0046, .028, 2, 5), '#4a342a', q * .042, .2, .103, { rz: Math.PI / 2 - q * .16 }); } }, null, 'opKop', oogMat); for (const m of [...alleMensen, ...kermisMeshes]) if (m.material === oogMat) { m.geometry = m.geometry.clone(); m.geometry.setAttribute('oogKijk', new THREE.InstancedBufferAttribute(new Float32Array(m.count * 2), 2)); } for (const p of mensen) p.irisPlek = p.opKop?.find(q => q[0].material === oogMat);
   maak('glimlach', wie(p => !p.groep), 1, b => { b.geo(new THREE.TorusGeometry(.024, .0055, 5, 8, Math.PI), '#a9474c', 0, .1, .1025, { rz: Math.PI, rx: .1 }); }, null, 'opKop');
   const kap = (b, laag) => b.geo(new THREE.SphereGeometry(.127, 22, 12, 0, TAU, 0, laag), '#fff', 0, .172, -.012, { rx: -.42, schaal: [.93, 1.05, 1.02] });
   maak('kort', wie(p => p.kapsel === 'kort'), 1, b => { kap(b, 1.62); b.bol(.045, .025, .262, .05, '#f2f2f2', { schaal: [1.4, .5, .8] }); b.bol(.082, 0, .12, -.05, '#eee', { schaal: [1.08, .9, .8] }); }, p => p.haar, 'opKop');
@@ -1677,7 +1700,7 @@ function gebaar(m, t, k, w) { // praten met de handen: losse, korte gebaren met 
 /* ---------- Kijken, klappen, wijzen en dansen ---------- */
 const koersNaar = (x, z, ry) => { const d = Math.atan2(x - H.x, z - H.z) - ry; return Math.atan2(Math.sin(d), Math.cos(d)); };
 function blik(m, x, y, z, w = 1, draai = .35) { // echt iemand aankijken: heupen, schouders en hoofd delen de draai, het hoofd kantelt mee
-  if (w <= 0) return; const d = koersNaar(x, z, H.ry), rest = d * (1 - draai), r = klem(rest * .38, -.6, .6); H.ry += d * draai * w; H.romp = meng(H.romp, r, w); H.hy = meng(H.hy, klem(rest, -1.15 - Math.abs(r), 1.15 + Math.abs(r)), w); H.hx = meng(H.hx, klem(-Math.atan2(y - H.y - 1.62 * m.s, Math.hypot(x - H.x, z - H.z)) - H.buk, -.75, .7), w);
+  if (w <= 0) return; const d = koersNaar(x, z, H.ry), rest = d * (1 - draai), r = klem(rest * .38, -.6, .6); H.ry += d * draai * w; H.romp = meng(H.romp, r, w); H.hy = meng(H.hy, klem(rest, -1.15 - Math.abs(r), 1.15 + Math.abs(r)), w); H.hx = meng(H.hx, klem(-Math.atan2(y - H.y - 1.62 * m.s, Math.hypot(x - H.x, z - H.z)) - H.buk, m.groep && kman.soort === 'verhaal' ? -1.25 : -.75, .7), w);
 }
 const lacht = (t, m, w) => { const s = Math.sin(t * 10.5 + m.f) * w; H.buk += s * .014; H.hx += -.07 * w + s * .025; H.lz += Math.sin(t * 5.2 + m.f) * .008 * w; };
 function wijst(m, k, x, y, z, w) { const d = klem(koersNaar(x, z, H.ry), -1.3, 1.3), e = klem(Math.atan2(y - H.y - 1.34 * m.s, Math.hypot(x - H.x, z - H.z)), -.6, 1), q = k ? 1 : -1; grijp(k, q * .17 + Math.sin(d) * .51 * Math.cos(e), 1.335 + .51 * Math.sin(e), Math.cos(d) * .51 * Math.cos(e), w); }
@@ -2109,6 +2132,7 @@ function zetMensen(t) {
     m.kantel = 0; m.palm[0] = m.palm[1] = 0; VOET[0] = VOET[1] = null; VDRAAI[0] = VDRAAI[1] = 0; H.grond = H.hoog = 0; m.gsm.s = m.gsm.flits = 0; leefHouding(m, i, t); m.px = H.x; m.pz = H.z; m.pr = H.ry; m.isWeg = m.schuil >= 1; const s = m.schuil ? Math.max(.001, m.s * (1 - m.schuil)) : m.s, top = DIJ + SCHEEN + m.zool, schaats = m.soort === 'schaats';
     // het laagste been raakt altijd de grond
     const reikt = k => { const b = H.b[k]; return (DIJ * Math.cos(b[0]) + SCHEEN * Math.cos(b[0] + b[1])) * Math.cos(b[2]) + m.zool; }, r0 = reikt(0), r1 = reikt(1), rm = Math.max(r0, r1), zak = (meng(rm, H.hoog + m.zool, H.grond) - HEUP) * (1 - m.los);
+    if (m.irisPlek) { let oog = 0; if (m.groep && kman.soort === 'verhaal') { const te = -.4 - H.hx; if (te > 0) { H.hx = -.4 - .1 * (1 - Math.exp(-te / .1)); H.buk -= .13 * (1 - Math.exp(-te / .35)); oog = glad(.05, .5, te); } } const o = m.irisPlek[0].geometry.attributes.oogKijk, y = .0052 * oog; if (Math.abs(o.getY(m.irisPlek[1]) - y) > 1e-5) { o.setXY(m.irisPlek[1], 0, y); o.needsUpdate = true; } } // in een verhaal kijkt niemand met zijn hoofd in de nek: de nek doet hoogstens 29 graden, de rug leunt wat achterover en de ogen doen de rest
     maakM(mB, H.x, H.y + (schaats ? .055 : .04), H.z, H.lx, H.ry, H.lz, s); mB.multiply(mD.makeTranslation(0, zak, 0));
     const speelt = !!m.groep && kman.soort === 'verhaal', weer = speelt && (film.F.nieuw || m.uit_ || dtm > .25); if (speelt) { m.uit_ = false; filmLeun(m, s, dtm, weer); }
     maakM(mT, 0, HEUP, 0, H.buk, 0, H.zij).premultiply(mB).multiply(mD.makeTranslation(0, -HEUP, 0));
@@ -2165,7 +2189,7 @@ const paar = {};
 const STOEL = [{ x: -1.99, z: -.64, ry: .75, s: 1.02, b: 1.27, sta: .57, zy: -.262, zz: -.4 }, { x: 2.05, z: -.7, ry: -.75, s: .88, b: 1.1, sta: .5, zy: -.33, zz: -.39 }];
 const bijStoel = (i, x, z) => { const S = STOEL[i], c = Math.cos(S.ry), n = Math.sin(S.ry); return [S.x + x * c + z * n, S.z - x * n + z * c]; };
 {
-  const b = new Bouw(), g = new THREE.Group(), l = [], gloed = [], V = .32, GD = '#d9a63c', GH = '#f0c764', HD = '#6b4128', HM = '#8a5636', NOTEN = '#4e2e1d', RD = '#a3111f';
+  let busVan; const b = new Bouw(), g = new THREE.Group(), l = [], gloed = [], V = .32, GD = '#d9a63c', GH = '#f0c764', HD = '#6b4128', HM = '#8a5636', NOTEN = '#4e2e1d', RD = '#a3111f';
   b.bol = (r, x, y, z, k, o = {}, laag) => { const n = r < .02 ? 4 : r < .045 ? 6 : r < .09 ? 8 : 12; b.geo(new THREE.SphereGeometry(r, n, Math.max(3, Math.round(n * .7))), k, x, y, z, o, laag); }; // kleine bolletjes met weinig driehoeken
   const boogje = (w, h, kop) => { const v = new THREE.Shape(); v.moveTo(-w / 2, 0); v.lineTo(w / 2, 0); v.lineTo(w / 2, h - kop); v.quadraticCurveTo(w / 2, h - kop * .15, w * .2, h - kop * .1); v.quadraticCurveTo(w * .08, h - kop * .08, 0, h); v.quadraticCurveTo(-w * .08, h - kop * .08, -w * .2, h - kop * .1); v.quadraticCurveTo(-w / 2, h - kop * .15, -w / 2, h - kop); return v; };
   const buisje = (p, r, k, n = 10, m = 6) => b.geo(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map(q => new V3(...q))), n, r, m), k);
@@ -2294,11 +2318,12 @@ const bijStoel = (i, x, z) => { const S = STOEL[i], c = Math.cos(S.ry), n = Math
     lak(1, 2, 0, () => { bb.geo(new THREE.CylinderGeometry(.036, .036, .034, 14), GD, W + .03, .98, .06, { rz: Math.PI / 2 }); bb.cil(.013, .013, .52, W + .055, .98, .06, GH, 8); bb.bol(.025, W + .055, 1.51, .06, GH); }); // vlaggetje, getekend zoals het omhoog staat
     lak(0, 2, .12, () => { const v = new THREE.Shape(); v.moveTo(0, 0); v.quadraticCurveTo(.11, .03, .25, 0); v.lineTo(.195, .078); v.lineTo(.25, .156); v.quadraticCurveTo(.11, .186, 0, .156); plat(bb, v, .012, '#f3c45a', W + .068, 1.32, .054); for (const z of [.0675, .0525]) plat(bb, HART(.045), .0015, '#c21f33', W + .165, 1.402, z); });
     paar.bus = { deel: bb, TAF, BUS, PL, D: .112, sleuf: [0, SL, D], klep: new V3(0, SL + .047, D + .032), vlag: new V3(W + .055, .98, .06), u: { value: new THREE.Vector2(0, -2.95) }, leeg: { value: 0 } };
+    busVan = [l.length, gloed.length]; // vanaf hier horen de lampjes bij de brievenbus: ze verdwijnen samen
     for (const q of [-1, 1]) for (let i = 0; i < 6; i++) { const x = q * (W + .12) * (i + .5) / 6; l.push({ p: naarBus(x, NK + .055 - (NK - Y1) / W * Math.abs(x), D + .19), k: i % 2 ? '#ffdf9e' : '#ffc873' }); }
     for (let i = 0; i < 13; i++) l.push({ p: naarBus((i / 12 - .5) * 1.62, PL[0] + PL[2] / 2 + .085, .185), k: ['#ff6a5a', '#ffd25a', '#6fe08f', '#7fb8ff'][i % 4] });
     for (const q of [-1, 1]) { gloed.push({ p: naarBus(q * .58, 1.58, .36), k: '#ffb95e' }); for (let i = 0; i < 12; i++) { const a = i * 2.4, y = .34 + i * .083, r = .33 * (1 - i / 14); l.push({ p: naarBus(q * 1.34 + Math.sin(a) * r, y, -.42 + Math.cos(a) * r), k: i % 2 ? '#ffdf9e' : '#ffc873' }); } } gloed.push({ p: naarBus(0, Y1 + .17, D + .06), k: '#ffc873' }); { const T = (x, y, z) => { const c = Math.cos(TAF[2]), n = Math.sin(TAF[2]); return naarBus(TAF[0] + x * c + z * n, y, TAF[1] - x * n + z * c); }; for (let i = 0; i < 10; i++) l.push({ p: T((i / 9 - .5) * 1.56, 1.79 - .035 * Math.abs(Math.sin(i / 9 * Math.PI * 3)), .58), k: ['#ff6a5a', '#ffd25a', '#6fe08f', '#7fb8ff'][i % 4] }); gloed.push({ p: T(.04, .86, -.16), k: '#ffc873' }); }
   }
-  b.klaar(g, true, popMat); lampjes(l, g, .1); lampjes(gloed, g, .42, .35, .08); g.position.set(PODIUM.x, 0, PODIUM.z); g.rotation.y = .32; scene.add(g); paar.podium = g;
+  b.klaar(g, true, popMat); paar.bus.licht = [lampjes(l.splice(busVan[0]), g, .1), lampjes(gloed.splice(busVan[1]), g, .42, .35, .08)]; lampjes(l, g, .1); lampjes(gloed, g, .42, .35, .08); g.position.set(PODIUM.x, 0, PODIUM.z); g.rotation.y = .32; scene.add(g); paar.podium = g;
   // ---- vuur in de schouw, flakkert mee
   paar.vuur = [[0, .3, 0, '#ff8a2a'], [-.11, .22, .03, '#ff6a1e'], [.12, .24, .02, '#ffa638'], [.02, .17, .07, '#ffe08a']].map(([x, h, z, k]) => { const v = new Bouw(), o = new THREE.Group(); v.geo(new THREE.LatheGeometry([[.01, 0], [.07, .03], [.085, .1], [.055, .2], [.022, .3], [0, .36]].map(([r, y]) => new THREE.Vector2(r, y)), 8), k, 0, 0, 0, { schaal: [1, h / .3, .6] }, 'licht'); v.klaar(o, false); o.position.set(x, V + .1, -2.0 + z); g.add(o); return o; });
   paar.vuurgloed = lampjes([{ p: new V3(0, V + .3, -1.86), k: '#ff9a3c' }], g, 1.5, 0, .2);
@@ -4471,7 +4496,7 @@ function rijStart(G, slot, meteen) { G.fase = 'rij'; G.slot = slot; for (const m
 function rijLeeg() { rij.wachtend.length = 0; rij.weg.length = 0; rij.podium = null; rij.vrij = 0; rij.groepen.forEach((G, i) => { G.fase = 'uit'; G.wacht = .4 + ((G.n + rij.tel) % 9) * 2.6; for (const m of G.leden) Object.assign(m, { d: 0, vd: 0, doel: 0, schuil: 1, pad: m.heen }); }); }
 function zetRij(dt, t) {
   const R = rij, toe = kman.soort === 'verhaal' || verhaalLijst() || publiek.niv > 0 || kshow.aan || kshow.straks || drukte.weg < 4.5; if (!R.begonnen) { R.begonnen = true; if (!toe) { R.k = 1; for (let n = 0; n < 6; n++) rijStart(R.groepen[n], n, true); [4, 15, 28].forEach((w, i) => { R.groepen[6 + i].wacht = w; }); } else rijLeeg(); }
-  R.k = klem(R.k + (toe ? kman.soort === 'verhaal' ? -9 : -dt / .7 : dt / .7), 0, 1); R.decor.visible = R.k > .01; R.decor.scale.y = Math.max(.01, glad(0, 1, R.k)); paar.bus.g.visible = !(toe && kman.soort === 'verhaal' || kshow.aan || drukte.weg < 4.5); // de show en de verhalen hebben die plek nodig
+  R.k = klem(R.k + (toe ? kman.soort === 'verhaal' ? -9 : -dt / .7 : dt / .7), 0, 1); R.decor.visible = R.k > .01; R.decor.scale.y = Math.max(.01, glad(0, 1, R.k)); paar.bus.g.visible = !(toe && kman.soort === 'verhaal' || kshow.aan || drukte.weg < 4.5); for (const q of paar.bus.licht) q.visible = paar.bus.g.visible; // de show en de verhalen hebben die plek nodig
   if (R.k <= 0) { if (!R.leeg) { R.leeg = true; R.tel++; rijLeeg(); if (R.zette) { R.zette = false; if (paar.zit === 'geen') paar.zit = null; } } R.flits.material.opacity = 0; return; } R.leeg = false;
   const vrij = !toe && !kman.soort && paar.actie !== 'dansen' && paar.waar === 'podium' && slee.t < 0 && uDans.value < .02; R.vrij = vrij ? R.vrij + dt : 0; const P = R.podium;
   const omroep = station.omroept(); /* spreekt de omroep, dan wacht de fotografe even */ if (!P && !omroep && R.vrij > 1.6 && R.wachtend[0]?.slot === 0 && rijKlaar(R.wachtend[0])) { const G = R.podium = R.wachtend.shift(); G.fase = 'klim'; rijDoel(G); rijRoept(R.tel % 2 ? 'rij4' : 'rij3'); }
