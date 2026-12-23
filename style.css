@@ -118,7 +118,7 @@ body.cadeau>header,body.cadeau>nav,body.cadeau>div,body.cadeau>#melding{visibili
 #regel[hidden],#tel[hidden],#flits[hidden]{display:none}
 #regel p{margin:0;padding:6px 0 8px;font-size:clamp(17px,4.7vw,20px);line-height:1.28;font-weight:700;text-wrap:balance;overflow-wrap:break-word}
 #regel b{display:block;font-size:.78em;line-height:1.15;color:var(--wie,var(--rood))}
-#regel[data-wie=V]{--wie:#1f6b46}#regel[data-wie=STIP]{--wie:#8a4b16}#regel[data-wie=FONKEL]{--wie:#8a5800}#regel[data-wie=MEISJE]{--wie:#8f2f74}#regel[data-wie=JONGEN]{--wie:#1f5f96}#regel[data-wie=BOL]{--wie:#2b5f86}#regel[data-wie=PIM]{--wie:#1f6b46}#regel[data-wie=TUUT]{--wie:#1f5a45}
+#regel[data-wie=V]{--wie:#1f6b46}#regel[data-wie=STIP]{--wie:#8a4b16}#regel[data-wie=FONKEL]{--wie:#8a5800}#regel[data-wie=MEISJE]{--wie:#8f2f74}#regel[data-wie=JONGEN]{--wie:#1f5f96}#regel[data-wie=BOL]{--wie:#2b5f86}#regel[data-wie=PIM]{--wie:#1f6b46}#regel[data-wie=KINDEREN],#regel[data-wie=KIND]{--wie:#8f4a00}#regel[data-wie=TUUT]{--wie:#1f5a45}
 #regel button{width:44px;height:44px;border-radius:12px;color:var(--rood2);display:grid;place-items:center;align-self:end}
 #regel button:focus-visible{outline-color:var(--rood);outline-offset:-2px}
 #regel svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
@@ -129,6 +129,12 @@ body.verhaal #melding{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px))
 @media (max-height:470px){#regel{bottom:calc(70px + env(safe-area-inset-bottom,0px));padding:3px 4px 3px 16px;max-width:520px}#regel p{font-size:17px;padding:4px 0 5px}body.verhaal #melding{top:8px;left:270px}}
 
 /* ---------- Op de foto: aftellen en een zachte flits ---------- */
+/* Hier mag de kijker meedoen: een tik ergens op het scherm */
+#tikmee{position:fixed;z-index:3;left:50%;bottom:calc(206px + env(safe-area-inset-bottom,0px));translate:-50% 0;max-width:calc(100% - 40px);width:max-content;padding:9px 20px 11px;border-radius:99px;background:#f7c552;color:#5a0a18;box-shadow:inset 0 -3px 0 #cf9226,0 5px 20px #14143a99;font-size:clamp(18px,5vw,23px);line-height:1.15;font-weight:700;text-align:center;pointer-events:none;animation:tikmee .45s cubic-bezier(.2,1.5,.4,1) both,tikwip 1.1s ease-in-out .45s infinite}
+#tikmee[hidden]{display:none}#tikmee.raak{animation:tikraak .3s ease-out both}
+@keyframes tikmee{0%{opacity:0;scale:.6}}@keyframes tikwip{50%{scale:1.05}}@keyframes tikraak{0%{scale:1.18}}
+@media (max-height:470px) and (orientation:landscape){#tikmee{left:auto;right:calc(24px + env(safe-area-inset-right,0px));translate:none;bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){#tikmee,#tikmee.raak{animation:none}}
 #tel{position:fixed;z-index:3;left:0;right:0;top:calc(50% - .72em);text-align:center;font:600 clamp(150px,min(48vw,44vh),320px)/1.2 "Grenze Gotisch",Georgia,serif;color:var(--wit);paint-order:stroke fill;-webkit-text-stroke:.13em var(--rood2);stroke-linejoin:round;pointer-events:none}
 #tel.nieuw{animation:tel .85s cubic-bezier(.2,.9,.3,1) both}
 @keyframes tel{0%{transform:scale(1.5);opacity:0}25%{transform:none;opacity:1}75%{opacity:1}100%{transform:scale(.92);opacity:.0}}
