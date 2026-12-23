@@ -33,7 +33,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 | Tap the snow | Throw a snowball, and yes, you can knock people over |
 | Tap the church door | The doors open and you walk in. Swipe to move and look around |
 | Tap the church tower | The bell strikes the real hour and the doves take off |
-| Tap the choir | They start singing. Tap again and they take a break |
+| Tap the choir | They start singing. Tap again and they take a break. The next tap brings the next song |
 | Tap the sleigh or the reindeer | Santa takes off and you fly along |
 | Tap the station or the train | Call the train |
 | Tap the fair | From far away you go and have a look first. Up close every attraction reacts in its own way |
@@ -158,7 +158,7 @@ docs/                   Screenshot and link preview
 
 - The background music and the dance are small big band arrangements of traditional songs: Jingle Bells, We Wish You a Merry Christmas, O Christmas Tree, Silent Night and Deck the Halls. The shows use Jingle Bells, and Auld Lang Syne for the New Year.
 - Everything was rendered beforehand by a small sampler in Python. The notes are recordings of real instruments from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all four CC0.
-- The choir sings O Christmas Tree, Jingle Bells and We Wish You a Merry Christmas, and in the church you hear Silent Night. The singing voices, the church organ and the accordion are synthesised, without recordings. The other instruments come from the same CC0 sources.
+- The choir sings Jingle Bells, We Wish You a Merry Christmas, Deck the Halls, O Christmas Tree and Silent Night. Silent Night is also the song you hear in the church. These are traditional songs, sung by AI voices generated with [ElevenLabs](https://elevenlabs.io), then checked against the original melodies, cut and timed for this project.
 
 **Crowd and fireworks in the shows**
 
