@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { maakFilm, TITELS, NAMEN, TEKSTEN } from './verhalen.js';
-import { maakKermis, kermisHoogte, KG, ELFHOEK, KERMISVOLK } from './kermis.js';
+import { maakKermis, kermisHoogte, KG, ELFHOEK, KERMISVOLK, kermisGeluid } from './kermis.js';
 
 const V3 = THREE.Vector3, TAU = Math.PI * 2;
 const $ = id => document.getElementById(id);
@@ -2038,7 +2038,7 @@ function zetMensen(t) {
     maakM(mD, H.x, schaats ? .075 : .1, H.z, 0, 0, 0, m.zit || m.op ? .001 : s * (m.menigte ? m.zicht : 1) * (1 - klem(H.y, 0, .6) * (m.los && schaats ? .2 : .6))); (m.vlekken || figuur.vlek).setMatrixAt(i, mD);
   };
   mensen.forEach((m, i) => { if (!m.groep || m.groep <= publiek.niv) teken(m, i); });
-  { const d = kermis.beurt(dtn); if (d) { const v0 = volg; dtm = d; volg = 1 - Math.exp(-dtm * 11); kermisVolk.forEach((m, i) => { teken(m, i); kermis.na(m, i); }); kermis.klaar(); dtm = dtn; volg = v0; } } // enkel als de kermis in beeld is
+  { const d = kermis.beurt(dtn); if (d) { const v0 = volg; dtm = d; volg = 1 - Math.exp(-dtm * 11); for (const m of kermis.inZicht) { teken(m, m.stijl); kermis.na(m); } kermis.klaar(); dtm = dtn; volg = v0; } } // enkel als de kermis in beeld is
   const D = drukte; if (stapMenigte(t, dtn)) { // op 60 beelden per seconde komt elke groep om de andere beurt aan bod
     D.teller++; const half = dtn < .024 && D.aan && kshow.t > .5; for (const m of menigte) { if (half && (m.g.i + D.teller) % 2) continue; m.dt1 = dtm = Math.min(.1, m.dta); m.dta = 0; volg = 1 - Math.exp(-dtm * 11); if (m.zicht > .003) teken(m, m.nr); else { D.bot[(m.nr * 38 + 36) * 4] = 0; D.vlek.setMatrixAt(m.nr, mD.makeScale(0, 0, 0)); } }
     D.tex.needsUpdate = true; D.vlek.instanceMatrix.needsUpdate = true; D.tijd.value = t % 600; D.pix.value = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, scherm.h); D.lijf.visible = D.lampen.visible = D.vlek.visible = true; const nacht = sfeer.ster; D.krans.value.set('#ffc48a').lerp(kMen.copy(uTA.value).lerp(uTB.value, .5 + .5 * Math.cos(kshow.t * Math.PI)), .55 * uT2.value.x * kshow.m).multiplyScalar(nacht * (.16 + .2 * glad(8.5, 12, kshow.t)) * (kshow.aan ? 1 : .8));
@@ -3480,7 +3480,7 @@ function zetElfen(t, dt) {
 
 /* ---------- Winterkermis met sleeheuvel: zie src/kermis.js ---------- */
 const kermis = maakKermis({ THREE, V3, Bouw, scene, camera, hoogte, hoogte0, grondVlak, vastMat, popMat, figMat: figuur.stof, woudMat, gloedMat, boomVorm, SIERKLEUR, BONT, PLANK, BALLEN, WIT, HOUT, GOUD, DENGROEN, KERSTROOD, lampjes, raakvlak, raakvlakken, stok, kogel, rol, ring, groen, strik, sneeuwdek, plat, sterVorm, HART, ton, kist, lamp, uTijd, uSchaal, rustig,
-  renderer, volk: kermisVolk, volkMeshes: kermisMeshes, vlekMat: figuur.vlek.material, H, HAND, VOET, STAP, staat, stapt, zetBeen, reik, grijp, rustArmen, wuif, gebaar, blik, lacht, wijst, klapt, ruis1, demp, maakM, schiet, willekeur, kshow, slee });
+  renderer, volk: kermisVolk, volkMeshes: kermisMeshes, vlekMat: figuur.vlek.material, H, HAND, VOET, STAP, staat, stapt, zetBeen, reik, grijp, rustArmen, wuif, gebaar, blik, lacht, wijst, klapt, ruis1, demp, maakM, schiet, willekeur, kshow, slee, zeg, geluid, meld, regenVonken, naarKermis: () => gaNaar('kermis') });
 
 /* ---------- Sferen ---------- */
 const SFEREN = {
@@ -3528,7 +3528,7 @@ function meet() {
   camera.aspect = a; basisHoek = a < .8 ? 50 : 38; if (zicht !== 'markt' && zicht !== 'show') camera.fov = basisHoek; camera.updateProjectionMatrix(); if (loop.aan) zetOverzicht();
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
   uSchaal.value = h * pr / (2 * Math.tan(camera.fov * Math.PI / 360));
-  if (gestart && zicht === 'dorp' && Math.abs(oud - a) > .2) gaNaar('dorp', true);
+  if (gestart && (zicht === 'dorp' || zicht === 'kermis') && Math.abs(oud - a) > .2) gaNaar(zicht, true);
   if (gestart && kshow.aan) dronen.vast?.weer(); // gedraaid scherm: de tekst zoekt een nieuwe vrije plek
 }
 let gestart = false;
@@ -3560,7 +3560,7 @@ function standpunt(naam) {
   if (naam === 'kerstman') return paarBeeld(camera.aspect < 1 ? .1 : .3);
   const smal = klem(1.15 / camera.aspect, 1, 2.1);
   if (naam === 'show') return showBeeld(); if (naam === 'kman') return kmanBeeld();
-  if (naam === 'vijver') return heleVijver(.62, 0);
+  if (naam === 'vijver') return heleVijver(.62, 0); if (naam === 'kermis') return kermis.standpunt(camera.aspect);
   if (naam === 'markt') { const s = Math.sin(wandel.h), c = Math.cos(wandel.h); return [new V3(s * 9.2, 1.72, c * 9.2), new V3(s * WANDEL_R, 2.62, c * WANDEL_R)]; }
   if (naam === 'trein') { const a = trein.hoek - .08, doel = treinPunt(), k = Math.min(smal, 1.45); return [doel, doel.clone().add(new V3(Math.sin(a) * 9 - Math.cos(a) * 9, 6, Math.cos(a) * 9 + Math.sin(a) * 9).multiplyScalar(k))]; }
   if (naam === 'slee') { // schuin achter de slee, en met je vinger draai je er helemaal rond
@@ -3587,7 +3587,7 @@ function zetWandel(dt) {
 let basisHoek = 40; const wijdeHoek = () => klem(2 * Math.atan(2 / 4.1 / camera.aspect) * 180 / Math.PI, 50, 80);
 function zetHoek(dt) {
   if (zicht === 'show' && !vlucht) { uSchaal.value = scherm.h * pr / (2 * Math.tan(camera.fov * Math.PI / 360)); return; } // elke opname heeft haar eigen beeldhoek
-  const wijd = wijdeHoek(), wil = zicht === 'kman' && kman.fov ? kman.fov : zicht === 'markt' ? wijd * wandel.zoom : loop.aan ? meng(basisHoek, wijd, loop.breed) * loop.zoom : zicht === 'kerstman' && !kaart.aan ? meng(basisHoek, wijd, paarBreed()) : basisHoek;
+  const wijd = wijdeHoek(), wil = zicht === 'kman' && kman.fov ? kman.fov : zicht === 'markt' ? wijd * wandel.zoom : loop.aan ? meng(basisHoek, wijd, loop.breed) * loop.zoom : zicht === 'kerstman' && !kaart.aan ? meng(basisHoek, wijd, paarBreed()) : zicht === 'kermis' && !kaart.aan ? meng(basisHoek, wijd, paarBreed() * 1.5) : basisHoek;
   if (Math.abs(camera.fov - wil) < .02) return; camera.fov += (wil - camera.fov) * (dt > 0 ? 1 - Math.exp(-dt * 4) : 1); if (Math.abs(camera.fov - wil) < .05) camera.fov = wil;
   uSchaal.value = scherm.h * pr / (2 * Math.tan(camera.fov * Math.PI / 360));
 }
@@ -3614,7 +3614,9 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
   kring(.8, -236); kring(1, -272); kring(1, -308); // wafels, glühwein, kerstballen
   kring(.8, -338, [3.2, 2.6, 13]); zet(.8, [.6, 2.75, 12], [1.6, 2.4, 22], .3); // terug naar de poort
   zet(.8, [.9, 2.8, 19.6], [7, 1.9, 18.2]); zet(.9, [4.4, 2.8, 23], [13.5, 2.4, 23.4]); zet(.9, [5.6, 3.4, 29.6], [14, 2.4, 23.5]); // sneeuwman en draaimolen
-  zet(1, [17, 9, 37.5], [12, 2.5, 20]); zet(1.1, [38, 15, 24], [6, 3, 6]); zet(1.2, [41, 19, -16], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8]); // opstijgen en rond het dorp
+  zet(1, [17, 9, 37.5], [12, 2.5, 20]);
+  zet(1.3, [1.5, 6.5, 69], [9, 2, 56], .4); zet(1, [9.8, 3.2, 60.4], [10.2, 1.9, 51.8], .6); zet(.8, [15, 3.3, 60], [16, 2.2, 52], .6); zet(.8, [18.2, 3.7, 58.8], [20.2, 4.5, 49.4], .7); zet(.9, [23.5, 5.2, 65], [29, 2.7, 52], .5); zet(1.1, [33, 11.5, 68], [27, 3, 50], .2); zet(1.1, [43, 15, 50], [22, 3, 34]); // de winterkermis: poort, kramen, reuzenrad en sleeheuvel
+  zet(1.1, [38, 15, 24], [6, 3, 6]); zet(1.2, [41, 19, -16], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8]); // opstijgen en rond het dorp
   zet(1.2, [-17, 25, -57], [-27, 10, -30]); zet(1.2, [-47, 22, -20], [-8, 4, -6]); zet(1.2, [-45, 19, 30], [-4, 3, 14]);
 }
 let som = 0; for (const k of ROUTE) k.u = som += k.stap; const RONDE = som + 1.3; // en terug naar het overzicht
@@ -3655,7 +3657,7 @@ function startKaart() { // begin precies bij je huidige beeld
   kaart.d.set(camera.position.x + kR.x / vlak * ver * Math.sqrt(1 - Math.min(.98, daal * daal)), 0, camera.position.z + kR.z / vlak * ver * Math.sqrt(1 - Math.min(.98, daal * daal))); kaartRand();
   kaart.aan = true; kaart.m = 0; const [d, p] = kaartBeeld(); kaart.mengP.copy(camera.position).sub(p); kaart.mengD.copy(camera.position).addScaledVector(kR, p.distanceTo(d)).sub(d); kaart.m = 1;
 }
-function kaartRand() { const l = Math.hypot(kaart.d.x, kaart.d.z); if (l > KAART.rand) { kaart.d.x *= KAART.rand / l; kaart.d.z *= KAART.rand / l; } kaart.d.y = .8 + Math.max(0, hoogte(kaart.d.x, kaart.d.z)); }
+function kaartRand() { const l = Math.hypot(kaart.d.x, kaart.d.z), rand = KAART.rand + 11 * glad(.02, .12, kaart.d.x / (l || 1)) * glad(.6, .8, kaart.d.z / (l || 1)); /* aan de kant van de kermis mag je verder */ if (l > rand) { kaart.d.x *= rand / l; kaart.d.z *= rand / l; } kaart.d.y = .8 + Math.max(0, hoogte(kaart.d.x, kaart.d.z)); }
 const kP = new V3(), kT2 = new V3();
 function kaartBeeld() { const h = klem(kaartHoek(kaart.ver) + kaart.k + kaart.til, .24, 1.42), v = kaart.ver + kaart.over, c = Math.cos(h) * v, y = kaart.d.y + kaart.dak; return [kT2.set(kaart.d.x, y, kaart.d.z), kP.set(kaart.d.x + Math.sin(kaart.a) * c, y + Math.sin(h) * v, kaart.d.z + Math.cos(kaart.a) * c)]; }
 function kaartPunt(x, y, uit) { // punt op de grond onder een plek op het scherm. Richting horizon loopt het zacht vast, zodat het beeld nooit wegschiet
@@ -3780,6 +3782,7 @@ const EFFECT = {
     return [galm(b, .06), .6];
   }
 };
+Object.assign(EFFECT, kermisGeluid({ leeg, toon, ruis, glij, bel, galm }));
 // De stem van de kerstman: ingesproken zinnen in stem/*.mp3. mond = hoe ver de mond openstaat, 15 keer per seconde
 const POLKA = { tel: 60 / 132, uit: 27.9, buig: [28.9, 29.7, 30.5, 31.1] }; // de kerstpolka in stem/dans.mp3: lengte van een tel, einde van de dans en de buiging, in seconden
 const STEM = { show: { duur: 64 }, 'dans': {duur: 31.2, zin: 2.19, mond: '009996674031000088887588787656200'}, 'cadeau': {duur: 2.89, mond: '67645886643200096315958673316823767664322000'}, 'samen1': {duur: 5.02, vrouw: 2.99, mond: '9787874675310059642655239886229621665300000000000000000000000000000000000000', mondV: '0000000000000000000000000000000000000000000009677061831001786288605910052100'}, 'samen2': {duur: 3.76, vrouw: 2.38, mond: '867597637542001287770287321863200000000000000000000000000', mondV: '000000000000000000000000000000000001775237605059767642000'}, 'samen3': {duur: 5.36, vrouw: 3.92, mond: '878687756765300097767859966216553664320000169416776861000000000000000000000000000', mondV: '000000000000000000000000000000000000000000000000000000000008217874566941765973000'}, 'samen4': {duur: 4.15, vrouw: 2.7, mond: '998979748642008822949977276396976421000000000000000000000000000', mondV: '000000000000000000000000000000000000000038687555719796886551000'}, 'vrouw1': {duur: 1.12, vrouw: 0, mond: '', mondV: '53291563125543100'}, 'vrouw2': {duur: 0.97, vrouw: 0, mond: '', mondV: '960966886217100'}, 'vrouw3': {duur: 1.01, vrouw: 0, mond: '', mondV: '6086289427941000'}, 'vlucht': {duur: 30, mond: '000000798767547531006766175321000068864478886620000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000886497626641000287660275221755300596586876553000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'}};
@@ -3832,7 +3835,7 @@ document.addEventListener('visibilitychange', () => {
   else hervat();
 });
 // Klanken op voorhand klaarzetten, telkens in een rustig moment
-const klaarzetten = [...['plop', 'hoi', 'gooi', 'pling', 'boing', 'tover', 'klok', 'draai', 'fluit', 'wind'].map(n => () => klank(n)), () => haalLied(0)];
+const klaarzetten = [...['plop', 'hoi', 'gooi', 'pling', 'boing', 'tover', 'klok', 'draai', 'fluit', 'wind', 'blikken', 'joehoe', 'kwak'].map(n => () => klank(n)), () => haalLied(0)];
 function zetKlaar() { if (kshow.aan || kshow.straks) { setTimeout(zetKlaar, 2000); return; } /* nooit tijdens de show */ const f = klaarzetten.shift(); if (!f) return; try { f(); } catch { /* wordt bij de tik opnieuw geprobeerd */ } setTimeout(zetKlaar, 160); }
 
 /* ---------- Tikken op het dorp ---------- */
@@ -3867,7 +3870,7 @@ const GROETEN = ['Wat een prachtige boom!', 'Brr, koud vandaag', 'Heb jij de ker
 
 /* ---------- Wat er gebeurt bij een tik ---------- */
 function tik(o, punt) {
-  const n = o.userData.naam;
+  const n = o.userData.naam; if (n === 'kermis') { kermis.tik(o.userData.deel); return; }
   if (n === 'huis') schakelHuis(o.userData.id);
   else if (n === 'boom') kleurBoom();
   else if (n === 'kerk') { const t = new Date(); meld(`De klok slaat. Het is ${t.getHours()}.${String(t.getMinutes()).padStart(2, '0')} uur`); stuiter(15, .16); geluid('klok'); }
@@ -3892,8 +3895,8 @@ function tikOp(e) {
   if (slee.t < 0 && dichtbij([slee, ...rijP], (o, v) => v.copy(o.p || o.position).add(new V3(0, 1.4, 0)), 1.8, ver + 2)) { ACTIES.vliegen(); return; }
   const elf = dichtbij(elfen, (o, v) => v.copy(o.p), .5, ver + 1);
   if (elf) { elf.actie = t; geluid('pling'); zeg(pak(['Nog zoveel pakjes te strikken!', 'Heb jij ook een belletje aan je muts?', 'De rendieren zijn er klaar voor!', ...({ winter: ['Alles op tijd voor Kerstmis!'], kerst: ['Alles op tijd voor Kerstmis!', 'Wij elfen slapen pas na Kerstmis'] }[periode().soort] || ['Even uitrusten van Kerstmis!']), ...WENSEN[periode().soort]]), () => elf.p.clone().add(new V3(0, .85, 0)), 2.6); return; }
-  const m = dichtbij(mensen, (o, v) => v.set(o.px, o.py || .95 * o.s, o.pz), .55, ver);
-  if (m) { m.actie = { soort: 'groet', t, ry: Math.atan2(camera.position.x - m.px, camera.position.z - m.pz) }; geluid('hoi'); zeg(pak(m.tel && m.gsm.s > .5 ? GROETFOTO : m.soort === 'rijdt' ? GROETRUITER : m.soort === 'ouder' ? GROETOUDER : m.wacht ? ['Straks is het aan mij!', 'Ik wil op het witte paard!'] : m.soort === 'poseert' ? ['Cheese!', 'Sta ik er goed op?'] : GROETEN), () => new V3(m.px, m.py ? m.py + 1.1 : 2.3 * m.s, m.pz), 2.8); return; }
+  const m = dichtbij(kermis.zichtbaar ? [...mensen, ...kermis.inZicht] : mensen, (o, v) => v.set(o.px, o.py || .95 * o.s, o.pz), .55, ver);
+  if (m) { m.actie = { soort: 'groet', t, ry: Math.atan2(camera.position.x - m.px, camera.position.z - m.pz) }; geluid('hoi'); zeg(pak(m.soort === 'kermis' ? kermis.zegt(m) : m.tel && m.gsm.s > .5 ? GROETFOTO : m.soort === 'rijdt' ? GROETRUITER : m.soort === 'ouder' ? GROETOUDER : m.wacht ? ['Straks is het aan mij!', 'Ik wil op het witte paard!'] : m.soort === 'poseert' ? ['Cheese!', 'Sta ik er goed op?'] : GROETEN), () => new V3(m.px, m.py ? m.py + 1.1 : 2.3 * m.s, m.pz), 2.8); return; }
   const w = dichtbij(trein.delen, (o, v) => v.copy(o.g.position).add(new V3(0, 1.4, 0)), 1.7, ver + 2);
   if (w) { extra.treinTot = t + 6; geluid('fluit'); meld('Tuut tuut! De trein versnelt', 1600); return; }
   if (vlak) { tik(vlak, punt); return; }

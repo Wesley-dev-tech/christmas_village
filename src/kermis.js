@@ -46,6 +46,13 @@ const PRAAT = { // wat ze zeggen als je op hen tikt
   slee: ['Nog een keer!', 'Joehoe, zo snel!', 'Straks ga ik nog harder!'], kijker: ['Goed vasthouden!', 'Daar komt ze!'], vuurzit: ['Kom er gezellig bij zitten', 'Zo krijg je warme tenen'], vuurstaat: ['Heerlijk, zo bij het vuur'], wandel: ['Een suikerspin zo groot als mijn hoofd!', 'Eerst het rad, en dan de sleeheuvel', 'Ik ruik verse oliebollen']
 };
 
+// Korte klanken, berekend zoals de andere effecten in main.js
+export const kermisGeluid = ({ leeg, toon, ruis, glij, bel, galm }) => ({
+  blikken: () => { const u = leeg(1.5); ruis(u, .3, .05, .8, .1); for (let i = 0; i < 13; i++) { const t = .32 + Math.random() ** 1.5 * .75, f = 700 + Math.random() * 900; for (const [q, w] of [[1, .4], [2.31, .26], [3.9, .14]]) toon(u, f * q, t, .12 + Math.random() * .1, w); ruis(u, t, .02, .4, .1); } return [galm(u, .08), .55]; },
+  joehoe: () => { const u = leeg(1.7), stem = x => sin(x) + .45 * sin(2 * x) + .18 * sin(3 * x); for (const [t, v] of [[0, 1], [.12, 1.26], [.2, 1.5]]) { glij(u, t, .32, 430 * v, 720 * v, .3, stem); glij(u, t + .34, .75, 760 * v, 560 * v, .3, stem); } return [galm(u, .14), .42]; },
+  kwak: () => { const u = leeg(.9), bek = x => max(-.7, min(.7, 2.4 * sin(x + .8 * sin(2 * x)))); for (const [t, f] of [[0, 330], [.24, 300], [.5, 350]]) glij(u, t, .15, f * 1.15, f * .82, .5, bek); ruis(u, .02, .35, .3, .8); return [u, .4]; }
+});
+
 export function maakKermis(k) {
   const { THREE, V3, Bouw, scene, hoogte, vastMat, popMat, figMat, woudMat, gloedMat, boomVorm, SIERKLEUR, BONT, PLANK, BALLEN, WIT, HOUT, GOUD, DENGROEN, KERSTROOD, lampjes, raakvlak, stok, kogel, rol, ring, groen, strik, sneeuwdek, plat, sterVorm, HART, ton, kist, lamp, uTijd, uSchaal, rustig } = k;
   const groep = new THREE.Group(), b = new Bouw(), lampen = [], gloed = [], borden = [], stoom = []; groep.name = 'kermis'; scene.add(groep);
@@ -311,7 +318,7 @@ export function maakKermis(k) {
   const opPad = (p, x, z) => { let u0 = 0, b0 = 1e9; for (let i = 0; i <= 400; i++) { const q = p.getPointAt(i / 400), a = hypot(q.x - x, q.z - z); if (a < b0) { b0 = a; u0 = i / 400; } } return u0 * p.lang; }, RIJ = [opPad(RP, 18.95, 52.8), opPad(RP, 17.95, 53.75)];
   const R = { hoek: 0, h0: 0, fase: 'draait', T: 0, bak: Array(8).fill(null), wacht: [], groepen: [...Array(7)].map((_, n) => met('rad').filter(m => m.gezel === n)), stap: 5, duur: rustig ? 44 : 27, beurten: 0 };
   [0, 1, 3, 4, 6, 7].forEach((b_, i) => { R.bak[b_] = R.groepen[i]; }); R.wacht.push(R.groepen[6]);
-  for (const g of R.groepen) g.forEach((m, j) => { const zit = R.bak.indexOf(g) >= 0; Object.assign(m, { d: zit ? 0 : RIJ[0], vd: 0, doel: zit ? 0 : RIJ[0], zt: zit ? 1 : 0, weg: 0, kr: zit ? 0 : PI, zij: j ? 1 : -1, traag: 0 }); });
+  R.feest = 0; for (const g of R.groepen) g.forEach((m, j) => { const zit = R.bak.indexOf(g) >= 0; Object.assign(m, { d: zit ? 0 : RIJ[0], vd: 0, doel: zit ? 0 : RIJ[0], zt: zit ? 1 : 0, weg: 0, kr: zit ? 0 : PI, zij: j ? 1 : -1, traag: 0 }); });
   const dekY = (x, z) => { const dz = z - RAD.z, h = hoogte(x, z); return abs(x - RAD.x) > 1.4 || dz > 3.1 || dz < -1 ? h : meng(Y0 + .4, h, glad(2.25, 3.0, dz)); };
   const bakPlek = i => { const a = R.hoek + i * TAU / 8; return [RAD.x + sin(a) * RAD.R, RY - cos(a) * RAD.R]; };
   function zetRad(dt) {
@@ -383,7 +390,7 @@ export function maakKermis(k) {
       H.buk = meng(H.buk, .1 - dal * .8 + duw * .34 - rem * .2 + (blijft && S.fase !== 'zit' ? .06 : 0), W); H.zij = klem(-bocht, -.22, .22) * W; H.hx = meng(H.hx, .02 - S.rx * .35 + dal * .3, W); const joep = m.stijl % 3, hoera = S.fase === 'zit' && !(duo && !voorste) ? demp(S.s, 3.2, 4.2, 8.6, 10) * (joep !== 1 || t < S.feest ? 1 : 0) : 0, blij = S.fase === 'zit' ? max(hoera, demp(u, ZT.neer - .5, ZT.neer, ZT.op - .1, ZT.op + .2)) : 0;
       if (duo && !voorste) for (const q of [0, 1]) grijp(q, (q ? 1 : -1) * .12, 1.04, .36, W); // de armen rond wie vooraan zit
       else if (!(blijft && S.fase !== 'zit')) { for (const q of [0, 1]) { opSlee(S, (q ? 1 : -1) * .07, .46 * (m.s / .68), plekZ + .3, vA); reik(q, vA.x, vA.y, vA.z, W, false); } } else for (const q of [0, 1]) { opSlee(S, (q ? 1 : -1) * .19, .27, plekZ + .16, vA); reik(q, vA.x, vA.y, vA.z, 1, false); }
-      if (duw > 0) for (const q of [0, 1]) { opSlee(S, (q ? 1 : -1) * .33, .1 + .1 * (1 - duw), plekZ + .1 - .32 * glad(.6, 1.5, u), vA); if (!duo || !voorste) { HAND[q].lok ? 0 : HAND[q].p.lerp(vA, duw); } }
+      if (duw > 0) for (const q of [0, 1]) { opSlee(S, (q ? 1 : -1) * .33, .1 + .1 * (1 - duw), plekZ + .1 - .32 * glad(.6, 1.5, u), vA); if ((!duo || !voorste) && !HAND[q].lok) HAND[q].p.lerp(vA, duw); }
       if (hoera > 0) for (const q of [0, 1]) { const a = HAND[q], z_ = q ? 1 : -1; vA.set(z_ * (.3 + .04 * sin(t * 9 + q)), 1.74 + .05 * sin(t * 10 + q * 2), .06); if (hoera > .02) { a.p.lerp(wereldLijf(m, vA, S.rx, vB), rustig ? hoera * .6 : hoera); a.lok = false; a.w = 1; } } lacht(t, m, blij); m.mondO = blij; if (rem > 0) for (const q of [0, 1]) { zetBeen(q, .62 / m.s * .72, .0, (.31 + (m.kind ? 0 : .03)) / m.s - .08, .26); VOET[q] = -.5 * rem; }
     }
     // het touw: op de slee in beide handen, op het pad in de rechterhand
@@ -502,6 +509,27 @@ export function maakKermis(k) {
   /* ---------- Elk beeld ---------- */
   const vlekken = new THREE.InstancedMesh(new THREE.CircleGeometry(.36, 14).rotateX(-HP), k.vlekMat, volk.length); vlekken.frustumCulled = false; groep.add(vlekken); beweegt.push(vlekken); for (const m of volk) m.vlekken = vlekken;
   const blikveld = new THREE.Frustum(), P1 = new THREE.Matrix4(), BOLLEN = [[11, 1.5, 58, 9.5], [21, 4, 53, 9], [30, 3, 54, 11]].map(q => new THREE.Sphere(new V3(...q.slice(0, 3)), q[3]));
+  // wie buiten beeld staat, wordt niet berekend en ook niet getekend: de anderen schuiven vooraan in elke mesh
+  const deel_ = new Map(volkMeshes.map(m => [m, m.instanceColor ? m.instanceColor.array.slice() : null])), delen = volk.map(m => Object.keys(m).filter(n => /^op[A-Z]/.test(n)).flatMap(n => m[n].map(q => ({ q, mesh: q[0], van: q[1] })))), aantal = new Map(volkMeshes.map(m => [m, 0])); for (const l of delen) for (const d of l) d.n = 0;
+  for (const mesh of volkMeshes) { const l = delen.flat().filter(d => d.mesh === mesh); for (const d of l) d.n = mesh.count / l.length; }
+  const inZicht = [], bol = new THREE.Sphere(), zieIk = m => { const S = m.taak === 'slee' ? SLEE[m.slee] : null; if (S) bol.set(vA.set(S.x, S.y + .8, S.z), 2.6); else if (m.taak === 'rad') bol.set(vA.set(RAD.x, 4.5, RAD.z + 2), 7.4); else if (m.taak === 'wandel') bol.set(vA.set(14.2, 1.2, 57.2), 7.5); else bol.set(vA.set(m.px ?? RAD.x, 1.3, m.pz ?? RAD.z), m.px === undefined ? 40 : 2); return K.altijd || blikveld.intersectsSphere(bol); };
+  let wieNu = ''; function kiesVolk() {
+    let wie = ''; for (const m of volk) wie += zieIk(m) ? '1' : '0'; if (wie === wieNu) return; wieNu = wie; inZicht.length = 0; for (const m of volkMeshes) aantal.set(m, 0);
+    volk.forEach((m, i) => { if (wie[i] === '0') return; inZicht.push(m); for (const d of delen[i]) { const n = aantal.get(d.mesh), kl = deel_.get(d.mesh); d.q[1] = n; if (kl) d.mesh.instanceColor.array.set(kl.subarray(d.van * 3, (d.van + d.n) * 3), n * 3); aantal.set(d.mesh, n + d.n); } });
+    for (const [m, n] of aantal) { m.count = n; m.visible = n > 0; if (m.instanceColor) m.instanceColor.needsUpdate = true; } vlekken.count = inZicht.length;
+  }
+  // tikken: van ver ga je eerst kijken, van dichtbij gebeurt er iets leuks
+  const lampR = wiel.children.find(m => m.isPoints), WAAR = { poort: [PL.poort.x, 4.6, PL.poort.z], blik: [PL.blik.x, 4, PL.blik.z], eend: [PL.eend.x, 4.3, PL.eend.z], choco: [PL.choco.x, 4, PL.choco.z], rad: [RAD.x, 6.4, RAD.z + 1.2], vuur: [PL.vuur.x, 2.8, PL.vuur.z], heuvel: [...baan(3)] };
+  function tik(deel) {
+    const t = uTijd.value, w = WAAR[deel], p = deel === 'heuvel' ? new V3(w[0], hoogte(w[0], w[1]) + 2.4, w[1]) : new V3(...w), roep = (s, d = 2.6) => k.zeg(s, () => p.clone(), d), kies = l => l[floor(Math.random() * l.length)]; if (camera.position.distanceTo(p) > 40 || deel === 'poort' && camera.position.distanceTo(p) > 26) k.naarKermis();
+    if (deel === 'poort') { k.geluid('tover'); k.regenVonken(p, rustig ? 14 : 46, ['#ffd58a', '#ff6b6b', '#ffffff', '#7fd69a', '#8fc8ff'], 6); roep('Welkom op de winterkermis!', 3); }
+    else if (deel === 'blik') { if (t - BS.raak < 9.8) { roep('Even geduld, ik zet ze weer recht'); return; } BS.raak = t; BS.t0 = t + 10; BS.van = camera.position.clone().lerp(inKraam(0, 1.6, 4, new V3()), .85); BS.van.y = 1.9; k.geluid('blikken'); roep('Raak! Alles is om!'); setTimeout(() => k.regenVonken(inKraam(0, 1.6, .2, new V3()), rustig ? 10 : 30, ['#ffd58a', '#ffffff', '#ff6b6b'], 4), 420); }
+    else if (deel === 'eend') { ES.plons = t; k.geluid('kwak'); roep(kies(['Kwak kwak!', 'Elke eend is prijs!'])); for (let i = 0; i < (rustig ? 8 : 28); i++) schiet(new V3(PL.eend.x + willekeur(-.8, .8), EY + .05, PL.eend.z + willekeur(-.8, .8)), willekeur(-.6, .6), willekeur(1.4, 2.8), willekeur(-.6, .6), i % 2 ? '#bfe6ff' : '#ffffff', .8, .1, 1); }
+    else if (deel === 'choco') { k.geluid('pling'); k.regenVonken(p.clone().setY(3.3), rustig ? 8 : 24, ['#ffd58a', '#fff8ee', '#c98a4a'], 5); roep(kies(['Met een toef slagroom!', 'Verse oliebollen, nog warm!'])); }
+    else if (deel === 'rad') { R.feest = t + 5; k.geluid('joehoe'); roep(kies(['Joehoe! Ik zie heel het dorp!', 'Wat een uitzicht!'])); if (!rustig) k.regenVonken(new V3(RAD.x, RY, RAD.z + 1), 40, ['#ffd58a', '#ff9ab0', '#9fd8ff', '#ffffff'], 7); }
+    else if (deel === 'heuvel') { const S = SLEE.filter(q => q.v > .3)[0]; for (const q of SLEE) q.feest = t + 4; k.geluid('joehoe'); if (S) k.zeg('Joehoe, daar ga ik!', () => new V3(S.x, S.y + 1.9, S.z), 2.6); else roep('Klaar voor de volgende rit?'); if (!rustig) { const q = S ? new V3(S.x, S.y + .2, S.z) : p; for (let i = 0; i < 40; i++) schiet(q.clone(), willekeur(-2, 2), willekeur(.8, 3), willekeur(-2, 2), '#ffffff', 1, .12, 1); } }
+    else if (deel === 'vuur') { k.geluid('plop'); roep('Lekker warm hier!'); for (let i = 0; i < (rustig ? 8 : 34); i++) schiet(new V3(PL.vuur.x, Y0 + .6, PL.vuur.z), willekeur(-.7, .7), willekeur(2, 5), willekeur(-.7, .7), i % 2 ? '#ffb04e' : '#ff7a2a', 1.6, .1, 1); }
+  }
   let teller = 0, schuld = 0, klokT = 0, terugT = 0; R.beeld = 0; K_init();
   function K_init() { for (const m of beweegt) { m.visible = false; } for (const m of volkMeshes) { m.visible = false; groep.add(m); } }
   // de gewone sneeuwvlakte zakt onder de eigen grond van de kermis, en komt terug als de kermis er tijdens een verhaal niet is
@@ -512,16 +540,18 @@ export function maakKermis(k) {
   const inBeeld = () => { blikveld.setFromProjectionMatrix(P1.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); return BOLLEN.some(q => blikveld.intersectsSphere(q)); };
   function zetAan(aan) { KG.aan = aan; groep.visible = aan; legGrond(aan); k.renderer.shadowMap.needsUpdate = true; }
   const K = {
+    tik, inZicht,
+    standpunt(a) { const s = 1 - glad(.7, 1.5, a); return [new V3(meng(18, 16, s), meng(1.6, 2.6, s), meng(54.6, 54.4, s)), new V3(meng(12.5, 9.5, s), meng(10.5, 12.5, s), meng(80, 84, s))]; }, // liggend past alles naast elkaar, staand kijk je van wat verder
     groep, PL, R, SLEE, ZT, BS, SP, RP, LP, RIJ, volk, baan, helt, reis, wandelStand, trek, sleeTijd, zichtbaar: false, zetAan, TAFEL, PALEN, spar,
     // weg = de kermis moet plaatsmaken voor een verhaal. Terugkomen doet ze liefst als niemand kijkt
     zet(dt, t, weg) {
       if (weg === KG.aan) { if (weg) zetAan(false); else if ((terugT += dt) > 2.4 || !inBeeld()) zetAan(true); } if (KG.aan) terugT = 0; klokT = t; zetRad(dt); schuld += dt; const zie = KG.aan && (K.altijd || inBeeld());
-      if (zie !== K.zichtbaar) { K.zichtbaar = zie; for (const m of beweegt) m.visible = zie; for (const m of volkMeshes) m.visible = zie; schuld = max(schuld, .03); teller = 0; } R.beeld++;
+      if (zie !== K.zichtbaar) { K.zichtbaar = zie; for (const m of beweegt) m.visible = zie; for (const m of volkMeshes) m.visible = zie; wieNu = ''; schuld = max(schuld, .03); teller = 0; } R.beeld++;
     },
     // hoeveel tijd er te verwerken valt, of 0 als deze beurt mag overgeslagen worden: wat ver weg is, beweegt om de paar beelden
-    beurt(dt) { if (!K.zichtbaar) return 0; const a = camera.position.distanceTo(BOLLEN[1].center), om = dt > .025 || a < 46 ? 1 : a < 90 ? 2 : 3; if (teller++ % om) return 0; const d = min(schuld, .1); schuld = 0; const t = klokT; zetSleetjes(t); zetBlikken(t); zetEendjes(t); zetVlag(t); for (let i = 0; i < 8; i++) { const [x, y] = bakPlek(i); bakjes.setMatrixAt(i, maakM(M1, x, y, RAD.z, 0, 0, rustig ? 0 : .025 * sin(t * 1.1 + i * 1.9))); } K.dt = d; return d; },
+    beurt(dt) { if (!K.zichtbaar) return 0; const a = camera.position.distanceTo(BOLLEN[1].center), om = dt > .025 || a < 46 ? 1 : a < 90 ? 2 : 3; if (teller++ % om) return 0; const d = min(schuld, .1); schuld = 0; const t = klokT; zetSleetjes(t); kiesVolk(); if (lampR) lampR.material.uniforms.uMaat.value = .15 * (1 + (t < R.feest && !rustig ? .45 + .35 * sin(t * 9) : 0)); zetBlikken(t); zetEendjes(t); zetVlag(t); for (let i = 0; i < 8; i++) { const [x, y] = bakPlek(i); bakjes.setMatrixAt(i, maakM(M1, x, y, RAD.z, 0, 0, rustig ? 0 : .025 * sin(t * 1.1 + i * 1.9))); } K.dt = d; return d; },
     houding(m, t) { m.vlekWeg = false; m.mondO = 0; if (m.actie && t - m.actie.t > 3) m.actie = null; const a = m.actie, f = HOUDING[m.taak] || kramer; m.actie = null; f(m, t, K.dt); m.actie = a; if (a && !(m.zit_ > .5) && m.taak !== 'visser') { const w = demp(t - a.t, 0, .3, 2.2, 2.9) * (m.loopt_ ? .5 : 1); blik(m, camera.position.x, camera.position.y, camera.position.z, w, m.taak === 'rad' && m.zt > 0 ? 0 : .5); if (!m.ding[0]) wuif(m, t, 0, w, .3); } },
-    na(m, i) { m.py = (m.grond ?? H.y) + (m.zt > .5 && m.taak === 'rad' ? .9 : .95 * m.s); if (m.vlekWeg) { vlekken.setMatrixAt(i, NUL); return; } const x = H.x, z = H.z, op_ = m.taak === 'rad' && dekY(x, z) > hoogte(x, z) + .02 || m.taak === 'bediener', y = op_ ? m.grond : hoogte(x, z), hx = op_ ? 0 : (hoogte(x, z + .2) - hoogte(x, z - .2)) / .4, hz = op_ ? 0 : (hoogte(x + .2, z) - hoogte(x - .2, z)) / .4; vlekken.setMatrixAt(i, M1.compose(vA.set(x, y + .045, z), Q1.setFromUnitVectors(OP, vB.set(-hz, 1, -hx).normalize()), S1.setScalar(m.s * (1 - klem(H.y - m.grond, 0, .6) * .6)))); },
+    na(m) { const i = inZicht.indexOf(m); m.py = (m.grond ?? H.y) + (m.zt > .5 && m.taak === 'rad' ? .9 : .95 * m.s); if (m.vlekWeg) { vlekken.setMatrixAt(i, NUL); return; } const x = H.x, z = H.z, op_ = m.taak === 'rad' && dekY(x, z) > hoogte(x, z) + .02 || m.taak === 'bediener', y = op_ ? m.grond : hoogte(x, z), hx = op_ ? 0 : (hoogte(x, z + .2) - hoogte(x, z - .2)) / .4, hz = op_ ? 0 : (hoogte(x + .2, z) - hoogte(x - .2, z)) / .4; vlekken.setMatrixAt(i, M1.compose(vA.set(x, y + .045, z), Q1.setFromUnitVectors(OP, vB.set(-hz, 1, -hx).normalize()), S1.setScalar(m.s * (1 - klem(H.y - m.grond, 0, .6) * .6)))); },
     klaar() { for (const m of beweegt) m.instanceMatrix.needsUpdate = true; for (const m of volkMeshes) m.instanceMatrix.needsUpdate = true; },
     zegt: m => PRAAT[m.taak]
   };
