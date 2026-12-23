@@ -383,7 +383,7 @@ export function leefStation(S, k) {
   const sW = new V3(); function stoom(n) { if (!S.beeld_) return; const G = trein.delen[0].g, h = trein.hoek; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; sW.set(2.2 + willekeur(-.2, .2), .5, s * 1.05).applyMatrix4(G.matrixWorld); schiet(sW, sin(h) * s * willekeur(.6, 1.7), willekeur(.1, .7), cos(h) * s * willekeur(.6, 1.7), '#e8ecf6', willekeur(.8, 1.6), willekeur(.35, .7), 2); } }
 
   // ---- geluid: enkel dichtbij, en nooit door een stem of de show heen. De omroep speelt zodra de bestanden er zijn
-  let stemEl = null; const stemmen = {}, speel = n => { if (!stemmen[n] || !S.dichtbij || stil()) return; stemEl ||= new Audio(); stemEl.src = stemmen[n]; stemEl.play().catch(() => { /* mag nog niet */ }); }; S.dichtbij = false; S.klank = n => { if (S.dichtbij && !stil()) geluid(n); };
+  let stemEl = null; const stemmen = {}, speel = n => { if (!stemmen[n] || !S.dichtbij || stil()) return; stemEl ||= S.stem = new Audio(); stemEl.volume = 1; stemEl.doof = undefined; stemEl.src = stemmen[n]; stemEl.play().catch(() => { /* mag nog niet */ }); }; S.dichtbij = false; S.klank = n => { if (S.dichtbij && !stil()) geluid(n); };
   S.omroep = n => { if (!S.dichtbij || stil()) return; if (stemmen[n] !== undefined) { speel(n); return; } stemmen[n] = null; fetch(`stem/${n}.mp3`).then(a => a.ok ? a.blob() : Promise.reject()).then(b => { stemmen[n] = URL.createObjectURL(b); if (T.fase === 'staat') speel(n); }).catch(() => { /* nog geen omroep: dan blijft het stil */ }); };
 
   // ---- 's avonds valt het licht van de luifel warm op de reizigers, de elfen en de rijtuigen. Zonder extra lamp, dus zonder extra tekenwerk
