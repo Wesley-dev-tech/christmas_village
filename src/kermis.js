@@ -184,7 +184,7 @@ export function maakKermis(k) {
     ton(b, -2.05, .35, .28, .8, .1);
   });
   raak('choco', 3.7, 3.6, 2.6, PL.choco.x, PL.choco.z, PL.choco.ry);
-  const TAFEL = { x: 23.3, z: 55.6 }; op(TAFEL.x, TAFEL.z, 0, () => { ton(b, 0, 0, .3, .98); rol(b, .44, .44, .05, 0, .98, 0, '#b98353', 'vast', {}, 14); rol(b, .05, .05, .12, .05, 1.03, .05, '#f7f0e0', 'vast', {}, 7); b.geo(new THREE.ConeGeometry(.018, .06, 5), '#ffc861', .05, 1.19, .05, {}, 'licht'); licht(.05, 1.2, .05, '#ffc873'); rol(b, .09, .07, .04, -.17, 1.03, -.12, '#f3ece0', 'vast', {}, 10); for (let i = 0; i < 3; i++) kogel(b, .05, -.17 + sin(i * 2.1) * .04, 1.09, -.12 + cos(i * 2.1) * .04, '#b9702f'); });
+  const TAFEL = { x: 23.6, z: 55.9 }; op(TAFEL.x, TAFEL.z, 0, () => { ton(b, 0, 0, .3, .98); rol(b, .44, .44, .05, 0, .98, 0, '#b98353', 'vast', {}, 14); rol(b, .05, .05, .12, .05, 1.03, .05, '#f7f0e0', 'vast', {}, 7); b.geo(new THREE.ConeGeometry(.018, .06, 5), '#ffc861', .05, 1.19, .05, {}, 'licht'); licht(.05, 1.2, .05, '#ffc873'); rol(b, .09, .07, .04, -.17, 1.03, -.12, '#f3ece0', 'vast', {}, 10); for (let i = 0; i < 3; i++) kogel(b, .05, -.17 + sin(i * 2.1) * .04, 1.09, -.12 + cos(i * 2.1) * .04, '#b9702f'); });
 
   /* ---- Het reuzenrad: vaste delen ---- */
   const RAD = PL.rad, RY = YR + RAD.as;
@@ -243,7 +243,7 @@ export function maakKermis(k) {
   }
   for (const [x, z, r, h, d] of [[4.3, 57.0, .7, .4, .6], [7.9, 60.9, .5, .3, .5], [12.35, 50.4, .9, .5, .7], [17.2, 47.9, 1.0, .55, .7], [24.6, 50.8, 1.1, .6, .8], [25.0, 58.9, .6, .35, .5], [38.0, 50.2, .8, .4, .7], [44.6, 50.6, .9, .45, .8], [36.6, 62.0, .8, .4, .6], [23.2, 65.9, 1.3, .55, .8], [17.6, 65.9, .8, .4, .6], [25.0, 63.4, .7, .4, .7], [32.8, 63.6, 1.3, .6, .9], [21.5, 66.8, .9, .4, .6], [27.2, 66.3, 1.1, .5, .8]]) hoop(x, z, r, h, d);
   const pakje = (x, z, m, h, kl, l, ry, y = 0) => op(x, z, ry, () => { b.doos(m, h, m, 0, y, 0, kl); b.doos(m + .02, h + .02, m * .16, 0, y, 0, l); b.doos(m * .16, h + .02, m + .02, 0, y, 0, l); for (const w of [-1, 1]) kogel(b, m * .13, w * m * .13, y + h + .03, 0, l, 'vast', [1.25, .7, .6]); });
-  spar.push([6.15, 55.6, .55, 'bont'], [12.35, 51.6, .5, 'warm'], [17.8, 50.5, .38, 'ijs'], [24.35, 55.1, .5, 'rood'], [17.9, 67.2, .62, 'warm'], [22.6, 67.4, .72, 'bont'], [25.2, 65.6, .55, 'ijs'], [32.0, 65.6, .85, 'warm'], [37.6, 55.4, .6, 'rood'], [44.5, 54.6, .7, 'warm'], [5.2, 69.6, .8, 'rood']);
+  spar.push([6.15, 55.6, .55, 'bont'], [12.35, 51.6, .5, 'warm'], [17.8, 50.5, .38, 'ijs'], [17.9, 67.2, .62, 'warm'], [22.6, 67.4, .72, 'bont'], [25.2, 65.6, .55, 'ijs'], [32.0, 65.6, .85, 'warm'], [44.5, 54.6, .7, 'warm'], [5.2, 69.6, .8, 'rood']);
   for (const [x, z] of [[6.15, 55.6], [17.9, 67.2], [22.6, 67.4], [32, 65.6]]) { const v = x > 20 ? 1.35 : 1.05; pakje(x + v * .8, z + .5, .5, .42, '#c22b3c', '#fbe7b2', .3); pakje(x - v * .75, z + .75, .44, .36, '#2f7d57', '#ffe9a8', .9); pakje(x + .1, z + v, .4, .5, '#3f77ad', '#ffffff', .5); }
   const bank = (x, z, ry) => op(x, z, ry, () => { for (const q of [-.7, .7]) b.doos(.1, .42, .42, q, -.04, 0, '#3a3a42'); for (let i = 0; i < 3; i++) b.doos(1.7, .05, .12, 0, .38, -.14 + i * .14, '#96653f'); for (const y of [.62, .8]) b.doos(1.7, .11, .05, 0, y, -.24, '#96653f', { rx: -.15 }); for (const q of [-.7, .7]) b.doos(.07, .5, .06, q, .4, -.24, '#3a3a42', { rx: -.15 }); b.sneeuw(.6, .06, .36, -.5, .42, 0); }); bank(7.4, 55.2, .75); bank(31.2, 63.4, 2.9);
   // de bosrand achter en naast de heuvel. De kleinste staan het dichtst bij de baan van de slee
@@ -411,7 +411,7 @@ export function maakKermis(k) {
 
   /* ---------- Blikken gooien ---------- */
   const T_B = 15, WORP = [1.5, 3.8, 6.1], ORDE = [[5, 4], [3, 0], [1, 2]], RAAKT = Array(6); ORDE.forEach((l, n) => l.forEach(j => { RAAKT[j] = WORP[n] + .42; }));
-  const blikken = losMesh(q => { q.cil(BLIK.r, BLIK.r, BLIK.h, 0, -BLIK.h / 2, 0, '#fff', 12); q.eigen(() => { q.cil(BLIK.r * 1.02, BLIK.r * 1.02, .02, 0, -BLIK.h / 2, 0, '#e3e6ea', 12); q.cil(BLIK.r * 1.02, BLIK.r * 1.02, .02, 0, BLIK.h / 2 - .02, 0, '#e3e6ea', 12); q.cil(BLIK.r * 1.012, BLIK.r * 1.012, .05, 0, -.025, 0, HERMELIJN, 12); }); }, 12, figMat, i => ['#c4263a', '#2f8f63', '#e0a030', '#3b78b8', '#c4263a', '#e0a030'][i % 6]);
+  const blikken = losMesh(q => { q.cil(BLIK.r, BLIK.r, BLIK.h, 0, -BLIK.h / 2, 0, '#fff', 12); q.eigen(() => { q.cil(BLIK.r * 1.02, BLIK.r * 1.02, .02, 0, -BLIK.h / 2, 0, '#e3e6ea', 12); q.cil(BLIK.r * 1.02, BLIK.r * 1.02, .02, 0, BLIK.h / 2 - .02, 0, '#e3e6ea', 12); q.cil(BLIK.r * 1.012, BLIK.r * 1.012, .05, 0, -.025, 0, HERMELIJN, 12); }); }, 12, k.lichtMat, i => lamp(['#e03048', '#35a870', '#f0b040', '#4a90d8', '#e03048', '#f0b040'][i % 6], .8)); // in het lamplicht van de kraam
   const ballen = losMesh(q => q.geo(new THREE.SphereGeometry(.062, 10, 8), '#fff'), 3, figMat, i => ['#d8263a', '#f0e6da', '#ffd27a'][i]);
   const kraamM = new THREE.Matrix4(); maakM(kraamM, PL.blik.x, hoogte(PL.blik.x, PL.blik.z), PL.blik.z, 0, PL.blik.ry, 0); const inKraam = (x, y, z, uit) => uit.set(x, y, z).applyMatrix4(kraamM);
   const stapel = j => [[-.19, 0], [0, 0], [.19, 0], [-.095, 1], [.095, 1], [0, 2]][j], BS = { t0: 0, raak: -99, dicht: [null, null] };
@@ -549,8 +549,8 @@ export function maakKermis(k) {
   const inBeeld = () => { blikveld.setFromProjectionMatrix(P1.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); return BOLLEN.some(q => blikveld.intersectsSphere(q)); };
   function zetAan(aan) { KG.aan = aan; groep.visible = aan; legGrond(aan); k.renderer.shadowMap.needsUpdate = true; }
   const K = {
-    tik, inZicht,
-standpunt(a) { const s = 1 - glad(.7, 1.5, a); return [new V3(meng(23.5, 19, s), meng(2, 2.8, s), 54), new V3(meng(16.5, 10, s), meng(11.5, 13, s), meng(85, 87, s))]; }, // liggend past alles naast elkaar, staand kijk je van wat verder
+    tik, inZicht, straal_: () => new THREE.Raycaster(),
+standpunt(a) { const s = 1 - glad(.7, 1.5, a); return [new V3(meng(23.5, 19.5, s), meng(2, 1.2, s), meng(54, 55, s)), new V3(meng(16.5, 12, s), meng(11.5, 13, s), meng(85, 81, s))]; }, // liggend past alles naast elkaar, staand kijk je van wat verder
     groep, PL, R, SLEE, ZT, BS, SP, RP, LP, RIJ, volk, baan, helt, reis, wandelStand, trek, sleeTijd, zichtbaar: false, zetAan, TAFEL, PALEN, spar,
     // weg = de kermis moet plaatsmaken voor een verhaal. Terugkomen doet ze liefst als niemand kijkt
     zet(dt, t, weg) {

@@ -3509,7 +3509,7 @@ function zetElfen(t, dt) {
 }
 
 /* ---------- Winterkermis met sleeheuvel: zie src/kermis.js ---------- */
-const kermis = maakKermis({ THREE, V3, Bouw, scene, camera, hoogte, hoogte0, grondVlak, vastMat, popMat, figMat: figuur.stof, woudMat, gloedMat, boomVorm, SIERKLEUR, BONT, PLANK, BALLEN, WIT, HOUT, GOUD, DENGROEN, KERSTROOD, lampjes, raakvlak, raakvlakken, stok, kogel, rol, ring, groen, strik, sneeuwdek, plat, sterVorm, HART, ton, kist, lamp, uTijd, uSchaal, rustig,
+const kermis = maakKermis({ THREE, V3, Bouw, scene, camera, hoogte, hoogte0, grondVlak, vastMat, lichtMat, popMat, figMat: figuur.stof, woudMat, gloedMat, boomVorm, SIERKLEUR, BONT, PLANK, BALLEN, WIT, HOUT, GOUD, DENGROEN, KERSTROOD, lampjes, raakvlak, raakvlakken, stok, kogel, rol, ring, groen, strik, sneeuwdek, plat, sterVorm, HART, ton, kist, lamp, uTijd, uSchaal, rustig,
   renderer, volk: kermisVolk, volkMeshes: kermisMeshes, vlekMat: figuur.vlek.material, H, HAND, VOET, STAP, staat, stapt, zetBeen, reik, grijp, rustArmen, wuif, gebaar, blik, lacht, wijst, klapt, ruis1, demp, maakM, schiet, willekeur, kshow, slee, zeg, geluid, meld, regenVonken, naarKermis: () => gaNaar('kermis') });
 
 /* ---------- Sferen ---------- */
@@ -3645,7 +3645,7 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
   kring(.8, -338, [3.2, 2.6, 13]); zet(.8, [.6, 2.75, 12], [1.6, 2.4, 22], .3); // terug naar de poort
   zet(.8, [.9, 2.8, 19.6], [7, 1.9, 18.2]); zet(.9, [4.4, 2.8, 23], [13.5, 2.4, 23.4]); zet(.9, [5.6, 3.4, 29.6], [14, 2.4, 23.5]); // sneeuwman en draaimolen
   zet(1, [17, 9, 37.5], [12, 2.5, 20]);
-  zet(1.3, [1.5, 6.5, 69], [9, 2, 56], .4); zet(1, [9.8, 3.2, 60.4], [10.2, 1.9, 51.8], .6); zet(.9, [17.4, 3.4, 61], [18.4, 2, 52], .6); zet(.9, [24, 5.2, 65.5], [29, 2.7, 52], .5); zet(1, [36, 5.2, 62], [40.8, 4.2, 48.5], .5); zet(1.1, [31, 13, 56], [20, 3, 28], .1); // de winterkermis: poort, kramen, sleeheuvel en reuzenrad
+  zet(1.3, [1.5, 6.5, 69], [9, 2, 56], .4); zet(1, [9.8, 3.2, 60.4], [10.2, 1.9, 51.8], .6); zet(.9, [17.4, 3.4, 61], [18.4, 2, 52], .6); zet(.9, [24, 5.2, 65.5], [29, 2.7, 52], .5); zet(1, [33.8, 5.4, 60.5], [40.6, 4.1, 48.5], .5); zet(1.1, [31, 13, 56], [20, 3, 28], .1); // de winterkermis: poort, kramen, sleeheuvel en reuzenrad
   zet(1.1, [38, 15, 24], [6, 3, 6]); zet(1.2, [41, 19, -16], [0, 5, -6]); zet(1.2, [10, 28, -50], [0, 6, -8]); // opstijgen en rond het dorp
   zet(1.2, [-17, 25, -57], [-27, 10, -30]); zet(1.2, [-47, 22, -20], [-8, 4, -6]); zet(1.2, [-45, 19, 30], [-4, 3, 14]);
 }
