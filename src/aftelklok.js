@@ -21,9 +21,15 @@
   };
   if (self.document) {
     const $ = id => document.getElementById(id); let was = '';
+    // De wens op een feestdag: twee sierlijke regels, een krul met hulst, met Nieuwjaar het jaartal groot eronder, en sterretjes die fonkelen
+    const wens = p => {
+      const [een, twee_] = p.groet.replace('!', '').split(' '), nieuw = p.soort === 'nieuwjaar', ster = (x, y, g, w) => `<i style="left:${x}%;top:${y}%;--g:${g}px;--w:-${w}s"></i>`;
+      const krul = '<svg class="sier" viewBox="0 0 150 22" aria-hidden="true"><g fill="none" stroke="#ffdc93" stroke-width="1.5" stroke-linecap="round"><path d="M55 12C42 3 28 5 20 11c-5 4-12 3-12-1 0-3 4-4 6-1M95 12c13-9 27-7 35-1 5 4 12 3 12-1 0-3-4-4-6-1"/><path d="M50 14c-9 5-18 5-25 2M100 14c9 5 18 5 25 2" opacity=".7"/></g><path fill="#2a9a5c" stroke="#0c4a2c" stroke-width=".7" d="M74 12c-4-2-5 1-8-1-1-2-4-1-6-4 2-1 2-3 4-4 2 1 4 0 5 2 2 0 4 2 4 4zM76 12c4-2 5 1 8-1 1-2 4-1 6-4-2-1-2-3-4-4-2 1-4 0-5 2-2 0-4 2-4 4z"/><g fill="#d3203a" stroke="#7d1022" stroke-width=".6"><circle cx="71.500" cy="14.500" r="3.200"/><circle cx="78.500" cy="14.500" r="3.200"/><circle cx="75" cy="10" r="3.200"/></g></svg>';
+      return `<span class="r">${een}</span> <span class="r">${twee_}</span>${krul}${nieuw ? `<span class="r jaar">${p.jaar}</span>` : ''}${ster(4, 6, 13, 0)}${ster(88, 12, 10, 1.1)}${ster(95, nieuw ? 48 : 58, 13, 2.1)}${ster(0, nieuw ? 52 : 66, 9, 1.6)}${nieuw ? ster(12, 80, 14, .6) + ster(84, 86, 11, 2.7) : ''}`;
+    };
     window.toonKlok = () => {
       const nu = new Date(), k = self.aftellen(nu), p = self.periode(nu), stand = p.soort + p.feest;
-      if (stand !== was) { was = stand; $('klok').style.display = k.feest ? 'none' : ''; $('klok').setAttribute('aria-label', `Aftelklok tot ${p.naar}`); $('aftellen').textContent = k.feest ? p.groet : `tot ${p.naar}`; }
+      if (stand !== was) { was = stand; $('paneel').classList.toggle('wens', k.feest); $('klok').setAttribute('aria-label', `Aftelklok tot ${p.naar}`); $('aftellen').textContent = `tot ${p.naar}`; $('wens').hidden = !k.feest; $('wens').innerHTML = k.feest ? wens(p) : ''; }
       for (const n of 'dums') { const e = $('k-' + n); if (e.textContent !== String(k[n])) e.textContent = k[n]; }
       return k;
     };

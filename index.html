@@ -21,24 +21,32 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" as="image" href="beeld/sneeuwbol.webp" fetchpriority="high">
+<link rel="preload" as="image" href="beeld/nacht-staand.webp" media="(max-aspect-ratio:1/1)">
+<link rel="preload" as="image" href="beeld/nacht-liggend.webp" media="(min-aspect-ratio:1/1)">
+<link rel="modulepreload" href="dorp.js">
+<link rel="preload" as="font" type="font/woff2" href="fonts/berkshire-swash-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/alegreya-sans-700.woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="laden" role="status"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-42 11-14 41-13 17 6 26 35 0 18-26 35-17 6-41-13-11-14z"/></svg><p>Het kerstdorp wordt opgebouwd</p></div>
+<div id="laden" role="status"><div class="bol"><img src="beeld/sneeuwbol.webp" alt="" width="840" height="1073" decoding="async" fetchpriority="high"><div class="vlok"><b></b><b></b></div><div class="licht" aria-hidden="true"><i class="a" style="left:51.3%;top:62.3%"></i><i class="d" style="left:51.3%;top:57.0%"></i><i class="c" style="left:53.3%;top:57.0%"></i><i class="b" style="left:33.4%;top:56.6%"></i><i class="a" style="left:42.3%;top:55.9%"></i><i class="d" style="left:27.7%;top:54.8%"></i><i class="c" style="left:63.1%;top:54.7%"></i><i class="b" style="left:72.3%;top:54.6%"></i><i class="a" style="left:64.3%;top:50.4%"></i><i class="d" style="left:38.7%;top:49.4%"></i><i class="c" style="left:54.5%;top:49.4%"></i><i class="b" style="left:47.5%;top:49.2%"></i><i class="a" style="left:32.5%;top:47.9%"></i><i class="d" style="left:67.5%;top:47.6%"></i><i class="c" style="left:31.4%;top:44.4%"></i><i class="b" style="left:67.9%;top:43.9%"></i><i class="a" style="left:48.7%;top:43.1%"></i><i class="d" style="left:42.0%;top:42.9%"></i><i class="c" style="left:56.7%;top:42.6%"></i><i class="b" style="left:50.2%;top:38.8%"></i><i class="a" style="left:54.8%;top:36.9%"></i><i class="d" style="left:37.5%;top:36.2%"></i><i class="c" style="left:61.8%;top:36.1%"></i><i class="b" style="left:55.8%;top:32.2%"></i><i class="a" style="left:53.4%;top:31.3%"></i><i class="d" style="left:46.1%;top:30.4%"></i><i class="c" style="left:41.0%;top:30.2%"></i><i class="b" style="left:41.9%;top:25.7%"></i><i class="a" style="left:58.1%;top:25.3%"></i><i class="d" style="left:51.3%;top:24.2%"></i><i class="c" style="left:46.7%;top:18.3%"></i><i class="b" style="left:53.3%;top:18.2%"></i><i class="ster" style="left:50.0%;top:9.6%"></i></div></div><p>Het kerstdorp wordt geladen<b id="hoever" aria-hidden="true">0%</b></p><div id="welkom" role="dialog" aria-labelledby="t-welkom" hidden><div class="kaart"><b id="t-welkom">Welkom in het kerstdorp</b><span>Met muziek, dus zet je geluid aan</span><button id="binnen" type="button">Tik om het kerstdorp te laden</button></div></div></div>
 
 <header>
-  <h1>Kerstdorp</h1>
-  <div id="klok" role="timer" aria-label="Aftelklok tot Kerstmis"><div><b id="k-d">0</b>dagen</div><div><b id="k-u">00</b>uur</div><div><b id="k-m">00</b>min</div><div><b id="k-s">00</b>sec</div></div>
-  <p id="aftellen">tot Kerstmis</p>
+  <div id="naam"><h1 data-t="Kerstdorp">Kerstdorp</h1></div>
+  <div id="paneel"><div id="klok" role="timer" aria-label="Aftelklok tot Kerstmis"><div><b id="k-d">0</b>dagen</div><div><b id="k-u">00</b>uur</div><div><b id="k-m">00</b>min</div><div><b id="k-s">00</b>sec</div></div>
+  <p id="aftellen" class="gewoon">tot Kerstmis</p><p id="wens" class="groot" hidden></p></div>
 </header>
 
 <div id="knoppen">
+<div class="tegels op">
   <button id="k-sfeer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><span id="t-sfeer">Schemer</span></button>
   <button id="k-sneeuw" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/></svg>Sneeuw</button>
   <button id="k-muziek" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>Muziek</button>
   <button id="k-kerstman"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16c0-7 4-11 9-11 3 0 5 2 5 5l-3-1c1 2 2 4 2 7"/><rect x="3.5" y="16" width="16" height="4" rx="2"/><circle cx="19.5" cy="11.5" r="1.7"/></svg>Kerstman</button>
-  <button id="k-feest" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-12L16 15.500zM13 3c1 2 0 3-1 4M21 11c-2-1-3 0-4 1M17 4l.01 0M20 7l.01 0M16 8l3-3"/></svg>Feest</button>
+  <button id="k-feest" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.500 2.500 5.600 6 .6-4.500 4 1.300 6L12 16.600l-5.300 3.100 1.300-6-4.500-4 6-.6z"/></svg>Feest</button>
   <button id="k-wijze" aria-label="Bewegen: rondgang. Tik voor vrij bewegen"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="route"><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="5.5" r="2.3"/><path d="M8.3 18.5H16a3.3 3.3 0 0 0 0-6.5H8a3.3 3.3 0 0 1 0-6.5h7.7"/></g><path class="vrij" d="M12 3v18M3 12h18M9.5 5.5 12 3l2.5 2.5M9.5 18.5l2.5 2.5 2.5-2.5M5.5 9.5 3 12l2.5 2.5M18.5 9.5l2.5 2.5-2.5 2.5"/></svg><span id="t-wijze">Rondgang</span></button>
+</div><button class="pijl terug" type="button" tabindex="-1" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button><button class="pijl verder" type="button" tabindex="-1" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
 </div>
 
 <button id="k-live" type="button" aria-label="Je kijkt live mee"><i aria-hidden="true"></i><span>LIVE</span></button>
@@ -86,12 +94,12 @@
   <div class="omslag" aria-hidden="true"><svg viewBox="0 0 300 190"><rect x="2" y="2" width="296" height="186" rx="10" fill="#fffaf3" stroke="#e2cfc6" stroke-width="3"/><path d="M4 184 118 88M296 184 182 88" stroke="#e2cfc6" stroke-width="3" fill="none"/><path d="M5 6h290L163 112a21 21 0 0 1-26 0z" fill="#a51c30"/><path d="M150 128c-26-16-32-28-28-39 4-10 20-11 28 2 8-13 24-12 28-2 4 11-2 23-28 39z" fill="#f0b73c"/></svg></div>
 </dialog>
 <div id="kerkbalk" role="group" aria-label="Bij de kerk" hidden>
-  <button id="k-binnen" type="button">Naar binnen</button>
-  <button id="k-luid" type="button">Luid de klok</button>
+  <button id="k-binnen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20.5V10a7 7 0 0 1 14 0v10.5M12 3v17.5M3.5 20.5h17M9.5 13v1.5M14.5 13v1.5"/></svg>Naar binnen</button>
+  <button id="k-luid" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5c1-1.5 1.5-3 1.5-6a4 4 0 0 1 8 0c0 3 .5 4.5 1.5 6zM12 6.5V4M10.5 19.5a1.7 1.7 0 0 0 3 0M4 8c.3-1.5 1-2.7 2-3.7M20 8c-.3-1.5-1-2.7-2-3.7"/></svg>Luid de klok</button>
 </div>
 <div id="kraambalk" role="group" aria-label="Wandelen langs de kramen" hidden>
   <button id="k-vorige" aria-label="Vorige kraam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-  <b id="t-kraam" aria-live="polite">Glühwein</b>
+  <p><b id="t-kraam" aria-live="polite">Glühwein</b><span id="t-plek"></span></p>
   <button id="k-volgende" aria-label="Volgende kraam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
 </div>
 <div id="hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/><path d="m6 20 6-6 6 6"/></svg></div>
@@ -110,46 +118,37 @@
 </button>
 <p id="melding" role="status">Het dorp wordt opgebouwd</p>
 <nav aria-label="Uitzicht">
-  <button data-zicht="dorp" aria-pressed="true">Dorp</button>
-  <button data-zicht="markt" aria-pressed="false">Markt</button>
-  <button data-zicht="kerk" aria-pressed="false">Kerk</button>
-  <button data-zicht="vijver" aria-pressed="false">Vijver</button>
-  <button data-zicht="trein" aria-pressed="false">Trein</button>
-  <button data-zicht="kermis" aria-pressed="false">Kermis</button>
+<div class="tegels">
+  <button data-zicht="dorp" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5M6 10v9.5h12V10M10 19.5V14h4v5.5"/></svg>Dorp</button>
+  <button data-zicht="markt" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10 6 4.5h12L20 10M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 10M5.5 13v6.5h13V13M5.5 16h13"/></svg>Markt</button>
+  <button data-zicht="kerk" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v4M10.3 4.2h3.4M8 11l4-4.5 4 4.5v8.5H8zM8 13.5l-4 2v4h4M16 13.5l4 2v4h-4M12 19.5V16"/></svg>Kerk</button>
+  <button data-zicht="vijver" aria-pressed="false" aria-label="Vijver, om te schaatsen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v7.5L16.5 13c1.7.3 2.5 1.2 2.5 3H6.5V4zM8.5 16v3M16 16v3M4.5 19.5h13.5c1.3 0 2-.7 2-1.7"/></svg>Vijver</button>
+  <button data-zicht="kermis" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10.5" r="7"/><circle cx="12" cy="10.5" r="1.3"/><path d="M12 3.5v5.7M12 11.8v5.7M5 10.5h5.7M13.3 10.5H19M10.9 11.7 7 20.5M13.1 11.7l3.9 8.8M5.5 20.5h13"/></svg>Kermis</button>
+  <button data-zicht="elfen" aria-pressed="false" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 16.5C6.5 9 10 5.5 17 4.5c-1 1.7-1 2.7 0 4.5 1.2 2.2 1.5 4.5 1.5 7.5"/><rect x="3.5" y="16.5" width="17" height="3.5" rx="1.7"/><circle cx="18" cy="4.5" r="1.4"/></svg>Elfendorp</button>
+  <button data-zicht="halte" aria-pressed="false" aria-label="Treinhalte van het elfendorp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11M4.5 5h13l2.5 3-2.5 3h-13zM8 21h8"/></svg>Halte</button>
+  <button data-zicht="trein" aria-pressed="false" aria-label="Meerijden met de trein"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V6h6.5v5H17c1.7 0 3 1.3 3 3v2.5zM15.5 11V7.5h2.5V11M4 6H3M10.5 6h1"/><circle cx="7" cy="18" r="1.9"/><circle cx="12.5" cy="18" r="1.9"/><circle cx="17.5" cy="18" r="1.9"/></svg>Trein</button>
+  <button data-zicht="station" aria-pressed="false" aria-label="Treinstation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20V11.5L12 5l8.5 6.5V20zM8 20v-4.5h3V20M13 20v-4.5h3V20"/><circle cx="12" cy="10.5" r="1.8"/></svg>Station</button>
+</div><button class="pijl terug" type="button" tabindex="-1" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="pijl verder" type="button" tabindex="-1" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 </nav>
 
 <script src="src/scherm.js"></script>
 <script src="src/aftelklok.js"></script>
-<script type="importmap">
-{"imports":{
-  "three":"./vendor/three/three.module.js",
-  "three/addons/":"./vendor/three/addons/"
-}}
-</script>
-<link rel="modulepreload" href="vendor/three/three.module.js">
-<link rel="modulepreload" href="vendor/three/three.core.js">
-<link rel="modulepreload" href="vendor/three/addons/controls/OrbitControls.js">
-<link rel="modulepreload" href="vendor/three/addons/utils/BufferGeometryUtils.js">
-<link rel="modulepreload" href="vendor/three/addons/geometries/RoundedBoxGeometry.js">
-<link rel="modulepreload" href="src/main.js">
-<link rel="modulepreload" href="src/gang.js">
-<link rel="modulepreload" href="src/verhalen.js">
-<link rel="modulepreload" href="src/station.js">
-<link rel="modulepreload" href="src/volk.js">
-<link rel="modulepreload" href="src/gelaat.js">
-<link rel="modulepreload" href="src/mond.js">
-<link rel="modulepreload" href="src/sjaal.js">
-<link rel="modulepreload" href="src/kerk.js">
-<link rel="modulepreload" href="src/kerkstal.js">
-<link rel="modulepreload" href="src/kerkvorm.js">
-<link rel="modulepreload" href="src/kerkvolk.js">
-<link rel="modulepreload" href="src/kerkfiguren.js">
-<link rel="modulepreload" href="src/kerkdieren.js">
-<link rel="modulepreload" href="src/duiven.js">
-<link rel="modulepreload" href="src/koor.js">
-<link rel="modulepreload" href="src/koorklank.js">
-<link rel="modulepreload" href="src/kermis.js">
-<script type="module" src="src/main.js"></script>
+<script>{ // De lichtjes op het startscherm volgen het echte laden: tot 7 tijdens het binnenhalen van dorp.js, daarna geeft main.js na elk gebouwd stuk door hoever het is. De ster is nummer 33
+  const L = [...document.querySelectorAll('.licht i')], H = document.getElementById('hoever'); let aan = 0, echt = 0, dicht = false, loopt = 0, vol; window.laadVol = new Promise(r => { vol = r; });
+  const zet = tot => { while (aan < tot) L[aan++].classList.add('aan'); H.textContent = Math.round(aan / L.length * 100) + '%'; if (aan === L.length) vol(); }, stap = () => { loopt = 0; if (!dicht && aan < echt) { zet(aan + 1); loopt = setTimeout(stap, 45); } };
+  window.laad = n => { const bij = aan === echt; echt = Math.max(echt, Math.min(n, L.length)); if (dicht || loopt) return; if (bij) zet(echt); else stap(); }; window.laadDicht = () => { dicht = true; }; window.laadOpen = () => { dicht = false; stap(); }; // wie later tikt, ziet de lichtjes vlot na elkaar aangaan tot waar het laden zit
+  let haalt = 0; const tik = setInterval(() => { if (haalt < 5) window.laad(++haalt); else clearInterval(tik); }, 260), binnen = () => { clearInterval(tik); window.laad(7); };
+  let af = false; const begin = () => { if (!af) { af = true; import('./dorp.js'); } }, P = document.querySelector('link[rel=modulepreload]'); P?.addEventListener('load', binnen); if (performance.getEntriesByName(P?.href || '').some(e => e.responseEnd)) binnen();
+  try { new PerformanceObserver(l => { if (l.getEntriesByName('first-contentful-paint').length) begin(); }).observe({ type: 'paint', buffered: true }); } catch { requestAnimationFrame(() => setTimeout(begin, 30)); } setTimeout(begin, 1500); }</script><!-- eerst staat de sneeuwbol op het scherm, dan pas begint het rekenwerk -->
+<script>{ // De muziek begint op het startscherm en loopt zonder onderbreking door in het dorp: main.js neemt dezelfde speler over.
+  // Laat de browser geen geluid toe zonder tik (altijd zo op iPhone), dan verschijnt er een pop-up: met die ene tik begint de muziek en gaan de lichtjes aan. Het laden zelf is dan al bezig.
+  // Wie de muziek uitzette, krijgt ze de volgende keer niet vanzelf en gaat meteen naar binnen
+  let uit = false; try { uit = localStorage.getItem('kerstdorp-muziek') === 'uit'; } catch { /* dan speelt ze gewoon */ }
+  const M = new Audio(), S = window.startMuziek = { el: M, wil: !uit }, D = document.getElementById('laden'), K = document.getElementById('welkom');
+  if (S.wil) { M.preload = 'auto'; M.loop = true; M.src = 'muziek/jingle.mp3'; let her = 0; M.addEventListener('error', () => { if (her++ > 2) return; const t = M.currentTime, liep = !M.paused; M.load(); M.currentTime = t; if (liep) M.play().catch(() => {}); }); /* valt de verbinding weg terwijl je nog niet getikt had, dan halen we het liedje gewoon opnieuw op */
+    M.play().catch(e => { if (e?.name !== 'NotAllowedError') return; window.laadDicht(); D.classList.add('start'); K.hidden = false; document.getElementById('binnen').focus({ preventScroll: true });
+      D.addEventListener('click', () => { M.play().catch(() => { /* dan begint ze bij de eerste tik in het dorp */ }); D.classList.remove('start'); K.hidden = true; window.laadOpen(); }, { once: true }); });
+    document.addEventListener('visibilitychange', S.zicht = () => { if (document.hidden) { S.liep = !M.paused; M.pause(); } else if (S.liep) M.play().catch(() => {}); }); } }</script>
 <script type="module" src="src/pwa.js"></script>
 </body>
 </html>

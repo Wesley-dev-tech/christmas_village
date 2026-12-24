@@ -2,21 +2,24 @@
 
 I used to balance the books. Now I keep a train on the rails while the whole village parties.
 
-An interactive 3D Christmas village as an installable web app (PWA). It runs straight in your browser, on desktop and on your phone, and it also works offline. You'll find a snowy village with a Christmas market, a skating pond, a train station, a winter fair, and a stage for Santa and Mrs. Claus. No 3D models and no build step: every house, tree and reindeer is built from shapes in code.
+An interactive 3D Christmas village as an installable web app (PWA). It runs straight in your browser, on desktop and on your phone, and it also works offline. You'll find a snowy village with a Christmas market, a skating pond, a train station, a winter fair, an elf village, and a stage for Santa and Mrs. Claus. No 3D models and no build step: every house, tree and reindeer is built from shapes in code.
 
 **[Open the live demo](https://wesley-dev-tech.github.io/christmas_village/)**
 
-![The Christmas village at dusk, with the lit tree, the church, the carousel and the steam train](docs/screenshot.webp)
+![The whole Christmas village at dusk: the tree and the church inside the railway loop, with the elf village and the winter fair in front](docs/screenshot.webp)
 
 ## What's in the village
 
-- **The village square:** a big Christmas tree, six market stalls and strings of lights, surrounded by stepped gables and half-timbered houses.
+- **The village square:** a big Christmas tree full of fir branches, red satin ribbon, baubles, gingerbread men and lights, six market stalls and strings of lights, surrounded by stepped gables and half-timbered houses.
 - **The Christmas choir:** eight singers with a songbook and a lantern, a conductor, a violin, a trumpet, an accordion and a glockenspiel. They follow the notes and the beat of whatever song is playing. Every song has its own line-up: whoever you don't hear in the recording doesn't sing or play along.
-- **The church:** the doors open and you walk down the aisle, past the visitors, the candles and the stained glass, to the nativity scene, with Silent Night. The manger stays empty until Christmas Day: the child is there from 25 December to 6 January, every year again. Up in the tower the bell strikes the real hour, and the doves take off.
+- **The church:** the doors open and you walk down the aisle, past the visitors, the candles and the stained glass, to the nativity scene. The music that is playing simply goes on inside. The manger stays empty until Christmas Day: the child is there from 25 December to 6 January, every year again. Up in the tower the bell strikes the real hour, and the doves take off.
 - **The villagers:** they walk, chat, drink hot chocolate and film it all with their phones. Around the carousel, parents keep an eye on their children.
 - **The skating pond:** figure skaters, alone and in pairs, with jumps, spins and lifts.
 - **The train station:** the steam train stops at the platform and the doors open. Fifteen travellers get on and off, following a script of four rides, while an elf as stationmaster gives the signal to leave. Grandma gets a hug and dad comes back with a big present.
-- **The winter fair:** a Ferris wheel, a swing carousel and a sledding hill, along with a can toss, a duck pond, cotton candy, a stall with hot chocolate and oliebollen (fried dough balls) and a campfire. Swipe to walk from stop to stop, just like on the market.
+- **The winter fair:** a Ferris wheel, a swing carousel and a sledding hill, along with a can toss, a duck pond, cotton candy, a stall with hot chocolate and oliebollen (fried dough balls) and a big campfire with marshmallows, a guitar player and a sleepy dog. Swipe to walk from stop to stop, just like on the market.
+- **The elf village:** a toy workshop where the elves hammer and paint, with a wrapping line you can follow step by step: a toy goes into an open box, the box is closed, a machine wraps it in paper and an elf ties the bow. The presents slide outside onto a conveyor belt with a counter that really counts every parcel, and a team of elves carries them to the sleigh and fills it. Next door a little bakery bakes and decorates elf cookies. In the reindeer meadow the animals roam freely, eat from the visitors' hands and let themselves be petted, while the elves brush and feed them. Around the three little elf houses there is a stone fireplace where elves knit, bake and warm their feet, a storyteller's corner with six short stories that come alive in a round light window, a workshop where you become an elf, and a rabbit meadow with little houses, a tunnel and a jumping course. In the middle stands the elves' own Christmas tree, with a toy train driving around it. There is also an elf slide, warm cookies, a snowman the elves are decorating, and a train stop where the train really stops. Both level crossings have the same four barriers, with crosses and flashing red signals that come on when it approaches. Across the road, elves and children fight it out in a snowball fight.
+- **The signposts:** six wooden signposts with a lantern and icicles. Every arrow points in the real direction. Tap one and you fly there.
+- **Tap anything:** houses, stalls, trees, lamp posts, barriers, rides and people all react.
 - **The photo queue:** families line up to have their picture taken with Santa and Mrs. Claus. An elf takes the photo.
 - **The Christmas post:** a red letterbox shaped like a little house, where children and grown-ups come to post their letters.
 - **The elves:** they load the sleigh, brush the reindeer and feed them.
@@ -36,6 +39,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 | Tap the sleigh or the reindeer | Santa takes off and you fly along |
 | Tap the station or the train | Call the train |
 | Tap the fair | From far away you go and have a look first. Up close every attraction reacts in its own way |
+| Tap an arrow on a signpost | You fly to that place |
 | Tap the letterbox | Write a letter to Santa. Pick up to three wishes and he reads them out loud, then he answers. Your text never leaves your device |
 | Button "Kerstman" (Santa) | Dance, call the sleigh, let presents fall from the sky, pick a Christmas story, pose for a photo or write a letter |
 | Button "Feest" (party) | Unwrap a present and the grand show begins |
@@ -86,8 +90,8 @@ An installed app fetches the newest version by itself, when you open it and when
 
 ## Built with
 
-- HTML, CSS and JavaScript in ES modules, no framework and no build step
-- [Three.js](https://threejs.org/) 0.187, loaded through an import map and hosted with the app
+- HTML, CSS and JavaScript in ES modules, no framework. One small script, `bouw.sh`, bundles the code into a single file so the village opens faster
+- [Three.js](https://threejs.org/) 0.187, hosted with the app
 - Merged geometry and instancing (`InstancedMesh`) for everything that repeats, such as the villagers
 - Custom GLSL shaders for the lights, the snow, the smoke, the fireworks and the northern lights, among others
 - A small pose system with hips, knees, shoulders and elbows for every figure
@@ -113,16 +117,40 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000. Everything the village needs is in the repository.
 
+The page loads `dorp.js`, a bundle of everything in `src/`. After a change in `src/`, make it again with `sh bouw.sh` (this needs Node.js).
+
 ## Project structure
 
 ```text
-index.html              Entry point, buttons and import map
+index.html              Entry point and buttons
+dorp.js                 All code of src/ and Three.js in one small file, made by bouw.sh
+bouw.sh                 Makes dorp.js
 style.css               Styling of the title, clock, buttons and dialogs
 manifest.webmanifest    Name, colours and icons of the installed app
 sw.js                   Service worker for offline use
 src/
   main.js               The village: scene, figures, sound and interaction
   station.js            The station, the travellers and the timetable
+  elfendorp.js          The elf village: ground plan, buildings and visitors
+  elfenleven.js         Everything that moves in the elf village
+  elfensier.js          The Christmas decorations of the elf village
+  elfenbuurt.js         The elf houses, the slide and the animals
+  elfenhaard.js         The stone fireplace of the elves
+  elfenboom.js          The Christmas tree of the elf village and its toy train
+  elfenfeest.js         What the elf village does during the show
+  atelier.js            The workshop where you become an elf
+  koekjes.js            The gingerbread bakery of the elves
+  rolband.js            The conveyor belt that wraps the presents and fills the sleigh
+  konijnen.js           The rabbit meadow
+  leesboek.js           The storyteller's corner and the six short stories
+  leesbeeld.js          The pictures in the light window
+  boomsier.js           How the big Christmas trees are built and decorated
+  wegwijzer.js          The signposts
+  kampvuur.js           The campfire of the winter fair
+  elfensneeuw.js        The snowball fight and the snowman
+  halte.js              The elf village train stop and its timetable
+  slagboom.js           The barriers and warning lights at the level crossings
+  showklok.js           The clocks of the show: how the script follows the music
   kermis.js             The winter fair with the Ferris wheel and the sledding hill
   kerk.js               The church: doors, tower bell and the walk inside
   duiven.js             The doves on the tower and the square: flock, wings and quiet moments
@@ -138,6 +166,7 @@ src/
   sjaal.js              Knitted scarves that fall and blow in the wind
   verhalen.js           The five stories as short films: cast, sets, shots and timing
   volk.js               What the villagers say when you tap them, and the pieces of the letter Santa reads out
+  zinnen.js             Which sentence fits which figure, by place and by what they are doing
   gang.js               How the film characters walk
   aftelklok.js          The calendar and the countdown
   pwa.js                Offline use, automatic updates and an install tip on iPhone
@@ -147,6 +176,7 @@ kerk/                   Surfaces, stained glass and precalculated light of the c
 stem/                   Voices, stories and the sound of the shows (mp3)
 muziek/                 Background music (mp3)
 vendor/three/           Three.js and the three add-ons that are used
+beeld/                  The snow globe on screen while the village loads
 fonts/, icons/          Fonts and app icons
 docs/                   Screenshot, link preview and the scripts that calculate the church light
 ```
@@ -156,13 +186,13 @@ docs/                   Screenshot, link preview and the scripts that calculate 
 **Code and fonts**
 
 - [Three.js](https://threejs.org/): MIT, see `vendor/three/LICENSE`
-- Grenze Gotisch and Alegreya Sans: SIL Open Font License 1.1, via [Fontsource](https://fontsource.org), see `fonts/LICENSE-grenze-gotisch.txt` and `fonts/LICENSE-alegreya-sans.txt`
+- Berkshire Swash, Grenze Gotisch and Alegreya Sans: SIL Open Font License 1.1, via [Fontsource](https://fontsource.org), see the three `fonts/LICENSE-*.txt` files
 
 **Music**
 
 - The background music and the dance are small big band arrangements of traditional songs: Jingle Bells, We Wish You a Merry Christmas, O Christmas Tree, Silent Night and Deck the Halls. The shows use Jingle Bells, and Auld Lang Syne for the New Year.
 - Everything was rendered beforehand by a small sampler in Python. The notes are recordings of real instruments from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all four CC0.
-- The choir sings Jingle Bells, We Wish You a Merry Christmas, Deck the Halls, O Christmas Tree and Silent Night. Silent Night is also the song you hear in the church. These are traditional songs, sung by AI voices generated with [ElevenLabs](https://elevenlabs.io), then cut and timed for this project.
+- The choir sings Jingle Bells, We Wish You a Merry Christmas, Deck the Halls, O Christmas Tree and Silent Night. These are traditional songs, sung by AI voices generated with [ElevenLabs](https://elevenlabs.io), then cut and timed for this project.
 
 **Crowd and fireworks in the shows**
 

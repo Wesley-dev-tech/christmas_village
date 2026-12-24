@@ -1,7 +1,7 @@
 // Service worker: het dorp werkt ook zonder internet.
 // Alles komt meteen uit de cache, dus het dorp opent zonder op het netwerk te wachten. Een nieuwe versie haalt src/pwa.js op de achtergrond binnen, altijd als een geheel.
 importScripts('src/aftelklok.js'); // de kalender: welke showmuziek hoort bij vandaag
-const CACHE = 'kerstdorp-14';
+const CACHE = 'kerstdorp-15';
 const BESTANDEN = [
   './',
   'index.html',
@@ -11,34 +11,21 @@ const BESTANDEN = [
   'fonts/alegreya-sans-500.woff2',
   'fonts/alegreya-sans-700.woff2',
   'fonts/grenze-gotisch-600.woff2',
+  'fonts/berkshire-swash-400.woff2',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-512.png',
+  'dorp.js',
+  'beeld/sneeuwbol.webp',
+  'beeld/nacht-staand.webp',
+  'beeld/nacht-liggend.webp',
   'src/aftelklok.js',
-  'src/duiven.js',
-  'src/kerk.js',
-  'src/kerkstal.js',
-  'src/kerkfiguren.js',
-  'src/kerkdieren.js',
-  'src/kerkvolk.js',
-  'src/kerkvorm.js',
   'kerk/stof.webp',
   'kerk/glas.webp',
   'kerk/licht.webp',
-  'src/kermis.js',
-  'src/koor.js',
-  'src/koorklank.js',
-  'src/mond.js',
-  'src/main.js',
   'src/pwa.js',
   'src/scherm.js',
-  'src/gang.js',
-  'src/gelaat.js',
-  'src/sjaal.js',
-  'src/station.js',
-  'src/verhalen.js',
-  'src/volk.js',
   'boek/verhaal1.webp',
   'boek/verhaal2.webp',
   'boek/verhaal3.webp',
@@ -62,6 +49,12 @@ const BESTANDEN = [
   'stem/cadeau.mp3',
   'stem/dans.mp3',
   'stem/foto.mp3',
+  'stem/lees/boompje.mp3',
+  'stem/lees/hoed.mp3',
+  'stem/lees/pakje.mp3',
+  'stem/lees/rendier.mp3',
+  'stem/lees/trein.mp3',
+  'stem/lees/wortel.mp3',
   'stem/rij1.mp3',
   'stem/rij2.mp3',
   'stem/rij3.mp3',
@@ -89,9 +82,13 @@ const BESTANDEN = [
   'stem/volk/brr.mp3',
   'stem/volk/choco.mp3',
   'stem/volk/eend.mp3',
+  'stem/volk/elfenK.mp3',
   'stem/volk/gezien.mp3',
   'stem/volk/gluhwein.mp3',
+  'stem/volk/handK.mp3',
   'stem/volk/handgemaakt.mp3',
+  'stem/volk/hardM.mp3',
+  'stem/volk/huisjeV.mp3',
   'stem/volk/instappen.mp3',
   'stem/volk/joehoe.mp3',
   'stem/volk/joepie.mp3',
@@ -99,25 +96,34 @@ const BESTANDEN = [
   'stem/volk/kerstM.mp3',
   'stem/volk/kerstV.mp3',
   'stem/volk/kerstbal.mp3',
+  'stem/volk/koekE.mp3',
+  'stem/volk/mooiV.mp3',
   'stem/volk/nieuwM.mp3',
   'stem/volk/nieuwV.mp3',
   'stem/volk/oma.mp3',
   'stem/volk/pakjes.mp3',
+  'stem/volk/raakE.mp3',
   'stem/volk/rendieren.mp3',
   'stem/volk/rondje.mp3',
   'stem/volk/schaatsen.mp3',
+  'stem/volk/sleeE.mp3',
   'stem/volk/sneeuwbal.mp3',
   'stem/volk/straks.mp3',
+  'stem/volk/vakwerkM.mp3',
   'stem/volk/vasthouden.mp3',
+  'stem/volk/verfE.mp3',
   'stem/volk/wafels.mp3',
   'stem/volk/wafelsM.mp3',
+  'stem/volk/welkomE.mp3',
+  'stem/volk/binnenE.mp3',
+  'stem/volk/glijE.mp3',
+  'stem/volk/mutsE.mp3',
+  'stem/volk/leesE.mp3',
+  'stem/volk/marshK.mp3',
+  'stem/volk/konijnK.mp3',
+  'stem/volk/verhaalK.mp3',
   'stem/volk/zie.mp3',
-  'stem/volk/zuurstok.mp3',
-  'vendor/three/addons/controls/OrbitControls.js',
-  'vendor/three/addons/geometries/RoundedBoxGeometry.js',
-  'vendor/three/addons/utils/BufferGeometryUtils.js',
-  'vendor/three/three.core.js',
-  'vendor/three/three.module.js'
+  'stem/volk/zuurstok.mp3'
 ];
 // De muziek van de show verschilt per periode: enkel die van nu en wat al eens gebruikt is, wordt bewaard. Zonder internet is show.mp3 de reserve
 const SHOW = /\/stem\/show-[a-z]+\.mp3$/;
@@ -129,9 +135,11 @@ async function vul(c) {
 // De liedjes (samen zo'n 4 MB) horen niet bij de installatie: src/pwa.js laat ze nadien in alle rust ophalen, een voor een.
 // Zo staat het dorp snel klaar, en mislukt een update nooit door een liedje
 const LIEDJES = ['jingle', 'wish', 'dennenboom', 'stille', 'koor-jingle', 'koor-wish', 'koor-deck', 'koor-boom', 'kerknacht'].map(n => `muziek/${n}.mp3`);
+// Ook de zinnen per plek (268 korte opnames, samen zo'n 6 MB, zie src/zinnen.js) komen pas daarna binnen, een voor een. Intussen speelt elke zin gewoon van het netwerk
+const ZINNEN = 'balV2 snoepV2 gluhM2 worstM2 houtM2 wafelM2 kbalV kbalM kbekV kbekM kbroV kbroM kworM kworM2 kworV ksnoV ksnoM khouV markM markV zienV boomK praatM praatM2 praatV praatV2 deugdV tasV warmM santeM koudM fboomM fijsM fijsV fsleeM fkindV fpoortV poseK selfM selfV tasM pakV gaanM waarK ijsV ijsM ijsM2 paardK mamaV daarV papaM beurtK treinV treinV2 treinM treinM2 raamK tsjoeK rijV rijV2 rijM rijK postK postK2 postV postM mikK mikK2 blikM2 supM supM2 eendV2 eendK eendK2 moedV moedV2 oliM oliV oliV2 radM wolkK hoogV hoogM durfM radV sleeK sleeM snelV snelK snelM vliegK zweefM zweefV spinV spinV2 spinK spinK2 deelV hapV bankV bankV2 bankM bankM2 bankK neusK reusK popM waarM puntV radK knusM vuurV vuurV2 draaiK vonkK houtM blokM gitM gitM2 zangV zangV2 mokM mokK mokK2 handM ketelK ketelK2 sleeV mijnK laterK maakK werkV rendV rendM aaiK aaiK2 aaiM aaiM2 aaiV aaiV2 voerK haardV haardK koekK koekK2 hapK hapK2 koekV koekV2 koekM koekM2 hoofdV ringK deurM reusM woontK haltM haltV vooraK dagV dagK dagM raakK gooiK mikV pasM eenV amaiV filmM duwK beurtK2 mutsK elfK mutsV zachtK zachtM bankhM bankhM2 teenK katK knetK erbijE vachtE eetE ladderE hangE opzijE zwaarE boordE veegE veegE2 bravoE klapE perrE ladenE rendE smakE spiegE machiE hamerE hamerE2 verfE2 vulE vulE2 sluitE sluitE2 strikE keurE keurE2 geefE breekE zaagE zaagE2 karE hooiE hooiE2 emmerE emmerE2 flesE flesE2 sokE sokE2 kijkE dansE rondE misE buikE hoedE popE voetE nogE breiE breiE2 breiE3 wolE panE haardE haardE2 staatE spiegelE vrijE kijkniE meetE meetE2 naaiE naaiE2 wortelE konijE knufE knufE2 melkE melkE2 hendE lijmE lijstE lijstE2 vangE bandE bandkE deegE niesE vormE vormE2 ovenE ovenE2 glazE pasM2 remM'.split(' ').map(n => `stem/volk/${n}.mp3`);
 async function haalLiedjes(opnieuw) {
   const c = await caches.open(CACHE);
-  for (const l of LIEDJES) if (opnieuw || !await c.match(l)) try { const a = await fetch(l, { cache: 'no-cache' }); if (a.status === 200) await c.put(l, a); } catch { return; /* geen internet: volgende keer */ }
+  for (const l of [...LIEDJES, ...ZINNEN]) if (opnieuw || !await c.match(l)) try { const a = await fetch(l, { cache: 'no-cache' }); if (a.status === 200) await c.put(l, a); } catch { return; /* geen internet: volgende keer */ }
 }
 
 self.addEventListener('install', e => {

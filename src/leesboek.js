@@ -1,0 +1,57 @@
+// Het leesboek van opa elf: zes eigen kerstverhaaltjes, ingesproken met zijn eigen stem (stem/lees). Per zin: begin en einde in seconden, de tekst in de ballon, wat opa doet, wat de luisteraars doen en welk beeldje er boven het boek zweeft
+// mond = hoe wijd de mond open staat, vijftien keer per seconde, van 0 tot 9
+export const LEESBOEK = [
+  { id: 'rendier', duur: 20.63, mond: '887986986986899667647719984497558346423200000133977497576664531367654644221000000788529887713776553876365745442221000000064875776667565433320001544345311100000005479955554672254000099786897565122975369212100002987589653100499858689600988688543420000005678697540039738836696526300009795499652004866439844953410', zinnen: [
+    [0.07, 2.91, 'Er was eens een rendier dat niet durfde vliegen.', 'lees', 'stil', 'rendier'],
+    [3.19, 5.19, '‘Veel te hoog,’ bibberde het.', 'bibber', 'oh', 'rendier'],
+    [5.43, 7.79, 'Toen viel er een klein sterretje uit de lucht.', 'neer', 'oh', 'ster'],
+    [8.07, 10.51, '‘Wie brengt mij weer naar huis?’ vroeg het zacht.', 'zacht', 'stil', 'ster'],
+    [10.79, 14.01, 'Het rendier slikte, nam een aanloop, en hop!', 'hop', 'stil', 'rendier'],
+    [14.04, 16.79, 'Daar ging het, hoger dan alle daken.', 'hoog', 'hop', 'rendier'],
+    [16.87, 18.75, '‘Zie je wel,’ lachte het sterretje.', 'lees', 'lach', 'rendier+ster'],
+    [18.79, 20.63, '‘Je was bang, en je sprong toch!’', 'wijs', 'klap', 'rendier+ster'],
+  ] },
+  { id: 'hoed', duur: 19.96, mond: '99434988489613569376549987777749633386639649738363320000009419955594494964323596696749698686522000000000899194377330594785289563466345364322100000554896766475263377563652145664534435243210000000555540210001475544645164453531100000059853986546966867834998638955422100009583399493483179396599369443110', zinnen: [
+    [0.05, 3.65, 'In het kerstdorp stond een sneeuwman met een veel te grote hoed.', 'groot', 'lach', 'sneeuwman'],
+    [3.89, 6.61, 'Bij elk zuchtje wind vloog die hoed ervandoor.', 'hoog', 'oh', 'hoed'],
+    [6.93, 9.69, 'Op een ochtend lag er een vogeltje in te slapen.', 'zacht', 'stil', 'vogel'],
+    [9.73, 12.77, 'De sneeuwman bleef de hele dag muisstil staan.', 'lees', 'stil', 'sneeuwman'],
+    [13.09, 15.25, '‘Sst,’ fluisterde hij tegen de wind.', 'sst', 'sst', 'sneeuwman'],
+    [15.49, 17.85, 'Sindsdien waait zijn hoed nooit meer weg.', 'lees', 'stil', 'hoed+vogel'],
+    [17.89, 20.05, 'Want het vogeltje houdt hem goed vast!', 'wijs', 'klap', 'hoed+vogel'],
+  ] },
+  { id: 'wortel', duur: 19.6, mond: '799839998766520059886359496752653533632121000009769739746965635949987765567667754320006963451000545419349798633541000005985398895986464100079614200099897538221000001976558582798773767876384437774552322000045249864066373607621310000297664997587776649776753630029499666866674975976895893985422200', zinnen: [
+    [0.05, 2.93, 'Klein konijn had één dikke wortel gespaard.', 'lees', 'stil', 'konijn+wortel'],
+    [3.17, 5.65, 'Onderweg naar huis zat er een muisje met honger.', 'zacht', 'oh', 'konijn'],
+    [5.81, 7.73, 'Krak! Een stuk voor de muis.', 'krak', 'lach', 'wortel'],
+    [7.97, 10.97, 'Toen kwam er een egel. Krak! Nog een stuk.', 'krak', 'lach', 'wortel'],
+    [11.01, 13.69, 'Thuis had het konijn alleen nog wat groen over.', 'zacht', 'oh', 'konijn'],
+    [13.73, 15.45, 'Maar toen werd er geklopt.', 'klop', 'stil', 'konijn'],
+    [15.49, 19.65, 'Daar stonden de muis en de egel, met een reuzengrote worteltaart!', 'groot', 'klap', 'taart'],
+  ] },
+  { id: 'boompje', duur: 20.16, mond: '86479622974896851244985612975199739592347866787566398446356324344200000004888664495987766555411003563254412100000000587682798696653232798546844654865341000000397566649855293563188526783844653211000008963697797679548757572598479562555188328556424322100000096797119566986957664897339763104943665386524310', zinnen: [
+    [0.02, 4.66, 'Achter het elfendorp stond een kerstboompje dat helemaal scheef gegroeid was.', 'scheef', 'lach', 'boompje'],
+    [4.98, 7.46, '‘Niemand vindt mij mooi,’ zuchtte het.', 'zacht', 'oh', 'boompje'],
+    [7.78, 10.6, 'Maar op een koude nacht begon het hard te sneeuwen.', 'neer', 'oh', 'vlok'],
+    [10.63, 13.26, 'Onder zijn scheve takken bleef het lekker droog.', 'lees', 'stil', 'boompje'],
+    [13.3, 17.02, 'Daar kropen een eekhoorn en twee vogeltjes dicht tegen elkaar.', 'zacht', 'lach', 'boompje+vogel'],
+    [17.06, 20.26, '‘Wat ben ik blij dat ik scheef ben,’ lachte het boompje.', 'scheef', 'klap', 'boompje+vogel'],
+  ] },
+  { id: 'pakje', duur: 17.72, mond: '88648816976193571077629720098765481396335532000000828978757765578242111898559639697398883197449333100004996567655687873114966286517541000098581997787836955597958633493773987687677300001596397665389717852885204975093264349766764627722641522200000765975629774397765400', zinnen: [
+    [0.07, 3.15, 'Elfje Pim pakte altijd alles verkeerd in.', 'lees', 'lach', 'pakje'],
+    [3.35, 6.71, 'De trein zat in een sok, en de sokken zaten in een theepot.', 'wijs', 'lach', 'sok'],
+    [6.95, 9.23, '‘Oei oei oei,’ zei de kerstman.', 'bibber', 'oh', 'pakje'],
+    [9.27, 12.39, 'Maar de kinderen lachten zo hard dat ze omrolden!', 'groot', 'lach', 'pakje'],
+    [12.39, 16.35, 'Sindsdien mag Pim elk jaar één pakje helemaal verkeerd inpakken.', 'lees', 'stil', 'sok'],
+    [16.39, 17.83, 'Misschien is het wel dat van jou!', 'jij', 'klap', 'pakje'],
+  ] },
+  { id: 'trein', duur: 18.35, mond: '47499878289975762386636521986754567764677665636643653320000007879578759648967638774332000004858648494229857747257542000000585763967569575339553667665222000000059986476383684375425410100000039967395995310009675330099497985398542000000558658504974867642520007236875367555221210', zinnen: [
+    [0.03, 3.87, 'De kleine trein van het kerstdorp wilde zo graag een ster vinden.', 'lees', 'stil', 'trein'],
+    [4.11, 5.91, 'Hij reed over de hoogste berg.', 'hoog', 'hop', 'trein'],
+    [6.11, 8.15, 'Hij reed door de donkerste tunnel.', 'neer', 'oh', 'trein'],
+    [8.19, 10.43, 'Maar de sterren bleven veel te ver weg.', 'hoog', 'stil', 'ster'],
+    [10.75, 12.43, 'Moe reed hij terug naar het dorp.', 'zacht', 'oh', 'trein'],
+    [12.67, 15.31, 'Toen riep een kind: ‘Kijk, daar komt een ster!’', 'wijs', 'hop', 'trein+ster'],
+    [15.55, 18.43, 'Het was zijn eigen lampje, dat blonk in de nacht.', 'lees', 'klap', 'trein+ster'],
+  ] },
+];

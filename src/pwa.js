@@ -19,14 +19,16 @@ let bezocht = false, terug = false; for (const n of ['pointerdown', 'keydown', '
 // De kerstshow, een verhaal, een foto of een brief nooit onderbreken: eerst uitspelen, dan herladen. Wie ze net zag, krijgt ze na het herladen niet opnieuw
 async function herlaad() {
   const stand = () => window.kerstdorp?.show.stand; while (bezocht && !terug || stand()?.aan || stand()?.straks || window.kerstdorp?.kman?.soort || document.querySelector('dialog[open]')) await new Promise(k => setTimeout(k, 1000));
+  try { const vorige = +sessionStorage.getItem('kerstdorp-herladen'); if (vorige && Date.now() - vorige < 18e5) return; sessionStorage.setItem('kerstdorp-herladen', Date.now()); } catch { return; } // nooit twee keer kort na elkaar
   try { if (stand()?.gezien) sessionStorage.setItem('kerstdorp-gezien', '1'); } catch { /* opslag niet beschikbaar */ }
   location.reload();
 }
 // De liedjes komen pas na het opstarten in de cache, zodat ze de rest niet ophouden
 setTimeout(() => { if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.active?.postMessage('liedjes')); }, 12000);
 let bezig = false;
+const thuis = /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname); // elders (een proefversie, een ingesloten venster) geeft de server soms bij elke vraag een andere datum: daar dus nooit vanzelf herladen
 async function controleer() {
-  if (bezig || document.hidden) return; bezig = true;
+  if (bezig || document.hidden || !thuis) return; bezig = true;
   try {
     const a = await fetch('index.html', { method: 'HEAD', cache: 'no-store' }), nu = a.ok && (a.headers.get('last-modified') || a.headers.get('etag'));
     if (nu) {

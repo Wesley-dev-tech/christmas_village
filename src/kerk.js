@@ -152,7 +152,7 @@ export function maakKerk(o) {
     stopSlag() { if (slag.t < 1e8) { slag.n = Math.max(1, Math.min(slag.n, Math.floor((slag.t - SLAG.aanloop) / SLAG.om) + 1)); slag.klank = false; } },
     duiven: s => duif.op(s), // true = vlieg op, false = meteen weer op de rand, een getal = zoveel seconden na het opvliegen
     betreed(naam, direct) { // aangeroepen door gaNaar
-      const was = K.binnen; K.binnen = naam === 'binnen'; if (K.binnen) { Object.assign(loop, { v: 0, kijk: 0, hoog: 0, kv: 0, hv: 0, zoom: 1, naam: HALTE[direct ? 2 : 0][0] }); o.naam(loop.naam); if (!was) { loop.auto = 0; loop.wacht = !direct; loop.u = loop.doel = direct ? 3 : 0; } if (direct) deur.s = 1; o.muziek(true); } else if (was) { loop.vingers.clear(); loop.sleep = null; loop.auto = 0; o.muziek(false); if (direct && !deur.vast) deur.s = 0; }
+      const was = K.binnen; K.binnen = naam === 'binnen'; if (K.binnen) { Object.assign(loop, { v: 0, kijk: 0, hoog: 0, kv: 0, hv: 0, zoom: 1, naam: HALTE[direct ? 2 : 0][0] }); o.naam(loop.naam); if (!was) { loop.auto = 0; loop.wacht = !direct; loop.u = loop.doel = direct ? 3 : 0; } if (direct) deur.s = 1; } else if (was) { loop.vingers.clear(); loop.sleep = null; loop.auto = 0; if (direct && !deur.vast) deur.s = 0; }
     },
     werk(dt) { // voor de camera beweegt
       if ((kindT -= dt) < 0) { kindT = 20; bouw.zetKind(kindDag || undefined); } // om middernacht op 25 december verschijnt het Kind
