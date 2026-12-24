@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { maakBovenlucht } from './bovenlucht.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -3802,6 +3803,14 @@ function kiesSfeer(naam, direct) {
   sfeerNaam = naam; van = alsSfeer(SFEREN[naam]); kleurSleutels.forEach(k => van[k].copy(sfeer[k])); getalSleutels.forEach(k => van[k] = sfeer[k]); van.zp.copy(sfeer.zp);
   naar = alsSfeer(SFEREN[naam]); sfeerT = direct ? .9999 : 0; $('t-sfeer').textContent = SFEREN[naam].naam; $('k-sfeer').setAttribute('aria-label', `Tijdstip: ${SFEREN[naam].naam}. Tik om te wisselen`);
 }
+// De echte tijd: het licht schuift mee met de zon. Wie zelf een ander tijdstip kiest, houdt dat tot het volgende deel van de dag, of tot hij het dorp opnieuw opent
+const dagdeel = self.dagdeel, dagritme = { zelf: null, uit: !!window.__stil };
+function volgTijd(direct, nu = new Date()) {
+  if (dagritme.uit) return; const D = dagdeel(nu); if (dagritme.zelf) { if (dagritme.zelf === D.naam) return; dagritme.zelf = null; }
+  if (kshow.aan || kshow.straks || kman.soort === 'verhaal' || !direct && sfeerT < 1) return; // een show of verhaaltje heeft zijn eigen licht
+  const a = alsSfeer(SFEREN[D.van]), b = SFEREN[D.naar], doel = alsSfeer(b); kleurSleutels.forEach(k => doel[k].lerpColors(a[k], doel[k], D.u)); getalSleutels.forEach(k => doel[k] = a[k] + (doel[k] - a[k]) * D.u); doel.zp.lerpVectors(a.zp, doel.zp, D.u);
+  if (dagritme.loopt && sfeerNaam === D.naam && getalSleutels.every(k => Math.abs(doel[k] - sfeer[k]) < .004)) return; kiesSfeer(D.naam, direct); naar = doel; dagritme.loopt = true;
+}
 function zetSfeer(dt) {
   if (sfeerT >= 1) return;
   sfeerT = Math.min(1, sfeerT + dt / 1.8); const u = glad(0, 1, sfeerT);
@@ -3863,12 +3872,13 @@ function pakKlaar(m, t, wie, n, anders, v) { // de matrices en, als er iemand wi
 }
 const verRij = pakken.filter(q => q.ver); // de grovere vormen komen er een voor een bij als het dorp al draait, zodat het openen er niets van merkt
 function maakVer() { const q = verRij.pop(); if (q) q.verG = kermis.grof(q.m.geometry.index ? q.m.geometry.toNonIndexed() : q.m.geometry, .03); }
-const teken = () => { pakIn(camera); renderer.render(scene, camera); };
+const bovenlucht = maakBovenlucht(renderer), teken = () => { pakIn(camera); renderer.render(scene, camera); if (scherm.waas) bovenlucht(scherm.waas, pr); };
 const KEREN = (() => { try { const nu = Date.now(), k = JSON.parse(sessionStorage.getItem('kerstdorp-keren') || '[]').filter(t => nu - t < 18e4); k.push(nu); sessionStorage.setItem('kerstdorp-keren', JSON.stringify(k)); return k.length; } catch { return 1; } })(); // ging het dorp net al een paar keer opnieuw open, dan tekenen we wat lichter
 let pr = Math.min(devicePixelRatio || 1, KEREN > 3 ? 1.25 : KEREN > 2 ? 1.6 : 2), moetMeten = true, vorigFormaat = '';
 // Alleen aanroepen vlak voor het tekenen: een formaatwissel maakt het canvas leeg
 function meet() {
   moetMeten = false;
+  scherm.waas = document.documentElement.classList.contains('waas') && innerHeight > innerWidth ? parseFloat(getComputedStyle($('bovenmaat')).height) || 0 : 0; // hoe hoog de waas van iOS bovenaan is
   const w = scherm.w = doek.clientWidth, h = scherm.h = doek.clientHeight; scherm.kop = $('paneel').getBoundingClientRect().bottom + 8; scherm.kopB = document.querySelector('header').getBoundingClientRect().right + 8; scherm.knop = $('knoppen').getBoundingClientRect().bottom + 12;
   const f = [w, h, pr].join(); if (!w || !h || f === vorigFormaat) return; vorigFormaat = f;
   const oud = camera.aspect, a = w / h;
@@ -5127,7 +5137,7 @@ Object.assign(ACTIES, {
 
 await adem(28);
 /* ---------- Knoppen ---------- */
-$('k-sfeer').onclick = () => { const r = ['nacht', 'dag', 'schemer']; kiesSfeer(r[(r.indexOf(sfeerNaam) + 1) % 3], rustig); geluid('plop'); };
+$('k-sfeer').onclick = () => { const r = ['nacht', 'dag', 'schemer']; kiesSfeer(r[(r.indexOf(sfeerNaam) + 1) % 3], rustig); dagritme.zelf = dagdeel().naam; geluid('plop'); };
 let sneeuwStand = 1; // 0 = droog, 1 = sneeuw, 2 = storm
 $('k-sneeuw').onclick = () => { sneeuwStand = (sneeuwStand + 1) % 3; $('k-sneeuw').setAttribute('aria-pressed', sneeuwStand > 0); if (sneeuwStand === 2) geluid('wind'); else geluid('plop'); meld(['Geen sneeuw', 'Het sneeuwt', 'Sneeuwstorm!'][sneeuwStand], 1500); };
 $('k-kerstman').onclick = () => keuze.hidden ? openKerstman() : sluitKeuze();
@@ -5253,7 +5263,7 @@ function showBeeld(op = kshow.T, echt = false) { // geeft kijkpunt, plaats en ho
 const JUICH = [[4.5, -.3, .5], [5.75, -.3, .5], [7, -.3, .5], [11.45, -.2, 3.4], [28, 0, 1.5], [32, 0, 1.4], [36.6, 0, .9], [38.7, 0, 1.6], [43.2, 0, 2.4], [49, -.1, 1.9], [52.4, 0, 1.9], [56, 0, 1.4], [59.9, -.2, 3.1]];
 const showBreed = () => smalBeeld() ? 78 * Math.tan(Math.PI / 6) * camera.aspect : Math.min(34, 78 * Math.tan(23 * Math.PI / 180) * camera.aspect); // halve beeldbreedte ter hoogte van het vuurwerk
 // ---- het vrije stuk van het scherm: tekst, cijfers en vuurwerk komen nooit achter de titel of de knoppen
-const TORENTOP = 25, kCam = new THREE.PerspectiveCamera(), rand = document.createElement('i'); rand.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.append(rand);
+const TORENTOP = 25, kCam = new THREE.PerspectiveCamera(), rand = document.createElement('i'); rand.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:var(--boven,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.append(rand);
 function showCam(t) { const [d, p, f] = showBeeld(t); kCam.fov = f; kCam.aspect = camera.aspect; kCam.position.copy(p); kCam.lookAt(d); kCam.updateProjectionMatrix(); kCam.updateMatrixWorld(); return kCam; }
 const maatOp = (D, fov = kCam.fov) => scherm.h / (2 * D * Math.tan(fov * Math.PI / 360)); // schermpunten per meter op afstand D
 function opPlek(cam, x, y, D, uit = new V3()) { const k = maatOp(D, cam.fov); return uit.set((x - scherm.w / 2) / k, (scherm.h / 2 - y) / k, -D).applyQuaternion(cam.quaternion).add(cam.position); } // schermpunt naar de wereld
@@ -5749,7 +5759,8 @@ function pasKwaliteit(echt) {
   if (g > .027 && pr > 1.25) { F.was = pr; F.traag = g; pr = Math.max(1.25, pr * .8); moetMeten = true; }
 }
 for (const o of [slee, ...Object.values(kudde)]) o.traverse?.(q => { if (q.isMesh) q.material = Array.isArray(q.material) ? q.material.map(warm) : warm(q.material); });
-meet(); pasSfeerToe(); kiesSfeer('nacht', true); uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); zetHoek(0); controls.autoRotate = !rustig; werkBij(.001);
+meet(); pasSfeerToe(); kiesSfeer('nacht', true); volgTijd(true); setInterval(() => volgTijd(true), 1000); document.addEventListener('visibilitychange', () => { if (!document.hidden) { moetMeten = true; volgTijd(true); } }); // het juiste tijdstip staat er meteen, ook als je terugkomt
+uSneeuw.value = .55; gestart = true; gaNaar('dorp', true); zetHoek(0); controls.autoRotate = !rustig; werkBij(.001);
 document.fonts?.ready.then(() => { bord.oud = ''; });
 { // Tekeningen die nooit meer wijzigen (grond, naamborden) staan na het opladen op de grafische kaart: het doek zelf mag dan weg uit het geheugen
   const T = new Set(); let rijp = false; const leeg = t => { if (rijp && t.userData.op === t.version) { t.image.width = t.image.height = 1; t.onUpdate = null; T.delete(t); } };
@@ -5757,7 +5768,7 @@ document.fonts?.ready.then(() => { bord.oud = ''; });
   document.fonts?.ready.then(() => setTimeout(() => { rijp = true; for (const t of [...T]) leeg(t); }, 6000));
 }
 clearTimeout(window.laadTimer); MALLEN.clear();
-window.kerstdorp = { FV, FBRON, feest, figuren, mag, plaatsVan, kiesZin, stemVan, VOLK, RIJTEKST, tikOp, zetWolk, periode, wegwijzers, PALEN, maakVer, verRij, lees, vertel, pakIn, slagbomen, bovenKop, laatZeggen, RONDES, wolk, bovenElf, koor, KRAMEN, muziekNu, zegger, spreekt, kerk, luid, standpunt, overgang, postrij, rij, zichtbaar, IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { klokVan: rekA, start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR, OPNAMES, vrijVak, luchtTot }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, uTijd, wandel, SHOWVLUCHT, menigte, drukte, opwarm, warmStap, warmShow, kman, publiek, sneeuwman, raamLijst, meetKman, film, maakScript, station, kermis, zon, hoogte0 };
+window.kerstdorp = { dagritme, volgTijd, dagdeel, FV, FBRON, feest, figuren, mag, plaatsVan, kiesZin, stemVan, VOLK, RIJTEKST, tikOp, zetWolk, periode, wegwijzers, PALEN, maakVer, verRij, lees, vertel, pakIn, slagbomen, bovenKop, laatZeggen, RONDES, wolk, bovenElf, koor, KRAMEN, muziekNu, zegger, spreekt, kerk, luid, standpunt, overgang, postrij, rij, zichtbaar, IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { klokVan: rekA, start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR, OPNAMES, vrijVak, luchtTot }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, uTijd, wandel, SHOWVLUCHT, menigte, drukte, opwarm, warmStap, warmShow, kman, publiek, sneeuwman, raamLijst, meetKman, film, maakScript, station, kermis, zon, hoogte0 };
 renderer.compile({ traverse() { /* enkel de lampen tellen */ }, traverseVisible() { /* idem */ } }, camera, scene); // zo krijgt de eerste schaduw meteen haar blijvende shader
 telLampen();
 for (const m of vasteVormen) if (!m.isInstancedMesh) zuinig(m.geometry); vasteVormen.clear();

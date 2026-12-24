@@ -23,7 +23,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 - **The photo queue:** families line up to have their picture taken with Santa and Mrs. Claus. An elf takes the photo.
 - **The Christmas post:** a red letterbox shaped like a little house, where children and grown-ups come to post their letters.
 - **The elves:** they load the sleigh, brush the reindeer and feed them.
-- **Night, day and dusk:** the village opens at night, under the northern lights. The skaters then carry glowing light sticks that leave a trail on the ice. The church clock shows your local time.
+- **Day, dusk and night:** the village follows the real time, with today's sunrise and sunset. After dark the northern lights appear and the skaters carry glowing light sticks that leave a trail on the ice. The church clock shows your local time.
 
 ## Things to try
 
@@ -169,6 +169,8 @@ src/
   zinnen.js             Which sentence fits which figure, by place and by what they are doing
   gang.js               How the film characters walk
   aftelklok.js          The calendar and the countdown
+  dagdeel.js            Sunrise, sunset and the light that goes with them
+  bovenlucht.js         The top strip on an iPhone: takes over the colours just below it, so nothing gets blurred
   pwa.js                Offline use, automatic updates and an install tip on iPhone
   scherm.js             Uses the full screen height of an installed app on iPhone
 boek/                   Covers of the five stories

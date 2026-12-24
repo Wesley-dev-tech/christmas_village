@@ -12,8 +12,10 @@ body{margin:0;background:#4a4a80;color:var(--wit);font:500 16px/1.35 "Alegreya S
 /* Een foto van het dorp staat er meteen. Zodra het echte dorp klaar is, vloeit ze erin over */
 /* Startscherm: een sneeuwbol waarin de lichtjes een voor een aangaan. Alles beweegt met transform en opacity, dus ook terwijl het dorp gebouwd wordt */
 #laden{--w:min(84vw,56vh,520px);position:fixed;inset:0;z-index:20;overflow:hidden;display:grid;align-content:center;justify-items:center;gap:min(4.5vh,34px);transition:opacity .8s .1s;
-background:#262f6e url(beeld/nacht-staand.webp) center/cover}
-@media (min-aspect-ratio:1/1){#laden{background-image:url(beeld/nacht-liggend.webp)}}
+--lucht:#0d1340;background:#262f6e url(beeld/nacht-staand.webp) center/cover}
+html[data-deel=schemer] #laden{--lucht:#223c78;background-color:#8b6cab;background-image:url(beeld/schemer-staand.webp)}html[data-deel=dag] #laden{--lucht:#3f86c6;background-color:#9cc8e6;background-image:url(beeld/dag-staand.webp)}
+@media (min-aspect-ratio:1/1){#laden{background-image:url(beeld/nacht-liggend.webp)}html[data-deel=schemer] #laden{background-image:url(beeld/schemer-liggend.webp)}html[data-deel=dag] #laden{background-image:url(beeld/dag-liggend.webp)}}
+html[data-deel=dag] #laden p{color:#fff;text-shadow:0 1px 3px #0f3358,0 0 14px #164a7c,0 0 26px #164a7c}html[data-deel=dag] #laden p b{color:#ffe9a6}html[data-deel=dag] #welkom{background:#123c6670}html[data-deel=schemer] #welkom{background:#241b4d80}
 #laden .bol{position:relative;width:var(--w);aspect-ratio:1080/1380;transition:transform .9s cubic-bezier(.5,0,.8,.4)}
 #laden img{display:block;width:100%;height:100%}
 #laden.weg{opacity:0;pointer-events:none}#laden.weg .bol{transform:scale(1.5)}
@@ -155,11 +157,11 @@ html.app #kraambalk,html.app #kerkbalk{bottom:max(calc(78px + var(--rij)),calc(7
 html.app #melding{bottom:max(calc(84px + var(--rij)),calc(84px + var(--rij) + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
 html.app body.markt #melding,html.app body.kerk #melding{bottom:max(calc(144px + var(--rij)),calc(144px + var(--rij) + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
-header{top:calc(14px + env(safe-area-inset-top,0px));left:calc(18px + env(safe-area-inset-left,0px))}
-#knoppen{top:calc(14px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+header{top:calc(14px + var(--boven,0px));left:calc(18px + env(safe-area-inset-left,0px))}
+#knoppen{top:calc(14px + var(--boven,0px));right:calc(12px + env(safe-area-inset-right,0px))}
 
 /* ---------- Kerstcadeau: opent de show met beeld en muziek samen ---------- */
-#cadeau{position:fixed;z-index:6;inset:0;width:100%;height:100%;padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.6vh,26px);background:radial-gradient(circle at 50% 52%,#14143a4d,#14143ab8);touch-action:none;transition:background-color .5s;animation:cadeau-in .5s ease-out}
+#cadeau{position:fixed;z-index:6;inset:0;width:100%;height:100%;padding:calc(16px + var(--boven,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.6vh,26px);background:radial-gradient(circle at 50% 52%,#14143a4d,#14143ab8);touch-action:none;transition:background-color .5s;animation:cadeau-in .5s ease-out}
 #cadeau[hidden]{display:none}
 #cadeau:focus-visible{outline:0}
 #cadeau:focus-visible .open{outline:3px solid #fff;outline-offset:3px}
@@ -207,7 +209,7 @@ body.cadeau>header,body.cadeau>nav,body.cadeau>div,body.cadeau>#melding{visibili
 @keyframes regel{from{transform:translateY(14px);opacity:0}}
 html.app #regel{bottom:max(76px,calc(76px + env(safe-area-inset-bottom,0px) - var(--tekort,0px)))}
 body.kman #hint{display:none}
-body.verhaal #melding{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px));right:96px}
+body.verhaal #melding{bottom:auto;top:calc(150px + var(--boven,0px));right:96px}
 @media (max-height:470px){#regel{bottom:calc(70px + env(safe-area-inset-bottom,0px));padding:3px 4px 3px 16px;max-width:520px}#regel p{font-size:17px;padding:4px 0 5px}body.verhaal #melding{top:8px;left:270px}}
 
 /* ---------- Op de foto: aftellen en een zachte flits ---------- */
@@ -221,7 +223,7 @@ body.verhaal #melding{bottom:auto;top:calc(150px + env(safe-area-inset-top,0px))
 html.app #flits{bottom:auto;height:var(--vol,100%)}
 
 /* ---------- Vensters: kerstkaart en brief ---------- */
-.laag{position:fixed;inset:auto;left:0;top:var(--vt,0px);width:100%;height:var(--vh,100%);max-width:none;max-height:none;margin:0;padding:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));border:0;background:none;color:#4a1020;color-scheme:light;overflow:auto;overscroll-behavior:contain}
+.laag{position:fixed;inset:auto;left:0;top:var(--vt,0px);width:100%;height:var(--vh,100%);max-width:none;max-height:none;margin:0;padding:calc(10px + var(--boven,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));border:0;background:none;color:#4a1020;color-scheme:light;overflow:auto;overscroll-behavior:contain}
 .laag[open]{display:grid;place-items:center;animation:laag .35s ease-out}
 .laag::backdrop{background:#14143a9e;animation:cadeau-in .35s ease-out}
 .laag.krap{padding-top:6px;padding-bottom:6px}
@@ -246,7 +248,7 @@ html.app #flits{bottom:auto;height:var(--vol,100%)}
 #f-deel[hidden]+#f-bewaar{grid-column:1/-1}
 #f-stand{color:var(--rood);font-weight:700;margin:0;min-height:1.35em;font-size:16px;text-align:center}
 #f-stand:empty{display:none}
-#groot{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));background:#4a1020}
+#groot{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(10px + var(--boven,0px)) 14px calc(10px + env(safe-area-inset-bottom));background:#4a1020}
 #groot[hidden]{display:none}
 #t-groot{margin:0;max-width:30em;color:#fff8f2;font-size:18px;line-height:1.25;font-weight:700;text-align:center;text-wrap:balance}
 #grootbeeld{position:static;display:block;flex:0 1 auto;min-height:0;max-width:100%;max-height:calc(var(--vh,100vh) - 170px);border-radius:8px;box-shadow:0 5px 18px #0006;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto;pointer-events:auto}
@@ -298,7 +300,7 @@ body.kman #wolk{max-width:250px;overflow-wrap:anywhere;line-height:1.25}
 /* ---------- Uitzending: tijdens de show verdwijnt de bediening ---------- */
 header,#knoppen,nav,#melding,#wolk{transition:opacity .6s,visibility .6s}
 body.tv header,body.tv #knoppen,body.tv nav,body.tv #wolk,body.tv #hint,body.tv #kraambalk,body.tv #kerkbalk{opacity:0;visibility:hidden}
-#k-live{position:fixed;z-index:3;top:calc(14px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:10px;background:#0d1030b8;box-shadow:0 2px 12px #14143a66;font-size:17px;font-weight:700;letter-spacing:.09em;line-height:1;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s,background .3s}
+#k-live{position:fixed;z-index:3;top:calc(14px + var(--boven,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:10px;background:#0d1030b8;box-shadow:0 2px 12px #14143a66;font-size:17px;font-weight:700;letter-spacing:.09em;line-height:1;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s,background .3s}
 #k-live i{width:13px;height:13px;border-radius:50%;background:#ff2438;box-shadow:0 0 9px #ff2438;animation:live 1.2s ease-in-out infinite}
 #k-live::before{content:"";position:absolute;inset:-6px}
 #k-live.weg{background:var(--rood);letter-spacing:0}
@@ -372,4 +374,14 @@ body:has(#showtitel:not([hidden]):not(.uit)) #melding,body.show #hint{display:no
   html body #kraambalk,html.app body #kraambalk,html body #kerkbalk,html.app body #kerkbalk{left:calc(50% - 318px);right:auto;width:236px;margin:0;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   body:has(:is(#kraambalk,#kerkbalk):not([hidden])) nav{left:calc(50% - 54px);right:auto;width:372px;margin:0}
   #kraambalk{grid-template-columns:44px minmax(0,1fr) 44px}#kerkbalk button{font-size:14px;gap:5px;padding:0 4px}
+}
+
+/* ---------- De bovenrand op een iPhone ---------- */
+/* iOS 26 legt in een app op het beginscherm een waas over de bovenste strook van het scherm, tot onder de statusbalk. Daarom begint alles net daaronder (--boven).
+   In de strook zelf tekent het dorp enkel kleuren die aansluiten op het beeld (src/bovenlucht.js), en de laadpagina enkel lucht. Zo wordt er niets wazig */
+html{--boven:env(safe-area-inset-top,0px)}
+#bovenmaat{position:fixed;left:0;top:0;width:0;height:var(--boven);visibility:hidden}
+@media (orientation:portrait){
+html.waas{--boven:calc(env(safe-area-inset-top,0px) + 34px)}
+html.waas #laden,html.waas[data-deel] #laden{padding-top:58px;background-color:var(--lucht);background-origin:content-box;background-repeat:no-repeat}
 }
