@@ -30,6 +30,7 @@
 <link rel="modulepreload" href="dorp.js">
 <link rel="preload" as="font" type="font/woff2" href="fonts/berkshire-swash-400.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/alegreya-sans-700.woff2" crossorigin>
+<script src="src/scherm.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -135,7 +136,6 @@
 </div><button class="pijl terug" type="button" tabindex="-1" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="pijl verder" type="button" tabindex="-1" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 </nav>
 
-<script src="src/scherm.js"></script>
 <script src="src/aftelklok.js"></script>
 <script>{ // De lichtjes op het startscherm volgen het echte laden: tot 7 tijdens het binnenhalen van dorp.js, daarna geeft main.js na elk gebouwd stuk door hoever het is. De ster is nummer 33
   const L = [...document.querySelectorAll('.licht i')], H = document.getElementById('hoever'); let aan = 0, echt = 0, dicht = false, loopt = 0, vol; window.laadVol = new Promise(r => { vol = r; });

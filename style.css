@@ -147,7 +147,8 @@ body.markt #melding,body.kerk #melding{bottom:calc(144px + var(--rij) + env(safe
 /* ---------- Als app: rekening houden met de inkeping en de streep onderaan ---------- */
 /* iOS meet een app op het beginscherm soms te laag. src/pwa.js zet daarom de echte schermhoogte in --vol
    en het verschil in --tekort. De achtergrond krijgt de kleur van de sneeuw, zodat er nooit een balk zichtbaar is. */
-html{background:var(--sneeuw,#a893bb)}
+/* Bovenaan de kleur van de lucht: daarmee kleurt iOS 26 zijn waas. Onderaan de kleur van de sneeuw */
+html{background:var(--hemel,#0d1340) linear-gradient(#0000 60%,var(--sneeuw,#a893bb) 60%) no-repeat}
 html.app{height:var(--vol,100%);min-height:calc(100% + env(safe-area-inset-top,0px))}
 html.app body{height:var(--vol,100%);background:transparent}
 html.app canvas{bottom:auto;height:var(--vol,100%)}
@@ -382,6 +383,10 @@ body:has(#showtitel:not([hidden]):not(.uit)) #melding,body.show #hint{display:no
 html{--boven:env(safe-area-inset-top,0px)}
 #bovenmaat{position:fixed;left:0;top:0;width:0;height:var(--boven);visibility:hidden}
 @media (orientation:portrait){
-html.waas{--boven:calc(env(safe-area-inset-top,0px) + 34px)}
+html.waas{--boven:calc(max(env(safe-area-inset-top,0px),var(--status,0px)) + 34px)}
+html.app #laden{bottom:auto;height:var(--vol,100%)}
+/* zo is de waas van iOS overal precies even donker als de lucht erachter, ook met het welkomstkaartje erbij */
+html.waas{transition:background-color .4s}html[data-deel=schemer]{--hemel:#223c78}html[data-deel=dag]{--hemel:#3f86c6}
+html:has(#welkom:not([hidden])){--hemel:#0b113c}html[data-deel=schemer]:has(#welkom:not([hidden])){--hemel:#232b62}html[data-deel=dag]:has(#welkom:not([hidden])){--hemel:#2b669c}
 html.waas #laden,html.waas[data-deel] #laden{padding-top:58px;background-color:var(--lucht);background-origin:content-box;background-repeat:no-repeat}
 }
