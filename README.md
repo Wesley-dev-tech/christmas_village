@@ -23,7 +23,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 - **The photo queue:** families line up to have their picture taken with Santa and Mrs. Claus. An elf takes the photo.
 - **The Christmas post:** a red letterbox shaped like a little house, where children and grown-ups come to post their letters.
 - **The elves:** they load the sleigh, brush the reindeer and feed them.
-- **Day, dusk and night:** with northern lights after dark. The church clock shows your local time.
+- **Night, day and dusk:** the village opens at night, under the northern lights. The skaters then carry glowing light sticks that leave a trail on the ice. The church clock shows your local time.
 
 ## Things to try
 
