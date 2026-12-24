@@ -2,7 +2,7 @@
 
 I used to balance the books. Now I keep a train on the rails while the whole village parties.
 
-An interactive 3D Christmas village as an installable web app (PWA). It runs straight in your browser, on desktop and on your phone, and it also works offline. You'll find a snowy village with a Christmas market, a skating pond, a train station, a winter fair, an elf village, and a stage for Santa and Mrs. Claus. No 3D models and no build step: every house, tree and reindeer is built from shapes in code.
+An interactive 3D Christmas village as an installable web app (PWA). It runs straight in your browser, on desktop and on your phone, and it also works offline. You'll find a snowy village with a Christmas market, a skating pond, a train station, a winter fair, an elf village, and a stage for Santa and Mrs. Claus. No 3D models: every house, tree and reindeer is built from shapes in code.
 
 **[Open the live demo](https://wesley-dev-tech.github.io/christmas_village/)**
 
