@@ -378,15 +378,15 @@ body:has(#showtitel:not([hidden]):not(.uit)) #melding,body.show #hint{display:no
 }
 
 /* ---------- De bovenrand op een iPhone ---------- */
-/* iOS 26 legt in een app op het beginscherm een waas over de bovenste strook van het scherm, tot onder de statusbalk. Daarom begint alles net daaronder (--boven).
-   In de strook zelf tekent het dorp enkel kleuren die aansluiten op het beeld (src/bovenlucht.js), en de laadpagina enkel lucht. Zo wordt er niets wazig */
-html{--boven:env(safe-area-inset-top,0px)}
-#bovenmaat{position:fixed;left:0;top:0;width:0;height:var(--boven);visibility:hidden}
+/* In een app op het beginscherm legt iOS 26 een waas over de bovenkant, in de achtergrondkleur van de pagina. Uitzetten kan niet.
+   Daarom beginnen de titel, de klok en de knoppen er net onder (--boven), en ook de slinger op de laadpagina. Die krijgt bovendien de kleur van de lucht (--hemel) */
+html{--boven:max(env(safe-area-inset-top,0px),var(--status,0px))}
+@media (orientation:landscape){html{--boven:env(safe-area-inset-top,0px)}}
 @media (orientation:portrait){
 html.waas{--boven:calc(max(env(safe-area-inset-top,0px),var(--status,0px)) + 34px)}
+html.waas{transition:background-color .25s}
 html.app #laden{bottom:auto;height:var(--vol,100%)}
-/* zo is de waas van iOS overal precies even donker als de lucht erachter, ook met het welkomstkaartje erbij */
-html.waas{transition:background-color .4s}html[data-deel=schemer]{--hemel:#223c78}html[data-deel=dag]{--hemel:#3f86c6}
+html[data-deel=schemer]{--hemel:#223c78}html[data-deel=dag]{--hemel:#3f86c6}
 html:has(#welkom:not([hidden])){--hemel:#0b113c}html[data-deel=schemer]:has(#welkom:not([hidden])){--hemel:#232b62}html[data-deel=dag]:has(#welkom:not([hidden])){--hemel:#2b669c}
 html.waas #laden,html.waas[data-deel] #laden{padding-top:58px;background-color:var(--lucht);background-origin:content-box;background-repeat:no-repeat}
 }

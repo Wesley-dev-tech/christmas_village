@@ -170,7 +170,7 @@ src/
   gang.js               How the film characters walk
   aftelklok.js          The calendar and the countdown
   dagdeel.js            Sunrise, sunset and the light that goes with them
-  bovenlucht.js         The top strip on an iPhone: takes over the colours just below it, so nothing gets blurred
+  bovenlucht.js         The top edge on an iPhone: the page takes the colour of the picture there
   pwa.js                Offline use, automatic updates and an install tip on iPhone
   scherm.js             Uses the full screen height of an installed app on iPhone
 boek/                   Covers of the five stories

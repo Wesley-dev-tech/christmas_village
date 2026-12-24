@@ -3783,6 +3783,7 @@ const SFEREN = {
 };
 const kleurSleutels = ['boven', 'midden', 'horizon', 'hs', 'hg', 'zon', 'vlok', 'rook'], getalSleutels = ['hi', 'zi', 'licht', 'lamp', 'gloed', 'punt', 'ster', 'maan', 'belicht'];
 const alsSfeer = s => { const u = { zp: new V3(...s.zp) }; kleurSleutels.forEach(k => u[k] = new THREE.Color(s[k])); getalSleutels.forEach(k => u[k] = s[k]); return u; };
+const laadbeeldOpen = () => !!$('laden') && !$('laden').classList.contains('weg'); // zolang de laadpagina er staat, houdt de pagina de kleur van haar lucht
 const SNEEUWKLEUR = { dag: '#dfdfe0', schemer: '#a893bb', nacht: '#6f83bd' };
 let sfeerNaam = 'nacht', sfeer = alsSfeer(SFEREN.nacht), van = null, naar = null, sfeerT = 1;
 const film_lampen = { aan: false }; // het aantal lampen zit in elke shader: tijdens een verhaal blijven ze allemaal aan, desnoods op nul
@@ -3797,7 +3798,7 @@ function pasSfeerToe(schaduw = true) {
   bergen[0].color.copy(sfeer.horizon).lerp(sfeer.midden, .62); bergen[1].color.copy(sfeer.horizon).lerp(sfeer.midden, .45).lerp(sfeer.boven, .22);
   hemel.uPool.value = sfeer.ster > .5 ? (sfeer.ster - .5) * 2 : 0;
   if (schaduw) renderer.shadowMap.needsUpdate = true;
-  document.documentElement.style.setProperty('--sneeuw', SNEEUWKLEUR[sfeerNaam]); if (!scherm.waas && gestart) document.documentElement.style.setProperty('--hemel', SNEEUWKLEUR[sfeerNaam]);
+  document.documentElement.style.setProperty('--sneeuw', SNEEUWKLEUR[sfeerNaam]); if (!bovenlucht && !laadbeeldOpen()) document.documentElement.style.setProperty('--hemel', SNEEUWKLEUR[sfeerNaam]);
 }
 function kiesSfeer(naam, direct) {
   sfeerNaam = naam; van = alsSfeer(SFEREN[naam]); kleurSleutels.forEach(k => van[k].copy(sfeer[k])); getalSleutels.forEach(k => van[k] = sfeer[k]); van.zp.copy(sfeer.zp);
@@ -3872,13 +3873,12 @@ function pakKlaar(m, t, wie, n, anders, v) { // de matrices en, als er iemand wi
 }
 const verRij = pakken.filter(q => q.ver); // de grovere vormen komen er een voor een bij als het dorp al draait, zodat het openen er niets van merkt
 function maakVer() { const q = verRij.pop(); if (q) q.verG = kermis.grof(q.m.geometry.index ? q.m.geometry.toNonIndexed() : q.m.geometry, .03); }
-const bovenlucht = maakBovenlucht(renderer), teken = () => { pakIn(camera); renderer.render(scene, camera); if (scherm.waas) bovenlucht(scherm.waas, pr); };
+const bovenlucht = document.documentElement.classList.contains('waas') && maakBovenlucht(renderer), teken = () => { pakIn(camera); renderer.render(scene, camera); if (bovenlucht) bovenlucht(pr); };
 const KEREN = (() => { try { const nu = Date.now(), k = JSON.parse(sessionStorage.getItem('kerstdorp-keren') || '[]').filter(t => nu - t < 18e4); k.push(nu); sessionStorage.setItem('kerstdorp-keren', JSON.stringify(k)); return k.length; } catch { return 1; } })(); // ging het dorp net al een paar keer opnieuw open, dan tekenen we wat lichter
 let pr = Math.min(devicePixelRatio || 1, KEREN > 3 ? 1.25 : KEREN > 2 ? 1.6 : 2), moetMeten = true, vorigFormaat = '';
 // Alleen aanroepen vlak voor het tekenen: een formaatwissel maakt het canvas leeg
 function meet() {
   moetMeten = false;
-  scherm.waas = document.documentElement.classList.contains('waas') && innerHeight > innerWidth ? parseFloat(getComputedStyle($('bovenmaat')).height) || 0 : 0; // hoe hoog de waas van iOS bovenaan is
   const w = scherm.w = doek.clientWidth, h = scherm.h = doek.clientHeight; scherm.kop = $('paneel').getBoundingClientRect().bottom + 8; scherm.kopB = document.querySelector('header').getBoundingClientRect().right + 8; scherm.knop = $('knoppen').getBoundingClientRect().bottom + 12;
   const f = [w, h, pr].join(); if (!w || !h || f === vorigFormaat) return; vorigFormaat = f;
   const oud = camera.aspect, a = w / h;
@@ -3940,7 +3940,7 @@ function standpunt(naam) {
     const p = d.clone().add(new V3(Math.sin(h) * Math.cos(op) * R, Math.sin(op) * R, Math.cos(h) * Math.cos(op) * R)), bij = 1 - glad(4.5, 9, Math.hypot(p.x, p.z + 17.5)); p.y = Math.max(p.y, 27 * bij, hoogte(p.x, p.z) + 1.4); return [d, p]; // boven de kerktoren blijven
   }
   const [d, p] = ZICHT[naam].map(v => new V3(...v)), f = naam === 'markt' ? 1 : 1 + (smal - 1) * .22;
-  if (naam === 'kerk') { const l = glad(.75, 1.3, camera.aspect); const D = new V3(meng(-2.3, -.4, l), meng(8.2, 9, l), -17.5), P = new V3(meng(8.4, 9.4, l), meng(9.4, 8.6, l), meng(2.6, 5.2, l)); if (scherm.waas) { P.sub(D).multiplyScalar(1.17).add(D); D.y += 2.9; } /* het kruis blijft onder de strook van iOS */ return [D, P]; } // heel de kerk, van het kruis tot de trap: naast de klok, links van de knoppen en boven de twee balken. Geen dak of schouw ervoor
+  if (naam === 'kerk') { const l = glad(.75, 1.3, camera.aspect); return [new V3(meng(-2.3, -.4, l), meng(8.2, 9, l), -17.5), new V3(meng(8.4, 9.4, l), meng(9.4, 8.6, l), meng(2.6, 5.2, l))]; } // heel de kerk, van het kruis tot de trap: naast de klok, links van de knoppen en boven de twee balken. Geen dak of schouw ervoor
   return [d, d.clone().add(p.sub(d).multiplyScalar(f))];
 }
 /* ---------- Wandelen over de kerstmarkt: vegen of de pijltjes brengen je van kraam naar kraam ---------- */
@@ -5263,7 +5263,7 @@ function showBeeld(op = kshow.T, echt = false) { // geeft kijkpunt, plaats en ho
 const JUICH = [[4.5, -.3, .5], [5.75, -.3, .5], [7, -.3, .5], [11.45, -.2, 3.4], [28, 0, 1.5], [32, 0, 1.4], [36.6, 0, .9], [38.7, 0, 1.6], [43.2, 0, 2.4], [49, -.1, 1.9], [52.4, 0, 1.9], [56, 0, 1.4], [59.9, -.2, 3.1]];
 const showBreed = () => smalBeeld() ? 78 * Math.tan(Math.PI / 6) * camera.aspect : Math.min(34, 78 * Math.tan(23 * Math.PI / 180) * camera.aspect); // halve beeldbreedte ter hoogte van het vuurwerk
 // ---- het vrije stuk van het scherm: tekst, cijfers en vuurwerk komen nooit achter de titel of de knoppen
-const TORENTOP = 25, kCam = new THREE.PerspectiveCamera(), rand = document.createElement('i'); rand.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:var(--boven,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.append(rand);
+const TORENTOP = 25, kCam = new THREE.PerspectiveCamera(), rand = document.createElement('i'); rand.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.append(rand);
 function showCam(t) { const [d, p, f] = showBeeld(t); kCam.fov = f; kCam.aspect = camera.aspect; kCam.position.copy(p); kCam.lookAt(d); kCam.updateProjectionMatrix(); kCam.updateMatrixWorld(); return kCam; }
 const maatOp = (D, fov = kCam.fov) => scherm.h / (2 * D * Math.tan(fov * Math.PI / 360)); // schermpunten per meter op afstand D
 function opPlek(cam, x, y, D, uit = new V3()) { const k = maatOp(D, cam.fov); return uit.set((x - scherm.w / 2) / k, (scherm.h / 2 - y) / k, -D).applyQuaternion(cam.quaternion).add(cam.position); } // schermpunt naar de wereld
@@ -5742,7 +5742,7 @@ let duur = 0, beelden = 0, vorige = 0, stappen = 0, laadTijd = 0;
 // Het dorp staat er: de ster gaat aan en je gaat vanzelf naar binnen. Heb je nog niet getikt op het startscherm, dan wacht het dorp. Zolang wordt er niets getekend: dat spaart de batterij
 let laadbeeld = 1, buiten = false; function dorpKlaar() {
   laadbeeld = 0; const L = $('laden'); if (!L) return; buiten = true; window.laad?.(33);
-  (window.laadVol || Promise.resolve()).then(() => setTimeout(() => { buiten = false; groetBinnen(); L.classList.add('weg'); setTimeout(() => L.remove(), 900); }, 350));
+  (window.laadVol || Promise.resolve()).then(() => setTimeout(() => { buiten = false; groetBinnen(); L.classList.add('weg'); pasSfeerToe(); setTimeout(() => L.remove(), 900); }, 350));
 } if (window.__stil) $('laden')?.remove();
 function lus(nu) {
   const echt = (nu - vorige) / 1000; vorige = nu; if (moetMeten) meet(); if (buiten) { laadTijd ||= nu; warmBeeld(nu - laadTijd); return; }
