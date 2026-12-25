@@ -1,7 +1,7 @@
 // Service worker: het dorp werkt ook zonder internet.
 // Alles komt meteen uit de cache, dus het dorp opent zonder op het netwerk te wachten. Een nieuwe versie haalt src/pwa.js op de achtergrond binnen, altijd als een geheel.
 importScripts('src/aftelklok.js'); // de kalender: welke showmuziek hoort bij vandaag
-const CACHE = 'kerstdorp-23';
+const CACHE = 'kerstdorp-25';
 const BESTANDEN = [
   './',
   'index.html',
@@ -133,7 +133,7 @@ const BESTANDEN = [
   'stem/volk/zuurstok.mp3'
 ];
 // De muziek van de show verschilt per periode: enkel die van nu en wat al eens gebruikt is, wordt bewaard. Zonder internet is show.mp3 de reserve
-const SHOW = /\/stem\/show-[a-z]+\.mp3$/;
+const SHOW = /\/stem\/(show-[a-z-]+|film-[a-z-]+|roep(-\d+)?)\.mp3$/;
 async function vul(c) {
   const oud = (await c.keys()).map(v => v.url), nu = new URL(`stem/${self.periode().geluid}.mp3`, self.registration.scope).href;
   await c.addAll(BESTANDEN.map(b => new Request(b, { cache: 'reload' })));

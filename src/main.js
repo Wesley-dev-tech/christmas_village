@@ -20,6 +20,11 @@ import { bouwPronkboom, maakGlans, sterVlakken, zetGlans } from './boomsier.js';
 import { elfHoogte, DORPELFEN, EG } from './elfendorp.js';
 import { HALTE, HALTEPAD, halteRijdt, halteWeg } from './halte.js';
 import { maakSlagbomen } from './slagboom.js';
+import { maakFonteinen } from './fontein.js';
+import { VS, maakFeestfilm } from './feestfilm.js';
+import filmKerst from './film-kerst.js';
+import { maakLasers, maakBordvuur } from './laser.js';
+import { FONTEIN } from './elfenfeest.js';
 import { maakKermis, kermisHoogte, KG, KERMISVOLK, kermisGeluid } from './kermis.js';
 
 const V3 = THREE.Vector3, TAU = Math.PI * 2;
@@ -1167,7 +1172,8 @@ function dans(slag, stijl, w) { // vier danspassen, op de maat van de muziek
 
 /* ---------- Dorpelingen ---------- */
 // Maten van een volwassene (schaal 1 = 1,75 m). Elk lichaamsdeel is één InstancedMesh voor iedereen die het draagt.
-const mensen = [], figuur = {}, DIJ = .4, SCHEEN = .38, ARM1 = .28, ARM2 = .25, SCHOUDER = 1.335, NEK = 1.45, HEUP = DIJ + SCHEEN + .08, KRING = 4.6; // KRING = straal van de wandeling rond de boom: net achter de camera van de marktwandeling, zodat niemand vlak voor de lens loopt
+const STOKKL = { value: ['#ffa62e', '#3fa9ff', '#ff4668', '#42dd92', '#b56bff', '#ffe03a'].map(k => new THREE.Color(k)) }; // de kleuren van de lichtstaafjes
+const gezin = [], mensen = [], figuur = {}, DIJ = .4, SCHEEN = .38, ARM1 = .28, ARM2 = .25, SCHOUDER = 1.335, NEK = 1.45, HEUP = DIJ + SCHEEN + .08, KRING = 4.6; // KRING = straal van de wandeling rond de boom: net achter de camera van de marktwandeling, zodat niemand vlak voor de lens loopt
 const alleMensen = []; // alle InstancedMeshes, om ze in één keer bij te werken
 const kermisVolk = [], kermisMeshes = []; // wie op de kermis is, heeft eigen meshes: buiten beeld kosten ze niets
 const koorVolk = [], koorDelen = []; // het kerstkoor: kleren uit dezelfde kast, de rest maakt koor.js zelf
@@ -1267,6 +1273,11 @@ const koorVolk = [], koorDelen = []; // het kerstkoor: kleren uit dezelfde kast,
     [1, 1, { s: .68, jas: '#c8324a', haar: '#b98546', kapsel: 'staart', hoed: null, sjaal: true, huid: '#f5d3b8' }], [0, 1, { s: .7, jas: '#2f6fb0', haar: '#7a4d2a', hoed: null, sjaal: true, huid: '#f1c7a8' }], [1, 1, { s: .62, jas: '#e0a63c', haar: '#1a1618', kapsel: 'lang', huid: '#8a5636' }], [0, 1, { s: .65, jas: '#2f8f63', haar: '#8c3b1e' }], [1, 1, { s: .6, jas: '#b8478f', haar: '#d9b36c', kapsel: 'lang' }], [0, 0, {}]].forEach(([v, kind, o], n) => {
     const m = zet({ soort: 'luistert', groep: 2, kind: !!kind, vrouw: !!v, x: 0, z: 0, ry: 0, ...o }); Object.assign(m, o); m.ding = [null, null]; if (o.jas) { m.romp = o.romp || (n === 2 ? 'mantel' : 'jas'); m.lampjes = m.broche = m.streep = false; if (n === 6) { m.hoed = 'oor'; m.wol2 = '#f2efe8'; } if (n === 7) { m.hoed = 'muts'; m.wol2 = '#e0a63c'; } }
   });
+  { const z = zaad, n = { ...feestNr }; // het gezin uit de film: papa, mama, dochter en zoon. Verborgen zolang er geen plek is
+    [[0, 0, { s: 1.0, jas: '#27496d', broek: '#2b3046', haar: '#4a2f1d', hoed: 'muts', wol: '#e0a63c', wol2: '#e0a63c', sjaal: true, huid: '#f1c7a8', romp: 'jas', kapsel: 'kort' }], [1, 0, { s: .93, jas: '#d9b88a', haar: '#7a4d2a', kapsel: 'lang', hoed: 'baret', wol: '#a81f2e', wol2: '#a81f2e', sjaal: true, huid: '#f5d3b8', romp: 'mantel' }],
+      [1, 1, { s: .68, jas: '#d0243c', haar: '#d9b36c', kapsel: 'staart', hoed: 'muts', wol: '#f2efe8', wol2: '#f2efe8', sjaal: true, huid: '#f5d3b8', romp: 'jas' }], [0, 1, { s: .6, jas: '#2f8f63', haar: '#4a2f1d', hoed: 'muts', wol: '#e0a63c', wol2: '#e0a63c', sjaal: true, huid: '#f1c7a8', romp: 'jas' }]].forEach(([v, k, o], i) => {
+      const m = zet({ soort: 'gezin', vrouw: !!v, kind: !!k, x: 0, z: 0, ry: 0, ...o }); Object.assign(m, o, { schuil: 1, nr: i, stijl: 700 + i, ding: [null, null], lampjes: false, broche: false, streep: false }); gezin.push(m); });
+    for (const g of gezin.slice(0, 4)) { const m = zet({ soort: 'gezin', vrouw: g.vrouw, kind: g.kind, x: 0, z: 0, ry: 0 }); for (const n of ['s', 'jas', 'broek', 'haar', 'kapsel', 'hoed', 'wol', 'wol2', 'sjaal', 'huid', 'romp', 'mutskleur']) m[n] = g[n]; Object.assign(m, { schaats: true, schuil: 1, stijl: g.stijl + 10, ding: [null, null], lampjes: false, broche: false, streep: false }); gezin.push(m); } /* hetzelfde gezin, met schaatsen aan */ zaad = z; Object.assign(feestNr, n); }
 
   // ---- lichaamsdelen
   // Eén mesh per kledingstuk: b.eigen(...) tekent bont, goud en strepen die niet meekleuren met de drager
@@ -1699,7 +1710,7 @@ function nachtIjs(L, w, dt) {
 function zetIjslicht(dt = 0) {
   const A = IJSDANS.aan, L = ijsLicht, w = !A ? 0 : A.soort === 'show' ? glad(1.2, 3.5, A.t) * (1 - .4 * glad(63, 64, A.t)) * (kshow.ijsT ? .42 : 1) : L.stop * (1 - glad(0, 2.2, A.t)); if (A?.soort === 'show') L.stop = w; const aan = w > .004; L.nw = aan ? 0 : klem((L.nw || 0) + dt / 1.2, 0, glad(.5, .95, sfeer.ster)); const nacht = !aan && L.nw > .004, W = aan ? w : nacht ? L.nw * .7 : 0; L.punten.visible = L.staaf.visible = L.vlak.visible = aan || nacht; if (Math.abs(W - L.w) > .02 || !W && L.w > 0) { L.w = W; feller(W); } if (nacht) nachtIjs(L, L.nw, dt); if (!aan) return;
   const D = dansers(), P = L.punten.geometry.attributes, tel = A.soort === 'show' && A.t > 12 ? (A.t - 12) / .5 : 0, slag_ = tel ? Math.exp(-(tel % 2) * 1.4) : 0; let i = 0; const zet = (x, y, z, m, s) => { P.position.setXYZ(i, x, y, z); P.kleur.setXYZ(i, ijK.r * s, ijK.g * s, ijK.b * s); P.maat.setX(i++, m); };
-  D.forEach((m, r) => { const groep = A.t < 12 && A.soort === 'show' ? 0 : r < 6 ? r >> 1 & 1 : r & 1; ijK.copy(groep ? uTB.value : uTA.value); const mx = Math.max(ijK.r, ijK.g, ijK.b, .01); ijK.multiplyScalar(1 / mx).lerp(ijW, .12);
+  const wB = w; D.forEach((m, r, _q, w = wB * (VS.ijs ? VS.ijs[r] ?? 1 : 1)) => { const groep = A.t < 12 && A.soort === 'show' ? 0 : r < 6 ? r >> 1 & 1 : r & 1; ijK.copy(groep ? uTB.value : uTA.value); const mx = Math.max(ijK.r, ijK.g, ijK.b, .01); ijK.multiplyScalar(1 / mx).lerp(ijW, .12);
     L.vlak.setMatrixAt(r, ijM.makeTranslation(m.px, .072 + r * .0004, m.pz)); L.vlak.setColorAt(r, eK.copy(ijK).multiplyScalar(w * (.34 + .2 * slag_)));
     for (const k of [0, 1]) { const h = m.staaf[k], s = w * m.staafW[k]; L.staaf.setMatrixAt(r * 2 + k, ijM.copy(h).scale(sH.setScalar(Math.max(.001, s)))); L.staaf.setColorAt(r * 2 + k, eK.copy(ijK).lerp(ijW, .55).multiplyScalar(1.6)); aD.setFromMatrixPosition(h); zet(aD.x, aD.y, aD.z, .85, s * (.62 + .25 * slag_)); }
     zet(m.px, 1.0 + (m.los ? 1 : 0) * 1.1, m.pz, 2.1, w * .13); // gloed om het kostuum
@@ -1712,9 +1723,11 @@ function zetIjslicht(dt = 0) {
 }
 const eK = new THREE.Color(); let felBasis = null;
 function feller(w) { // kostuums vangen wat meer licht, zodat ze ook 's nachts goed te zien zijn
-  if (!felBasis) { felBasis = []; for (const m of dansers()) for (const k in m) if (/^op[A-Z]/.test(k) && Array.isArray(m[k])) for (const [mesh, i] of m[k]) if (mesh.instanceColor && mesh !== figuur.vlek) for (let j = 0; j < (/Arm|Pols|Hand|Dij|Scheen|Voet/.test(k) ? 2 : 1); j++) { const c = new THREE.Color(); mesh.getColorAt(i + j, c); felBasis.push([mesh, i + j, c]); } }
+  if (!felBasis) { felBasis = []; const NM = new Map(Object.entries(figuur).map(([n, v]) => [v, n])); for (const [r, m] of dansers().entries()) for (const k in m) if (/^op[A-Z]/.test(k) && Array.isArray(m[k])) for (const [mesh, i] of m[k]) if (mesh.instanceColor && mesh !== figuur.vlek) for (let j = 0; j < (/Arm|Pols|Hand|Dij|Scheen|Voet/.test(k) ? 2 : 1); j++) { const c = new THREE.Color(); mesh.getColorAt(i + j, c); felBasis.push([mesh, i + j, c, c.clone(), r, k, NM.get(mesh)]); } }
   for (const [mesh, i, c] of felBasis) { mesh.setColorAt(i, eK.copy(c).multiplyScalar(1 + .9 * w).addScalar(.03 * w)); mesh.instanceColor.needsUpdate = true; }
 }
+
+function verkleed(f) { feller(ijsLicht.w || 0); for (const e of felBasis) { const c = f && f(e[4], e[5], e[6]); if (c) e[2].set(c); else e[2].copy(e[3]); } feller(ijsLicht.w || 0); } // een ander pak voor de schaatsers, en met null weer hun eigen kleren
 
 // Rondje om de boom: samen wandelen, samen even stilstaan bij de kramen
 function zetKuier(t) { const C = 15, n = Math.floor(t / C), u = t - n * C, L = 7.2; return { weg: L * (n + glad(0, 9.6, u)), loopt: demp(u, .1, 1, 8.7, 9.6), kijk: demp(u, 9.4, 10.4, 14, 15) }; }
@@ -1945,10 +1958,18 @@ function wachtend(m, i, t) { // te klein voor de molen: springt, wijst en vraagt
 const vraagt = t => demp((t + 4) % 14, 1, 1.8, 4.2, 5);
 
 const perronLeeg = () => kman.soort === 'verhaal' && !!film.F.leegPerron; // aan het einde van het verhaal van Tuut staan er spelers op het perron
+function gezinHouding(m, t) { // F = { x, z, ry, y, weg, loopt, blik, wijs, wuif, klap, hand, juich }
+  const F = m.F; if (!F) { m.schuil = 1; H.y = -40; m.px = m.pz = 1e6; return; } m.schuil = 0; H.x = F.x; H.z = F.z; H.ry = F.ry; H.y = F.y || 0; m.vloer = F.y || 0; const L = F.loopt || 0, vrij = [1, 1].map((v, k) => F.hand?.k === k || F.wijs?.k === k || F.wuif === k ? 0 : 1);
+  staat(m, t, F.blik ? .2 : .6); if (L > 0) { H.lz *= 1 - L; H.romp *= 1 - L; stapt(m, (F.weg || 0) / m.s, m.kind ? 1.0 : 1.12, L, .9); } if (L < 1 && !F.klap && !F.juich) rustArmen(m, t, vrij.map(v => v * (1 - L)));
+  if (F.glijdt) { const g = F.glijdt, f = F.been || 0; H.b = [[-.12 + (f ? .42 : 0), .3 + (f ? .35 : 0), .05], [-.12 + (f ? 0 : .42), .3 + (f ? 0 : .35), .05]]; H.buk = .16 * g; H.hx = -.1; for (const k of [0, 1]) if (vrij[k]) H.a[k] = [-.15, .75 * g, -.35]; }
+  if (F.blik) blik(m, F.blik[0], F.blik[1], F.blik[2], 1, .15); if (F.wijs) wijst(m, F.wijs.k, ...F.wijs.p, 1); if (F.wuif !== undefined) wuif(m, t, F.wuif, 1); if (F.klap) klapt(m, t, F.klap); if (F.juich) for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * .3, 1.86 + .05 * Math.sin(t * 6 + k * 2 + m.f), .12, F.juich);
+  if (F.hand) { const q = F.hand; reik(q.k, q.x, q.y, q.z, 1, false); }
+}
 function leefHouding(m, i, t) {
   if (m.menigte) { if (!m.op) rust(); else { H.lx = H.lz = H.romp = H.hz = H.zij = 0; H.a = [[0, .16, -.25], [0, .16, -.25]]; } HAND[0].w = HAND[1].w = 0; m.los = 0; m.spin = 0; menigteHouding(m, i, t); return; }
   rust(); HAND[0].w = HAND[1].w = 0; m.los = 0; m.spin = 0; H.x = m.x; H.z = m.z; H.ry = m.ry; const f = m.f, w = Math.max(uDans.value, paar.publiek ? .5 * paar.publiek * (1 - glad(6.5, 11, Math.hypot(m.x - PODIUM.x, m.z - PODIUM.z))) : 0); let bezig = false; // wie bij het podium staat, wiegt mee als het kerstpaar danst
   const tassen = [m.ding[0] === 'tas', m.ding[1] === 'tas'], hangt = (k, zw = 0) => { H.a[k] = [-.02 + zw, m.romp === 'mantel' ? .3 : .22, -.1]; }; // een tas hangt recht omlaag, vrij van jas en been
+  if (m.soort === 'gezin') { gezinHouding(m, t); return; }
   if (m.soort === 'loopt') {
     const dtl = klem(t - (m.lt ?? t), 0, .1), halt = kshow.aan || kshow.kijk > .02 || w > .02; m.lt = t; m.vaart = klem((m.vaart ?? 1) + (halt ? -1.4 : 1) * dtl, 0, 1); m.kl = (m.kl ?? t) + dtl * m.vaart; const tw = m.L / m.v, c = 2 * (tw + m.pauze), u = (m.kl + f * 3) % c, terug = u >= c / 2, v = terug ? u - c / 2 : u, x = klem(v / tw, 0, 1), rem = .09, vol = u => u < rem ? u * u / (2 * rem) : u > 1 - rem ? 1 - rem - (1 - u) ** 2 / (2 * rem) : u - rem / 2, e = vol(x) / (1 - rem), weg = e * m.L;
     const d = terug ? 1 - e : e; H.x = meng(m.x1, m.x2, d); H.z = meng(m.z1, m.z2, d); H.ry = m.kop0 + (terug ? Math.PI : 0); const loopt = Math.min(glad(0, .05, x), 1 - glad(.95, 1, x)) * glad(0, .9, m.vaart); m.lopend = v <= tw;
@@ -2109,10 +2130,12 @@ const menigte = [], drukte = { aan: false, weg: 9, teller: 0, krans: { value: ne
   D.lijf = new THREE.Mesh(geo, mat); D.lijf.frustumCulled = false; D.lijf.visible = false; scene.add(D.lijf);
   // ---- lichtjes in de hand: kaars, scherm of sterretje. Altijd naar de camera gericht en ook van ver nog zichtbaar
   const lg = new THREE.InstancedBufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); lg.instanceCount = N;
-  D.lampen = new THREE.Mesh(lg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uBot: { value: D.tex }, uT: D.tijd, uPix: D.pix }, vertexShader: BOT + `uniform float uT,uPix; varying vec2 vP; varying vec3 vL; varying float vS;
+  D.lampen = new THREE.Mesh(lg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uBot: { value: D.tex }, uT: D.tijd, uPix: D.pix, uKl: STOKKL }, vertexShader: BOT + `uniform float uT,uPix; uniform vec3 uKl[6]; varying vec2 vP; varying vec3 vL; varying float vS;
 void main(){ vec4 e=texelFetch(uBot,ivec2(36,gl_InstanceID),0), g=texelFetch(uBot,ivec2(37,gl_InstanceID),0); vec4 p=viewMatrix*bot(int(e.y+.5))*vec4(0.,-.37,.02,1.); float s=e.w*e.x; vS=e.z; vP=position.xy;
   float fl=e.z<.5?.88+.12*sin(uT*9.+g.x*7.)*sin(uT*5.3+g.x*3.):e.z<1.5?1.:.72+.28*sin(uT*31.+g.x*9.)*sin(uT*23.+g.x*5.); vL=(e.z<.5?vec3(1.,.62,.24):e.z<1.5?vec3(.72,.86,1.):vec3(1.,.86,.5))*s*fl;
-  float maat=max(e.z<.5?.24:e.z<1.5?.2:.3,-p.z*uPix*(e.z<1.5?8.5:10.)); maat*=mix(.5,1.,smoothstep(2.5,10.,-p.z)); p.xy+=position.xy*maat*(s>.01?1.:0.); p.z+=.04; gl_Position=projectionMatrix*p; }`, fragmentShader: `varying vec2 vP; varying vec3 vL; varying float vS; uniform float uT; void main(){ float r=length(vP); if(r>1.) discard; float k=exp(-r*r*34.)*1.5+exp(-r*r*5.)*.34*(1.-r); if(vS>1.5){ float a=atan(vP.y,vP.x); k+=pow(abs(sin(a*3.5+floor(uT*17.)*1.7)),18.)*(1.-r)*(1.-r)*.7; } gl_FragColor=vec4(vL*k+vec3(exp(-r*r*70.))*length(vL)*.6,1.);\n#include <colorspace_fragment>\n}` })); D.lampen.frustumCulled = false; D.lampen.visible = false; D.lampen.renderOrder = 3; scene.add(D.lampen);
+  float maat=max(e.z<.5?.24:e.z<1.5?.2:.3,-p.z*uPix*(e.z<1.5?8.5:10.)); if(e.z>2.5){ vL=uKl[gl_InstanceID%6]*.8*s; maat=max(.2,-p.z*uPix*3.2); } maat*=mix(.5,1.,smoothstep(2.5,10.,-p.z)); p.xy+=position.xy*maat*(s>.01?1.:0.); p.z+=.04; gl_Position=projectionMatrix*p; }`, fragmentShader: `varying vec2 vP; varying vec3 vL; varying float vS; uniform float uT; void main(){ float r=length(vP); if(r>1.) discard; float k=exp(-r*r*34.)*1.5+exp(-r*r*5.)*.34*(1.-r); if(vS>1.5&&vS<2.5){ float a=atan(vP.y,vP.x); k+=pow(abs(sin(a*3.5+floor(uT*17.)*1.7)),18.)*(1.-r)*(1.-r)*.7; } gl_FragColor=vec4(vL*k+vec3(exp(-r*r*70.))*length(vL)*.6,1.);\n#include <colorspace_fragment>\n}` })); D.lampen.frustumCulled = false; D.lampen.visible = false; D.lampen.renderOrder = 3; scene.add(D.lampen);
+  { const c = new THREE.CapsuleGeometry(.017, .27, 2, 6), g = new THREE.InstancedBufferGeometry(); g.index = c.index; g.setAttribute('position', c.attributes.position); g.instanceCount = N; // in het kerstverhaal houdt iedereen een lichtstaafje vast, elk in zijn eigen kleur
+    D.stokken = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uBot: { value: D.tex }, uKl: STOKKL }, vertexShader: BOT + `uniform vec3 uKl[6]; varying vec3 vK; void main(){ vec4 e=texelFetch(uBot,ivec2(36,gl_InstanceID),0); float s=e.w*e.x>.01?1.:0.; vec4 p=viewMatrix*bot(int(e.y+.5))*vec4(position.x*s,-.325-position.z*s,.03+position.y*s,1.); vK=mix(uKl[gl_InstanceID%6],vec3(1.),.45); gl_Position=projectionMatrix*p; }`, fragmentShader: 'varying vec3 vK; void main(){ gl_FragColor=vec4(vK,1.);\n#include <colorspace_fragment>\n}' })); D.stokken.frustumCulled = false; D.stokken.visible = false; scene.add(D.stokken); }
   D.vlek = new THREE.InstancedMesh(new THREE.CircleGeometry(.36, 9).rotateX(-Math.PI / 2), figuur.vlek.material, N); D.vlek.frustumCulled = false; D.vlek.visible = false; scene.add(D.vlek);
   // botten schrijven: dezelfde tekenroutine als het gewone publiek, maar dan naar de textuur
   const pen = { setMatrixAt(j, M4) { const o = j * 12 + Math.floor(j / 12) * 8, e = M4.elements, d = D.bot; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) d[o + r * 4 + c] = e[c * 4 + r]; } }; // 38 blokjes van vier getallen per persoon
@@ -2124,7 +2147,7 @@ function stapMenigte(t, dt) { // wie komt eraan, wie staat er, wie gaat weg
     if (D.weg > 6) { D.aan = true; for (const m of menigte) { m.modus = 'heen'; m.zicht = 0; } const L = mensen.filter(m => m.soort === 'loopt').map(m => [m.px + Math.sin(m.pr) * (m.lopend ? .55 : 0), m.pz + Math.cos(m.pr) * (m.lopend ? .55 : 0)]).concat(DRAAGPLEK) /* ook niemand door de stapeltjes pakjes */; for (const m of menigte) m.g.over = false; for (const m of menigte) { const g = m.g; if (m === g.leden[0]) g.vrij = 99; if (L.some(([x, z]) => Math.hypot(x - m.x, z - m.z) < .6)) g.over = true; for (const [x, z] of L) { const dx = x - m.x, dz = z - m.z, lang = dx * g.hx + dz * g.hz; if (lang > 0 && Math.abs(dx * g.hz - dz * g.hx) < .72) g.vrij = Math.min(g.vrij, lang - .6); } } } // wie langs een stilstaande wandelaar zou lopen, duikt pas voorbij hem op uit het donker
   } else if (!kshow.aan && D.aan) { D.aan = false; D.weg = 0; for (const m of menigte) { m.modus = 'weg'; m.z0 = m.zicht; } D.sim0 = Math.min(10.3, kshow.t); }
   if (!D.aan) { D.weg += dt; if (D.weg > 6) return false; }
-  D.sim = (D.sim0 || 0) - 1.3 * (D.weg - .5 * (1 - Math.exp(-D.weg / .5))); const kt = Math.max(kshow.t, Math.min(12, kshow.T - (kshow.S?.van || 0))); // op oudejaarsavond komen ze al voor middernacht aan
+  D.sim = (D.sim0 || 0) - 1.3 * (D.weg - .5 * (1 - Math.exp(-D.weg / .5))); const kt = Math.max(kshow.t, Math.min(12, kshow.T - (kshow.S?.volk ?? 0))); // op oudejaarsavond komen ze al voor middernacht aan
   for (const m of menigte) {
     const g = m.g, vorig = m.d, t0 = g.arr - g.L / g.v - .35, heen = m.modus === 'heen', q = Math.max(0, (heen ? kt : D.sim) - t0) * g.v, s = q < g.L - .5 ? q : g.L - .5 * Math.exp(-(q - g.L + .5) / .5); m.d = Math.max(0, g.L - s); // teruggaan is dezelfde weg achterstevoren, dus ook dan kruist niemand
     if (heen) { const start = Math.max(.25, t0) + (m.nr % 7) * .16; m.zicht = g.over ? 0 : glad(start, start + 1, kt + 1.9); } else { const h = m.nr * .37 % 1; m.zicht = m.z0 * (1 - glad(2.3 + h, 3.5 + h, D.weg)); }
@@ -2140,7 +2163,7 @@ function springt(f) { if (!kshow.aan) return 0; const k = kshow.A - .02 - (f * .
 function menigteHouding(m, i, t) {
   const g = m.g, kt = kshow.t, b = (kshow.s - SHOW.muziek) * 2, w = uDans.value, op = m.op, lh = m.lichtHand, zl = lh ? 1 : -1, aan = kshow.aan ? 1 : 1 - glad(0, 1.2, drukte.weg), fin = glad(43.5, 46, kt - m.f % 1.6) * (1 - glad(61.5, 63, kt)) * aan; let ola = 0; for (const [T, na] of olas) { const q = kt - T - na(m); if (q > 0 && q < 1.5) ola = Math.max(ola, demp(q, 0, .34, .6, 1.4)); } ola *= aan;
   const deint = kant(b / 4 + m.x * .035 + (m.f % 1 - .5) * .12); // de zee van lichtjes wiegt samen, met een kleine golf erin
-  let kracht = m.licht === 0 ? meng(.95, .5, glad(11, 13, kt)) : m.licht === 1 ? glad(27, 29, kt - m.f % 2) * .85 : 0; kracht = Math.max(kracht, m.licht < 0 ? 0 : fin) * aan;
+  let kracht = m.licht === 0 ? meng(.95, .5, glad(11, 13, kt)) : m.licht === 1 ? glad(27, 29, kt - m.f % 2) * .85 : 0; kracht = Math.max(kracht, m.licht < 0 ? 0 : fin) * aan; if (VS.staafjes) kracht = 1; // het donkere begin van de kerstshow: iedereen heeft een lichtje vast
   if (op) { // op de schouders van papa of mama
     vH.set(0, 1.4, -.135).applyMatrix4(mT); H.x = vH.x; H.z = vH.z; H.ry = op.pr; H.y = vH.y - HEUP * m.s + .035; m.los = 1; H.b = [[-1.3, 1.12, .34], [-1.3, 1.12, .34]]; H.buk = -.02 + .03 * Math.sin(b * Math.PI * .5 + m.f); H.lz = -.05 * deint * (w + fin); H.hx = -.2 + .06 * ruis1(t * .6, m.nr); H.hy = ruis1(t * .4 + m.f, m.nr) * .4; zetOpkijk(t); blik(m, opkijk.x, opkijk.y, opkijk.z, opkijk.w * .8 * (1 - glad(1.4, 2.1, Math.abs(koersNaar(opkijk.x, opkijk.z, H.ry)))), 0);
     const hoog = Math.max(glad(-.2, .3, ruis1(t * .3 + m.f, m.nr + 7)) * glad(8, 12, kt), fin, ola, demp(kt, 11.8, 12.3, 14, 14.8), demp(kt, 34.4, 34.9, 36.6, 37.2)) * aan; for (const k of [0, 1]) { const q = k ? 1 : -1; reik(k, q * .1, 1.05, .16, 1); grijp(k, q * (.3 - .04 * ola) + .11 * (fin > .1 ? kant(b / 4 - .12 + m.x * .035) : Math.sin(b * Math.PI / 2 + m.f)), 1.72 + .1 * ola + .04 * Math.sin(b * Math.PI + k * 2), .08, k === lh ? hoog : hoog * Math.max(glad(-.2, .2, ruis1(t * .25 + m.f, m.nr + 3) + ola * 2), demp(kt, 11.8, 12.3, 14, 14.8), demp(kt, 34.4, 34.9, 36.6, 37.2))); m.palm[k] = q * hoog; }
@@ -2152,16 +2175,17 @@ function menigteHouding(m, i, t) {
     // aftellen en juichen met een eigen vertraging
     const oj = 8 + m.f % 5; m.jv = (m.jv || 0) + ((kshow.arm - (m.jarm || 0)) * oj * oj - 1.8 * oj * (m.jv || 0)) * m.dt1; m.jarm = klem((m.jarm || 0) + m.jv * m.dt1, 0, 1.1); const ja = glad(0, 1, m.jarm) * st * aan; for (const k of [0, 1]) if (k === m.nr % 2 || m.nr % 3) grijp(k, (k ? 1 : -1) * (.3 + .02 * (m.nr % 4)) + Math.sin(t * 7 + m.f * 3) * .05, 1.8 + .03 * (m.nr % 3), .08, ja); H.y += springt(m.f) * (m.kind ? .3 : m.nr % 5 ? .17 : .03) * st * (1 - glad(.2, 1, m.vaart));
     if (w > .01) feestdans(m, t, w * st, m.draagt ? 1 : 0);
-    if (kracht > .02 && m.licht >= 0) { // kaars voor zich uit in het donker, filmen bij het vuurwerk, en in de finale alles de lucht in
-      const vast = (m.licht === 0 ? 1 - glad(10.6, 12, kt) : 0) * aan, filmt = m.licht === 1 ? glad(27, 28.6, kt - m.f % 2) * (1 - glad(43, 44.5, kt)) * (.25 + .75 * glad(-.35, .05, ruis1(t * .13 + m.f, m.nr + 50))) * aan : 0; grijp(lh, zl * .13, 1.2 + .01 * Math.sin(t * 1.7 + m.f), .3, vast); if (filmt > 0) { for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * .2, 1.87, .14, filmt); m.palm[0] = m.palm[1] = 0; }
+    if (kshow.S?.van && kshow.T > 0 && kshow.T < (kshow.S.feestTot ?? 22.5) && ja > .01) { const b2 = kshow.A * 2 - m.f * .1, op = Math.abs(Math.sin(b2 * Math.PI / 2)); for (const k of [0, 1]) if (k === m.nr % 2 || m.nr % 4) grijp(k, (k ? 1 : -1) * (.3 + .03 * (m.nr % 4)) + Math.sin(b2 * Math.PI / 2 + m.f) * .05, 1.74 + .1 * op + .03 * (m.nr % 3), .07, ja); H.y += op * (m.kind ? .13 : .04 + .02 * (m.nr % 3)) * ja * (1 - glad(.2, 1, m.vaart)); H.hx = meng(H.hx, -.22, ja * .6); } // na nul feest het hele plein: armen in de lucht en springen op de maat
+    if (kracht > .02 && (m.licht >= 0 || VS.lichtjes)) { // kaars voor zich uit in het donker, filmen bij het vuurwerk, en in de finale alles de lucht in
+      const vast = VS.lichtjes ? 1 : (m.licht === 0 ? 1 - glad(10.6, 12, kt) : 0) * aan, filmt = !VS.staafjes && m.licht === 1 ? glad(27, 28.6, kt - m.f % 2) * (1 - glad(43, 44.5, kt)) * (.25 + .75 * glad(-.35, .05, ruis1(t * .13 + m.f, m.nr + 50))) * aan : 0; grijp(lh, zl * .13, 1.2 + .01 * Math.sin(t * 1.7 + m.f), .3, vast); if (filmt > 0) { for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * .2, 1.87, .14, filmt); m.palm[0] = m.palm[1] = 0; }
       grijp(lh, zl * .27 + .13 * kant(b / 4 - .1 + m.x * .035 + (m.f % 1 - .5) * .12), 1.83 - .03 * Math.abs(deint), .08, fin * st);
     }
     if (ola > 0) { for (const k of [0, 1]) if (!m.draagt) grijp(k, (k ? 1 : -1) * .22, 1.86, .06, ola); H.y += ola * ola * (m.kind ? .16 : .07); H.hx -= .1 * ola; }
-    if (m.draagt) for (const k of [0, 1]) reik(k, (k ? 1 : -1) * .13, 1.2, .2, 1);
+    if (m.draagt) for (const k of [0, 1]) if (!VS.lichtjes || k !== lh) reik(k, (k ? 1 : -1) * .13, 1.2, .2, 1);
     H.y += m.hoogte0;
   }
   for (const k of [0, 1]) { const d = HAND[k], q = k ? 1 : -1, op_ = d.w > 0 && d.lok ? glad(1.3, 1.42, d.p.y) : 0; if (op_) { const x = .19 * m.kop + .07; if (d.p.x * q < x) d.p.x = q * meng(d.p.x * q, x, op_); } } // een hand komt nooit voor of in het eigen gezicht
-  const o = (m.nr * 38 + 36) * 4, d = drukte.bot; d[o] = m.zicht; d[o + 1] = 4 + lh; d[o + 2] = Math.max(0, m.licht); d[o + 3] = kracht; d[o + 4] = m.f;
+  const o = (m.nr * 38 + 36) * 4, d = drukte.bot; d[o] = m.zicht; d[o + 1] = 4 + lh; d[o + 2] = VS.staafjes ? 3 : Math.max(0, m.licht); d[o + 3] = kracht; d[o + 4] = m.f;
 }
 
 // Enkel wie in beeld is, wordt elk beeldje berekend. Wie erbuiten staat komt af en toe aan de beurt, zodat hij klaarstaat als de camera draait
@@ -2200,11 +2224,28 @@ function filmArm(m, k, s, dt, weer) { // aS = schouder en aE, aT = de losse arm,
   faW.crossVectors(faU, faV); const kant = Math.sign(faW.x * q) || 1; for (let j = 0; j <= 18; j++) { const a = j * .09 * kant; faN.copy(faV).multiplyScalar(Math.cos(a)).addScaledVector(faW, Math.sin(a)); faE.copy(faS).addScaledVector(faU, u).addScaledVector(faN, h); if (buitenRomp(faE) >= 1) break; } // nooit een elleboog in het lijf
   faP.copy(faS).addScaledVector(faU, l); if (window.__armMeet) (m.meet ||= [])[k] = { P: faP.clone(), E: faE.clone(), S: faS.clone(), l0: l0 / ARM_L, w, lok: d.lok }; aE.copy(faE).applyMatrix4(mT); aT.copy(faP).applyMatrix4(mT); return true;
 }
+// In de show staat er aan de zijkant van het beeld niemand half in beeld: wie een groot deel van de opname door de rand gesneden wordt en groot genoeg is om op te vallen, staat er voor die opname niet
+const STILSTAAND = new Set(['kijk', 'kind', 'groet', 'praat', 'luistert', 'koopt', 'ouder', 'show', 'drink', 'koud', 'kerst', 'kuiert', 'kijker', 'prater', 'supporter', 'edkijk', 'edsup', 'edwuift', 'zweefouder']), RAND = { o: null, C: [], wissel: false }, RANDM = new THREE.Matrix4(), RANDP = new V3();
+function zetRand() { const o = kshow.aan && zicht === 'show' ? opnameStraks() : null, sleutel = o ? o.naam + o.t + camera.aspect.toFixed(2) : null; RAND.wissel = sleutel !== RAND.o; if (!RAND.wissel) return; RAND.o = sleutel; RAND.C = []; RAND.n = (RAND.n || 0) + 1; if (!o) return;
+  const L = script().opnames, tot = L[L.indexOf(o) + 1]?.t ?? SHOW.eind; for (let i = 0; i < 9; i++) { const c = showCam(meng(o.t, tot, i / 8 * .98) + 1e-3); RAND.C.push([new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), c.projectionMatrix.elements[0], c.projectionMatrix.elements[5]]); } }
+function doorDeRand(x, y, z, s) { let n = 0; for (let i = 0; i < 9; i++) { const [M, a, b] = RAND.C[i]; const e = M.elements, w = e[3] * x + e[7] * (y + .9 * s) + e[11] * z + e[15]; if (w < .5 || 1.8 * s * b / w < .13) continue; RANDP.set(x, y + .9 * s, z).applyMatrix4(M); const h = .9 * s * b / w, q = Math.abs(RANDP.x), d = .36 * s * a / w; if (RANDP.y - h < 1 && RANDP.y + h > -1 && (q - d < 1 && q + d > 1 || q - d < 1 && RANDP.y + h + 1 < .8 * h)) n += i === 0 || i === 8 ? 3 : 1; } return n > 2; } // ook wie onderaan enkel met zijn hoofd in beeld komt
+// Lichtstaafjes voor het kerstverhaal: iedereen heeft er een vast, in zes kleuren zoals bij de schaatsers in het donker
+const stokHand = m => m.ding?.[1] && m.ding[1] !== 'lampion' && !m.ding[0] ? 0 : 1;
+const STOK = (() => { const N = 420, s = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.017, .27, 2, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), N), g = new THREE.BufferGeometry(), c = document.createElement('canvas'); c.width = c.height = 64; { const x = c.getContext('2d'), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, '#fff'); q.addColorStop(.2, '#8a8a8a'); q.addColorStop(.5, '#262626'); q.addColorStop(1, '#000'); x.fillStyle = q; x.fillRect(0, 0, 64, 64); }
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); const p = new THREE.Points(g, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: .4, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })); s.setColorAt(0, new THREE.Color()); for (const o of [s, p]) { o.frustumCulled = false; o.visible = false; scene.add(o); } p.renderOrder = 6; return { N, s, p }; })();
+function zetStokken() {
+  const aan = !!VS.staafjes; if (!aan && !STOK.s.visible) return; STOK.s.visible = STOK.p.visible = aan; if (figuur.lampion) figuur.lampion.visible = figuur.lampion.visible && !aan; if (!aan) return; const P = STOK.p.geometry.attributes.position, C = STOK.p.geometry.attributes.color; let n = 0;
+  const bij = (M, nr) => { if (n >= STOK.N) return; const kl = STOKKL.value[nr % 6], e = M.elements; STOK.s.setMatrixAt(n, M); STOK.s.setColorAt(n, kK.copy(kl).lerp(kWit_, .5).multiplyScalar(1.15)); P.setXYZ(n, e[12], e[13], e[14]); C.setXYZ(n, kl.r * .8, kl.g * .8, kl.b * .8); n++; };
+  for (const A of [mensen, kermis.inZicht]) A.forEach((m, i) => { if (m.stok && m.soort !== 'schaats' && !m.menigte && !m.randWeg && !m.inWeg && !(m.schuil >= 1) && Math.abs(m.px) < 1e5) bij(m.stok, i + (m.stijl || 0)); });
+  for (const e of elfen) if (e.stok && beeldNr - e.stokN < 14 && e.p.y > -5) bij(e.stok, e.i + 2); koor.stokken?.forEach((M, i) => bij(M, i + 1));
+  STOK.s.count = n; STOK.p.geometry.setDrawRange(0, n); STOK.s.instanceMatrix.needsUpdate = STOK.s.instanceColor.needsUpdate = P.needsUpdate = C.needsUpdate = true;
+}
+const kK = new THREE.Color(), kWit_ = new THREE.Color('#ffffff');
 function zetMensen(t) {
-  zetShow(t); const dtn = klem(t - mensTijd, 0, .1); let dtm = dtn, volg = 1 - Math.exp(-dtm * 11); mensTijd = t;
+  zetShow(t); zetRand(); const dtn = klem(t - mensTijd, 0, .1); let dtm = dtn, volg = 1 - Math.exp(-dtm * 11); mensTijd = t;
   const teken = (m, i) => {
-    if (m.schuil >= 1 && !m.groep && m.isWeg && m.soort !== 'loopt' && m.soort !== 'post' && m.soort !== 'perron') { if (m.soort === 'rij') zetRijStap(m, t); return; } // verborgen en al weggetekend
-    m.kantel = 0; m.palm[0] = m.palm[1] = 0; VOET[0] = VOET[1] = null; VDRAAI[0] = VDRAAI[1] = 0; H.grond = H.hoog = 0; m.gsm.s = m.gsm.flits = 0; leefHouding(m, i, t); m.px = H.x; m.pz = H.z; m.pr = H.ry; m.isWeg = m.schuil >= 1; const s = m.schuil ? Math.max(.001, m.s * (1 - m.schuil)) : m.s, top = DIJ + SCHEEN + m.zool, schaats = m.soort === 'schaats';
+    if (m.schuil >= 1 && !m.groep && m.isWeg && m.soort !== 'loopt' && m.soort !== 'post' && m.soort !== 'gezin' && m.soort !== 'perron') { if (m.soort === 'rij') zetRijStap(m, t); return; } // verborgen en al weggetekend
+    m.kantel = 0; m.palm[0] = m.palm[1] = 0; VOET[0] = VOET[1] = null; VDRAAI[0] = VDRAAI[1] = 0; H.grond = H.hoog = 0; m.gsm.s = m.gsm.flits = 0; leefHouding(m, i, t); if (VS.lichtjes && !m.menigte && !m.zit && !m.groep && m.soort !== 'schaats' && m.soort !== 'gezin') { const k = stokHand(m); grijp(k, (k ? 1 : -1) * .14, 1.2 + .012 * Math.sin(t * 1.6 + i), .3, 1); m.palm[k] = 0; } m.px = H.x; m.pz = H.z; m.pr = H.ry; m.isWeg = m.schuil >= 1; if (m.randN !== RAND.n) { m.randN = RAND.n; m.randWeg = m.op ? !!m.op.randWeg : kshow.film && m.soort !== 'gezin' && ((VS.wegSoort || []).includes(m.soort) || VS.weg.some(q => Math.hypot(H.x - q[0], H.z - q[1]) < q[2])) || RAND.C.length > 0 && (m.menigte || STILSTAAND.has(m.taak || m.soort)) && doorDeRand(H.x, H.y, H.z, m.s); } if (m.randWeg && m.menigte) drukte.bot[(m.nr * 38 + 36) * 4] = 0; m.inWeg = kshow.film && !m.randWeg && !m.menigte && m.soort !== 'gezin' && VS.weg.some(q => Math.hypot(H.x - q[0], H.z - q[1]) < q[2]); const s = m.randWeg || m.inWeg ? .001 : VS.ijs && m.soort === 'schaats' ? Math.max(.001, m.s * (VS.ijs[dansers().indexOf(m)] ?? 0)) : m.schuil ? Math.max(.001, m.s * (1 - m.schuil)) : m.s, top = DIJ + SCHEEN + m.zool, schaats = m.soort === 'schaats';
     // het laagste been raakt altijd de grond
     const reikt = k => { const b = H.b[k]; return (DIJ * Math.cos(b[0]) + SCHEEN * Math.cos(b[0] + b[1])) * Math.cos(b[2]) + m.zool; }, r0 = reikt(0), r1 = reikt(1), rm = Math.max(r0, r1), zak = (meng(rm, H.hoog + m.zool, H.grond) - HEUP) * (1 - m.los);
     if (m.irisPlek || m.dame) { let oog = 0; if (m.groep && kman.soort === 'verhaal') { const top = m.dame ? -.2 : -.4, te = top - H.hx; if (te > 0) { H.hx = top - .1 * (1 - Math.exp(-te / .1)); H.buk -= .13 * (1 - Math.exp(-te / .35)); oog = glad(.05, .5, te); } } const o = m.irisPlek?.[0].geometry.attributes.oogKijk, y = .0052 * oog; if (o && Math.abs(o.getY(m.irisPlek[1]) - y) > 1e-5) { o.setXY(m.irisPlek[1], 0, y); o.needsUpdate = true; } } // in een verhaal kijkt niemand met zijn hoofd in de nek: de nek doet hoogstens 29 graden, de rug leunt wat achterover en de ogen doen de rest
@@ -2238,7 +2279,7 @@ function zetMensen(t) {
         aP.copy(aQ).addScaledVector(aD, -aQ.dot(aD)).normalize(); e.set(aP.dot(mX), aP.dot(mY), aP.dot(aZ)); aE.copy(aS).addScaledVector(aD, u).addScaledVector(aP, h); aT.copy(aS).addScaledVector(aD, l);
         bot(mP, aS, aE, 1, s); bot(mD, aE, aT, 1, s);
       } else m.elleboog[k].set(0, 0, 0);
-      zetIn(m.opArm, k, mP.scale(sH.set(dik, 1, dik))); mO.copy(mD); zetIn(m.opPols, k, mD.scale(sH.set(dik, 1, dik))); maakM(mD, 0, -ARM2, 0, 0, m.palm[k], 0).premultiply(mO); zetIn(m.opHand, k, mD); if (schaats && (IJSDANS.aan || sfeer.ster > .5)) { ((m.staaf ||= [new THREE.Matrix4(), new THREE.Matrix4()])[k]).copy(mD).multiply(mO.makeTranslation(0, -.075, .03)).multiply(mO.makeRotationX(Math.PI / 2)); (m.staafW ||= [1, 1])[k] = 1 - klem(d.w * 1.4, 0, 1); }
+      zetIn(m.opArm, k, mP.scale(sH.set(dik, 1, dik))); mO.copy(mD); zetIn(m.opPols, k, mD.scale(sH.set(dik, 1, dik))); maakM(mD, 0, -ARM2, 0, 0, m.palm[k], 0).premultiply(mO); zetIn(m.opHand, k, mD); if (VS.staafjes && !schaats && !m.menigte && k === stokHand(m)) (m.stok ||= new THREE.Matrix4()).copy(mD).multiply(mO.makeTranslation(0, -.075, .03)).multiply(mO.makeRotationX(Math.PI / 2)); if (schaats && (IJSDANS.aan || sfeer.ster > .5)) { ((m.staaf ||= [new THREE.Matrix4(), new THREE.Matrix4()])[k]).copy(mD).multiply(mO.makeTranslation(0, -.075, .03)).multiply(mO.makeRotationX(Math.PI / 2)); (m.staafW ||= [1, 1])[k] = 1 - klem(d.w * 1.4, 0, 1); }
       if (m.ding[k]) { aT.set(0, -.05, 0).applyMatrix4(mD); if (m.ding[k] === 'mok') maakM(mP, aT.x, aT.y, aT.z, -m.kantel * .7, H.ry, 0, s).multiply(mD.makeTranslation(0, .01, .045)); else if (m.ding[k] === 'cadeau') maakM(mP, 0, 1.14, .3, 0, 0, 0).premultiply(mT); else if (m.ding[k] === 'envelop') maakM(mP, aT.x, aT.y, aT.z, m.briefKip || 0, H.ry, 0, m.dingWeg ? 0 : s); else maakM(mP, aT.x, aT.y, aT.z, 0, H.ry + (m.ding[k] === 'tas' || m.ding[k] === 'koffer' ? Math.PI / 2 : 0), 0, s); if (m.dingWeg?.[k]) mP.makeScale(0, 0, 0); zetIn(m.opDing, m.ding[1] && m.ding[0] ? k : 0, mP); }
     }
     if (m.opGsm) { const G = m.gsm, S = G.s > .02 ? G.s : 0; maakM(mP, G.x, G.y, G.z, G.rx, G.ry, 0).multiply(mD.makeRotationZ(G.rol)).multiply(mO.makeScale(S, S, S)).premultiply(mT); zetIn(m.opGsm, 0, mP); const F = G.flits * S; mP.multiply(mO.makeTranslation(.02, .053, .02)).multiply(mD.makeScale(F, F, F)); zetIn(m.opFlits, 0, mP); }
@@ -2247,14 +2288,14 @@ function zetMensen(t) {
   };
   { const film_ = kman.soort === 'verhaal'; let dorp = false, pub = false, gedaanD = false, gedaanP = false; // iedereen om de acht beelden, en meteen wie in beeld is
     mensen.forEach((m, i) => { if (m.groep > publiek.niv) return; if (m.soort === 'perron') { const leeg = perronLeeg(); if (leeg ? !m.isLeeg : station.tekent(m)) { teken(m, i); dorp = gedaanD = true; } m.isLeeg = leeg; return; } if (m.groep === 2) { const P = m.rol?.G ? plekOp(m.rol.G, film.F.t) : m.rol ? [m.rol.x, m.rol.z] : null, ja = !!P && inZicht(P[0], 1 + (m.rol.y || 0) + (m.rol.vloer || 0), P[1], 1.7); if (!ja) { if (!m.uitBeeld) { const r = m.rol; m.rol = null; teken(m, i); m.rol = r; m.uitBeeld = m.uit_ = true; gedaanP = true; } return; } m.uitBeeld = false; pub = gedaanP = true; teken(m, i); return; }
-      const zi = inZicht(m.px < 1e5 ? m.px : m.x, 1, m.pz < 1e5 ? m.pz : m.z, 2.2) || m.soort === 'rij' || m.soort === 'schaats' && !film_; if (zi) m.groep ? pub = true : dorp = true; if (zi || !film_ && (beeldNr + i) % 4 === 0 || (beeldNr + i) % 16 === 0) { teken(m, i); m.groep ? gedaanP = true : gedaanD = true; } });
+      const zi = inZicht(m.px < 1e5 ? m.px : m.x, 1, m.pz < 1e5 ? m.pz : m.z, 2.2) || m.soort === 'rij' || m.soort === 'schaats' && !film_; if (zi) m.groep ? pub = true : dorp = true; if (zi || RAND.wissel || !film_ && (beeldNr + i) % 4 === 0 || (beeldNr + i) % 16 === 0) { teken(m, i); m.groep ? gedaanP = true : gedaanD = true; } });
     zichtbaar.dorp = dorp; zichtbaar.publiek = pub; for (const m of alleMensen) if (m !== figuur.vlek) { m.visible = m.publiek ? pub && m.count > 0 : dorp; if (m.publiek ? gedaanP : gedaanD) m.instanceMatrix.needsUpdate = true; } figuur.vlek.instanceMatrix.needsUpdate = true; }
   { const d = kermis.beurt(dtn); if (d) { const v0 = volg; dtm = d; volg = 1 - Math.exp(-dtm * 11); for (const m of kermis.inZicht) { teken(m, m.stijl); kermis.na(m); } kermis.klaar(); dtm = dtn; volg = v0; } } // enkel als de kermis in beeld is
   { const d = koor.beurt(); if (d) { const v0 = volg; dtm = Math.min(d, .1); volg = 1 - Math.exp(-dtm * 11); for (const m of koor.volk) { teken(m, m.nr); koor.na(m); } koor.klaar(); dtm = dtn; volg = v0; } } // idem voor het koor
   const D = drukte; if (stapMenigte(t, dtn)) { // op 60 beelden per seconde komt elke groep om de andere beurt aan bod
-    D.teller++; const half = dtn < .024 && D.aan && kshow.t > .5; for (const m of menigte) { if (half && (m.g.i + D.teller) % 2) continue; m.dt1 = dtm = Math.min(.1, m.dta); m.dta = 0; volg = 1 - Math.exp(-dtm * 11); if (m.zicht > .003) teken(m, m.nr); else { D.bot[(m.nr * 38 + 36) * 4] = 0; D.vlek.setMatrixAt(m.nr, mD.makeScale(0, 0, 0)); } }
-    D.tex.needsUpdate = true; D.vlek.instanceMatrix.needsUpdate = true; D.tijd.value = t % 600; D.pix.value = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, scherm.h); D.lijf.visible = D.lampen.visible = D.vlek.visible = true; const nacht = sfeer.ster; D.krans.value.set('#ffc48a').lerp(kMen.copy(uTA.value).lerp(uTB.value, .5 + .5 * Math.cos(kshow.t * Math.PI)), .55 * uT2.value.x * kshow.m).multiplyScalar(nacht * (.16 + .2 * glad(8.5, 12, kshow.t)) * (kshow.aan ? 1 : .8));
-  } else if (D.lijf.visible) { D.lijf.visible = D.lampen.visible = D.vlek.visible = false; D.krans.value.set(0, 0, 0); }
+    D.teller++; const half = dtn < .024 && D.aan && kshow.t > .5; for (const m of menigte) { if (half && !RAND.wissel && (m.g.i + D.teller) % 2) continue; m.dt1 = dtm = Math.min(.1, m.dta); m.dta = 0; volg = 1 - Math.exp(-dtm * 11); if (m.zicht > .003) teken(m, m.nr); else { D.bot[(m.nr * 38 + 36) * 4] = 0; D.vlek.setMatrixAt(m.nr, mD.makeScale(0, 0, 0)); } }
+    D.tex.needsUpdate = true; D.vlek.instanceMatrix.needsUpdate = true; D.tijd.value = t % 600; D.pix.value = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, scherm.h); D.lijf.visible = D.lampen.visible = D.vlek.visible = true; D.stokken.visible = !!VS.staafjes; const nacht = sfeer.ster; D.krans.value.set('#ffc48a').lerp(kMen.copy(uTA.value).lerp(uTB.value, .5 + .5 * Math.cos(kshow.t * Math.PI)), .55 * uT2.value.x * kshow.m).multiplyScalar(nacht * (.16 + .2 * glad(8.5, 12, kshow.t)) * (kshow.aan ? 1 : .8));
+  } else if (D.lijf.visible) { D.lijf.visible = D.lampen.visible = D.vlek.visible = D.stokken.visible = false; D.krans.value.set(0, 0, 0); }
   zetIjslicht(dtn);
 }
 
@@ -3036,7 +3077,7 @@ const SPRANKEL = ['#ffe9a8', '#fff6dc', '#ffd46a', '#ffffff']; // altijd goud en
 function regenVonken(p, n, kleuren, kracht = 7) { kleuren = SPRANKEL; for (let i = 0; i < n; i++) { const a = willekeur(0, TAU), k = willekeur(.2, 1) * kracht; schiet(p, Math.sin(a) * k, willekeur(.1, 1) * kracht, Math.cos(a) * k, pak(kleuren), willekeur(1.6, 3.2), willekeur(.12, .26), 1); } }
 
 /* ---------- Vuurwerk ---------- */
-const pijlen = []; const flits = new THREE.PointLight('#fff', 0, 130, 1.4); flits.position.set(0, 24, 0); scene.add(flits); let flitsTijd = -9;
+const pijlen = []; const flits = new THREE.PointLight('#fff', 0, 130, 1.4); flits.position.set(0, 24, 0); const fz = flits.clone(); scene.add(fz); /* flits is wat het vuurwerk vraagt, fz is het licht zelf: dat loopt er vloeiend naartoe, zodat het landschap nooit in een beeld verspringt */ let flitsTijd = -9;
 const VUURKLEUR = [['#ff2a22', '#ffc46a'], ['#26f06a', '#eaffb0'], ['#2f86ff', '#cfe8ff'], ['#ff3fb4', '#ffc4ea'], ['#ffae1f', '#ffe39a'], ['#8a4dff', '#5fe6ff'], ['#cfdcff', '#ffffff'], ['#ffd98c', '#fff8e6']]; // de laatste twee, zilver en champagne, zijn voor nieuwjaar
 const vP = new V3(), vV = new V3(), vR = new V3(), vO = new V3(), DICHT = mobiel ? .62 : 1;
 function lanceer(vorm, p, kleur, s = 1, na = 1) { // vuurpijl: een vonkenspoor omhoog, de knal volgt na `na` seconden
@@ -3074,6 +3115,7 @@ function knal({ p, vorm, kleur: [k1, k2], s }) {
   }
 }
 function zetVuurwerk(dt) {
+  { const doel = Math.min(flits.intensity, VS.flMax), v = n => 1 - Math.exp(-dt * n); if (fz.intensity < 4) { fz.color.copy(flits.color); fz.position.copy(flits.position); } else { fz.color.lerp(flits.color, v(5)); fz.position.lerp(flits.position, v(5)); } fz.intensity += (doel - fz.intensity) * (doel > fz.intensity ? v(9) : v(12)); }
   flits.intensity *= Math.exp(-dt * 3.2); // zacht uitdoven, geen stroboscoop
   for (let j = pijlen.length - 1; j >= 0; j--) if (uTijd.value >= pijlen[j].t) knal(pijlen.splice(j, 1)[0]);
 }
@@ -3121,7 +3163,8 @@ function sleeInShow() {
 }
 function roepKerstman() { if (slee.t >= 0 || slee.schuil) return false; baan = VLUCHT; slee.t = 0; slee.l = 0; slee.tijd = 0; slee.klok = 1.5; return true; }
 function zetSlee(dt) {
-  sleeInShow(); const vliegt = slee.t >= 0; let v = 0; { const w = kshow.t - PASSAGE.stap - .5, l = kshow.aan ? w > 0 && kshow.t < PASSAGE.weg ? 2.4 * w * w : null : kman.soort === 'verhaal' ? film.F.slee : null; if (l !== null && !vliegt) { baan = VLUCHT; slee.l = l; v = kshow.aan ? 4.8 * w : 15; slee.film = true; paar.rijder.anker.visible = slee.deken.visible = true; } else if (slee.film) { slee.film = false; if (!vliegt) slee.l = 0; toonHem(); } }
+  const FS = VS.slee; if (!FS) sleeInShow(); else { slee.schuil = false; slee.t = -1; } const vliegt = slee.t >= 0; let v = 0; { const w = kshow.t - PASSAGE.stap - .5, l = kshow.aan ? w > 0 && kshow.t < PASSAGE.weg ? 2.4 * w * w : null : kman.soort === 'verhaal' ? film.F.slee : null; if (l !== null && !vliegt) { baan = VLUCHT; slee.l = l; v = kshow.aan ? 4.8 * w : 15; slee.film = true; paar.rijder.anker.visible = slee.deken.visible = true; } else if (slee.film) { slee.film = false; if (!vliegt) slee.l = 0; toonHem(); } }
+  if (FS) { baan = FS.B; slee.l = FS.l; v = FS.v; slee.film = true; paar.rijder.anker.visible = slee.deken.visible = true; }
   if (vliegt && slee.schuil) { slee.l = PASSAGE.l(kshow.t); v = (PASSAGE.l(kshow.t + .02) - PASSAGE.l(kshow.t - .02)) / .04; slee.tijd += dt; slee.t = slee.l / baan.L; }
   else if (vliegt) {
     v = vaartOp(baan, slee.l, slee.tempo); slee.l += v * dt; slee.tijd += dt; slee.t = slee.l / baan.L;
@@ -3130,7 +3173,7 @@ function zetSlee(dt) {
   slee.op = frame(slee.l, sleeM); slee.dicht = slee.schuil && vliegt ? demp(kshow.t, 38.7, 39.4, 43.6, 44) : 0; { const nacht = glad(.05, 1, sfeer.ster); uWarm.value = nacht * (slee.t < 0 ? .62 : meng(.62, .95, slee.op)) * (.94 + .06 * Math.sin(uTijd.value * 2.3)); for (const q of slee.lampen) q.material.uniforms.uMaat.value = (q.maat ??= q.material.uniforms.uMaat.value) * (1 + nacht * (.3 + .35 * slee.op)); } slee.position.copy(sA); sleeRichting.copy(sR); slee.quaternion.setFromRotationMatrix(sleeM); slee.scale.setScalar(VLUCHT.S);
   slee.staart.visible = slee.op > .5; zetRijder(dt); zetRendieren(dt, slee.dicht ? Math.max(v, 3.4) : v); zetTeugels(); zetSleeSchaduw();
   { const uit = slee.schuil && (slee.t < 0 || kshow.t < PASSAGE.op); const D = slee.delen ||= [slee, riem, ...Object.values(kudde)]; if (uit !== !!slee.wasUit) for (const m of D) m.visible = !uit; if (uit) sleeSchaduw.visible = false; slee.wasUit = uit; if (uit) return; }
-  if (slee.t < 0) return;
+  if (slee.t < 0 && !FS) return;
   if (slee.op > .25 && Math.random() < dt * 40) schiet(slee.position.clone().addScaledVector(sleeRichting, -2.5), willekeur(-1, 1), willekeur(-1, .5), willekeur(-1, 1), pak(['#ffd58a', '#fff2cf', '#ff9ad0', '#9ad8ff']), 1.6, .5, 0);
   { const spoor = kshow.aan ? 34 : 16 * glad(.05, 1, sfeer.ster); if (slee.op > .5 && spoor > .5) for (let i = 0; i < 4; i++) if (Math.random() < dt * spoor * (1 - .4 * slee.dicht)) schiet(slee.position.clone().addScaledVector(sleeRichting, willekeur(-3.4, -2.4)).add(new V3(willekeur(-.5, .5), willekeur(-.3, .6), willekeur(-.5, .5))), willekeur(-.7, .7), willekeur(-.3, .9), willekeur(-.7, .7), pak(['#ffc65a', '#ffe6a6', '#fff4d8']), willekeur(2, 3.6), willekeur(.35, .8) * (1 - .55 * slee.dicht), 2); } // sterrenspoor
   if (slee.op < .3 && Math.random() < v * dt * 3) schiet(slee.position.clone().add(new V3(willekeur(-.8, .8), .15, willekeur(-.8, .8))), willekeur(-1.5, 1.5), willekeur(.8, 2.4), willekeur(-1.5, 1.5), '#ffffff', 1.1, .22, 1); // opstuivende sneeuw
@@ -3145,7 +3188,18 @@ const bord = { c: document.createElement('canvas'), oud: '' };
   for (const s of [0, Math.PI]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 1.32), new THREE.MeshBasicMaterial({ map: bord.t })); m.rotation.y = s; m.position.set(0, 0, s ? -.17 : .17); g.add(m); }
   g.position.set(0, 5, 14.2); scene.add(g); bord.groep = g;
 }
+// Oudejaarsavond: op het bord staat eerst de vraag, en dan telt het mee met de cijfers in de lucht, met vuurwerk op de achtergrond. Zonder show telt het gewoon verder op de klok
+const BORDVAN = -16.6, bordStand = () => kshow.aan && kshow.S?.van && kshow.T > BORDVAN && kshow.T < .8 ? kshow.T < -10.1 ? 'Tellen jullie mee?' : Math.max(0, Math.ceil(-kshow.T - .1)) : null;
+function bordTelt() {
+  const n = bordStand(), V = bord.vuur; if (n === null) { if (V?.aan) { V.aan = false; for (const m of V.m) m.visible = false; bord.groep.scale.setScalar(1); bord.oud = ''; } return false; }
+  if (!V) { const c = document.createElement('canvas'); c.width = 1024; c.height = 288; const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; const F = maakBordvuur({ THREE, breed: 4.7, hoog: 1.32, tekst: t }); bord.vuur = { ...F, g: c.getContext('2d'), t, oud: null, m: [0, Math.PI].map(s => { const m = F.maak(); m.rotation.y = s; m.position.set(0, 0, s ? -.18 : .18); bord.groep.add(m); return m; }) }; return bordTelt(); }
+  if (!V.aan) { V.aan = true; for (const m of V.m) m.visible = true; } const T = kshow.T;
+  if (V.oud !== n) { V.oud = n; const g = V.g; g.clearRect(0, 0, 1024, 288); g.textAlign = 'center'; g.lineJoin = 'round'; const zet = (w, y, lijn) => { g.strokeStyle = 'rgba(8,8,34,.9)'; g.lineWidth = lijn; g.strokeText(w, 512, y); g.fillText(w, 512, y); };
+    if (typeof n === 'string') { g.fillStyle = '#ffe7a6'; g.font = '600 142px "Grenze Gotisch",Georgia,serif'; zet('Tellen jullie', 128, 22); zet('mee?', 248, 22); } else { g.fillStyle = n > 3 || !n ? '#ffdc84' : ['', '#ff6a52', '#ff9048', '#ffb44a'][n]; const w = String(n), F = m => `700 ${m}px "Alegreya Sans",Arial,sans-serif`; g.font = F(300); const q = g.measureText(w), m = 300 * 214 / (q.actualBoundingBoxAscent + q.actualBoundingBoxDescent); g.font = F(m); const k = g.measureText(w); zet(w, 144 + (k.actualBoundingBoxAscent - k.actualBoundingBoxDescent) / 2, 28); } V.t.needsUpdate = true; }
+  const u = typeof n === 'number' ? T + 10.1 - Math.floor(T + 10.1) : 9, p = rustig ? 0 : glad(0, .1, u) * Math.exp(-u * 3.6); V.uT.value = rustig ? T * .4 : T; V.uN.value = meng(3, 7, glad(BORDVAN, -5, T)); V.uP.value = p; V.uA.value = glad(BORDVAN, BORDVAN + .7, T); bord.groep.scale.setScalar(1 + .07 * p); return true;
+}
 function zetBord() {
+  if (bordTelt()) return;
   if (kshow.tel) { const g = bord.g; if (bord.oud === 'tel' + kshow.tel) return; bord.oud = 'tel' + kshow.tel; g.fillStyle = periode().soort === 'nieuwjaar' || kshow.S?.van ? '#14204f' : '#7d1022'; g.fillRect(0, 0, 1024, 288); g.strokeStyle = '#e8b54a'; g.lineWidth = 8; g.strokeRect(12, 12, 1000, 264); g.textAlign = 'center'; g.fillStyle = '#ffe08a'; g.font = '700 290px "Alegreya Sans",Arial,sans-serif'; g.fillText(kshow.tel, 512, 238); bord.t.needsUpdate = true; return; }
   if (bord.verhaal) { if (bord.oud === 'verhaal') return; bord.oud = 'verhaal'; const g = bord.g; g.fillStyle = '#7d1022'; g.fillRect(0, 0, 1024, 288); g.strokeStyle = '#e8b54a'; g.lineWidth = 8; g.strokeRect(12, 12, 1000, 264); for (let j = 0; j < 5; j++) { const R = j % 2 ? 42 : 66; g.fillStyle = j % 2 ? '#fff3dc' : '#f0c36a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, r = i % 2 ? R * .45 : R; g[i ? 'lineTo' : 'moveTo'](152 + j * 180 + Math.sin(a) * r, 148 - Math.cos(a) * r); } g.fill(); } bord.t.needsUpdate = true; return; } // tijdens een verhaal sterren in plaats van de klok
   const k = window.aftellen(), sleutel = JSON.stringify(k); if (sleutel === bord.oud) return; bord.oud = sleutel; const g = bord.g;
@@ -3353,7 +3407,7 @@ function zetTeugels() {
 }
 const sleeSchaduw = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#23234a', transparent: true, opacity: .3, depthWrite: false }), 7); sleeSchaduw.frustumCulled = false; scene.add(sleeSchaduw);
 function zetSleeSchaduw() { // vervaagt en krimpt zodra ze opstijgen
-  const leg = (i, x, z, y, h, l, b) => { const g = hoogte(x, z), k = klem(1 - (y - g) / 5, .001, 1); sleeSchaduw.setMatrixAt(i, rEm.compose(vH.set(x, g + .07, z), tQ.setFromAxisAngle(OP, h), sH.set(l * k, 1, b * k))); };
+  const leg = (i, x, z, y, h, l, b) => { const g = hoogte(x, z), k = y < g - 3 ? .001 : klem(1 - (y - g) / 5, .001, 1); sleeSchaduw.setMatrixAt(i, rEm.compose(vH.set(x, g + .07, z), tQ.setFromAxisAngle(OP, h), sH.set(l * k, 1, b * k))); };
   leg(0, slee.position.x, slee.position.z, slee.position.y, Math.atan2(-sleeRichting.z, sleeRichting.x), 2.3, 1.15);
   tuig.forEach((m, i) => { const e = m.elements; leg(i + 1, e[12], e[14], e[13], Math.atan2(-e[2], e[0]), 1.05, .5); }); sleeSchaduw.instanceMatrix.needsUpdate = true; sleeSchaduw.visible = slee.op < .6;
 }
@@ -3622,6 +3676,7 @@ function elfVoeten(e, dt) {
   const vz = v.map(o => ((o.x - H.x) * sx + (o.z - H.z) * cx) / s), w = glad(.2, .6, gang); if (w > 0) for (const k of [0, 1]) { H.a[k][0] = meng(H.a[k][0], -vz[1 - k] * 1.55 + .06, w); H.a[k][2] = meng(H.a[k][2], -.34 - Math.max(0, vz[1 - k]) * 1.1, w); } H.romp += (vz[1] - vz[0]) * .32 * w * (e.vast ? .3 : 1); H.lx += .05 * w; e.gang = gang; return v;
 }
 function zetElf(e, buk, op, t, dt, fk = 0) { // houding H toepassen, voeten op de grond, handen naar hun doel
+  const uitBeeld = e.filmWeg = !!kshow.film && e.rol !== 'film' && VS.weg.some(q => Math.hypot(H.x - q[0], H.z - q[1]) < q[2]); if (uitBeeld) H.y = -30; // wie de opname in de weg staat, is er even niet
   const reik = k => (E.dij * Math.cos(H.b[k][0]) + E.scheen * Math.cos(H.b[k][0] + H.b[k][1])) * Math.cos(H.b[k][2]) + E.voet, los = e.zit || e.sport ? 0 : 1 - glad(.25, .75, fk), yk = (op === null ? (e.ag ? station.grond(H.x, H.z) : e.vloer ?? hoogte(H.x, H.z)) + .035 : op) + (e.zit ? 0 : Math.max(reik(0), reik(1)) - E.heup) + H.y, stand = [H.b[0], H.b[1]];
   let y = yk, bx = H.x, bz = H.z; const s = e.s, sx = Math.sin(H.ry), cx = Math.cos(H.ry), doel = [null, null];
   if (e.sport) { doel[0] = e.sport[0]; doel[1] = e.sport[1]; }
@@ -3630,7 +3685,7 @@ function zetElf(e, buk, op, t, dt, fk = 0) { // houding H toepassen, voeten op d
     const zij = (e.zij || 0) * s, ach = -Math.sin(buk) * .13 * s; bx += zij * cx + ach * sx; bz += -zij * sx + ach * cx; let laag = 9; for (const k of [0, 1]) { const q = k ? 1 : -1, hx = bx + q * .052 * s * cx, hz = bz - q * .052 * s * sx, d = Math.min(.42, Math.hypot(doel[k].x - hx, doel[k].z - hz) / s * (e.sport ? 1 : .68)); const v = e.sport ? null : e.voet[k], vrij = v && v.u < 1 ? Math.sin(v.u * Math.PI) * .22 : 0; laag = Math.min(laag, doel[k].y - (v ? v.op * s : 0) + (vrij + Math.sqrt((EL * .997) ** 2 - d * d) - E.heup) * s); }
     const w = (laag - (e.hurk || 0) * s) + H.y * (e.sport ? 0 : 1); e.hy = e.hy === undefined || Math.abs(e.hy - w) > .5 ? w : meng(e.hy, w, Math.min(1, dt * 14)); y = e.sport ? e.heupY !== undefined ? e.heupY - E.heup * s : e.hy : meng(yk, e.hy, los);
   }
-  maakM(eW, bx, y, bz, H.lx, H.ry, H.lz, s); if (e.ouder) eW.premultiply(e.ouder);
+  maakM(eW, bx, y, bz, H.lx, H.ry, H.lz, s); if (e.ouder) eW.premultiply(e.ouder); if (uitBeeld) eW.elements[13] = -60;
   const rompStand = b => { maakM(eT, 0, E.heup, 0, b, 0, 0).premultiply(eW); eT.multiply(maakM(eM, 0, -E.heup, 0, 0, H.romp, 0)); }, lang = e.armen || 1; rompStand(buk);
   if (e.leun && eAantal) { // ligt iets te ver, dan leunt hij ernaartoe in plaats van zijn armen kaarsrecht te strekken
     const N = 8, D = .09, rek = eRek; let extra = 0; for (let j = 0; j <= N; j++) { if (j) rompStand(buk + j * D); for (let i = 0; i < eAantal; i++) { const d = eWens[i]; if (d.wereld) rek[i * (N + 1) + j] = eS.set((d.k ? 1 : -1) * E.breed, E.schouder - .012, 0).applyMatrix4(eT).distanceTo(eD.copy(d.f).normalize().multiplyScalar(-E.palm * s).add(d.p)) / s / ((E.arm + E.pols) * lang); } }
@@ -3654,14 +3709,14 @@ function zetElf(e, buk, op, t, dt, fk = 0) { // houding H toepassen, voeten op d
     const u = eD.subVectors(P, S), l0 = u.length(), l = klem(l0, .1, L1 + L2 - .003); u.divideScalar(l0 || 1); P.copy(S).addScaledVector(u, l); const m = (L1 ** 2 - L2 ** 2 + l * l) / (2 * l), hh = Math.sqrt(Math.max(0, L1 ** 2 - m * m)); pool.addScaledVector(u, -pool.dot(u)).normalize(); el.copy(S).addScaledVector(u, m).addScaledVector(pool, hh);
     eM.compose(S, eQ.setFromUnitVectors(eO, eX.subVectors(el, S).normalize()), eArm.set(1, lang, 1)).premultiply(eT); zetDelen(e.opArm, eM, k); const r = eY.subVectors(P, el).normalize(); eM.compose(el, eQ.setFromUnitVectors(eO, r), eArm).premultiply(eT); zetDelen(e.opPols, eM, k);
     const f = eX.set(0, -1, 0).applyQuaternion(eQ2), hoek = f.angleTo(r), buigt = e.armen ? .85 : 1.05; if (hoek > buigt) { eZ_.crossVectors(f, r).normalize(); eQ2.premultiply(eQ3.setFromAxisAngle(eZ_, hoek - buigt)); } // verder buigt een pols niet
-    eM.compose(P, eQ2, eH1).premultiply(eT); const dicht = g > .5; zetDelen(k ? e.opHandL : e.opHandR, dicht ? eNul : eM); zetDelen(k ? e.opVuistL : e.opVuistR, dicht ? eM : eNul); elfHandWereld[k].copy(eM).multiply(eL.makeTranslation(-q * .018, -E.palm, 0)); e.handM?.[k].copy(elfHandWereld[k]); // midden van de handpalm
+    eM.compose(P, eQ2, eH1).premultiply(eT); const dicht = g > .5; zetDelen(k ? e.opHandL : e.opHandR, dicht ? eNul : eM); zetDelen(k ? e.opVuistL : e.opVuistR, dicht ? eM : eNul); elfHandWereld[k].copy(eM).multiply(eL.makeTranslation(-q * .018, -E.palm, 0)); e.handM?.[k].copy(elfHandWereld[k]); if (VS.staafjes && k) { (e.stok ||= new THREE.Matrix4()).copy(elfHandWereld[k]).multiply(eL.makeRotationX(Math.PI / 2)); e.stokN = beeldNr; } // midden van de handpalm
     if (window.__elfMeet) (e.meet ||= [])[k] = { P: P.clone(), el: el.clone(), l0, max: L1 + L2, hoek };
   }
   eAantal = 0;
   const gr = op === null && !e.ouder ? (e.ag ? station.grond(bx, bz) : e.vloer ?? hoogte(bx, bz)) + .08 + (H.y < -20 ? H.y : 0) : -5; maakM(eM, bx, gr, bz, 0, 0, 0, s * (1 - klem(H.y, 0, .5) * .7)); elfDeel.vlek.setMatrixAt(e.i, eM); e.p.setFromMatrixPosition(eW).add(eV.set(0, .8, 0)); e.ryNu = H.ry;
 }
 const eVoet = [new V3(), new V3()], eP = new V3(), eP2 = new V3(), eN = new V3();
-const aanSpul = (naam, m) => { elfSpul[naam].matrix.copy(m); elfSpul[naam].matrixWorldNeedsUpdate = true; elfSpul[naam].visible = true; };
+const aanSpul = (naam, m) => { elfSpul[naam].matrix.copy(m); elfSpul[naam].matrixWorldNeedsUpdate = true; elfSpul[naam].visible = !(kshow.film && VS.weg.some(q => Math.hypot(m.elements[12] - q[0], m.elements[14] - q[1]) < q[2] + .4)); };
 const draaiRustig = (e, ry, dt, max = 3.6) => { const d = e.rd === undefined ? 0 : Math.atan2(Math.sin(ry - e.rd), Math.cos(ry - e.rd)); return e.rd = e.rd === undefined || dt > .3 ? ry : e.rd + klem(d * Math.min(1, dt * 9), -max * dt, max * dt); }; // niemand draait in een oogwenk om
 const hoekNaar = (a, b, w) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * w;
 function elfLoopt(x1, z1, x2, z2, u, achteruit) { const e = glad(0, 1, u); H.x = meng(x1, x2, e); H.z = meng(z1, z2, e); return Math.atan2(x2 - x1, z2 - z1) + (achteruit ? Math.PI : 0); } // wandelt van punt naar punt, de voeten zetten zelf hun stappen
@@ -3738,7 +3793,7 @@ function zetElfen(t, dt) {
       const T = 26, k = t % T, heen = k < T / 2, u = klem((heen ? k : k - T / 2) / (T / 2 - 1.4), 0, 1), z1 = heen ? 23.8 : 27.4, z2 = heen ? 27.4 : 23.8, l = 3.6 * (u - Math.sin(u * TAU * 5) / (TAU * 5)); H.x = 5 + Math.sin(u * Math.PI) * .25 - 3 * SMAN.weg /* tijdens een verhaal veegt ze een eind verder */; H.z = meng(z1, z2, l / 3.6) + 8 * SMAN.weg; H.ry = draaiRustig(e, (heen ? 0 : Math.PI) + (u >= 1 ? glad(T / 2 - 1.3, T / 2, heen ? k : k - T / 2) * Math.PI : 0), dt, 2.6);
       const c = (t * .385) % 1, s = c < .42 ? meng(-1, 1, glad(0, .42, c)) : meng(1, -1, glad(.46, 1, c)), til = c > .46 ? Math.sin((c - .46) / .54 * Math.PI) * .05 : 0; buk = .17; H.romp = s * .24; H.hx = .1; H.hy = -s * .22; e.zij = s * .03; const sx = Math.sin(H.ry), sz = Math.cos(H.ry), bij = (voor, opzij, y) => new V3(H.x + sx * voor + sz * opzij, hoogte(H.x, H.z) + y, H.z + sz * voor - sx * opzij), voet = bij(.5, -.1 - s * .24, .05 + til), top = bij(.25, .13 - s * .03, .95), steel = top.clone().sub(voet).normalize(); // vegen in één haal, bezem licht optillen en terug
       e.vast = true; for (const [k, a] of [[1, .97], [0, .7]]) { eP.copy(voet).lerp(top, a); omvat(k, 1, eP, steel, eN.set(sx * .4, 0, sz * .4).addScaledVector(eP2.set(sz, 0, -sx), k ? -1 : 1), [k ? .8 : -.8, -.75, -.35]); }
-      na = () => { aanSpul('bezem', eM.compose(voet, eQ.setFromUnitVectors(eV.set(0, 1, 0), steel), eH1)); if (c < .42 && Math.random() < dt * 12) schiet(voet, willekeur(-.5, .5) - sz * .9, willekeur(.4, 1), willekeur(-.4, .4) + sx * .9, '#ffffff', .7, .1, 1); }; feest *= .3;
+      na = () => { aanSpul('bezem', eM.compose(voet, eQ.setFromUnitVectors(eV.set(0, 1, 0), steel), eH1)); if (c < .42 && Math.random() < dt * 12) e.filmWeg || schiet(voet, willekeur(-.5, .5) - sz * .9, willekeur(.4, 1), willekeur(-.4, .4) + sx * .9, '#ffffff', .7, .1, 1); }; feest *= .3;
     } else if (e.rol === 'kiekt') { // fotografe bij het podium: wijst, telt af, kijkt door de zoeker en steekt haar duimen op
       const F = rij.foto, T = rij.podium?.fase === 'pose' ? rij.T : -1, kijkt = T < 0 ? 0 : demp(T, 1.7, 2.3, 3.9, 4.4), roept = T < 0 ? 0 : demp(T, .3, .6, 1.4, 1.8), blij = T < 0 ? 0 : demp(T, 4.3, 4.7, 6.2, 6.8), rusten = 1 - Math.max(kijkt, roept, blij);
       H.x = F.ex; H.z = F.ez; const naarRij = T < 0 && !rij.podium ? demp((t + 3) % 11, 1, 2, 7, 8.4) : 0; H.ry = draaiRustig(e, hoekNaar(F.kop, F.kop + 1.75, naarRij), dt); e.vast = kijkt > .5; buk = .02 + .2 * kijkt; H.hx += .12 * kijkt - .08 * roept; H.hy *= 1 - kijkt;
@@ -3775,7 +3830,7 @@ const koorHoort = () => !kshow.aan && !kman.soort && !document.hidden && Math.hy
 function zingKoor() { const L = KOORLIED[koorGeluid.nr]; koor.zing(true, { lied: `koor-${L.id}` }); koorGeluid.nr = (koorGeluid.nr + 1) % KOORLIED.length; setTimeout(haalKoor, 1500); return L; }
 // Welke muziek klinkt er op dit moment, en hoever staat ze? Altijd de tijd van het geluid zelf
 function muziekNu() {
-  if (kshow.aan) return { id: kshow.P.geluid || 'show', t: kshow.A - (kshow.S?.van || 0), loopt: true, vast: true }; const e = voor.el, m = stil.muziek;
+  if (kshow.aan) return { id: kshow.film ? { kerst: 'show', eindejaar: 'show-eindejaar', winter: 'show-winter', nieuwjaar: 'show-middernacht' }[kshow.verhaal] : kshow.P.geluid || 'show', t: kshow.A - (kshow.S?.van || 0), loopt: true, vast: true }; const e = voor.el, m = stil.muziek;
   if (voor.naam && /^(koor.*|draai|dans)$/.test(voor.naam)) return { id: voor.naam, t: e.currentTime, loopt: !e.paused && e.currentTime > 0 };
   if (m && !m.paused && !m.muted && m.currentTime > 0 && stil.lied >= 0) return { id: LIEDJES[stil.lied].id, t: m.currentTime, loopt: true }; return null;
 }
@@ -4212,7 +4267,9 @@ for (const n in STEM) if (n !== 'show') fetch(`stem/${n}.mp3`).then(a => a.ok ? 
 // De muziek van de show verschilt per periode. Enkel die van nu wordt opgehaald; lukt dat niet, dan speelt show.mp3
 const showGeluid = {}, haalShow = naam => showGeluid[naam] ||= (() => {
   const G = { duur: 64, url: `stem/${naam}.mp3`, klaar: false }, blob = n => fetch(`stem/${n}.mp3`).then(a => a.ok ? a.blob() : Promise.reject());
-  blob(naam).catch(() => { G.nood = true; return blob('show'); }).then(b => { G.url = URL.createObjectURL(b); }).catch(() => { /* dan speelt het bestand rechtstreeks */ }).then(() => { G.klaar = true; }); return G;
+  // op oudejaarsavond roept het plein het jaartal dat begint: het geluid bestaat uit drie stukken die naadloos aansluiten, en het middelste verschilt per jaar
+  const nacht = async () => { const d = new Date(), jaar = d.getFullYear() + (d.getMonth() > 5 ? 1 : 0); return new Blob(await Promise.all([blob('show-middernacht-a'), blob(`roep-${jaar}`).catch(() => blob('roep')), blob('show-middernacht-b')]), { type: 'audio/mpeg' }); };
+  (naam === 'show-middernacht' ? nacht().catch(() => blob(naam)) : blob(naam)).catch(() => { G.nood = true; return blob('show'); }).then(b => { G.url = URL.createObjectURL(b); }).catch(() => { /* dan speelt het bestand rechtstreeks */ }).then(() => { G.klaar = true; }); return G;
 })(); STEM.show = haalShow(periode().geluid);
 addEventListener('online', () => { for (const n in showGeluid) if (showGeluid[n].nood) delete showGeluid[n]; });
 const klanken = {}, stil = { muziek: null, lied: -1 };
@@ -4767,7 +4824,7 @@ function rijStart(G, slot, meteen) { G.fase = 'rij'; G.slot = slot; for (const m
 function rijLeeg() { rij.wachtend.length = 0; rij.weg.length = 0; rij.podium = null; rij.vrij = 0; rij.groepen.forEach((G, i) => { G.fase = 'uit'; G.wacht = .4 + ((G.n + rij.tel) % 9) * 2.6; for (const m of G.leden) Object.assign(m, { d: 0, vd: 0, doel: 0, schuil: 1, pad: m.heen }); }); }
 function zetRij(dt, t) {
   const R = rij, toe = kman.soort === 'verhaal' || verhaalLijst() || publiek.niv > 0 || kshow.aan || kshow.straks || drukte.weg < 4.5; if (!R.begonnen) { R.begonnen = true; if (!toe) { R.k = 1; for (let n = 0; n < 6; n++) rijStart(R.groepen[n], n, true); [4, 15, 28].forEach((w, i) => { R.groepen[6 + i].wacht = w; }); } else rijLeeg(); }
-  R.k = klem(R.k + (toe ? kman.soort === 'verhaal' ? -9 : -dt / .7 : dt / .7), 0, 1); R.decor.visible = R.k > .01; R.decor.scale.y = Math.max(.01, glad(0, 1, R.k)); paar.bus.g.visible = !(toe && kman.soort === 'verhaal' || kshow.aan || drukte.weg < 4.5); for (const q of paar.bus.licht) q.visible = paar.bus.g.visible; // de show en de verhalen hebben die plek nodig
+  R.k = klem(R.k + (toe ? kman.soort === 'verhaal' ? -9 : -dt / .7 : dt / .7), 0, 1); R.decor.visible = R.k > .01; R.decor.scale.y = Math.max(.01, glad(0, 1, R.k)); paar.bus.g.visible = !(toe && kman.soort === 'verhaal' || kshow.aan && !VS.bus || !VS.bus && drukte.weg < 4.5); for (const q of paar.bus.licht) q.visible = paar.bus.g.visible; // de show en de verhalen hebben die plek nodig
   if (R.k <= 0) { if (!R.leeg) { R.leeg = true; R.tel++; rijLeeg(); if (R.zette) { R.zette = false; if (paar.zit === 'geen') paar.zit = null; } } R.flits.material.opacity = 0; return; } R.leeg = false;
   const vrij = !toe && !kman.soort && paar.actie !== 'dansen' && paar.waar === 'podium' && slee.t < 0 && uDans.value < .02; R.vrij = vrij ? R.vrij + dt : 0; const P = R.podium;
   const omroep = station.omroept(); /* spreekt de omroep, dan wacht de fotografe even */ if (!P && !omroep && R.vrij > 1.6 && R.wachtend[0]?.slot === 0 && rijKlaar(R.wachtend[0])) { const G = R.podium = R.wachtend.shift(); G.fase = 'klim'; rijDoel(G); rijRoept(R.tel % 2 ? 'rij4' : 'rij3'); }
@@ -5147,7 +5204,7 @@ $('k-sfeer').onclick = () => { const r = ['nacht', 'dag', 'schemer']; kiesSfeer(
 let sneeuwStand = 1; // 0 = droog, 1 = sneeuw, 2 = storm
 $('k-sneeuw').onclick = () => { sneeuwStand = (sneeuwStand + 1) % 3; $('k-sneeuw').setAttribute('aria-pressed', sneeuwStand > 0); if (sneeuwStand === 2) geluid('wind'); else geluid('plop'); meld(['Geen sneeuw', 'Het sneeuwt', 'Sneeuwstorm!'][sneeuwStand], 1500); };
 $('k-kerstman').onclick = () => keuze.hidden ? openKerstman() : sluitKeuze();
-$('k-feest').onclick = () => { if (kshow.aan) gaNaar('show'); else if (kshow.straks) return; else if (totMiddernacht() < 75 && totMiddernacht() > 30) meld('Nog even geduld, zo meteen tellen we af naar middernacht', 5000); else { controls.autoRotate = false; sluitKeuze(); toonCadeau(); } }; // eerst het cadeau, openen start de show
+$('k-feest').onclick = () => { if (kshow.aan) gaNaar('show'); else if (kshow.straks) return; else if (totMiddernacht() < 75 && totMiddernacht() > AANLOOP) meld('Nog even geduld, zo meteen tellen we af naar middernacht', 5000); else { controls.autoRotate = false; sluitKeuze(); toonCadeau(); } }; // eerst het cadeau, openen start de show
 $('k-wijze').onclick = () => { controls.autoRotate = false; geluid('plop'); kiesWijze(kaart.modus ? 'route' : 'vrij'); };
 function gaBinnen() { controls.autoRotate = false; sluitKeuze(); kerk.ga(); meld('De deuren gaan open. Kom binnen', 2600); }
 $('k-binnen').onclick = gaBinnen; $('k-luid').onclick = () => { const k = raakvlakken.find(q => q.userData.naam === 'kerk'); tik(k, new V3(0, 9, -17.5)); };
@@ -5201,7 +5258,7 @@ function passeert(sleutels) { return u => { // een kraan naast de route: de slee
   let l = PASSAGE.l(t) - m; const zacht = l > 3 ? 3 + (l - 3) * .62 : l < -4 ? -4 + (l + 4) * .8 : l; opRoute(m + zacht, pasZ, B); pasZ.addScaledVector(pasR, q[5]); pasZ.y += 1.15; return [pasZ.toArray(), p.toArray(), q[4]]; }; }
 // Het koor en de kerk horen bij het spektakel. bijKoor: plaats in de maat van het koor (z = naar het publiek toe)
 const bijKoor = (x, y, z) => { const q = koor.plek, c = Math.cos(q.ry), n = Math.sin(q.ry); return [q.x + x * c + z * n, y, q.z - x * n + z * c]; }, meng3 = (a, b, u) => a.map((x, i) => meng(x, b[i], u));
-const koorBoog = fov => u => { const h = meng(.66, .24, glad(0, 1, u) * .5 + u * .5), r = meng(4.7, 4.2, u); return [bijKoor(0, 1.95, -.1), bijKoor(Math.sin(h) * r, meng(2.5, 1.95, u), Math.cos(h) * r), fov]; }; // een boog om het koor heen, laag, met de vonken en de sterrenhemel erachter
+const koorBoog = (fov, ver = 1) => u => { const h = meng(.66, .24, glad(0, 1, u) * .5 + u * .5), r = meng(4.7, 4.2, u) * ver; return [bijKoor(0, 1.95, -.1), bijKoor(Math.sin(h) * r, meng(2.5, 1.95, u), Math.cos(h) * r), fov]; }; // een boog om het koor heen, laag, met de vonken en de sterrenhemel erachter
 const vluchtD = new V3(), vluchtP = new V3(), kerkVlucht = fov => u => { const e = u * .55 + glad(0, 1, u) * .45; kerk.pad(-.35 + 3.0 * e, vluchtD, vluchtP); return [vluchtD.toArray(), vluchtP.toArray(), fov]; }; // van het plein door de open deuren, over de loper tot bij de kribbe
 // Het hele dorp in beeld, met de winterkermis, het elfendorp, het station, de molen en de kerk, op elk formaat van scherm.
 // De hoeken hieronder moeten allemaal in het beeld passen; daaruit volgt hoe ver de camera staat. vol = 1: alles erop, kleiner = dichterbij
@@ -5216,20 +5273,21 @@ function heelDorp(vol = 1, draai = 0, lucht = .3, hoog = .42) { // lucht: hoevee
 const dorpsBegin = (u, tot = .82) => heelDorp(meng(1, tot, glad(.15, 1, u)), meng(.1, .02, u), .2, .4), dorpsSlot = u => heelDorp(meng(.55, 1, rustig ? 1 : glad(0, .62, u)), meng(-.07, .05, u), .38, .3);
 // de kerstmarkt: rustig langs de kramen, tussen de boom en de toog. h = van en tot (graden rond de boom)
 const marktRonde = (h0, h1, fov, r = 4.1, y = 4.3, k = 1.15) => u => { const e = rustig ? .5 : glad(0, 1, u) * .4 + u * .6, a = meng(h0, h1, e) * Math.PI / 180, b = a - .1 * Math.sign(h0 - h1); return [[Math.sin(b) * 8.6, k, Math.cos(b) * 8.6], [Math.sin(a) * r, y, Math.cos(a) * r], fov]; };
+const kring = (x, z, r, y = 0, n = 12) => [...Array(n)].map((_, i) => [x + Math.sin(i / n * TAU) * r, y, z + Math.cos(i / n * TAU) * r]);
 const OPNAMES = [
   O(0, 'dorp van boven', u => dorpsBegin(u)),
   O(2.5, 'het dorp stroomt vol', [[0, 7.2, 40], [0, 5.4, 0], 46, [0, 17.5, 58.5], [0, 14.5, -2], 46], [[0, 7.6, 41], [0, 6.2, 0], 60, [0, 19, 64], [0, 15.5, -2], 60], { glijd: 1 }),
   O(4, 'aftellen, drie', [[0, 17.5, 58.5], [0, 14.5, -2], 46, [0, 16.4, 56], [0, 15, -2], 46], [[0, 19, 64], [0, 15.5, -2], 60, [0, 18, 61], [0, 16, -2], 60], { tekst: 1 }), // de cijfers staan enkel in de lucht, nooit ook nog op de toren of het bord
-  O(5.5, 'publiek telt mee, twee', [[4, 3.3, 17], [4.7, 2.75, 24], 54, [4.1, 3.3, 17.2], [4.8, 2.75, 24], 53], [[4.4, 2.3, 16.8], [5.35, 2.1, 24], 55, [4.55, 2.3, 17], [5.45, 2.1, 24], 54], { tekst: 1, lamp: [4.2, 3.4, 18.4, 24] }),
+  O(5.5, 'publiek telt mee, twee', [[2.3, 3.3, 17], [1.5, 2.75, 24], 54, [2.4, 3.3, 17.2], [1.6, 2.75, 24], 53], [[4.4, 2.3, 16.8], [5.35, 2.1, 24], 55, [4.55, 2.3, 17], [5.45, 2.1, 24], 54], { tekst: 1, lamp: [4.2, 3.4, 18.4, 24] }),
   O(6.75, 'aftellen, een', [[0, 14.6, 50], [0, 14.4, -4], 46, [0, 13.8, 47], [0, 14.4, -4], 46], [[0, 15.6, 54], [0, 15.6, -4], 60, [0, 14.8, 50.5], [0, 15.6, -4], 60], { tekst: 1 }),
   O(8.1, 'de boom gaat aan', [[8.4, 8.8, 17], [0, 6.7, 0], 46, [6.6, 10.4, 15.8], [0, 7.4, 0], 47], [[6, 8.9, 17], [0, 6.7, 0], 56, [4.6, 10.4, 15.8], [0, 7.7, 0], 53]),
   O(11.2, 'ster', [[1.3, 11.9, 6.6], [0, 12.55, 0], 38, [.5, 12.3, 5.6], [0, 12.65, 0], 36], [[1.2, 11.9, 7.4], [0, 12.5, 0], 46, [.4, 12.3, 6.2], [0, 12.6, 0], 44]),
-  O(12.5, 'juichende gezichten', [[-.3, 4.2, 14.9], [-.2, .75, 21], 48, [-.1, 4.2, 15.2], [-.1, .75, 21], 47], [[-1.75, 4.6, 14.6], [-1.3, .3, 20.2], 64, [-1.6, 4.6, 14.8], [-1.2, .3, 20.2], 63]),
+  O(12.5, 'juichende gezichten', [[.3, 4.4, 15.4], [.7, 1, 21.6], 42, [.4, 4.4, 15.7], [.8, 1, 21.6], 41], [[-1.25, 4.6, 14.6], [-.55, .3, 20.2], 64, [-1.2, 4.6, 14.7], [-.5, .3, 20.2], 64]),
   O(14, 'kraan over het publiek', [[2.5, 15, 39], [0, 5.5, 4], 50, [-.8, 6.8, 36], [0, 4.6, 6], 48], [[2, 16, 43], [0, 6, 4], 60, [-1, 6.4, 38.5], [0, 4.6, 8], 60], { glijd: 1, licht: .74 }),
-  O(16, 'het kerstpaar danst', [...podiumOpname(2.3, 4.2, 4.5, -.15, 1.75, 0), 42, ...podiumOpname(1.9, 3.9, 4.8, -.1, 1.8, 0), 40], [...podiumOpname(.6, 4.6, 6.3, .1, 1.75, 0), 52, ...podiumOpname(-.2, 4.2, 6.5, .12, 1.8, 0), 49], { licht: 1.15, lamp: [...podiumPunt(1.2, 3.1, 4.6, new V3()).toArray(), 36] }),
-  O(18, 'ijsballet van boven', [[-23, 11.5, 34.5], [-15, 0, 23.2], 46, [-17.5, 12, 36], [-15, 0, 23.2], 46], [[-19, 19, 35], [-15, 0, 23.4], 58, [-13.5, 19.5, 35.5], [-15, 0, 23.4], 58]),
+  O(16, 'het kerstpaar danst', [[-6.4, 3.8, 22.6], [-7, 1.8, 17], 48, [-6.7, 3.6, 22.4], [-7.1, 1.85, 17], 46], [...podiumOpname(.6, 4.6, 6.3, 0, 2.3, 0), 52, ...podiumOpname(-.2, 4.2, 6.5, .02, 2.35, 0), 49], { licht: 1.15, enkelSmal: 1, lamp: [...podiumPunt(1.2, 3.1, 4.6, new V3()).toArray(), 36], heel: () => [[-2.75, .3, 0], [2.75, .3, 0], [-2.3, 3.4, -.6], [2.3, 3.4, -.6], [0, 0, 2.7]].map(q => podiumPunt(...q, new V3()).toArray()) }),
+  O(18, 'ijsballet van boven', [[-22.6, 14, 36], [-15.2, 0, 22], 46, [-19, 14.6, 37.2], [-15.2, 0, 22], 46], [[-17.6, 20.6, 37.8], [-15, 0, 20.6], 59, [-14.8, 21, 38.4], [-15, 0, 20.6], 59], { heel: kring(VIJVER.x, VIJVER.z, VIJVER.r + 1.5) }),
   O(19.5, 'feesttrein', voorTrein(8, 36.2, 2.7, [2, 1.7], 46), voorTrein(8.5, 36.4, 3.2, [.2, 2], 52), { lamp: ['mee', 9], dicht: .88 }),
-  O(21, 'draaimolen', molenBeeld(10.4, 4.7, 50), molenBeeld(13.4, 6, 72), { lamp: ['mee', 14] }),
+  O(21, 'draaimolen', molenBeeld(10.4, 4.7, 50), molenBeeld(13.4, 6, 72), { lamp: ['mee', 14], heel: [...kring(CAROUSEL.x, CAROUSEL.z, 5.2, .2), ...kring(CAROUSEL.x, CAROUSEL.z, 5, 4.2)] }),
   O(tochtT('kermis'), 'de winterkermis', kermis.shots.kermis.breed, kermis.shots.kermis.smal, kermis.shots.kermis.meer),
   O(tochtT('heuvel'), 'de sleeheuvel', kermis.shots.heuvel.breed, kermis.shots.heuvel.smal, kermis.shots.heuvel.meer),
   O(tochtT('sneeuw'), 'het sneeuwballengevecht', kermis.shots.sneeuw.breed, kermis.shots.sneeuw.smal, kermis.shots.sneeuw.meer),
@@ -5241,17 +5299,17 @@ const OPNAMES = [
   O(tochtT('glij'), 'de glijbaan', kermis.shots.glij.breed, kermis.shots.glij.smal, kermis.shots.glij.meer),
   O(tochtT('koek'), 'elfenkoekjes', kermis.shots.koek.breed, kermis.shots.koek.smal, kermis.shots.koek.meer),
   O(tochtT('halte'), 'de trein stopt aan het elfendorp', kermis.shots.halte.breed, kermis.shots.halte.smal, kermis.shots.halte.meer),
-  O(31.5, 'dansende molen', [[-24.6, 6.5, -20.8], [-32.6, 11, -38], 50, [-26, 6.3, -22.4], [-33, 11, -38], 50], [[-24.6, 6, -20.6], [-33, 11.2, -38], 58, [-25.6, 6, -21.6], [-33, 11, -38], 58], { lamp: [-29, 7, -31, 38], dicht: .84 }),
+  O(31.5, 'dansende molen', [[-24, 6.6, -19.6], [-32.6, 11, -38], 51, [-25.2, 6.4, -21], [-33, 11, -38], 51], [[-23.8, 6.1, -19], [-33, 11.2, -38], 62, [-24.6, 6.1, -19.9], [-33, 11, -38], 62], { lamp: [-29, 7, -31, 38], dicht: .84 }),
   O(33, 'lichtshow op de kerk', [[-11.6, 8.2, 6.6], [-.8, 11.6, -17.5], 53, [-10.4, 9.2, 5.6], [-.6, 12.2, -17.5], 53], [[-9.6, 7, 9.6], [-.2, 12.2, -17.5], 60, [-8, 8.4, 10.2], [0, 12.6, -17.5], 58]),
-  O(35, 'de slee vertrekt', [[-13.6, 7.8, 53.8], [-11.6, 1.6, 40.6], 42, [-10.6, 7.8, 53.8], [-9.4, 1.9, 40.6], 42], [[-15, 7.8, 53.2], [-14.8, 1.75, 41], 58, [-11.6, 7.8, 53.2], [-12, 1.95, 41], 58], { lamp: [-6, 4, 47, 40] }),
+  O(35, 'de slee vertrekt', [[-19.6, 3.6, 48.4], [-12.4, 1.1, 41], 49, [-19, 3.9, 49], [-11.8, 1.2, 41], 49], [[-21.4, 3.3, 46.8], [-15.8, 2, 41.2], 73, [-21.1, 3.5, 47], [-15.7, 2.1, 41.2], 73], { lamp: [-6, 4, 47, 40] }),
   O(36.5, 'heel het dorp', [[25, 27, 64], [0, 17, -8], 46, [18, 25, 67], [0, 18, -8], 46], [[17, 28, 72], [0, 19, -8], 60, [12, 26.5, 75], [0, 20, -8], 60]),
-  O(38, 'de kerstman wuift', passeert([[38, 8.5, 7.2, 1.8, 52, 1], [39.3, 3.4, 5.6, 1.5, 42, .3], [43.5, 2.2, 5.2, 1.35, 40, .3]]), passeert([[38, 8.5, 7.6, 2.4, 64, 1], [39.3, 4.4, 7.8, 2, 62, .4], [43.5, 3.4, 8, 1.9, 64, .4]])),
-  O(43.5, 'op de kerstmarkt', marktRonde(-50, -92, 60, 3.95, 2.6, 1.6), marktRonde(-52, -90, 76, 3.95, 2.6, 1.6), { glijd: 1, lamp: ['mee', 9] }),
+  O(38, 'de kerstman wuift', passeert([[38, 8.5, 7.2, 1.8, 52, 1], [39.3, 3.4, 5.8, 1.5, 42, -.55], [43.5, 2.2, 5.5, 1.35, 40, -.45]]), passeert([[38, 8.5, 7.9, 2.4, 67, 1], [39.3, 4.4, 8.1, 2, 66, .4], [43.5, 3.4, 8.3, 1.9, 68, .4]])),
+  O(43.5, 'op de kerstmarkt', [[-3.75, 2.8, .62], [-8.6, 1.8, .3], 54, [-4, 2.5, .2], [-8.6, 1.8, .3], 53], [[-3.95, 2.75, .85], [-8.6, 1.8, .3], 90, [-4.08, 2.55, .6], [-8.6, 1.8, .3], 88], { glijd: 1, lamp: ['mee', 9] }),
   O(47, 'vrolijk kerstfeest', [[-5, 20, 66], [0, 23.5, -14], 48, [0, 21.5, 71], [0, 24, -14], 48], [[-3, 22, 72], [0, 27, -14], 62, [0, 24, 77], [0, 28, -14], 62], { tekst: 1 }),
   O(50, 'door de kerkdeuren tot bij de stal', kerkVlucht(58), kerkVlucht(68), { lamp: [0, 3.2, -11.5, 12] }),
-  O(52.5, 'het koor in het vuurwerk', koorBoog(56), koorBoog(84), { lamp: [...bijKoor(.4, 3.2, 4.4), 15] }),
-  O(54.5, 'het station feest mee', [[35.6, 5.5, -17.1], [40.05, 2.45, -1.55], 44, [32.4, 6.1, -24.63], [39.61, 1.9, -3.86], 37], [[35.2, 7.5, -17.6], [41.3, 2.95, -.5], 61, [32.31, 9.2, -23.24], [40.46, 3.0, -1.81], 58], { glijd: 1, lamp: [40.35, 4.2, -2.01, 14] }),
-  O(56, 'hart van schaatsers', [[-16.4, 14.4, 33.4], [-15.2, 0, 23.4], 46, [-15.4, 17, 31.4], [-15.2, 0, 23.2], 44], [[-17, 20.5, 34], [-15.7, 0, 23.6], 60, [-15.7, 23, 32], [-15.7, 0, 23.6], 58], { glijd: 1, dicht: .8 }),
+  O(52.5, 'het koor in het vuurwerk', koorBoog(56), koorBoog(84, 1.13), { lamp: [...bijKoor(.4, 3.2, 4.4), 15] }),
+  O(54.5, 'het station feest mee', [[33.8, 6.3, -18.4], [40.8, 2.5, -1.6], 35, [31.6, 7, -24], [40, 2.1, -3], 33], [[35.2, 7.5, -17.6], [41.3, 2.95, -.5], 61, [32.31, 9.2, -23.24], [40.46, 3.0, -1.81], 58], { glijd: 1, lamp: [40.35, 4.2, -2.01, 14] }),
+  O(56, 'hart van schaatsers', [[-16.4, 14.4, 33.4], [-15.2, 0, 23.4], 46, [-15.4, 17, 31.4], [-15.2, 0, 23.2], 44], [[-17, 20.5, 34], [-15.7, 0, 23.6], 60, [-15.7, 23, 32], [-15.7, 0, 23.6], 58], { glijd: 1, dicht: .8, heel: kring(VIJVER.x, VIJVER.z, VIJVER.r + 1.5) }),
   O(58, 'groot slot', dorpsSlot, null, { tekst: 1 })
 ], RUSTOPNAMES = [0, 4, 8.1, 12.5, 22.5, tochtT('elf'), 38, 43.5, 47, 50, 52.5, 58]; // wie minder beweging wil, krijgt enkele stille beelden
 let opnameNu = null;
@@ -5259,11 +5317,18 @@ const script = () => kshow.S || SCRIPT.kerst;
 function welkeOpname(t) { const { opnames, rust } = script(); let q = opnames[0]; for (const o of opnames) if (o.t <= t + 1e-4 && (!rustig || rust.includes(o.t))) q = o; return q; }
 const opnameStraks = () => welkeOpname(klem(kshow.T, script().van, SHOW.eind)); // de opname van dit beeld, ook voor de camera er staat: licht en tekst wisselen dan samen met het beeld
 const smalBeeld = () => camera.aspect < 1;
+// Wat in beeld hoort, staat er helemaal op: o.heel = punten in het dorp die tijdens heel de opname binnen het kader blijven. Staat er een buiten, dan gaat de camera zoveel achteruit als nodig. Per schermvorm een keer uitgerekend
+const RUIMTE_ = new Map(), hCam = new THREE.PerspectiveCamera(), hPunt = new V3();
+function ruimte(o) {
+  const sleutel = o.naam + '|' + o.t + '|' + camera.aspect.toFixed(3), had = RUIMTE_.get(sleutel); if (had) return had; RUIMTE_.set(sleutel, 1); const L = script().opnames, tot = L[L.indexOf(o) + 1]?.t ?? SHOW.eind, P = typeof o.heel === 'function' ? o.heel() : o.heel, B = [0, .25, .5, .75, .98].map(u => showBeeld(meng(o.t, tot, u) + 1e-3));
+  let s = 1; for (; s < 2.6; s += .02) if (B.every(([d, p, f]) => { hCam.fov = f; hCam.aspect = camera.aspect; hCam.position.copy(p).sub(d).multiplyScalar(s).add(d); hCam.lookAt(d); hCam.updateProjectionMatrix(); hCam.updateMatrixWorld(); return P.every(q => { hPunt.set(...q).project(hCam); return hPunt.z < 1 && Math.abs(hPunt.x) < .97 && Math.abs(hPunt.y) < 1; }); })) break;
+  RUIMTE_.set(sleutel, s); return s;
+}
 function showBeeld(op = kshow.T, echt = false) { // geeft kijkpunt, plaats en hoek; alleen de echte camera (echt) mag de volgcamera bijsturen
   const L = script().opnames, t = klem(op, script().van, SHOW.eind), o = welkeOpname(t), volgende = L[L.indexOf(o) + 1], tot = rustig ? 1e9 : volgende ? volgende.t : SHOW.eind, K = o[smalBeeld() ? 'smal' : 'breed']; let u = rustig ? .5 : klem((t - o.t) / (tot - o.t), 0, 1), r;
   if (typeof K === 'function') { const vers = opnameNu !== o; if (echt) opnameNu = o; const oudP = volg.p.clone(), oudD = volg.d.clone(); const [d, p, f] = K(u, vers || !echt); if (!echt) { volg.p.copy(oudP); volg.d.copy(oudD); } r = [new V3(...d), new V3(...p), f]; }
   else { if (echt && opnameNu !== o) { opnameNu = o; } u = o.glijd ? glad(0, 1, u) * .75 + u * .25 : u; const m = (a, b) => new V3(meng(a[0], b[0], u), meng(a[1], b[1], u), meng(a[2], b[2], u)); r = [m(K[1], K[4]), m(K[0], K[3]), meng(K[2], K[5], u)]; }
-  if (o.dicht && smalBeeld()) r[2] *= meng(1, o.dicht, glad(.5, .8, camera.aspect)); r.opname = o; return r; // in een breder staand beeld (film voor sociale media) iets dichterbij
+  if (o.dicht && smalBeeld()) r[2] *= meng(1, o.dicht, glad(.5, .8, camera.aspect)); if (o.heel && !(o.enkelSmal && !smalBeeld())) { const s = ruimte(o); if (s > 1) r[1].sub(r[0]).multiplyScalar(s).add(r[0]); } r.opname = o; return r; // in een breder staand beeld (film voor sociale media) iets dichterbij
 }
 // Publiek: armen omhoog bij het aftellen, bij de ster, bij de grote knallen en aan het slot. [tijd, vanaf, tot]
 const JUICH = [[4.5, -.3, .5], [5.75, -.3, .5], [7, -.3, .5], [11.45, -.2, 3.4], [28, 0, 1.5], [32, 0, 1.4], [36.6, 0, .9], [38.7, 0, 1.6], [43.2, 0, 2.4], [49, -.1, 1.9], [52.4, 0, 1.9], [56, 0, 1.4], [59.9, -.2, 3.1]];
@@ -5283,10 +5348,11 @@ function vrijVak(verh, maxB, onder) { // grootste vlak met deze verhouding, zo d
   const tv = document.body.classList.contains('tv'), V = [...document.body.children].filter(e => (!tv || e.id === 'k-live' || e.id === 'k-over') && e !== doek && e !== rand && !nietInDeWeg.has(e.id) && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map(e => e.getBoundingClientRect()).filter(q => q.width > 4 && q.height > 4).map(q => [q.left - D0.left - m, q.top - D0.top - m, q.right - D0.left + m, q.bottom - D0.top + m]);
   const x0 = m + g('paddingLeft'), x1 = W - m - g('paddingRight'), y0 = m + g('paddingTop'), y1 = Math.min(H - m, onder), X = [x0, x1, ...V.flatMap(q => [q[0], q[2]])].filter(x => x >= x0 && x <= x1), Y = [y0, y1, ...V.flatMap(q => [q[1], q[3]])].filter(y => y >= y0 && y <= y1);
   let beste = null, score = -1e9; for (const l of X) for (const r of X) if (r > l + 20) for (const t of Y) for (const b of Y) if (b > t + 20 && !V.some(q => q[0] < r && q[2] > l && q[1] < b && q[3] > t)) {
-    const br = Math.min(r - l, (b - t) * verh, maxB), cx = klem(W / 2, l + br / 2, r - br / 2), sc = br - Math.abs(cx - W / 2) * .2 + Math.sqrt((r - l) * (b - t)) * .02; if (sc > score) { score = sc; beste = { l, r, t, b, x: cx, br, h: br / verh }; }
+    const br = Math.min(r - l, (b - t) * verh, maxB), cx = klem(W / 2, l + br / 2, r - br / 2), sc = br - Math.abs(cx - W / 2) * vrijVak.midden + Math.sqrt((r - l) * (b - t)) * .02; if (sc > score) { score = sc; beste = { l, r, t, b, x: cx, br, h: br / verh }; }
   }
   return beste || { l: 0, r: W, t: 0, b: H, x: W / 2, br: Math.min(W * .8, maxB), h: H * .1 };
 }
+vrijVak.midden = .2; // hoe zwaar het telt dat iets uit het midden staat
 // ---- lichtpunten die als drones cijfers en letters vormen
 const dronen = { n: 960, groep: new THREE.Group(), m: 1, duur: 1, a: 0, doel: 0, plek: new V3(), vast: null, vormen: {} };
 {
@@ -5332,26 +5398,20 @@ function zetDronen(dt) {
   dronen.groep.position.copy(dronen.plek); if (mee) dronen.groep.quaternion.copy(camera.quaternion); else dronen.groep.lookAt(camera.position);
 }
 /* ---------- Feest in het hele dorp: alles hieronder leeft enkel tijdens de show en rekent zichzelf uit op de grafische kaart ---------- */
-const feest = { groep: new THREE.Group(), uF: { value: new THREE.Vector4() }, uG: { value: new THREE.Vector4() } }; feest.groep.visible = false; scene.add(feest.groep);
-// uF = (sterk, tel, show-tijd, kleurwissel), uG = sterkte van de fonteinen per plek: poort en podium, boom en draaimolen, spoor, kerk
+const feest = { groep: new THREE.Group(), uF: { value: new THREE.Vector4() } }; feest.groep.visible = false; scene.add(feest.groep);
+// uF = (sterk, tel, show-tijd, kleurwissel)
 {
-  const { uF, uG } = feest, additief = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }, slot = `
+  const { uF } = feest, additief = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }, slot = `
       #include <tonemapping_fragment>
       #include <colorspace_fragment>`;
   const punten = (lijst, velden, uniforms, vertexShader, fragmentShader) => { const g = new THREE.BufferGeometry(), n = lijst.length; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(lijst.flatMap(q => q.p)), 3)); for (const [k, m] of velden) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(lijst.flatMap(q => q[k])), m)); const p = new THREE.Points(g, new THREE.ShaderMaterial({ ...additief, uniforms, vertexShader, fragmentShader })); p.frustumCulled = false; p.renderOrder = 6; feest.groep.add(p); return n; };
   const tv = i => ((Math.sin(i * 127.1 + 11.7) * 43758.5453) % 1 + 1) % 1;
-  // ---- koude fonteinen: zilveren en gouden vonken op de maat
+  // ---- de vaste plekken van de koude fonteinen, zie fontein.js
   const plek = []; const F = (x, z, groep, hoog, y = .1) => plek.push([x, hoogte(x, z) + y, z, groep, hoog]);
   for (const s of [-1, 1]) { F(s * 2.75, 14.25, 0, 3.4, 4.45); /* bovenop de pijlers van de poort, boven de menigte */ F(PODIUM.x + s * 3.1 * Math.cos(.32), PODIUM.z - s * 3.1 * Math.sin(.32) + .3, 0, 2.6); F(s * 3.5, -13.6, 3, 5); { const q = KOORPLEK, h = q.h + Math.PI, x = s * 2.75, z = -1.2; F(Math.sin(q.h) * q.R + x * Math.cos(h) + z * Math.sin(h), Math.cos(q.h) * q.R - x * Math.sin(h) + z * Math.cos(h), 3, 4.4); } } // ook links en rechts van het koor
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .82; F(Math.sin(a) * 3.3, Math.cos(a) * 3.3, 1, 3, .7); } /* de draaimolen spuit vanaf de rand van zijn dak, ver boven de ouders */ for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * TAU; F(CAROUSEL.x + Math.sin(a) * 4.3, CAROUSEL.z + Math.cos(a) * 4.3, 1, 2.2, 3.95); }
   for (let i = 0; i < 22; i++) { const a = (i - 10.5) / 22 * 3.5 + (i < 11 ? -.09 : .09); F(Math.sin(a) * (SPOOR + 2.3), Math.cos(a) * (SPOOR + 2.3), 2, 4.2); }
-  feest.plek = plek; const per = mobiel ? 72 : 110, vonken = []; plek.forEach(([x, y, z, gr, h], f) => { for (let i = 0; i < per; i++) { const a = tv(f * 97 + i) * TAU, r = Math.sqrt(tv(f * 31 + i * 7)) * .15; vonken.push({ p: [x, y, z], d: [Math.sin(a) * r, .72 + tv(i * 13 + f) * .4, Math.cos(a) * r, tv(i * 5 + f * 3)], w: [gr, h, f] }); } vonken.push({ p: [x, y, z], d: [0, 1, 0, -1], w: [gr, h, f] }); }); // de laatste is de gloed
-  punten(vonken, [['d', 4], ['w', 3]], { uTijd, uSchaal, uF, uG }, `attribute vec4 d; attribute vec3 w; uniform float uTijd,uSchaal; uniform vec4 uF,uG; varying vec4 vK; varying float vG;
-    void main(){ float T=.62+w.y*.13, a=fract(uTijd/T+d.w)*T, u=a/T, tel=uF.y-a*2., m=w.x<.5?uG.x:w.x<1.5?uG.y:w.x<2.5?uG.z:uG.w;
-      float puls=.42+.58*pow(.5+.5*cos(3.14159*(tel-mod(w.z,2.))),2.); float h=w.y*1.35*m*puls; if(h<.12){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; return; }
-      float v=sqrt(2.*9.*h)*d.y; vec3 p=position+vec3(d.x*v*a,v*a-4.5*a*a,d.z*v*a); p.y=max(p.y,position.y);
-      vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; float spoor=step(1.5,w.x)*step(w.x,2.5); /* langs het spoor staan ze vlak voor de camera: fijner en zachter, dan branden ze de trein niet uit */ gl_PointSize=clamp((.3-.15*u)*mix(1.,.55,spoor)*uSchaal/-mv.z,1.6,uSchaal*.03); vK=vec4(mix(vec3(1.,mix(.93,.78,spoor),mix(.72,.42,spoor)),vec3(1.,.55,.16),u),(1.-u*u)*min(1.,m*1.4)*mix(1.,.42,spoor)); vG=0.; if(d.w<0.){ vG=1.; mv=modelViewMatrix*vec4(position+vec3(0.,h*.36,0.),1.); gl_Position=projectionMatrix*mv; gl_PointSize=min(h*1.25*uSchaal/-mv.z,uSchaal*.2); vK=vec4(1.,.66,.28,mix(.5,.18,spoor)); } }`,
-    `varying vec4 vK; varying float vG; void main(){ vec2 q=(gl_PointCoord-.5)*2.; float d=vG>.5?length(q*vec2(1.7,1.)):length(q); if(d>1.) discard; gl_FragColor=vec4(vK.rgb*(vG>.5?pow(1.-d,2.)*.8:smoothstep(.5,.1,d)*1.8+pow(1.-d,2.)*.7)*vK.a,1.);${slot} }`);
+  feest.plek = plek; feest.fontein = maakFonteinen({ THREE, groep: feest.groep, uTijd, uSchaal, slot, mobiel, hoogte });
   // ---- glinsters in de sneeuw
   const glit = []; for (let i = 0; i < (mobiel ? 700 : 1300); i++) { const a = tv(i * 2.3) * TAU, r = 10 + Math.sqrt(tv(i * 5.1)) * 42, x = Math.sin(a) * r, z = Math.cos(a) * r; if (Math.hypot(x - VIJVER.x, z - VIJVER.z) > 8) glit.push({ p: [x, hoogte(x, z) + .1, z], f: [tv(i * 9.7)] }); }
   punten(glit, [['f', 1]], { uTijd, uSchaal, uF, uTA, uTB }, `attribute float f; uniform float uTijd,uSchaal; uniform vec4 uF; uniform vec3 uTA,uTB; varying vec3 vK;
@@ -5398,10 +5458,11 @@ const feest = { groep: new THREE.Group(), uF: { value: new THREE.Vector4() }, uG
 const KERKSHOW = [[0, 0], [4.4, 0], [5.5, 0], [6.68, 0], [7.88, 0], [11.45, 9], [16, 5], [20, 4], [24, 7], [28, 8], [32.9, 6], [34.2, 5], [36, 9], [40, 4], [42, 10], [47, 8], [49.9, 11], [61.8, 9], [64, 9]];
 const kLoop = [{ value: new THREE.Vector4() }, { value: new THREE.Color('#ff3b3b') }, { value: new THREE.Color('#ffd23f') }], kMolen = [{ value: new THREE.Vector4() }, { value: new THREE.Color('#5fe0ff') }, { value: new THREE.Color('#ff5ad0') }];
 for (const [punt, q] of [[draaimolen.lampen, kLoop], [wieken.lampen, kMolen]]) Object.assign(punt.material.uniforms, { uT2: q[0], uTA: q[1], uTB: q[2] }); // eigen looplicht
+feest.sterk = [t => demp(t, script().start - .5, script().start, 15.8, 16.6) + demp(t, 27.8, 28.4, 42.4, 43.4) * .6, t => demp(t, 19.6, 20.4, 27, 28), t => demp(t, 20.6, 21.4, 27.4, 28.4) * .85 + demp(t, 35.8, 36.2, 38, 39) * .8, t => demp(t, 23.6, 24.4, 31, 32) * .8 + (script().nieuw ? 0 : demp(t, 43.3, 43.7, 45.2, 46.2) * .6 + demp(t, 49.8, 50.2, 54.3, 55))]; // welke vaste plekken op welk moment meedoen: poort en podium, boom en draaimolen, spoor, kerk en koor
 function zetFeest(dt, k, t, tel, zacht) { // k = stand van de show
-  const S = k.S, aan = glad(S.start - .1, S.start + 1, t) * (1 - glad(62.6, 64, t)) * k.m, KERKSHOW = S.kerk; feest.groep.visible = aan > .004 || t > KERKSHOW[1][0] - .1 && k.m > .01; if (!feest.groep.visible) return;
+  const S = k.S, aan = glad(S.start - .1, S.start + 1, t) * (1 - glad(62.6, 64, t)) * k.m, KERKSHOW = S.kerk; feest.groep.visible = aan > .004 || t < S.start && !!opnameNu?.grond || t > KERKSHOW[1][0] - .1 && k.m > .01; if (!feest.groep.visible) return;
   feest.uF.value.set(aan, tel, t, Math.max(0, (t - 12) / 4)); const v = zacht * k.m;
-  feest.uG.value.set((demp(t, S.start - .5, S.start, 15.8, 16.6) + demp(t, 27.8, 28.4, 42.4, 43.4) * .6) * v, demp(t, 19.6, 20.4, 27, 28) * v, (demp(t, 20.6, 21.4, 27.4, 28.4) * .85 + demp(t, 35.8, 36.2, 38, 39) * .8) * v, (demp(t, 23.6, 24.4, 31, 32) * .8 + (S.nieuw ? 0 : demp(t, 43.3, 43.7, 45.2, 46.2) * .6 + demp(t, 49.8, 50.2, 54.3, 55))) * v); // in de finale spuiten enkel de fonteinen bij de kerk en het koor
+  zetFonteinen(dt, t, tel, (opnameNu?.grond && (kshow.film || t < S.start) ? 1 : aan) * v);
   feest.klok.material.opacity = k.m;
   { let q = 0; while (q < KERKSHOW.length - 1 && KERKSHOW[q + 1][0] <= t) q++; feest.uK.value.set(KERKSHOW[q][1], KERKSHOW[Math.max(0, q - 1)][1], glad(0, q > 0 && q < 5 && !S.nieuw ? .22 : .7, t - KERKSHOW[q][0]), k.m * (KERKSHOW[q][1] || KERKSHOW[Math.max(0, q - 1)][1] ? 1 : 0) * (1 - glad(62.5, 63.8, t))); const w = feest.uK.value.w > 0; feest.kerk.visible = w && !S.nieuw; if (feest.kerkN) feest.kerkN.visible = w && !!S.nieuw; if (S.nieuw && w) zetTorenklok(k); }
   kLoop[0].value.set(aan, tel * 2, 2, 0); kMolen[0].value.set(aan, tel, 2, 0);
@@ -5410,41 +5471,69 @@ function zetFeest(dt, k, t, tel, zacht) { // k = stand van de show
   if (t > 19 && t < 43 && Math.random() < dt * 46) { const a = trein.hoek + 1.65 / SPOOR; vP.set(Math.sin(a) * SPOOR, 3.4, Math.cos(a) * SPOOR); schiet(vP, willekeur(-1.3, 1.3), willekeur(3, 6.5), willekeur(-1.3, 1.3), pak(['#ffc04a', '#ffd98a', '#ff8a2c']), willekeur(.6, 1.2), .2, 0); } // vonken uit de schoorsteen
 }
 // Vuurwerk in elk beeld van de show: op de wissel gaat er meteen een open, en daarna om de twee tellen, links en rechts in het stuk lucht dat je ziet. Kijkt de camera naar beneden, dan spuiten er gouden fonteinen
-const FV = { o: null, n: 0, wijd: 1, tel: 0, bron: null }, FVORM = ['bol', 'ring', 'chrysant', 'palm', 'bol', 'goud'], FKL = [[4, 0, 2, 1, 3, 5], [4, 6, 7, 2]], ZONDERVUUR = /kerkdeuren|vrolijk kerstfeest|slot|aftellen|boom gaat aan|^ster$|dorp van boven|stroomt vol|telt mee/;
+const FV = { o: null, n: 0, tel: 0 }, FVORM = ['bol', 'ring', 'chrysant', 'palm', 'bol', 'goud'], FKL = [[4, 0, 2, 1, 3, 5], [4, 6, 7, 2]], ZONDERVUUR = /kerkdeuren|vrolijk kerstfeest|slot|aftellen|boom gaat aan|^ster$|dorp van boven|stroomt vol|telt mee/;
 const opToren = () => [[-2.6, -14.9], [2.6, -14.9], [-2.6, -20.1], [2.6, -20.1]].map(([x, z]) => [x, z, 14.5]); // de vier hoektorentjes van de kerk
 const rondVijver = () => [...Array(12)].map((_, i) => [VIJVER.x + Math.sin(i * TAU / 12) * (VIJVER.r + .8), VIJVER.z + Math.cos(i * TAU / 12) * (VIJVER.r + .8)]), opBoog = () => [1.4, 12.2].flatMap(q => [-1.62, 1.62].map(w => { const [x, z] = kermis.baan(q, w); return [x, z, 3.0]; }));
 const FBRON = { // [x, z, hoogte boven de grond]: altijd links en rechts van iets dat er staat, of bovenop een boog of een dak
   'ijsballet van boven': rondVijver, 'hart van schaatsers': rondVijver, 'de winterkermis': opBoog, 'de sleeheuvel': opBoog,
-  'het kerstpaar danst': () => [-1, 1].map(q => { const v = podiumPunt(q * 1.5, 0, -.8, new V3()); return [v.x, v.z, 1.05]; }), 'de slee vertrekt': () => [[-19.6, 40.5], [-16.2, 40.2], [-11.4, 40.3], [-19.9, 44.6]],
+  'het kerstpaar danst': () => [-1, 1].map(q => { const v = podiumPunt(q * 1.5, 0, -1.0, new V3()); return [v.x, v.z, 1.05]; }), 'de slee vertrekt': () => [[-19.6, 40.5], [-16.2, 40.2], [-11.4, 40.3], [-19.9, 44.6]],
   'de glijbaan': () => [1.5, 4.4].flatMap(q => [-1, 1].map(w => [-14.2 + q, 74.2 + w])), 'dansende molen': () => [-3.4, -1.9, 1.9, 3.4].map(w => [MOLEN[0] + 1.3 + w * .91, MOLEN[1] + 2.8 - w * .42]),
   'de speelgoedwerkplaats': () => [-15, -12.7, -10.4, -8.1, -6.2].map(x => [x, 52.4, 4.4]), 'de dans rond de elfenboom': () => [-15, -12, -9, -6.2].map(x => [x, 52.4, 4.4]), 'bij de elfenhuisjes': () => [[-21.35, 52.3, 4.65], [-27.0, 52.4, 4.65], [-24.37, 55.58, 3.55], [-23.93, 55.58, 3.55]],
   'de rendierwei': () => [[-26, 63.0, 3.0], [-26, 64.8, 3.65], [-26, 66.6, 3.0]], 'elfenkoekjes': () => [[-9.6, 66.1, 2.55], [-9.33, 67.27, 3.35], [-8.72, 69.9, 3.35], [-8.4, 71.1, 2.55]], 'de trein stopt aan het elfendorp': () => [-54, -50].map(g => [Math.sin(g * Math.PI / 180) * 41.2, Math.cos(g * Math.PI / 180) * 41.2, 3.0]),
   'het station feest mee': () => [76, 79, 82, 85, 88].map(g => [Math.sin(g * Math.PI / 180) * 41, Math.cos(g * Math.PI / 180) * 41, 3.35]), 'lichtshow op de kerk': opToren, 'heel het dorp': opToren, 'de kerstman wuift': opToren, 'het nieuwe jaar op de toren': opToren,
   'op de kerstmarkt': () => [88, 52, -52, -88, -124, -236].map(g => [Math.sin(g * Math.PI / 180) * 8.9, Math.cos(g * Math.PI / 180) * 8.9, 3.45])
 };
-const figuren = () => { const L = []; for (const A of [mensen, kermisVolk, menigte]) for (const m of A) { const x = m.px ?? m.x, z = m.pz ?? m.z; if (x !== undefined && !(m.py < -5)) L.push([x, z]); } for (const e of elfen) if (e.p?.y > -5) L.push([e.p.x, e.p.z]); if (paar.man) for (const w of [paar.man, paar.vrouw]) { w.kop?.getWorldPosition(vV); L.push([vV.x, vV.z]); } return L; };
+const figuren = () => { const L = []; for (const A of [mensen, kermisVolk, menigte]) for (const m of A) { const x = m.px ?? m.x, z = m.pz ?? m.z; if (x !== undefined && !(m.py < -5) && !m.randWeg && !m.inWeg && !(m.schuil >= 1)) L.push([x, z]); } for (const e of elfen) if (e.p?.y > -5) L.push([e.p.x, e.p.z]); if (paar.man) for (const w of [paar.man, paar.vrouw]) { w.kop?.getWorldPosition(vV); L.push([vV.x, vV.z]); } return L; };
 const zonderVolk = (L, x, z, r = 1.05) => !L.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < r * r); // een fontein op de grond spuit nooit tegen iemand aan
+const ELFFONTEIN = { 'het sneeuwballengevecht': 'sneeuw', 'de speelgoedwerkplaats': 'elf', 'de dans rond de elfenboom': 'boom', 'de elfen vullen de slee': 'laad', 'bij de elfenhuisjes': 'huisjes', 'de glijbaan': 'glij', 'de trein stopt aan het elfendorp': 'halte' };
+const heelInBeeld = (p, camT) => camT.every(t => { const c = showCam(t); for (const [dx, y] of [[-.3, -.1], [.3, -.1], [-.34, p.h * 1.04], [.34, p.h * 1.04]]) { vV.set(dx, 0, 0).applyQuaternion(c.quaternion).add(p); vV.y += y; vV.project(c); if (vV.z > 1 || Math.abs(vV.x) > .95 || vV.y < -.97 || vV.y > .97) return false; } return true; }); // de hele fontein, van het potje tot de hoogste vonk
+const vrijNaast = (z, van = 3, tot = 8.4) => { const L = figuren(), uit = []; for (const s of [-1, 1]) for (let x = van; x <= tot; x += .2) if (zonderVolk(L, s * x, z, 1.35)) { uit.push([s * x, z]); break; } return uit; };
+const pleinGrond = rijen => rijen.flatMap(q => { const [z, vanaf] = Array.isArray(q) ? q : [q]; return vrijNaast(z).map(([x, z_]) => [x, z_, .1, 2.6, vanaf]); }); // links en rechts van het publiek, rij na rij
+const dorpGrond = () => [...opToren().map(q => [...q, 6.5]), ...[[-6.8, 30.4], [6.9, 30.2], [-23.4, 27.4], [22.6, 27.6], [-9.6, 32.6], [9.8, 32.8], [-4.9, 34], [4.9, 34], [-28, 18], [28, 18], [-15.5, 34.8], [15.5, 34.8]].map(([x, z]) => [x, z, .1, 10])]; // hoge fonteinen rond het hele dorp, links en rechts gelijk
+const metGrond = o => o.naam === 'kraan over het publiek' || o.naam === 'juichende gezichten' ? { ...o, ...(o.naam[0] === 'k' ? { salvo: 'plein' } : {}), grond: () => pleinGrond([27, 24, 21, 18]) } : /slot/.test(o.naam) ? { ...o, salvo: 'dorp', grond: () => dorpGrond() } : o;
+// Waaiers van de grond: gouden kometen die op de maat vanachter het publiek en de huizen omhoog schieten, altijd links en rechts tegelijk, van buiten naar binnen en terug
+const SALVO = { dorp: [[13.6, 9.5], [9.6, 30.4], [10.4, -6], [6.2, 11.6], [3.4, 12.4]], plein: [[10.2, 9.5], [7.2, 11.4], [4.2, 12.6]], publiek: [[12.4, 35], [8.2, 36.4], [4.2, 37]] }, SV = { tel: null }, SALVOKL = [['#ffd27a', '#fff4d8'], ['#ff7ac0', '#ffe0f2'], ['#7ab8ff', '#e6f2ff'], ['#ffd27a', '#ffffff'], ['#8affc0', '#f0fff6'], ['#ffb040', '#fff0c8']];
+function grondSalvo(t, tel) {
+  const o = kshow.aan && zicht === 'show' && !rustig ? opnameNu : null, L = o?.salvo && SALVO[o.salvo]; if (!L) { SV.tel = null; return; } const n = Math.floor(tel + .02); if (n === SV.tel) return; const eerste = SV.tel === null; SV.tel = n; if (eerste && t > .3) return;
+  const g = L.length, i = Math.abs(((n % (2 * g - 2)) + 2 * g - 2) % (2 * g - 2) - (g - 1)), KL_ = o.salvoKl || SALVOKL, kl = KL_[Math.abs(Math.floor(n / 8)) % KL_.length], alles = t >= 0 && t < .3 || n % 16 === 0, ver = o.salvo === 'dorp' ? 1.45 : 1, dik = o.salvo === 'dorp' ? 2 : 1;
+  L.forEach(([x, z], j) => { if (j !== i && !alles) return; for (const s of [-1, 1]) { vP.set(s * x, hoogte(s * x, z) + .4, z); for (let k = 0; k < 5; k++) { const h = (k - 2) * .2 - s * .08, v = ver * willekeur(27, 30) * (1 - Math.abs(k - 2) * .06), a = willekeur(-.8, .8), q = Math.round(12 * DICHT); for (let w = 0; w < q; w++) schiet(vP, Math.sin(h) * v, Math.cos(h) * v, a, w ? kl[0] : kl[1], willekeur(1.5, 1.8) - w * .06, (w ? .8 - w * .04 : 1.2) * ver * dik, w % 3 ? 2 : 0, w * .03); } } });
+}
+const PARIG = /slee|heuvel|kermis|station|slot|publiek|fontein|jaar|kerk|toren/; // staan ze in paren links en rechts, dan valt met de ene ook de andere weg: nooit een scheef beeld
+const paren = (goed, alle, o) => !kshow.film && !PARIG.test(o.naam) ? goed : goed.filter(p => { const i = alle.indexOf(p), q = alle[i ^ 1]; return !q || goed.includes(q); });
+function kiesFonteinen(o, t) { // welke fonteinen horen bij dit beeld: enkel wie het hele beeld lang volledig te zien is
+  const F = feest.fontein, L = script().opnames, tot = L[L.indexOf(o) + 1]?.t ?? SHOW.eind, eigen = o.grond ? o.grond() : ZONDERVUUR.test(o.naam) || o.tekst ? null : FBRON[o.naam]?.(), elf = kshow.film ? null : FONTEIN[ELFFONTEIN[o.naam]], K = [];
+  const bij = (x, z, y, h, vanaf) => { const p = Object.assign(new V3(x, hoogte(x, z) + y, z), { h, vanaf, laag: y < .5 }); if (!K.some(q => q.distanceTo(p) < .9)) K.push(p); };
+  for (const [x, z, y = .1, h, vanaf] of eigen || []) bij(x, z, y, h || (y > 9 ? 3.6 : y < .5 ? 2.3 : 1.7), vanaf); for (const [x, y, z, k] of elf || []) bij(x, z, y, k > 4.5 ? 2.4 : 1.6);
+  const mid = (o.t + tot) / 2; if ((!o.grond || !o.tekst) && !kshow.film) for (const [x, y, z, gr, h] of feest.plek) if (feest.sterk[gr](mid) > .25) { const g = hoogte(x, z); bij(x, z, y - g, h * .85); }
+  const cam = showCam(mid).position.clone(), tijden = p => { const van = Math.max(o.t, p.vanaf || 0); return [van + .02, (van + tot) / 2, tot - .06]; }; return paren(K.filter(p => heelInBeeld(p, tijden(p))), K, o).sort((a, b) => a.distanceToSquared(cam) - b.distanceToSquared(cam)).slice(0, F.N);
+}
+function zetFonteinen(dt, t, tel, kracht) {
+  const F = feest.fontein, o = kshow.aan && zicht === 'show' ? opnameNu : null, sleutel = o ? o.naam + o.t + scherm.w : 'vrij'; if (rustig) kracht = 0;
+  if (F.sleutel !== sleutel) { F.sleutel = sleutel; F.keur = 0; F.zet(o ? t > script().start - .6 || o.grond ? kiesFonteinen(o, t) : [] : feest.plek.filter(p => p[3] < 2).slice(0, F.N).map(([x, y, z, , h]) => Object.assign(new V3(x, y, z), { h: h * .85, laag: y - hoogte(x, z) < .5 }))); }
+  if ((F.keur -= dt) <= 0) { F.keur = .25; const L = figuren(); for (const p of F.lijst) p.vrij = (!p.laag || zonderVolk(L, p.x, p.z)) && !(kshow.aan && t < p.vanaf); }
+  F.beeld(dt, kracht, tel);
+}
 function feestVuur(dt, t, tel) {
   const o = kshow.aan && zicht === 'show' && t >= 12.4 && t < 61 ? opnameNu : null; if (!o || o.tekst || ZONDERVUUR.test(o.naam) || !scherm.h) { FV.o = null; return; } const nieuw = FV.o !== o;
-  if (nieuw) { FV.o = o; FV.n = 0; FV.tel = Math.floor(tel); const b = FBRON[o.naam]?.(); FV.wijd = /van boven|hart van/.test(o.naam) ? 2.6 : 1; FV.bron = b && b.map(([x, z, y = .1]) => Object.assign(new V3(x, hoogte(x, z) + y, z), { laag: y < 2, macht: y > 9 ? 1.7 : 1 })); FV.keur = 0; }
-  if (FV.bron && !rustig) { FV.rest = (FV.rest || 0) + dt * 165; const n = Math.floor(FV.rest); FV.rest -= n; const puls = .75 + .25 * Math.cos(tel * TAU); FV.keur -= dt; if (FV.keur <= 0) { FV.keur = .2; const L = figuren(); for (const p of FV.bron) p.vrij = !p.laag || zonderVolk(L, p.x, p.z); } for (const p of FV.bron) if (p.vrij) for (let i = 0; i < n; i++) schiet(p, willekeur(-.9, .9) * FV.wijd, willekeur(5, 8.4) * puls * p.macht, willekeur(-.9, .9) * FV.wijd, pak(['#ffb02e', '#ffc65a', '#ff9420', '#ffe3a0']), willekeur(.8, 1.3), willekeur(.13, .26) * p.macht, 2, willekeur(0, .06)); }
+  if (nieuw) { FV.o = o; FV.n = 0; FV.tel = Math.floor(tel); }
   const tl = Math.floor(tel); if (!nieuw && (tl === FV.tel || tl % 2)) return; FV.tel = tl; const c = showCam(t), B_ = scherm.w; c.getWorldDirection(vV); vV.y = 0; vV.normalize().multiplyScalar(100).add(c.position); vV.y += 13; vV.project(c); const H_ = klem((1 - vV.y) / 2, -1, .75) * scherm.h; if (H_ < scherm.h * -.08) return; /* zo hoog op het scherm eindigt de lucht, net boven de heuvels */
   const D = 96, kl = FKL[kshow.S?.nieuw ? 1 : 0], n = FV.n++, kant = o.naam === 'feesttrein' || (n + Math.round(o.t)) % 2 ? 1 : -1, x = B_ * (.5 + kant * willekeur(.2, .38)), y = Math.max(H_ * willekeur(.3, .62), scherm.h * willekeur(.05, .085)), k = maatOp(D), doel = Math.max(Math.min(H_ * .46, B_ * .27), Math.min(scherm.h * .1, B_ * .2)), S = klem(doel / (8 * k), .3, 2.6), P = opPlek(c, x, y, D);
   if (P.y > 6) pijlen.push({ t: uTijd.value, p: P.clone(), vorm: FVORM[(n + Math.floor(o.t)) % FVORM.length], kleur: VUURKLEUR[kl[(n * 2 + Math.floor(o.t * 2)) % kl.length]], s: S });
   if (rustig) return; const Q = opPlek(c, B_ * (.5 - kant * willekeur(.12, .42)), H_ * willekeur(.55, .85), 150); if (Q.y > 7) pijlen.push({ t: uTijd.value + (nieuw ? .12 : .5), p: Q.clone(), vorm: 'klein', kleur: VUURKLEUR[kl[(n * 2 + 1 + Math.floor(o.t)) % kl.length]], s: klem(H_ * .16 / (5 * maatOp(150, c.fov)), .5, 1.9) });
 }
 // ---- draaiboek: elk moment gebeurt een keer
+const luchtTel = n => { vrijVak.midden = 4; try { dronenOpScherm([[String(n)]], smalBeeld() ? .8 : .5, smalBeeld() ? .27 : .42, .5, 68, rustig ? .01 : .28, n > 3 ? ['#ffb02e', '#fff0c4'] : n ? [['', '#ff4030', '#ff7a2a', '#ffa52e'][n], '#ffe2a8'] : ['#ffb02e', '#ffe9b0'], -n + .02, -n + .8); } finally { vrijVak.midden = .2; } }; // tien tot nul op oudejaarsavond: zo groot als de lucht het toelaat, boven het publiek
 const cijfer = n => { if (n) dronenOpScherm([[String(n)]], .4, .24, .6, 68, n === 3 ? .55 : .3, [['', '#ff4030', '#ff9a2a', '#ffc63e'][n], '#ffe2a8'], ...rustig || n === 3 ? [4.1, 5.4] : n === 2 ? [5.6, 6.6] : [6.85, 8.05]); };
 function vuurOpScherm(t, vorm, x, y, kleur, s) { // in het vrije stuk lucht, en in de finale onder en naast de tekst
   const D = 96, w = dronen.vast, slot = welkeOpname(t).tekst && t < 61.6 && w, onder = slot ? luchtTot(t) : luchtTot('land', t), k = maatOp(D); let X, Y, ruimte;
-  if (slot) { ruimte = Math.max(onder - w.y - w.h / 2, scherm.h * .13); const breed = scherm.w * (smalBeeld() ? .34 : .43); X = scherm.w / 2 + x * breed; Y = Math.max(w.y + w.h / 2, onder - ruimte) + ruimte * (.5 - (y - 28) / 60); if (!smalBeeld() && Math.abs(x) > .8) Y -= w.h * .6; ruimte *= t === 60 ? 1.25 : 1; }
+  if (slot) { ruimte = Math.max(onder - w.y - w.h / 2, scherm.h * .13); const breed = scherm.w * (smalBeeld() ? .34 : .43); X = scherm.w / 2 + x * breed; Y = Math.max(w.y + w.h / 2, onder - ruimte) + ruimte * (.5 - (y - 28) / 60); if (!smalBeeld() && Math.abs(x) > .8) Y -= w.h * .6; ruimte *= t === 60 ? 1.25 : 1; if (kshow.film) Y = Math.max(Y, w.y + w.h / 2 + ruimte * .36 * s + scherm.h * .012); }
   else { const v = vrijVak(1.2, scherm.w * .9, onder + scherm.h * .03); ruimte = Math.min(v.b - v.t, v.br * .85); X = v.x + x * (v.r - v.l) * (smalBeeld() ? .4 : .3); X = klem(X, v.l + ruimte * .22, v.r - ruimte * .22); Y = (v.t + v.b) / 2 - (y - 39) / 10 * ruimte * .35; }
   const S = s * klem(ruimte * .62 / (9.5 * k), .55, 3), P = opPlek(showCam(t), X, Y, D); if (P.y < 8) return; /* de camera kijkt naar beneden: daar is geen lucht */ if (t >= 44) pijlen.push({ t: uTijd.value + 1, p: P.clone(), vorm, kleur, s: S }); else lanceer(vorm, P, kleur, S, 1); // in de finale geen spoor van vonken dat opstijgt
 }
 function verVuur(t, x, hoog, kleur) { const D = 165; pijlen.push({ t: uTijd.value + .05, p: opPlek(showCam(t), scherm.w * (.5 + x * .5), luchtTot('land', t) - hoog * scherm.h, D), vorm: 'klein', kleur, s: smalBeeld() ? 1.7 : 1.9 }); }
 let tvUit = -1e9, tvWas = false, liveWas = true; addEventListener('pointerdown', e => { if (kshow.aan && !e.target?.closest?.('#k-live,#k-over')) tvUit = performance.now(); }, { passive: true, capture: true });
 function zetTv() { // de knoppen verdwijnen zoals bij een uitzending: de show loopt altijd tot het einde, enkel LIVE blijft staan. Neemt iemand zelf de camera, dan neemt de regie na zes seconden rust weer over
-  const nu = performance.now(), rust_ = nu - Math.max(laatsteTik, tvUit), zelf = kshow.aan && zicht !== 'show' && zicht !== 'slee'; if (zelf && rust_ > 6000 && !vingers.size && kshow.klok === null) gaNaar('show', true);
+  const nu = performance.now(), rust_ = nu - Math.max(laatsteTik, tvUit), zelf = kshow.aan && zicht !== 'show' && zicht !== 'slee'; if (zelf && rust_ > 6000 && !vingers.size && (kshow.klok === null || kshow.film)) gaNaar('show', true);
   const live = !kshow.aan || zicht === 'show'; if (live !== liveWas) { liveWas = live; const b = $('k-live'); b.classList.toggle('weg', !live); b.lastElementChild.textContent = live ? 'LIVE' : 'Terug naar LIVE'; b.setAttribute('aria-label', live ? 'Je kijkt live mee' : 'Terug naar de live uitzending'); }
   const tv = kshow.aan; if (tv === tvWas) return; document.body.classList.toggle('show', tv); tvWas = tv; document.body.classList.toggle('tv', tv); if (kshow.aan && opnameNu?.tekst) dronen.vast?.weer(kshow.t > 57 ? [Math.max(kshow.t, 58.1), 60, 61.5] : undefined);
 }
@@ -5469,19 +5558,22 @@ const DRAAIBOEK = [
 const SCRIPT = { kerst: { van: 0, uit: 0, boom: SHOW.boom, golf: SHOW.golf, op: [11.6, 16], start: 12, ster: 11.4, roep: [49, 60.6], opnames: OPNAMES, rust: RUSTOPNAMES, vuur: SHOWVUUR, juich: JUICH, sprong: SPRONG, kerk: KERKSHOW, tint: TINTEN, boek: DRAAIBOEK } };
 kshow.S = SCRIPT.kerst;
 // Met Kerstmis zingt het koor vlak na de kerk en staat de kerstmarkt ervoor. Na Kerstmis zie je het koor eerder, en volgen na de kerk de markt en het reuzenrad van dichtbij
-const KOORBEELD = O(43.5, 'het koor juicht', koorBoog(50), koorBoog(74), { lamp: [...bijKoor(.6, 3.3, 4.2), 15] }), MARKTBEELD = { ...OPNAMES.find(o => o.t === 43.5), t: 52.5 }, RADBEELD = O(rekT(86.4), 'het reuzenrad in het feest', kermis.shots.rad.breed, kermis.shots.rad.smal, kermis.shots.rad.meer), metRad = L => L.flatMap(o => o.t === 43.5 ? [KOORBEELD] : o.t === 52.5 ? [MARKTBEELD, RADBEELD] : [o]);
+const KOORBEELD = O(43.5, 'het koor juicht', koorBoog(56), koorBoog(86, 1.2), { lamp: [...bijKoor(.6, 3.3, 4.2), 15] }), MARKTBEELD = { ...OPNAMES.find(o => o.t === 43.5), t: 52.5 }, RADBEELD = O(rekT(86.4), 'het reuzenrad in het feest', kermis.shots.rad.breed, kermis.shots.rad.smal, kermis.shots.rad.meer), metRad = L => L.flatMap(o => o.t === 43.5 ? [KOORBEELD] : o.t === 52.5 ? [MARKTBEELD, RADBEELD] : [o]);
 SCRIPT.gewoon = { ...SCRIPT.kerst, rad: true, opnames: metRad(OPNAMES) };
-// Op oudejaarsavond loopt het aftellen vanaf 23.59.30 gelijk met de echte klok. Lukt het geluid niet, dan begint de show gewoon na middernacht
-const magAftellen = (rest = totMiddernacht()) => rest <= 30 && rest > .3 && !!showGeluid['show-middernacht']?.klaar && !showGeluid['show-middernacht'].nood;
+const AANLOOP = 22; // Op oudejaarsavond loopt het aftellen vanaf 23.59.38 gelijk met de echte klok. Lukt het geluid niet, dan begint de show gewoon na middernacht
+const magAftellen = (rest = totMiddernacht()) => rest <= AANLOOP && rest > .3 && !!showGeluid['show-middernacht']?.klaar && !showGeluid['show-middernacht'].nood;
 function gelijkMetKlok(e, van) { // de muziek volgt de klok: een groot verschil springt ze over, een klein verschil haalt ze ongemerkt in
   const wil = (Date.now() - kshow.nul) / 1000, mis = e.currentTime + van - wil; if (Math.abs(mis) > .5 && (wil < -1.5 || wil > .5) && !e.seeking) e.currentTime = klem(wil - van, 0, SHOW.eind - van);
   e.playbackRate = Math.abs(mis) > .015 && wil < -.6 ? klem(1 - mis * .6, .9, 1.1) : 1; return Math.min(wil, SHOW.eind);
 }
 function zetTorenklok(k) { // de torenklok slaat twaalf, de eerste slag op 1,5 s en dan elke 0,75 s: wijzers, cijfer, hoeveel uren al geslagen zijn en de gloed van elke slag
   const T = k.T, van = k.S.van, u = van ? klem(-T, 0, 30) : 10 * (1 - glad(.4, 1.5, T)), n = van && T < 0 && T > -10.05 ? Math.min(10, Math.ceil(-T - .02)) : 0, nul = van && T >= 0 && T < .8, /* na de een komt nog een grote nul */ geslagen = klem(Math.floor((T - 1.5) / .75) + 1, 0, 12), sinds = nul ? T : T < 0 ? n ? 1 - ((-T) % 1) : 9 : T < 1.5 ? 9 : T < 10.5 ? (T - 1.5) % .75 : 9;
-  if (van && k.aan && k.tel !== n) { k.tel = n; bord.oud = ''; zetBord(); } // het bord aan de poort telt mee, ook als een beeld uitvalt
-  const j = k.P.jaar; feest.uJ.value.set(Math.floor(j / 1000) % 10, Math.floor(j / 100) % 10, Math.floor(j / 10) % 10, j % 10); feest.uKl.value.set(u, nul ? .6 : n, van && T < 0 ? 12 : T > 10.5 ? 12 : geslagen, Math.exp(-sinds * 4) * (rustig ? .3 : 1));
+  const j = k.P.jaar; feest.uJ.value.set(Math.floor(j / 1000) % 10, Math.floor(j / 100) % 10, Math.floor(j / 10) % 10, j % 10); feest.uKl.value.set(u, 0, van && T < 0 ? 12 : T > 10.5 ? 12 : geslagen, Math.exp(-sinds * 4) * (rustig ? .3 : 1));
 }
+// het aftellen in de lucht: over de hoofden naar het cijfer boven de kerstboom, dan de roepende gezichten met het cijfer erachter, en nog dichter tussen het volk
+const VRAAGBEELD = O(-13.6, 'tellen jullie mee', [[-.9, 8.8, 27.4], [0, 6.9, 0], 44, [-.2, 8.6, 26.4], [0, 6.9, 0], 43], [[-.7, 4.5, 27.4], [0, 8.6, 0], 62, [0, 4.6, 26], [0, 8.6, 0], 62], { tekst: 1 });
+const TELBEELD = [O(-10.4, 'tien in de lucht', [[0, 9.6, 30.6], [0, 9.8, 0], 58, [0, 8.6, 30.2], [0, 9.8, 0], 58], [[0, 5.6, 38], [0, 9.4, 0], 62, [0, 5.1, 36], [0, 9.6, 0], 62], { tekst: 1 }), O(-7, 'iedereen roept mee', [[-.3, 3.5, 17.4], [0, 4.5, 28], 50, [.3, 3.4, 17.7], [.1, 4.5, 28], 50], [[-.5, 3.9, 14.4], [0, 4.4, 24], 68, [.4, 3.8, 14.7], [.2, 4.4, 24], 68], { tekst: 1, lamp: [0, 5, 18, 26] }), O(-4, 'drie, twee, een', [[0, 3.4, 31], [0, 8.4, 0], 54, [0, 3.2, 29.6], [0, 8.8, 0], 54], [[0, 3.6, 32], [0, 9, 0], 66, [0, 3.3, 30], [0, 9.6, 0], 66], { tekst: 1 })];
+const PLEINLUCHT = [[[-1.2, 5.6, 30.4], [1, 12, 0], 54, [1.6, 5.2, 30], [1, 12.6, 0], 54], [[.1, 5.4, 37.4], [0, 14, 0], 70, [.7, 5, 36.4], [0, 14.6, 0], 70]], VIJVERLUCHT = [[[-24, 6.6, 33.2], [-3, 10, 4], 58, [-22.4, 6.2, 33.8], [-3, 10.4, 4], 58], [[-22, 6.2, 37], [-7, 13.2, 6], 70, [-20.6, 6, 37], [-6.4, 13.6, 6], 70]];
 function maakScript(soort) { // de nieuwjaarsshow wordt pas gemaakt als ze in de buurt komt
   if (SCRIPT[soort]) return SCRIPT[soort];
   if (soort === 'middernacht') maakScript('nieuwjaar'); else maakTorenbeeld();
@@ -5491,20 +5583,22 @@ function maakScript(soort) { // de nieuwjaarsshow wordt pas gemaakt als ze in de
   const opzij = (t, naam) => O(t, naam, [[9.6, 10.2, 7.2], [1.5, 9, -17.5], 48, [8.8, 10.4, 5.8], [1.2, 9.2, -17.5], 46], [[8.6, 10.6, 6.6], [.7, 10, -17.5], 62, [7.8, 10.8, 5.2], [.6, 10.2, -17.5], 60]); // van rechts, naast de kerstboom: niets staat voor het cijfer of het jaartal
   const vuur = SHOWVUUR.map(([t, vorm, x, y, k, s], i) => [t, vorm === 'hart' || vorm === 'bol' && i % 2 ? 'chrysant' : vorm, x, y, KL[k], s]), ver = VERVUUR.map(([t, x, h, k]) => [t, x, h, KL[k]]);
   // extra: bij de eerste wens, en op oudejaarsavond vanaf de eerste seconde van het jaar
-  const eerste = nacht ? [[0, 'goud', -.95, 30, 4, .85], [0, 'goud', .95, 30, 4, .85], [.5, 'chrysant', 0, 22, 6, .55], [1, 'bol', -.8, 26, 7, .7], [1.5, 'bol', .8, 26, 2, .7], [2.5, 'chrysant', -.95, 28, 4, .75], [3.5, 'chrysant', .95, 28, 6, .75], [4.5, 'goud', -.9, 29, 4, .8], [5, 'ring', .9, 28, 6, .7], [5.5, 'ring', -.7, 38, 6, 1], [6.5, 'palm', .6, 38, 4, 1], [7.5, 'chrysant', -.5, 38, 7, 1], [8.5, 'goud', .5, 40, 4, 1], [9.5, 'chrysant', 0, 41, 6, 1.1], [10.5, 'bol', -.7, 37, 2, .9], [11, 'bol', .7, 37, 7, .9], [12, 'goud', 0, 41, 4, 1.2], [13, 'palm', -.6, 38, 4, 1]]
+  // de vuurwerkshow van middernacht, op de klok van het geluid: één knal over de hele breedte, dan van links naar rechts omhoog, ringen, palmen, gouden wilgen en telkens meer
+  const eerste = nacht ? [[0, 'goud', -0.85, 38, 4, 1.1], [0, 'goud', 0.85, 38, 4, 1.1], [0, 'bol', 0, 42, 2, 1.15], [0, 'chrysant', -0.45, 30, 6, 0.75], [0, 'chrysant', 0.45, 30, 6, 0.75], [1.4, 'bol', -0.9, 29.0, 0, 0.79], [1.9, 'chrysant', -0.6, 30.5, 4, 0.83], [2.4, 'bol', -0.3, 32.0, 1, 0.87], [2.9, 'chrysant', 0, 33.5, 6, 0.91], [3.4, 'bol', 0.3, 35.0, 2, 0.95], [3.9, 'chrysant', 0.6, 36.5, 4, 0.99], [4.4, 'bol', 0.9, 38.0, 3, 1.02], [5.4, 'ring', -0.55, 38, 5, 1.22], [5.4, 'ring', 0.55, 38, 2, 1.22], [6.4, 'goud', 0, 41, 4, 1.6], [6.9, 'chrysant', -0.7, 34, 2, 0.9], [7.4, 'palm', -0.65, 38, 4, 1.28], [7.4, 'bol', 0.2, 40, 0, 1.02], [7.9, 'palm', 0.65, 38, 7, 1.28], [8.4, 'chrysant', 0, 36, 6, 1.34], [8.9, 'ring', -0.8, 36, 3, 1.02], [8.9, 'ring', 0.8, 36, 2, 1.02], [9.4, 'goud', -0.6, 41, 4, 1.34], [9.4, 'goud', 0.6, 41, 4, 1.34], [9.9, 'bol', 0, 37, 5, 1.09], [10.4, 'bol', -0.8, 35, 0, 1.02], [10.65, 'bol', -0.3, 38, 2, 1.02], [10.9, 'bol', 0.3, 38, 1, 1.02], [11.15, 'bol', 0.8, 35, 3, 1.02], [11.4, 'chrysant', 0, 40, 6, 1.54], [12.4, 'goud', -0.35, 41, 7, 1.54], [12.9, 'goud', 0.45, 40, 4, 1.41], [13.4, 'bol', -0.75, 36, 2, 1.02], [14.4, 'goud', -0.8, 40, 4, 1.41], [14.4, 'goud', 0.8, 40, 4, 1.41], [14.4, 'bol', 0, 36, 0, 1.22], [15.4, 'ring', -0.4, 38, 2, 1.15], [15.9, 'ring', 0.4, 38, 3, 1.15], [16.4, 'palm', 0, 40, 4, 1.41], [16.9, 'bol', -0.8, 36, 0, 1.09], [16.9, 'bol', 0.8, 36, 2, 1.09], [17.4, 'chrysant', -0.7, 37, 1, 1.15], [17.9, 'chrysant', 0.7, 37, 5, 1.15], [18.4, 'bol', -0.3, 39, 2, 1.28], [18.9, 'bol', 0.3, 39, 4, 1.28], [19.4, 'goud', 0, 42, 7, 1.6], [19.9, 'chrysant', -0.8, 37, 1, 1.09], [19.9, 'chrysant', 0.8, 37, 3, 1.09], [20.9, 'ring', -0.75, 36, 0, 1.09], [21.4, 'ring', 0.75, 36, 1, 1.09], [21.9, 'chrysant', -0.35, 38, 6, 1.22], [22.4, 'bol', 0.35, 38, 3, 1.22], [22.9, 'palm', -0.6, 39, 4, 1.28], [23.4, 'goud', 0.5, 41, 4, 1.41], [23.4, 'bol', -0.6, 37, 2, 1.15], [24.4, 'chrysant', 0, 40, 6, 1.47]].map(([A, ...q]) => [rekT(A), ...q])
     : [[12, 'goud', -.95, 30, 4, .85], [12, 'goud', .95, 30, 4, .85], [12.5, 'chrysant', 0, 22, 6, .55], [13.5, 'bol', -.9, 27, 7, .7], [14, 'bol', .9, 27, 2, .7], [14.7, 'chrysant', -.95, 28, 4, .7], [15.2, 'chrysant', .95, 28, 6, .7]];
   vuur.push(...eerste, [44.4, 'goud', -.7, 40, 4, 1.05], [44.8, 'chrysant', .7, 39, 6, 1.05], [45.2, 'bol', -.3, 37, 2, .95], [45.6, 'chrysant', -.8, 38, 7, 1], [46, 'goud', .75, 40, 4, 1], [46.4, 'ring', .2, 41, 6, 1], [53, 'chrysant', -.6, 38, 6, 1], [54.5, 'goud', .6, 40, 4, 1], [55.2, 'chrysant', -.7, 39, 7, 1], [48, 'chrysant', .95, 28, 6, .7], [49.5, 'chrysant', -.95, 28, 4, .7], [50.5, 'ring', .95, 28, 6, .7], [59.8, 'chrysant', .85, 30, 6, .9], [61, 'chrysant', -.85, 30, 6, 1], [61.9, 'chrysant', .85, 30, 7, 1], [62.3, 'chrysant', -.5, 36, 6, 1.1], [62.8, 'goud', .5, 40, 4, 1.2]);
   for (let i = 0; i < (nacht ? 22 : 8); i++) ver.push([(nacht ? .1 : 11.6) + i * .5, ((i * .618) % 1) * 1.9 - .95, .03 + ((i * .37) % 1) * .1, [4, 6, 2, 7][i % 4]]);
   const zend = [.05, toonTitel], klap = [nacht ? 0 : 11.45, () => { for (let i = 0; i < 90; i++) { const h = willekeur(0, TAU), k = willekeur(3, 8), z = Math.cos(h) * k; schiet(ster.position, Math.sin(h) * k, willekeur(-1, 6), z > 0 ? -z * .6 : z, pak(['#fff3c4', '#ffd77a', '#ffffff']), willekeur(1, 2.2), willekeur(.3, .6), 0); } }];
-  const boek = [klap, ...vuurboek(vuur, ver), ...slotboek(GOUD_), ...(nacht ? [...[-29.9, -10.4].map(t => [t, () => melding.classList.add('weg')]), [-.4, () => wens(GOUD_, 1.1, .1, 2, 4.9)], [5.2, () => { dronen.doel = 0; }]]
+  const boek = [klap, ...vuurboek(vuur, ver), ...slotboek(GOUD_), ...(nacht ? [...[-AANLOOP + .1, -10.4].map(t => [t, () => melding.classList.add('weg')]), ...Array.from({ length: 11 }, (_, i) => [i - 10.28, () => luchtTel(10 - i)]), [.75, () => wens(GOUD_, .9, .8, 3, 6.2)], [6.3, () => { dronen.doel = 0; }]]
     : [zend, [10.6, () => wens(GOUD_, 1.5, 11.3, 13, 15.4)], [15.5, () => { dronen.doel = 0; }]])].sort((a, b) => a[0] - b[0]);
   const naar16 = [...later(16), toren(56, 'het jaartal op de toren', .1, .8)].sort((a, b) => a.t - b.t);
   const S = SCRIPT[soort] = { nieuw: true, rad: true, tint: [['#ffc24a', '#fff3d6'], ['#dfe8ff', '#4f7dff'], ['#ffb52e', '#e9efff'], ['#6f9bff', '#ffd46a'], ['#ffd27a', '#8fb4ff'], ['#ffb832', '#fff2cc']].map(p => p.map(k => new THREE.Color(k))), vuur, boek,
-    ...(nacht ? { van: -30, uit: -14, boom: [0, 1.4], golf: [0, 2.6], op: [0, 1.6], start: 0, ster: 0, roep: [.1, 49, 60.6],
-      opnames: [O(-30, 'oudejaarsavond', u => dorpsBegin(u, .5)), opzij(-19, 'het dorp kijkt naar de klok'), toren(-12, 'de laatste tien seconden', 0, .55), opzij(-6, 'iedereen telt mee'), toren(-3, 'drie, twee, een, nul', .55, 1), O(.8, 'gelukkig nieuwjaar', ...wijd, { tekst: 1 }), opname('juichende gezichten', 5.5), toren(7.5, 'het nieuwe jaar op de toren', .2, .9), opname('heel het dorp', 10), opname('kraan over het publiek', 13.5), ...naar16],
-      rust: [-30, -12, .8, 22.5, tochtT('elf'), 38, 43.5, 47, 50, 52.5, 58], kerk: [[-30, 0], [-29, 12], [.8, 15], [5.6, 13], [10, 17], [13.5, 15], [20, 16]], juich: [...Array.from({ length: 10 }, (_, i) => [i - 10, -.25, .2]), [0, -.1, 5], [7.5, 0, 3.5], ...JUICH.filter(q => q[0] > 12)], sprong: [...Array.from({ length: 10 }, (_, i) => [i - 10, 1, .55 + i * .04]), [.05, 9, 1.2], ...SPRONG.filter(q => q[0] > 12)] }
+    ...(nacht ? { van: -30, uit: -12, boom: [0, 1.4], golf: [0, 2.6], op: [0, 1.6], start: 0, ster: 0, roep: [.1, 49, 60.6],
+      opnames: [O(-AANLOOP, 'oudejaarsavond', u => dorpsBegin(u, .5)), opzij(-16.6, 'de laatste seconden'), VRAAGBEELD, ...TELBEELD.map((o, i) => i === 2 ? { ...o, grond: () => [-1, 1].flatMap(s => [[s * 2.75, 14.2, 4.75, 2.2, -3], [s * 4.15, 14.5, .1, 3.4, -2], [s * 5.7, 12.4, 3.05, 2.6, -1]]) } : o), O(0, 'nul', ...wijd, { tekst: 1, salvo: 'dorp', grond: () => dorpGrond() }), O(6.4, 'iedereen juicht', [[.6, 3.7, 17.2], [0, 5, 28], 52, [-.3, 3.9, 16.9], [0, 5.1, 28], 52], [[.7, 4.1, 14.2], [.1, 5.2, 24], 70, [-.3, 4.3, 13.9], [0, 5.3, 24], 70], { salvo: 'publiek', lamp: [0, 5, 18, 26] }), O(9.4, 'vuurwerk boven het plein', ...PLEINLUCHT, { glijd: 1, salvo: 'plein', grond: () => pleinGrond([23.4, 21.6, 20, 18.4, 17, 15.8]) }), toren(13, 'het nieuwe jaar op de toren', .2, .9), { ...opname('heel het dorp', 15), salvo: 'dorp', grond: () => dorpGrond() }, O(17, 'vuurwerk boven de vijver', ...VIJVERLUCHT, { glijd: 1, grond: rondVijver }), ...naar16.filter(o => o.t >= 20).map(metGrond)],
+      laser: [[0, 21.6], [56.5, 64]], volk: -36,
+      rust: [-AANLOOP, -13.6, -10.4, 0, 22.5, tochtT('elf'), 38, 43.5, 47, 50, 52.5, 58], kerk: [[-30, 0], [-29, 12], [.8, 15], [5.6, 13], [10, 17], [13.5, 15], [20, 16]], juich: [...Array.from({ length: 10 }, (_, i) => [i - 10, -.16, .42]), [0, -.1, 6.1], [6.4, -.1, 6.4], [13, 0, 1.8], [15, 0, 1.8], [17, 0, 4], ...JUICH.filter(q => q[0] > 22)], sprong: [...Array.from({ length: 10 }, (_, i) => [i - 10, 1, .55 + i * .04]), [.05, 9, 1.2], [4.4, 4, 1], [6.4, 7, 1.2], [9.4, 4, 1.1], [14.4, 4, 1], [16.9, 5, 1.1], [19.4, 4, 1.1], ...SPRONG.filter(q => q[0] > 22)] }
     : { van: 0, uit: 0, boom: [10.2, 11.5], golf: [11.4, 14.5], op: [11.45, 13.5], start: 11.45, ster: 11.45, roep: [11.6, 49, 60.6],
-      opnames: [opname('dorp van boven', 0), toren(3, 'de torenklok slaat', 0, .5), opzij(6.4, 'het dorp luistert'), toren(9, 'twaalf uur', .55, 1), O(11.2, 'gelukkig nieuwjaar', ...wijd, { tekst: 1 }), ...naar16], rust: [0, 3, 11.2, 22.5, tochtT('elf'), 38, 45, 47, 58],
+      opnames: [opname('dorp van boven', 0), toren(3, 'de torenklok slaat', 0, .5), opzij(6.4, 'het dorp luistert'), toren(9, 'twaalf uur', .55, 1), O(11.2, 'gelukkig nieuwjaar', ...wijd, { tekst: 1 }), ...naar16.map(metGrond)], laser: [[11.45, 21.6], [56.5, 64]], rust: [0, 3, 11.2, 22.5, tochtT('elf'), 38, 45, 47, 58],
       kerk: [[0, 0], [.3, 12], [11.45, 15], [16, 16], [20, 15]], juich: JUICH.filter(q => q[0] > 8), sprong: SPRONG.filter(q => q[0] > 8) }) };
   S.kerk.push([24, 17], [28, 18], [32.9, 14], [36, 15], [40, 16], [44, 17], [47, 13], [49.3, 15], [50.5, 14], [53.6, 13], [57.9, 15], [64, 15]); return S; // het jaartal staat enkel op de toren als de camera er vrij voor staat. In de verre beelden zou de kerstboom ervoor staan, daar schrijven de lichtjes het in de lucht
 }
@@ -5526,7 +5620,7 @@ function maakTorenbeeld() {
         if(n<12.5){ vec3 k=nacht(p); float klaar=1.-clamp(uKl.x/10.,0.,1.); if(spits>.5){ float s=fract(ang/6.2832*3.+p.y*.22-uTijd*.12), op=step(p.y,14.+klaar*9.8); return vec4(mix(k,mix(GO,LG,s)*(.55+.45*step(.5,s)),op*smoothstep(.0,.05,s)*smoothstep(.62,.56,s)),.95); }
           vec2 q=p-vec2(0.,10.1); float l=length(q), a=atan(q.x,q.y), h=mod(a/6.2832+1.,1.), uur=floor(h*12.+.5), u=abs(fract(h*12.+.5)-.5)*l*.5236;
           if(l<2.72){ k=mix(vec3(.015,.03,.13),vec3(.06,.11,.34),smoothstep(2.4,0.,l))+GO*uKl.w*.35; float aan=step(uur<.5?12.:uur,uKl.z+.5); k=mix(k,mix(vec3(.2,.16,.12),LG,aan),smoothstep(uur==0.||uur==12.?.17:.1,.05,u)*step(1.75,l)*step(l,2.15)); k=mix(k,GO*(.85+.4*uKl.w),smoothstep(.12,.07,abs(l-2.34))); k=mix(k,LG,step(h,klaar)*smoothstep(.1,.06,abs(l-2.58)));
-            vec2 w1=dr(uKl.x*.0524)*q, w2=dr(uKl.x*.0262)*q; float wz=max(smoothstep(.13,.08,abs(w2.x)+max(0.,w2.y-1.)*.25)*step(-.25,w2.y)*step(w2.y,1.3),smoothstep(.09,.05,abs(w1.x)+max(0.,w1.y-1.5)*.15)*step(-.35,w1.y)*step(w1.y,1.95)); k=mix(k,vec3(1.,.97,.86),max(wz,smoothstep(.22,.17,l))); }
+            vec2 w1=dr(uKl.x*.001745)*q, w2=dr(uKl.x*.000145)*q, w3=dr(uKl.x*.10472)*q; float wz=max(smoothstep(.13,.08,abs(w2.x)+max(0.,w2.y-1.)*.25)*step(-.25,w2.y)*step(w2.y,1.3),smoothstep(.09,.05,abs(w1.x)+max(0.,w1.y-1.5)*.15)*step(-.35,w1.y)*step(w1.y,1.95)); k=mix(k,vec3(1.,.97,.86),max(wz,smoothstep(.22,.17,l))); k=mix(k,vec3(1.,.24,.16),max(smoothstep(.06,.03,abs(w3.x))*step(-.6,w3.y)*step(w3.y,2.05),smoothstep(.22,.17,l))*smoothstep(0.,.05,uKl.x)); }
           else k+=GO*exp(-(l-2.72)*2.2)*(.14+.7*uKl.w);
           if(uKl.y>.5){ vec2 d=p-vec2(0.,5.3); float g=5.6*(1.+.1*uKl.w); vec4 c=uKl.y>9.5?goud(d+vec2(1.05,0.),1.,5.2):goud(d,floor(uKl.y),g); if(uKl.y>9.5){ vec4 e=goud(d-vec2(1.05,0.),0.,5.2); c=mix(c,e,e.a); } k=mix(k+GO*exp(-length(d)*.9)*(.25+.5*uKl.w),c.rgb,c.a); }
           return vec4(k,.96); }
@@ -5554,7 +5648,7 @@ function zetShowklok(A) { const k = kshow; k.A = A; k.T = rekT(A); k.s = maat(A)
 function startShow(film, soort) {
   if (kshow.aan || kshow.straks) return; if (kman.soort) stopKman(true); sluitKeuze(); const nacht = soort ? soort === 'middernacht' : magAftellen(), P = nacht || soort === 'nieuwjaar' && periode().soort !== 'nieuwjaar' ? periode(new Date(new Date().getFullYear() + 1, 0, 1)) : periode(new Date(Date.now() + 500));
   if (nacht) kshow.nul = Date.now() + totMiddernacht() * 1000; // middernacht op de echte klok
-  kshow.P = nacht ? { ...P, geluid: 'show-middernacht' } : P; kshow.S = maakScript(nacht ? 'middernacht' : P.soort === 'nieuwjaar' ? 'nieuwjaar' : P.soort === 'kerst' ? 'kerst' : 'gewoon'); if (P.feest) feestWacht = false; $('k-feest').setAttribute('aria-pressed', true); if (film) return beginShow(true);
+  kshow.P = nacht ? { ...P, geluid: 'show-middernacht' } : P; kshow.S = maakScript(nacht ? 'middernacht' : P.soort === 'nieuwjaar' ? 'nieuwjaar' : P.soort === 'kerst' ? 'kerst' : 'gewoon'); kshow.verhaal = nacht ? null : verhaalVan(P.soort); if (kshow.verhaal) { kshow.S = { ...kshow.S }; kshow.P = { ...P, geluid: VERHAAL[kshow.verhaal] }; } if (P.feest) feestWacht = false; $('k-feest').setAttribute('aria-pressed', true); if (film) return beginShow(true);
   kshow.straks = performance.now(); const nr = ++voor.nr, e = voor.el, los = () => { if (nr === voor.nr && voor.naam) { voor.naam = null; hervat(); } };
   const stuk = () => { if (nr !== voor.nr) return; los(); if (kshow.straks) beginShow(); }; // geen geluid mogelijk: dan loopt de show op zijn eigen klok
   dempTrein(true); stil.muziek?.pause(); e.pause(); voor.naam = 'show'; e.onended = los; e.onerror = stuk; e.src = haalShow(kshow.P.geluid).url; if (nacht) e.currentTime = klem(-kshow.S.van - totMiddernacht(), 0, 29.9); // meteen op de juiste plek in de aanloop
@@ -5562,10 +5656,10 @@ function startShow(film, soort) {
 }
 function beginShow(film) {
   const van = kshow.S.van, T = film || voor.naam !== 'show' ? van && !film ? -klem(totMiddernacht(), 0, -van) : van : voor.el.currentTime + van; if (van) kshow.gezien = true;
-  melding.classList.add('weg'); Object.assign(kshow, { aan: true, straks: 0, T, A: T, s: T, t: Math.max(0, T), nr: 0, wacht: 0, tel: 0, klok: film ? van : null, sfeer: sfeerNaam, m: 0 }); openCadeau(); $('hint').hidden = true; controls.autoRotate = false; const laat = van && T > -14; kiesSfeer('nacht', true); startOvergang(() => gaNaar('show', true), true); // wie laat aansluit, staat meteen bij de klok
+  melding.classList.add('weg'); Object.assign(kshow, { aan: true, straks: 0, T, A: T, s: T, t: Math.max(0, T), nr: 0, wacht: 0, tel: 0, klok: film ? van : null, sfeer: sfeerNaam, m: 0 }); if (kshow.verhaal) { feestfilm ||= maakFeestfilm({ k: window.kerstdorp, X: FX, THREE, MAAK: { kerst: filmKerst } }); feestfilm.start(kshow.verhaal); kshow.film.A = T; kshow.film.proef = !!film; } openCadeau(); $('hint').hidden = true; controls.autoRotate = false; const laat = van && T > -14; kiesSfeer('nacht', true); startOvergang(() => gaNaar('show', true), true); // wie laat aansluit, staat meteen bij de klok
 }
 function stopShow(klaar) {
-  if (!kshow.aan && !kshow.straks) return; const liep = kshow.aan; kshow.aan = false; kshow.straks = 0; kshow.klok = null; kshow.titel = false; $('showtitel').hidden = true; $('k-feest').setAttribute('aria-pressed', false);
+  if (!kshow.aan && !kshow.straks) return; const liep = kshow.aan; if (kshow.film) { feestfilm.stop(); kshow.S = SCRIPT.kerst; } kshow.aan = false; kshow.straks = 0; kshow.klok = null; kshow.titel = false; $('showtitel').hidden = true; $('k-feest').setAttribute('aria-pressed', false);
   if (voor.naam === 'show') { stopVoor(); hervat(); } if (!liep) return; paar.naFeest = true; // na het feest staat hij meteen op het podium
   voor.el.playbackRate = 1; kshow.tel = 0; bord.oud = ''; pijlen.length = klaar ? pijlen.length : 0; dronen.doel = 0; if (kshow.sfeer !== 'nacht' && sfeerNaam === 'nacht') kiesSfeer(kshow.sfeer); if (zicht === 'show') gaNaar('dorp');
 }
@@ -5607,28 +5701,36 @@ const sterGloed = (() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }` })); m.visible = false; m.renderOrder = 5; m.frustumCulled = false; scene.add(m); return m; })();
+function luisterKlok(k, dt, van) { // waar zit het geluid: beeld en vuurwerk volgen altijd wat je hoort. k.A = de vorige stand, van = hoeveel aanloop er voor nul zit
+  const e = voor.el; if (voor.naam !== 'show') return k.A + dt; // zonder geluid loopt de show op zijn eigen klok
+  if (!e.paused) { kshow.wacht = 0; if (van && k.A + dt < -.3) return gelijkMetKlok(e, van); if (e.playbackRate !== 1) e.playbackRate = 1; return klokNa(k.A, dt, e.currentTime + van); }
+  if (!document.hidden && !e.ended) { if (!kshow.wacht) e.play().catch(() => {}); if ((kshow.wacht += dt) > 3) { voor.nr++; voor.naam = null; } return k.A; } // valt het geluid even weg, dan wacht het beeld mee
+  return document.hidden ? k.A : k.A + dt;
+}
+let feestfilm = null; const VERHAAL = { kerst: 'film-kerst' }, verhaalVan = soort => VERHAAL[soort] && !rustig ? soort : null; // welke periode heeft een eigen verhaal, en met welk geluid
+function filmTik(dt) { // net voor elke tik: zet het verhaal op de juiste tijd en op de juiste opname
+  const Q = kshow.film; if (!Q || !kshow.aan) return; if (!Q.proef) { Q.A = luisterKlok(Q, dt, Q.V.van || 0); if (Q.A >= feestfilm.duur - .03) { stopShow(true); meld(kshow.P.show[1], 3000); return; } } feestfilm.naar(Q.A, dt);
+}
 function zetKerstshow(dt) {
   const k = kshow; if (k.straks) { // wachten tot de muziek echt loopt
     const w = performance.now() - k.straks, e = voor.el; if (!e.paused && e.currentTime > 0) beginShow(); else if (w > 12000) { voor.nr++; voor.naam = null; e.pause(); beginShow(); } else if (w > 1500 && !k.meld) { k.meld = true; meld('De show wordt klaargezet', 9000); }
   } else k.meld = false;
   if (k.aan) {
-    const van = k.S.van, DRAAIBOEK = k.S.boek; if (k.klok !== null) k.A = k.klok;
-    else if (voor.naam === 'show') { const e = voor.el; if (!e.paused) { k.wacht = 0; if (van && k.A + dt < -.3) k.A = gelijkMetKlok(e, van); else { if (e.playbackRate !== 1) e.playbackRate = 1; k.A = klokNa(k.A, dt, e.currentTime + van); } } else if (!document.hidden && !e.ended) { if (!k.wacht) e.play().catch(() => {}); if ((k.wacht += dt) > 3) { voor.nr++; voor.naam = null; } } else k.A += dt; } // valt het geluid even weg, dan wacht het beeld mee
-    else k.A += dt; // zonder geluid loopt de show op zijn eigen klok
+    const van = k.S.van, DRAAIBOEK = k.S.boek; if (k.klok !== null) k.A = k.klok; else k.A = luisterKlok(k, dt, van);
     zetShowklok(k.A);
     k.t = Math.max(0, k.T);
     if (k.nr > 0 && k.T < DRAAIBOEK[k.nr - 1][0] - .5) k.nr = 0; while (k.nr < DRAAIBOEK.length && DRAAIBOEK[k.nr][0] <= k.T) { const [t, f] = DRAAIBOEK[k.nr++]; if (k.T - t < .6) f(); } // wie vooruitspoelt, slaat over
     if (k.titel && k.T > 2.15) { k.titel = false; $('showtitel').classList.add('uit'); }
-    if (k.t >= SHOW.eind) { stopShow(true); meld(k.P.show[1], 3000); }
+    if (k.t >= SHOW.eind && !k.film) { stopShow(true); meld(k.P.show[1], 3000); }
   }
-  k.m = naarDoel(k.m, k.aan ? 1 : 0, dt * (k.aan ? 6 : 2.2)); if (!k.aan && k.m < .01) k.m = 0;
-  if (!k.m) { if (k.vuil) { k.vuil = false; uT1.value.set(0, 0, 0, 0); uT2.value.set(0, 0, 0, 0); ster.children[0].material.color.copy(kSter); bundels.visible = feest.groep.visible = sterGloed.visible = false; opnameNu = null; for (const q of [kLoop, kMolen]) q[0].value.set(0, 0, 0, 0); k.dans = k.kijk = k.arm = 0; pasSfeerToe(); } return; }
+  k.m = naarDoel(k.m, k.aan && !k.S.dag ? 1 : 0, dt * (k.aan ? 6 : 2.2)); if (!k.aan && k.m < .01) k.m = 0;
+  if (!k.m) { if (k.vuil) { k.vuil = false; uT1.value.set(0, 0, 0, 0); uT2.value.set(0, 0, 0, 0); ster.children[0].material.color.copy(kSter); bundels.visible = lasers.mesh.visible = feest.groep.visible = sterGloed.visible = false; opnameNu = null; for (const q of [kLoop, kMolen]) q[0].value.set(0, 0, 0, 0); k.dans = k.kijk = k.arm = 0; pasSfeerToe(); } return; }
   k.vuil = true; const t = k.T, S = k.S, rond4 = x => ((x % 4) + 4) % 4, tel = (k.s - SHOW.muziek) / .5, zacht = rustig ? .4 : 1, golf = glad(...S.golf, t), slagU = ((tel % 2) + 2) % 2, slagP = Math.max(0, 1 - slagU * .9, glad(1.4, 2, slagU)); // zacht aanzwellen naar de tel: een harde sprong leest als flikkeren
   // lichten: uit, boom van onder naar boven, golf naar buiten, patronen op de maat
   const tm = t < 12 ? t : k.s, deel = Math.max(0, t < 12 ? rond4(Math.floor((t - 12) / 4)) : Math.floor((tm - 12) / 4)), patroon = [0, 1, 2, 3, 1, 0, 3, 2, 0, 0, 0, 0, 0][Math.min(12, deel)], tint = S.tint[t < 28 ? [0, 1, 2, 3][Math.min(3, deel)] : t < 36 ? 4 : t < 44 ? 1 : 5], wissel = glad(0, .5, rond4(tm - 12)) * (1 - glad(3.6, 4, rond4(tm - 12))), sterk = t < S.start ? 0 : (t < 28 ? .9 : t < 44 ? .55 : .42) * glad(S.start, S.start + 1, t) * (1 - glad(59.5, 61.5, t)) * wissel * zacht;
-  uT1.value.set(k.m, glad(.3, 4, t - S.uit) * .999 + (t - S.uit > 4 ? .2 : 0), golf * 74, meng(-1, 14, glad(S.boom[0], S.boom[1] + .2, t) ** .9)); uT2.value.set(sterk, tel, patroon, t > S.boom[0] - .25 && t < S.golf[1] + .5 ? 1 : 0); uTA.value.copy(tint[0]); uTB.value.copy(tint[1]);
+  uT1.value.set(k.m, glad(.3, 4, t - S.uit) * .999 + (t - S.uit > 4 ? .2 : 0), golf * 74, meng(-1, 14, glad(S.boom[0], S.boom[1] + .2, t) ** .9)); uT2.value.set(sterk, tel, patroon, S.boomUit || t > S.boom[0] - .25 && t < S.golf[1] + .5 ? 1 : 0); uTA.value.copy(tint[0]); uTB.value.copy(tint[1]);
   const donker = glad(.6, 4, t - S.uit) * (1 - glad(...S.op, t)) * k.m, vuurT = glad(27, 29, t) * (1 - glad(60, 63, t)) * k.m;
-  renderer.toneMappingExposure = sfeer.belicht * (1 - .34 * donker - .1 * vuurT); { const fl = Math.min(1, flits.intensity / 900) * k.m; hemi.intensity = sfeer.hi * 1.6 * (1 - .3 * donker) * (1 + .3 * fl); hemi.color.copy(sfeer.hs).lerp(flits.color, .5 * fl); } // de sneeuw, de daken en het publiek kleuren mee met het vuurwerk
+  renderer.toneMappingExposure = sfeer.belicht * (1 - .34 * donker - .1 * vuurT); { const fl = Math.min(1, fz.intensity / 900) * k.m; hemi.intensity = sfeer.hi * 1.6 * (1 - .3 * donker) * (1 + .3 * fl); hemi.color.copy(sfeer.hs).lerp(fz.color, .5 * fl); } // de sneeuw, de daken en het publiek kleuren mee met het vuurwerk
   puntLichten.forEach((l, i) => { const d = Math.hypot(l.position.x, l.position.z), uit = 1 - glad(.4 + i * .5, 1.1 + i * .5, t - S.uit), aan = glad(0, 1, (golf * 74 - d) / 4), f = Math.max(uit, aan) * (1 + (t > S.start ? slagP * .28 * zacht * sterk : 0)); l.intensity = l.userData.i * sfeer.punt * meng(1, f, k.m) * (1 - .52 * sterk * k.m);
     l.userData.k ||= l.color.clone(); l.color.copy(l.userData.k).lerp(kLicht.copy(tint[0]).lerp(tint[1], .5 + .5 * Math.cos(Math.PI * tel * .5 + i * 1.7)), Math.min(1, sterk * .72) * k.m); });
   // rijdt de camera voor de trein mee, dan liggen de dwarsliggers onder de sneeuw: donkere balken die met tien per seconde voorbijschieten lezen als een stroboscoop
@@ -5637,19 +5739,23 @@ function zetKerstshow(dt) {
     const l = puntLichten[4], L = kshow.aan && zicht === 'show' && opnameStraks().lamp; l.userData.p ??= l.position.clone(); if (L) { if (L[0] === 'mee') { l.position.copy(camera.position); l.position.y += .5; } else l.position.set(L[0], L[1], L[2]); l.color.set('#ffd9a8'); l.intensity = L.at(-1); } else if (l.userData.filmt) l.position.copy(l.userData.p); l.userData.filmt = !!L; }
   { const o = kshow.aan && zicht === 'show' ? opnameStraks() : null; if (o?.licht) renderer.toneMappingExposure *= meng(1, o.licht, k.m); }
   hemel.uPool.value = (sfeer.ster > .5 ? (sfeer.ster - .5) * 2 : 0) * meng(1, t < S.start ? 1 - .8 * glad(1, 5, t - S.uit) : meng(1, .3, glad(27, 31, t)) * (.8 + .2 * Math.cos(tel * Math.PI / 4)) + glad(61, 64, t) * .7, k.m);
-  const straal = glad(S.start, S.start + 2, t) * (1 - glad(59.5, 62, t)) * k.m * (t < 28 ? 1 : t < 46 ? .5 : .3) * (rustig ? .5 : 1) * sfeer.ster; bundels.visible = straal > .01; // zoeklichten achter het dorp zwaaien traag mee
-  if (bundels.visible) { bundels.children.forEach((b, i) => { const zij = i < 4 ? -1 : 1, q = i % 4; b.rotation.set(-.12 + .12 * Math.sin(tel * .3 + q), 0, zij * (.1 + q * .16 + (.16 + q * .03) * Math.sin(tel * Math.PI / 8 + q * .7))); b.material.uniforms.uK.value.copy(i % 2 ? tint[0] : tint[1]); b.material.uniforms.uS.value = straal * (.7 + .3 * Math.cos(Math.PI * tel * .5 + i)); }); }
+  const straal = glad(S.start, S.start + 2, t) * (1 - glad(59.5, 62, t)) * k.m * (t < 28 || S.laser && t > 56.5 ? 1 : t < 46 ? .5 : .3) * (rustig ? .5 : 1) * sfeer.ster + (S.van ? .75 * glad(-13.6, -1, t) * (1 - glad(0, 2, t)) * k.m * sfeer.ster : 0); bundels.visible = straal > .01; // zoeklichten achter het dorp zwaaien traag mee
+  lasers.groot = opnameNu?.salvo === 'dorp' ? 1 : 0; const laserN = S.laser ? S.laser.reduce((a, [v, e]) => Math.max(a, glad(v - .02, v + .12, t) * (1 - glad(e - 1.8, e, t))), 0) : 0, laserT = S.van && t < 0 || laserN > 0 ? lasers.zet(t, k.m * sfeer.ster, rustig, dronen.groep.visible ? dronen.a : 0, laserN, k.A - rekA(S.laser?.[0][0] || 0)) || lasers.op : (lasers.mesh.visible = false, lasers.op = 0); if (laserT > .004) { // de brede bundels en de kleur op de sneeuw groeien mee naar nul
+    if (dronen.groep.visible) { const c = camera; vV.copy(dronen.groep.position).project(c); const h = dronen.breed * dronen.groep.scale.x / (2 * Math.tan(c.fov * Math.PI / 360) * dronen.groep.position.distanceTo(c.position)); lasers.uVak.value.set(vV.x, vV.y, h / c.aspect * 1.25, h * 1.8); }
+    { const w = t < 0 ? 1 : .45; hemi.color.lerp(lasers.kleur, .42 * laserT * w); hemi.intensity *= 1 + laserT * (.35 + .5 * lasers.puls) * w; } }
+  if (bundels.visible) { bundels.children.forEach((b, i) => { const zij = i < 4 ? -1 : 1, q = i % 4; b.rotation.set(-.12 + .12 * Math.sin(tel * .3 + q), 0, zij * (.1 + q * .16 + (.16 + q * .03) * Math.sin(tel * Math.PI / 8 + q * .7))); b.material.uniforms.uK.value.copy(laserT > .004 && (t < 0 || i % 2 === 0) ? lasers.kleur : i % 2 ? tint[0] : tint[1]); b.material.uniforms.uS.value = straal * (.7 + .3 * Math.cos(Math.PI * tel * .5 + i)); }); }
   const flitsS = t > S.ster ? 1 + .7 * Math.exp(-(t - S.ster) * 1.2) : .1 + .9 * (1 - glad(.5, 2, t - S.uit)); ster.children[0].material.color.copy(kSter).multiplyScalar(meng(1, flitsS, k.m)); { const A = k.S.van ? t : k.A, g = k.m * (k.S.van ? demp(t, -.1, .4, 2, 4) : demp(A, 11.35, 11.9, 14.6, 17)) * (.9 + .1 * Math.sin(uTijd.value * 5.1)); sterGloed.visible = g > .01; if (g > .01) { sterGloed.position.copy(ster.position); sterGloed.scale.setScalar(5.5 + 3.5 * glad(11.4, 13.4, A)); sterGloed.material.uniforms.uG.value = g; } }
   // publiek: kijken naar de boom, meetellen, dansen
   k.kijk = glad(1.5, 3.5, t - S.uit) * (1 - glad(61, 63, t)) * k.m; k.arm = S.juich.reduce((a, [q, van, tot]) => Math.max(a, demp(t - q, van, van + .28, tot, tot + .55)), 0) * k.m;
   k.dans = t < S.start ? 0 : t < 28 ? 1 : t < 44 ? .45 : t < 60.5 ? .85 : 0;
-  uRook.value.copy(sfeer.rook).lerp(tint[0], sterk * .5 * k.m); zetFeest(dt, k, t, tel, zacht); if (dt > 0) feestVuur(dt, t, tel);
+  uRook.value.copy(sfeer.rook).lerp(tint[0], sterk * .5 * k.m); zetFeest(dt, k, t, tel, zacht); if (dt > 0) { feestVuur(dt, t, tel); grondSalvo(t, tel); }
   uVlok.value.copy(sfeer.vlok);
 }
 const kLicht = new THREE.Color(), bundels = new THREE.Group(), bundelMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uS: { value: 0 }, uK: { value: new THREE.Color() } },
   vertexShader: 'varying float vH,vR; void main(){ vH=position.y/64.; vec4 mv=modelViewMatrix*vec4(position,1.); vR=abs(dot(normalize(normalMatrix*normal),normalize(mv.xyz))); gl_Position=projectionMatrix*mv; }',
   fragmentShader: 'varying float vH,vR; uniform float uS; uniform vec3 uK; void main(){ float a=pow(vR,2.2)*pow(1.-vH,1.5)*smoothstep(0.,.04,vH)*uS*.1; gl_FragColor=vec4(uK*a,1.);\n#include <colorspace_fragment>\n gl_FragColor=vec4(gl_FragColor.rgb*smoothstep(0.,.1,a+.02),1.); }' });
 { const g = new THREE.CylinderGeometry(5.2, .35, 64, 24, 8, true).translate(0, 32, 0); for (let i = 0; i < 8; i++) { const m = bundelMat.clone(); m.uniforms = { uS: { value: 0 }, uK: { value: new THREE.Color() } }; const b = new THREE.Mesh(g, m); b.position.set((i < 4 ? -1 : 1) * (7 + (i % 4) * 5), 1, -24 - (i % 2) * 5); b.frustumCulled = false; b.renderOrder = 5; bundels.add(b); } bundels.visible = false; scene.add(bundels); }
+const lasers = maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }); // enkel voor de laatste halve minuut van het jaar, zie laser.js
 const kGoud = new THREE.Color('#ffd877');
 
 /* ---------- Reizigers en dienstregeling, zie station.js ---------- */
@@ -5674,14 +5780,14 @@ function werkBij(dt) {
   uDrift.value.y += dt * (1 + extra.storm * 2.2); uDrift.value.x += dt * (.55 + extra.storm * 13);
   // De trein rijdt om 22,7 s door het beeld, maakt een ronde en komt dan het station binnen. Hij stopt nergens anders dan juist aan het perron, zie station.js
   const over = kshow.aan && kshow.t > .3 && kshow.t < 22.2 ? 22.7 - kshow.t : 0;
-  if (over) { if (trein.voor !== .3) { trein.voor = .3; let d = (((.3 - trein.hoek) % TAU) + TAU) % TAU; while (d / over < .15) d += TAU; trein.doel = trein.hoek + d; } extra.trein = naarDoel(extra.trein, klem((trein.doel - trein.hoek) / over / trein.snelheid, 0, 5.4), dt * 1.8); }
+  if (over) { if (trein.voor !== -.12) { trein.voor = -.12; let d = (((-.12 - trein.hoek) % TAU) + TAU) % TAU; while (d / over < .15) d += TAU; trein.doel = trein.hoek + d; } extra.trein = naarDoel(extra.trein, klem((trein.doel - trein.hoek) / over / trein.snelheid, 0, 5.4), dt * 1.8); }
   else { trein.voor = null; extra.trein = kshow.aan && kshow.t >= 22.2 ? showHalte(dt) ?? station.showtrein(dt) : (station.T.fase === 'rijdt' && EG.aan && (HALTE.fase || !station.T.roep) ? halteRijdt(dt, 1 + extra.feest * 1.3, trein, extra, HALTE.A + (trein.delen.at(-2).achter + trein.delen.at(-1).achter) / 2 / SPOOR, n => { if (!treinStil() && (zicht === 'trein' || zicht === 'halte' || Math.hypot(camera.position.x - Math.sin(HALTE.A) * 40, camera.position.z - Math.cos(HALTE.A) * 40) < 26)) geluid(n); }) : null) ?? station.rijdt(dt, (1 + extra.feest * 1.3) * haltHaast(dt)); }
   if (over || kman.soort === 'verhaal' && film.F.trein) station.spoed(); if (HALTE.fase && (kshow.aan && !(kshow.A > 40 && kshow.A < 62) || kman.soort === 'verhaal' && film.F.trein)) halteWeg();
   if (kman.soort === 'verhaal' && film.F.trein) { trein.thuis ??= trein.hoek; trein.hoek = film.F.trein.a; extra.trein = film.F.trein.v; } else { if (trein.thuis !== undefined) { trein.hoek = trein.thuis; trein.thuis = undefined; extra.trein = 1; } trein.hoek += trein.snelheid * extra.trein * dt; } zetTrein(); slagbomen.zet(dt); uTrein.value.set(trein.hoek, trein.snelheid * extra.trein, SPOOR);
   extra.paardFase += dt * 2 * extra.carrousel; { // tijdens de show regelt de molen zijn tempo heel licht bij: om 25 s rijden er drie kinderen naar de camera toe
     const vaart = .38 * extra.carrousel, rest = 25 - kshow.t; let bij = 0; if (kshow.aan && kshow.t > 13 && rest > .3) { const d = MOLENBEELD - (draaimolen.rotation.y + vaart * rest); bij = klem((d - Math.PI * Math.round(d / Math.PI)) / rest, -.16, .16); } draaimolen.rotation.y += dt * (vaart + bij); }
   draaimolen.paarden.forEach((p, i) => p.position.y = 1.7 + Math.sin(extra.paardFase + i * 1.6) * .28); // voor de ruiters
-  zetRij(dt, t); koor.stap(dt); kermis.zet(dt, t, kman.soort === 'verhaal' && [0, 3, 4].includes(kman.verhaal)); /* Stip, Pim en het treintje spelen zelf op of vlak bij deze plek */ zetPosters(dt); station.stap(dt); dempTrein(); if (kanZacht && stil.muziek) { const w = voor.naam ? .55 : 1, v = stil.muziek.volume; if (v !== w) stil.muziek.volume = klem(v + klem(w - v, -dt * 2, dt * 1.2), 0, 1); } /* waar het toestel het toelaat, klinkt het liedje zacht onder een stem */ zetZicht(); zetMensen(t); if (kman.soort === 'verhaal') film.na(); zetPaar(t, dt); zetVeren(dt); zetCadeaus(dt); zetVuurwerk(dt); zetSlee(dt); zetElfen(t, dt);
+  zetRij(dt, t); koor.stap(dt); kermis.zet(dt, t, kman.soort === 'verhaal' && [0, 3, 4].includes(kman.verhaal)); /* Stip, Pim en het treintje spelen zelf op of vlak bij deze plek */ zetPosters(dt); station.stap(dt); dempTrein(); if (kanZacht && stil.muziek) { const w = voor.naam ? .55 : 1, v = stil.muziek.volume; if (v !== w) stil.muziek.volume = klem(v + klem(w - v, -dt * 2, dt * 1.2), 0, 1); } /* waar het toestel het toelaat, klinkt het liedje zacht onder een stem */ zetZicht(); zetMensen(t); if (kman.soort === 'verhaal') film.na(); zetPaar(t, dt); zetVeren(dt); zetCadeaus(dt); zetVuurwerk(dt); zetSlee(dt); zetElfen(t, dt); zetStokken();
   extra.molen = naarDoel(extra.molen, 1 + extra.storm * 2.5 + extra.feest * 2.2 + (t < extra.molenTot ? 2 : 0), dt * .7); extra.carrousel = naarDoel(extra.carrousel, 1 + (voor.naam === 'draai' ? .6 : extra.feest * .4), dt * .8); // hooguit 6 toeren per minuut
   wieken.rotation.z -= dt * .42 * extra.molen;
   if (kshow.aan && kshow.T > -.5 && kshow.T < 2.5) ster.rotation.y = .3 * Math.sin(kshow.T * 1.1 - .6); else ster.rotation.y += dt * (.5 + extra.feest * 2.5); /* in de openingstitel kijkt de ster naar de camera */ vervorm(basisSter, 22, 0, 0, ster.position);
@@ -5697,7 +5803,7 @@ function werkBij(dt) {
     vonk.vers = false; vonk.van = -1; vonk.aantal = 0;
   }
   zetZegger(t); zetKman(dt); wegwijzers.kermis = kermis.groep; wegwijzers.beurt(); zetKerk(dt); zetCamera(dt); kerk.na(dt); if (kshow.aan && zicht === 'show' && opnameNu?.lamp?.[0] === 'mee') { const l = puntLichten[4]; l.position.copy(camera.position); l.position.y += .5; } zetDronen(dt); station.licht(); filmNa(); zetWaar(dt); zetLees(dt); zetWolk();
-  if ((klokTik -= dt) < 0) { klokTik = .25; zetKlok(); zetUurwerk(); station.klok(); zetBord(); zetFeestdag(); }
+  if ((klokTik -= dt) < 0) { klokTik = .25; zetKlok(); zetUurwerk(); station.klok(); zetBord(); zetFeestdag(); } else if (bordStand() !== null || bord.vuur?.aan) zetBord();
 }
 await adem(29);
 /* ---------- Opwarmen: wat pas later in beeld komt, ligt vooraf al klaar op de grafische kaart ---------- */
@@ -5762,7 +5868,7 @@ let laadbeeld = 1, buiten = false; function dorpKlaar() {
 } if (window.__stil) $('laden')?.remove();
 function lus(nu) {
   const echt = (nu - vorige) / 1000; vorige = nu; if (moetMeten) meet(); if (buiten) { laadTijd ||= nu; warmBeeld(nu - laadTijd); return; }
-  werkBij(Math.min(echt, .05)); laadTijd ||= nu; warmBeeld(nu - laadTijd); teken(); if (laadbeeld && ++laadbeeld === 3) dorpKlaar();
+  filmTik(Math.min(echt, .05)); werkBij(Math.min(echt, .05)); laadTijd ||= nu; warmBeeld(nu - laadTijd); teken(); if (laadbeeld && ++laadbeeld === 3) dorpKlaar();
   if (nu > 5000 && echt < .3 && opwarm.af) pasKwaliteit(echt);
 }
 // Loopt het traag, dan wordt het beeld iets minder fijn. Helpt dat niet (een iPhone in de spaarstand tekent altijd 30 beelden), dan komt de volle kwaliteit terug. In een verhaal of de show gebeurt het enkel op een beeldwissel, zo zie je er niets van
@@ -5784,7 +5890,9 @@ document.fonts?.ready.then(() => { bord.oud = ''; });
   document.fonts?.ready.then(() => setTimeout(() => { rijp = true; for (const t of [...T]) leeg(t); }, 6000));
 }
 clearTimeout(window.laadTimer); MALLEN.clear();
-window.kerstdorp = { dagritme, volgTijd, dagdeel, FV, FBRON, feest, figuren, mag, plaatsVan, kiesZin, stemVan, VOLK, RIJTEKST, tikOp, zetWolk, periode, wegwijzers, PALEN, maakVer, verRij, lees, vertel, pakIn, slagbomen, bovenKop, laatZeggen, RONDES, wolk, bovenElf, koor, KRAMEN, muziekNu, zegger, spreekt, kerk, luid, standpunt, overgang, postrij, rij, zichtbaar, IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { klokVan: rekA, start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR, OPNAMES, vrijVak, luchtTot }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, uTijd, wandel, SHOWVLUCHT, menigte, drukte, opwarm, warmStap, warmShow, kman, publiek, sneeuwman, raamLijst, meetKman, film, maakScript, station, kermis, zon, hoogte0 };
+const zichtbaar_ = () => { const L = []; for (const A of [mensen, kermisVolk, menigte]) for (const m of A) if (!m.randWeg && !(m.schuil >= 1)) { const x = m.px ?? m.x, z = m.pz ?? m.z; if (x !== undefined && Math.abs(x) < 1e5 && !(m.py < -5)) L.push([x, z]); } for (const e of elfen) if (e.p?.y > -5) L.push([e.p.x, e.p.z]); return L; }; // wie er echt te zien is: daar valt geen pakje op
+const FX = { verkleed, baanLampen: [...Array(8)].flatMap((_, i) => [-2.3, 2.3].map(q => { const l = 20 + i * 2, s = strook(l, q); return [s.x, s.y + .3, s.z, l]; })), dorpGrond, pleinGrond, vrijNaast, nieuwBeeld: () => { opnameNu = null; FV.o = null; }, zichtbaar: zichtbaar_, kerkVlucht, dansers, menigte, uTA, uTB, PODIUM, HUIZEN, schiet, gooiCadeau, cadeaus, flits, pijlen, VUURKLEUR, dronenOpScherm, vuurOpScherm, verVuur, SCRIPT, heelDorp, passeert, podiumOpname, podiumPunt, sfeer, opPlek, maatOp, luchtTot, smalBeeld, RUIMTE_, RAND, paar, rekT, rekA, maat }; // wat een verhaal uit het dorp nodig heeft
+window.kerstdorp = { get feestfilm() { return feestfilm; }, gezin, dagritme, volgTijd, dagdeel, FV, FBRON, feest, figuren, mag, plaatsVan, kiesZin, stemVan, VOLK, RIJTEKST, tikOp, zetWolk, periode, wegwijzers, PALEN, maakVer, verRij, lees, vertel, pakIn, slagbomen, bovenKop, laatZeggen, RONDES, wolk, bovenElf, koor, KRAMEN, muziekNu, zegger, spreekt, kerk, luid, standpunt, overgang, postrij, rij, zichtbaar, IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { klokVan: rekA, start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR, OPNAMES, vrijVak, luchtTot }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, uTijd, wandel, SHOWVLUCHT, menigte, drukte, opwarm, warmStap, warmShow, kman, publiek, sneeuwman, raamLijst, meetKman, film, maakScript, station, kermis, zon, hoogte0 };
 renderer.compile({ traverse() { /* enkel de lampen tellen */ }, traverseVisible() { /* idem */ } }, camera, scene); // zo krijgt de eerste schaduw meteen haar blijvende shader
 telLampen();
 for (const m of vasteVormen) if (!m.isInstancedMesh) zuinig(m.geometry); vasteVormen.clear();

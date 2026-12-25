@@ -6,6 +6,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { maakMonden, volgMond, PRAAT, DICHT, KLANK } from './mond.js';
 import { maakBreisel, maakSjaal, EIND, MID, NS } from './sjaal.js';
 import * as KLANKEN from './koorklank.js';
+import { VS as VERHAAL } from './feestfilm.js';
 
 const { sin, cos, PI, hypot, abs, min, max, floor, sqrt, atan2, exp, sign } = Math, TAU = PI * 2, HP = PI / 2;
 const klem = (x, a, b) => min(b, max(a, x)), meng = (a, b, t) => a + (b - a) * t, glad = (a, b, x) => { const t = klem((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, g1 = (v, s) => exp(-(v * v) / (s * s));
@@ -545,7 +546,7 @@ export function maakKoor(k) {
     Y_.copy(h.F).normalize().negate(); X_.copy(h.P).multiplyScalar(-q); X_.addScaledVector(Y_, -X_.dot(Y_)).normalize(); Z_.crossVectors(X_, Y_); mA.makeBasis(X_, Y_, Z_).setPosition(aW); m.handM ||= [new M4(), new M4()]; m.handM[j].copy(mA); b[6 + j].copy(mA).premultiply(RM);
     const vg = m['vg' + j]; if (vg) for (let f = 0; f < 4; f++) b[m['vgB' + j] + f].copy(b[6 + j]).multiply(mA.makeTranslation(0, -.052, 0)).multiply(mC.makeRotationZ(q * vg[f])).multiply(mA.makeTranslation(0, .052, 0));
   }
-  const D_ = [0, 0, 0, 0], KLV = [0, 0, 0];
+  const D_ = [0, 0, 0, 0], KLV = [0, 0, 0], STOKKEN = [], zetStok = (m, M) => { (STOKKEN[m.nr] ||= new M4()).copy(M); };
   function na(m) {
     const b = B[m.nr], i = m.nr, dt = S.dt, L = lied(), W = S.W; for (let j = D0; j < D0 + 12; j++) b[j].makeScale(0, 0, 0); lijf(m); const RM = b[0], KM = b[1], G = m.g;
     if (m.taak === 'trompet') { if (m.w0 > 0) { mI.copy(RM).invert().multiply(KM); const Sx = m.mondSpec; v1.set(0, Sx.y - .002, Sx.z + .004).applyMatrix4(mI); v3.setFromMatrixPosition(m.p0).lerp(v1, m.w0); v4.set(0, -.07 + m.klep, 1).transformDirection(mI); m.trD.lerp(v4, m.w0).normalize(); v4.set(0, 1, .05).transformDirection(mI); m.trN.lerp(v4, m.w0); basis(m.p0, v3, m.trD, m.trN); } trompetHanden(m); }
@@ -559,7 +560,7 @@ export function maakKoor(k) {
     else if (m.taak === 'dirigent') { b[D0].copy(b[6]).multiply(mA.makeRotationX(HP * .92)); b[D0].multiply(mC.makeTranslation(.02, .0, .075)); }
     if (m.taak === 'zingt' || m.taak === 'luistert') { // de lantaarn slingert na: een slinger aan een bewegende hand
       const sl = m.sl; v1.set(.026, -.066, 0).applyMatrix4(b[6]); if (dt > .3 || sl.n < 2 || v1.distanceTo(sl.p) > .5) { sl.v.set(0, 0, 0); if (!sl.n) sl.a = [0, 0], sl.w = [0, 0]; } else if (dt > 1e-5) { v2.subVectors(v1, sl.p).divideScalar(dt); v3.subVectors(v2, sl.v).divideScalar(dt).clampLength(0, 7); sl.v.copy(v2); const h = dt / 4, L_ = .24; for (let s = 0; s < 4; s++) [v3.x, v3.z].forEach((a, j) => { sl.w[j] += (-9.8 / L_ * sin(sl.a[j]) - a / L_ * .8 - 1.7 * sl.w[j]) * h; sl.a[j] = klem(sl.a[j] + sl.w[j] * h, -.45, .45); }); } sl.n++; sl.p.copy(v1);
-      b[D0 + 1].compose(v1, qA.setFromEuler(eA.set(-sl.a[1], 0, sl.a[0])).multiply(qC.setFromEuler(eA.set(0, m.ry + G.ct * .5, 0))), v2.setScalar(m.s * (m.kind ? 1.12 : 1))); const g = dragers.indexOf(m); v3.set(0, -.2, 0).applyMatrix4(b[D0 + 1]); gP.setXYZ(g, v3.x, v3.y, v3.z); }
+      b[D0 + 1].compose(v1, qA.setFromEuler(eA.set(-sl.a[1], 0, sl.a[0])).multiply(qC.setFromEuler(eA.set(0, m.ry + G.ct * .5, 0))), v2.setScalar(VERHAAL.staafjes ? 1e-4 : m.s * (m.kind ? 1.12 : 1))); if (VERHAAL.staafjes) zetStok(m, mC.makeTranslation(v1.x, v1.y + .1 * m.s, v1.z)); /* in het kerstverhaal een lichtstaafje in plaats van de lantaarn */ const g = dragers.indexOf(m); v3.set(0, -.2, 0).applyMatrix4(b[D0 + 1]); gP.setXYZ(g, v3.x, VERHAAL.staafjes ? -50 : v3.y, v3.z); } else if (VERHAAL.staafjes) zetStok(m, mC.copy(b[0]).multiply(mA.makeTranslation(.1, 1.2, .16)).multiply(new M4().makeRotationZ(-.5))); // wie twee handen nodig heeft, draagt het op zijn jas
     // ogen: leden dicht of half dicht, de blik omlaag naar het boek; wenkbrauwen op bij een mooie noot
     const kY = MY + .0075, kZ = .0815; b[LID].copy(KM).multiply(mA.makeTranslation(0, kY, kZ)).multiply(mC.makeRotationX(1.02 * m.oogDicht)).multiply(mA.makeTranslation(0, -kY, -kZ)); b[OOG].copy(KM).multiply(mA.makeTranslation(0, kY, kZ)).multiply(mC.makeRotationX(.34 * m.oogLaag)).multiply(mA.makeTranslation(0, -kY, -kZ)); b[WENK].copy(KM).multiply(mA.makeTranslation(0, .0065 * klem(G.wenk, 0, 1.2), -.0006 * klem(G.wenk, 0, 1)));
     // mond: zingen op de klank, blazen met getuite lippen, en anders een rustige glimlach
@@ -578,7 +579,7 @@ export function maakKoor(k) {
 
   /* ---------- Bediening ---------- */
   const API = {
-    volk, groep, houding, na, klaar, beurt, stap, liedVan, S, MO, bot: B, plek: { x: KX, z: KZ, ry: KRY, h: KOORPLEK.h, R: KOORPLEK.R },
+    volk, groep, houding, na, klaar, beurt, stap, liedVan, get stokken() { return groep.visible ? STOKKEN : null; }, S, MO, bot: B, plek: { x: KX, z: KZ, ry: KRY, h: KOORPLEK.h, R: KOORPLEK.R },
     get zingt() { return !!S.film || /^koor/.test(k.voor() || ''); }, get tijd() { return S.t; }, set tijd(t) { if (S.film) S.film.t = t; S.t = t; }, get duur() { return liedVan(S.id || 'koor').duur; }, get lied() { return S.id; }, get wieg() { return wiegt(); },
     // zing(true) speelt muziek/koor.mp3. zing(true, { klok: 0 }) loopt zonder geluid op de tijd van werkBij(dt), voor een opname; met vast: true zet je koor.tijd zelf. lied = 'koor', 'kerknacht', 'jingle' ...
     zing(aan = true, { klok, vast = false, lied: id = 'koor', url } = {}) { if (!aan) { if (S.film) S.film = null; else if (/^koor/.test(k.voor() || '')) k.stop(); return; } if (klok !== undefined) { S.film = { id, t: klok, vast }; S.nr++; S.id = id; S.t = klok; S.W = max(S.W, .001); } else { S.film = null; k.speel(id, url); } },

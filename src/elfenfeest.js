@@ -2,6 +2,7 @@
 // gouden fonteinen, sterretjes, lichtbundels en vuurwerk boven de daken. Alles volgt dezelfde muziekklok als het feest op het dorpsplein.
 // Buiten de show doet deze module niets en kost ze niets. Geen snippers papier: enkel goud, licht en sneeuw.
 import { PE } from './elfendorp.js';
+import { VS } from './feestfilm.js';
 import { FORT, fortPlek } from './elfensneeuw.js';
 import { BUURT } from './elfenbuurt.js';
 import { hPlek } from './halte.js';
@@ -38,8 +39,7 @@ export function leefFeest(k, h, D, groep) {
       fragmentShader: 'varying float vH,vR; uniform float uS; uniform vec3 uK; void main(){ float a=pow(vR,2.2)*pow(1.-vH,1.4)*smoothstep(0.,.05,vH)*uS*.13; gl_FragColor=vec4(uK*a,1.);\n#include <colorspace_fragment>\n gl_FragColor=vec4(gl_FragColor.rgb*smoothstep(0.,.1,a+.02),1.); }' });
       const b = new THREE.Mesh(g, m); b.frustumCulled = false; b.renderOrder = 5; bundels.add(b); } }
 
-  /* ---------- Vonken: altijd goud of wit, met een zachte aanzwel op elke tel ---------- */
-  const bron = (x, y, z, v, n) => { for (let i = 0; i < n; i++) { const a = willekeur(0, TAU), r = willekeur(0, .2) * v; schiet(P.set(x, y, z), sin(a) * r, v * willekeur(.7, 1.05), cos(a) * r, GOUD_[floor(Math.random() * 3)], willekeur(.75, 1.25), willekeur(.07, .13), 2, willekeur(0, .06)); } };
+  /* ---------- Sterretjes en vuurpijlen. De fonteinen zelf staan in fontein.js ---------- */
   const inBeeld = (u, v, d, uit) => { uit.set(u, v, .5).unproject(camera).sub(camera.position).normalize(); return uit.multiplyScalar(d).add(camera.position); };
   function sterretjes(n) { for (let i = 0; i < n; i++) { inBeeld(willekeur(-1, 1), willekeur(-.15, 1), willekeur(5, 15), P); if (P.y < hoogte(P.x, P.z) + .8) continue; schiet(P, willekeur(-.12, .12), willekeur(.25, .6), willekeur(-.12, .12), IJS_[floor(Math.random() * 3)], willekeur(.9, 1.7), willekeur(.05, .1), 0, willekeur(0, .45)); } }
   function vuurpijl(n) { // achter de daken, waar in deze opname lucht te zien is
@@ -64,10 +64,9 @@ export function leefFeest(k, h, D, groep) {
     const aan = actief(); if (!aan) { if (dop.regie) { dop.regie = ''; bundels.visible = false; } return; }
     const s = uSlag.value, tel = floor(s + .001), R = dop.naam || D.regie; if (R !== dop.regie) { dop.regie = R; dop.b0 = Math.round(s); dop.tel = tel - 1; dop.nr = 0; dop.vuur = 0; dop.schuld = .3; }
     const golf = .5 + .5 * cos(s * TAU), m = kshow.m ?? 1, zacht = rustig ? .35 : 1; dop.kracht = m;
-    const B = BUNDEL[R], [kA, kB] = licht(); bundels.visible = !!B; if (B) { const cx = B[0] - camera.position.x, cz = B[1] - camera.position.z, l = hypot(cx, cz) || 1, dx = cz / l, dz = -cx / l; bundels.children.forEach((b, i) => { const q = i - (NB - 1) / 2, x = B[0] + dx * q * B[2] / 2, z = B[1] + dz * q * B[2] / 2; b.position.set(x, hoogte(x, z), z); const zw = q * .2 + .16 * sin(s * PI / 4 + i * 1.3) * zacht; b.rotation.set(dz * zw, 0, -dx * zw); b.material.uniforms.uK.value.copy(i % 2 ? kA : kB); b.material.uniforms.uS.value = m * (.62 + .3 * golf * zacht); }); }
-    if (!rustig) { dop.schuld += dt * 150 * (.35 + .65 * golf); const n = min(30, floor(dop.schuld)); dop.schuld -= n; if (n) dop.keur = (dop.keur || 0) - dt; if (dop.keur <= 0 || dop.keurR !== R) { dop.keur = .2; dop.keurR = R; const L = k.figuren(); dop.vrij = (FONTEIN[R] || []).map(([x, y, z]) => y > 2 || k.zonderVolk(L, x, z)); } if (n) for (const [i, [x, y, z, v]] of (FONTEIN[R] || []).entries()) if (dop.vrij[i]) bron(x, hoogte(x, z) + y, z, v * (.82 + .3 * golf), n); }
+    const B = BUNDEL[R], [kA, kB] = licht(); bundels.visible = !!B && !VS.geenElfvuur; if (B) { const cx = B[0] - camera.position.x, cz = B[1] - camera.position.z, l = hypot(cx, cz) || 1, dx = cz / l, dz = -cx / l; bundels.children.forEach((b, i) => { const q = i - (NB - 1) / 2, x = B[0] + dx * q * B[2] / 2, z = B[1] + dz * q * B[2] / 2; b.position.set(x, hoogte(x, z), z); const zw = q * .2 + .16 * sin(s * PI / 4 + i * 1.3) * zacht; b.rotation.set(dz * zw, 0, -dx * zw); b.material.uniforms.uK.value.copy(i % 2 ? kA : kB); b.material.uniforms.uS.value = m * (.62 + .3 * golf * zacht); }); }
     if (tel !== dop.tel) { dop.tel = tel; const nr = dop.nr++; sterretjes(rustig ? 2 : 9);
-      if (!rustig && BUNDEL[R] && nr % 2 === 0) vuurpijl(dop.vuur++);
+      if (!rustig && !VS.geenElfvuur && BUNDEL[R] && nr % 2 === 0) vuurpijl(dop.vuur++);
       if (R === 'sneeuw' && nr % 2 === (rustig ? 9 : 0)) kanon((nr / 2 | 0) % 2);
       if (R === 'wei') for (const r of D.REN || []) if (r.wang) for (let i = 0; i < 3; i++) schiet(P.copy(r.wang).setY(r.wang.y - .22 * r.s), willekeur(-.5, .5), willekeur(.2, .9), willekeur(-.5, .5), GOUD_[i], willekeur(.4, .7), .06, 2); // de belletjes rinkelen
       if (R === 'huisjes') for (let i = 0; i < 16; i++) schiet(P.set(VX + willekeur(-.15, .15), hoogte(VX, VZ) + 3.6, VZ + willekeur(-.15, .15)), willekeur(-.35, .35), willekeur(1.4, 3), willekeur(-.35, .35), i % 2 ? '#ffb45a' : '#ffe2a0', willekeur(.7, 1.2), .07, 2, willekeur(0, .1)); }
