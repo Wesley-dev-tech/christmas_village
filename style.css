@@ -301,13 +301,18 @@ body.kman #wolk{max-width:250px;overflow-wrap:anywhere;line-height:1.25}
 /* ---------- Uitzending: tijdens de show verdwijnt de bediening ---------- */
 header,#knoppen,nav,#melding,#wolk{transition:opacity .6s,visibility .6s}
 body.tv header,body.tv #knoppen,body.tv nav,body.tv #wolk,body.tv #hint,body.tv #kraambalk,body.tv #kerkbalk{opacity:0;visibility:hidden}
-#k-live{position:fixed;z-index:3;top:calc(14px + var(--boven,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:10px;background:#0d1030b8;box-shadow:0 2px 12px #14143a66;font-size:17px;font-weight:700;letter-spacing:.09em;line-height:1;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s,background .3s}
+#k-live{position:fixed;z-index:3;top:calc(14px + var(--boven,0px));right:calc(55px + env(safe-area-inset-right,0px));display:flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:10px;background:#0d1030b8;box-shadow:0 2px 12px #14143a66;font-size:17px;font-weight:700;letter-spacing:.09em;line-height:1;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s,background .3s}
 #k-live i{width:13px;height:13px;border-radius:50%;background:#ff2438;box-shadow:0 0 9px #ff2438;animation:live 1.2s ease-in-out infinite}
 #k-live::before{content:"";position:absolute;inset:-6px}
 #k-live.weg{background:var(--rood);letter-spacing:0}
 #k-live.weg i{background:#fff;box-shadow:none}
 #k-live:active{transform:translateY(1px)}
-body.show #k-live{opacity:1;visibility:visible}
+body.show #k-live,body.show #k-over{opacity:1;visibility:visible}
+/* het feest overslaan: enkel een teken, naast LIVE en in dezelfde stijl */
+#k-over{position:fixed;z-index:3;top:calc(14px + var(--boven,0px));right:calc(12px + env(safe-area-inset-right,0px));display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#0d1030b8;box-shadow:0 2px 12px #14143a66;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+#k-over::before{content:"";position:absolute;inset:-6px -12px -6px -3px}
+#k-over svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+#k-over:active{transform:translateY(1px)}
 @keyframes live{0%,45%{opacity:1}60%,85%{opacity:.12}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#k-live i{animation:none}}
 

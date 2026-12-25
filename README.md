@@ -62,7 +62,7 @@ Santa and Mrs. Claus tell five stories for children. You pick one from a bookshe
 
 The grand show takes about a minute and a quarter. There is a countdown, the tree lights up, and then come a light show on the music, fireworks, a sleigh fly-past and a greeting in the sky.
 
-During the show a LIVE sign is on screen, with a blinking red dot. You can look around by yourself in the meantime. The sign then changes to "Terug naar LIVE" (back to LIVE) and one tap takes you back to the show. There is no stop button.
+During the show a LIVE sign is on screen, with a blinking red dot. You can look around by yourself in the meantime. The sign then changes to "Terug naar LIVE" (back to LIVE) and one tap takes you back to the show. The small button next to it skips the show and takes you back to the village.
 
 ## The calendar
 
@@ -76,7 +76,7 @@ The village follows the date on your device, every year again. One function, `pe
 | 25 and 26 December | A Christmas wish instead of the clock | "Vrolijk kerstfeest" | "De mooiste tijd van het jaar" |
 | 27 - 31 December | Counts down to New Year | "Fijne feestdagen" | "De mooiste tijd van het jaar" |
 
-On 25 and 26 December and from 1 to 6 January the village opens with a present on your screen. Unwrap it and the show starts.
+On 25 and 26 December and from 1 to 6 January the village opens with a present on your screen, but only the first time you visit that day. Unwrap it and the show starts. After that you start the show yourself with the Feest button.
 
 On New Year's Eve the last thirty seconds run on your real clock. A giant clock on the church tower counts down from ten, and at midnight the New Year show bursts out.
 
