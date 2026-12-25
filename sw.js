@@ -1,7 +1,7 @@
 // Service worker: het dorp werkt ook zonder internet.
 // Alles komt meteen uit de cache, dus het dorp opent zonder op het netwerk te wachten. Een nieuwe versie haalt src/pwa.js op de achtergrond binnen, altijd als een geheel.
 importScripts('src/aftelklok.js'); // de kalender: welke showmuziek hoort bij vandaag
-const CACHE = 'kerstdorp-23';
+const CACHE = 'kerstdorp-24';
 const BESTANDEN = [
   './',
   'index.html',
