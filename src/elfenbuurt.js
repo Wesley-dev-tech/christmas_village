@@ -4,6 +4,7 @@ import { HOK, KIND_, ELF_, VOER, KNUF, bouwHok, leefHok } from './konijnen.js';
 import { ATELIER, bouwAtelier, leefAtelier } from './atelier.js';
 import { HAARD, HAARDELF, bouwHaard, leefHaard } from './elfenhaard.js';
 import { KOEKPROEF, leefBakkerij } from './koekjes.js';
+import { maakEekhoorns } from './eekhoorn.js';
 import { LEESBOEK } from './leesboek.js';
 import { maakBeeldje } from './leesbeeld.js';
 const { sin, cos, PI, hypot, atan2, abs, min, max, floor } = Math, TAU = PI * 2, HP = PI / 2;
@@ -104,9 +105,9 @@ export function bouwBuurt(g) {
   });
   { // rondom: lantaarns en wimpels aan de achterkant, kerstbomen op de hoeken, lage zuurstokken en kaarsen vooraan
     mast(TX - 5.6, TZ - .4, .8); mast(TX + 2.2, TZ + 3.1, .9); mast(TX + 9.5, TZ + 2.6, .85); spar.push([TX - 5.3, TZ + 3.0, .95, 'bont'], [TX - 1.7, TZ + 3.4, .75, 'warm'], [TX + 5.6, TZ + 3.3, .85, 'rood']);
-    const Y3 = Y1 + 3.1; vlaggetjes([TX - 5.6, Y3, TZ - .4], [TX + .45, Y1 + TOP + 2.1, TZ], .5); vlaggetjes([TX + .45, Y1 + TOP + 2.1, TZ], [TX + 9.5, Y3, TZ + 2.6], .7);
+    const Y3 = Y1 + 3.1; vlaggetjes([TX - 5.6, Y3, TZ - .4], [TX + .45, Y1 + TOP + 2.1, TZ], .5); // geen vlaggen boven de uitloop: je zag er enkel losse schaduwvlekken van op de sneeuw
     for (const x of [-4.3, -.2, 3.4]) zuurstok(TX + x, TZ - 1.15, x); for (const x of [-3.2, -1.6, .6, 2.4, 4.8, 6.0]) kaars(TX + x, TZ - 1.25); for (const [x, z] of [[-4.9, .9], [HOOP + 1.5, -1.5]]) kaars(TX + x, TZ + z);
-    op(TX - 3.0, TZ - 1.35, .3, () => { for (const [x, z, m, h, kl, l] of [[0, 0, .4, .32, '#c4263a', '#ffe9a8'], [.46, .08, .32, .26, '#2f8f63', '#ffffff'], [.18, -.36, .3, .22, '#3b78b8', '#ffe9a8']]) pak(x, 0, z, m, h, kl, l, x); }); op(TX + 1.6, TZ + 1.0, 0, () => beer(0, .16, 0, 1.1, '#c98a4a', PI));
+    op(TX - 3.0, TZ - 1.35, .3, () => { for (const [x, z, m, h, kl, l] of [[0, 0, .4, .32, '#c4263a', '#ffe9a8'], [.46, .08, .32, .26, '#2f8f63', '#ffffff'], [.18, -.36, .3, .22, '#3b78b8', '#ffe9a8']]) pak(x, 0, z, m, h, kl, l, x); }); op(TX + 1.6, TZ + 1.05, .2, () => { pak(0, 0, 0, .34, .26, '#2f8f63', '#ffe9a8'); beer(0, .435, 0, 1.1, '#c98a4a', PI); }); // de beer zit op een pakje, en hangt dus nergens meer los
   }
 
   /* ---- Word een elf: zie atelier.js ---- */
@@ -176,10 +177,7 @@ export function leefBuurt(k, h, D, los) {
 
   /* ---------- Dieren ---------- */
   const hok = leefHok({ k, los, maakM, uTijd });
-  const DAK = [[.14, 3.98], [.5, 3.46], [1.05, 2.75], [1.66, 1.96], [2.02, 1.5]], dakY = r => { let i = 0; while (i < 3 && r > DAK[i + 1][0]) i++; const [a, y] = DAK[i], [b, w] = DAK[i + 1]; return y + (r - a) * (w - y) / (b - a) + .05; }, opDak = (n, a, r) => { const [x, z] = PE.huis[n]; return new V3(x + sin(a) * r, Y1 + dakY(r), z + cos(a) * r); };
-  const EEK = new THREE.CatmullRomCurve3([opDak(1, -.6, 1.7), opDak(1, -.1, 1.35), opDak(1, .5, 1.0), opDak(1, 1.0, .75), opDak(1, 1.5, .62), opDak(1, 1.72, 1.1), opDak(1, 1.72, 1.55), opDak(1, 1.72, 1.98), opDak(0, -1.42, 1.98), opDak(0, -1.35, 1.55), opDak(0, -.9, 1.2), opDak(0, -.3, .95), opDak(0, .35, .8), opDak(0, .9, 1.1), opDak(0, .6, 1.6), opDak(0, 0, 1.8), opDak(0, -.7, 1.8), opDak(0, -1.42, 1.98), opDak(1, 1.72, 1.98), opDak(1, 1.2, 1.7), opDak(1, .5, 1.75), opDak(1, -.1, 1.85)], true, 'centripetal'); EEK.arcLengthDivisions = 400; const EL = EEK.getLength();
-  const ROOD = '#b5602c', eek = los(q => { q.geo(new THREE.SphereGeometry(.07, 9, 7), ROOD, 0, .085, 0, { schaal: [.85, .95, 1.4] }); q.geo(new THREE.SphereGeometry(.045, 8, 6), '#f3e2cc', 0, .075, .035, { schaal: [.8, .8, 1.3] }); q.geo(new THREE.SphereGeometry(.05, 9, 7), ROOD, 0, .155, .1); q.geo(new THREE.SphereGeometry(.022, 6, 5), '#f3e2cc', 0, .143, .142); q.geo(new THREE.SphereGeometry(.008, 5, 4), '#1a1010', 0, .15, .162); for (const s of [-1, 1]) { q.geo(new THREE.ConeGeometry(.013, .05, 5), '#8f4a20', s * .026, .212, .092); q.geo(new THREE.SphereGeometry(.008, 5, 4), '#1a1010', s * .032, .168, .138); q.geo(new THREE.SphereGeometry(.02, 6, 5), ROOD, s * .04, .02, .06, { schaal: [.8, .7, 1.4] }); q.geo(new THREE.SphereGeometry(.028, 6, 5), ROOD, s * .045, .03, -.05, { schaal: [.8, .8, 1.4] }); } }, 1), staartje = los(q => { for (const [y, z, r] of [[.04, -.04, .028], [.1, -.075, .042], [.17, -.08, .052], [.235, -.06, .05], [.28, -.02, .036]]) q.geo(new THREE.SphereGeometry(r, 8, 6), y > .2 ? '#c97a3e' : ROOD, 0, y, z); }, 1);
-  function zetEekhoorn(t, dt) { const dicht = EEK.at_ ? hypot(camera.position.x - EEK.at_.x, camera.position.y - EEK.at_.y, camera.position.z - EEK.at_.z) < 3.2 : false, c = (t * .9) % 7, wil = dicht ? 2.6 : c < 4.1 ? 1.5 : 0; X.ev = meng(X.ev || 0, wil, min(1, dt * 6)); X.es = ((X.es || 0) + X.ev * dt) % EL; const u = X.es / EL, p = EEK.getPointAt(u, vA), q = EEK.getPointAt((u + .006) % 1, vB); EEK.at_ = (EEK.at_ || new V3()).copy(p); const ry = atan2(q.x - p.x, q.z - p.z), rx = -atan2(q.y - p.y, hypot(q.x - p.x, q.z - p.z)), l = X.ev / 1.5, y = p.y + (rustig ? 0 : abs(sin(X.es * 9)) * .05 * l), rust = 1 - min(1, l); maakM(M1, p.x, y, p.z, rx - .5 * rust, ry + .5 * sin(t * 2.2) * rust, 0, 1.25); eek.setMatrixAt(0, M1); staartje.setMatrixAt(0, M1.multiply(maakM(M2, 0, .05, -.075, -.55 * l + .15 * sin(t * 5) * rust, .25 * sin(t * 6), 0, 1))); }
+  const TOUW = [[1, 1.72], [0, -1.42]].map(([n, a]) => { const [x, z] = PE.huis[n]; return [x + sin(a) * 1.98, Y1 + 1.57, z + cos(a) * 1.98]; }), eekhoorns = maakEekhoorns({ k, los, huizen: PE.huis, touw: TOUW }), zetEekhoorn = eekhoorns.zet; // zie eekhoorn.js
 
   /* ---------- De voorleeshoek: opa leest een verhaaltje, zin per zin gelijk met zijn stem. k.lees zegt waar hij zit, zie vertel in main.js ---------- */
   const STILLE = 4.3, ST = { nr: 0, zin: -1, T: 3 }; // zonder tik leest opa stil verder: de zinnen lopen door in gebaren en in lichtbeelden, met na elk verhaaltje een klein applaus
@@ -319,7 +317,7 @@ export function leefBuurt(k, h, D, los) {
 
   /* ---------- Elk beeld ---------- */
   return {
-    glijdt: nr => wieG('edslier', nr).fase === 'glij', ELF, HOUDING, zit, tik, X, SLIERT, UG, hok, PAD, EEK,
+    glijdt: nr => wieG('edslier', nr).fase === 'glij', ELF, HOUDING, zit, tik, X, SLIERT, UG, hok, PAD, eekhoorns,
     ZIN: { edvuur: () => ['joepie'], edglij: () => ['joehoe', 'joepie', 'mooiV', 'gezien'], edslier: () => ['joehoe', 'joepie', 'straks'], edmuts: m => m.kind ? ['joepie', 'gezien'] : ['mooiV', 'huisjeV'], edlees: m => m.kind ? ['verhaalK'] : ['mooiV', 'huisjeV'], edkonijn: () => ['konijnK'] },
     atelier, haard, bakkerij, verhaaltje: () => ({ nr: boekNr, beeld }), ELFZIN: { voer: 'welkomE', knuffel: 'welkomE', melk: 'welkomE', deur: 'binnenE', glij: 'glijE', haardoma: 'welkomE', haardbak: 'koekE', koekglazuur: 'koekE', koekdeeg: 'koekE', koekvorm: 'koekE', koekoven: 'koekE', koekproef: 'koekE', haardhout: 'welkomE', hoed: 'mutsE', kiek: 'mutsE', meet: 'welkomE', naai: 'welkomE', opa: 'leesE', luister: 'welkomE' }, BOLLEN: [[-32.5, 1.4, 57.5, 6.8], [TX + 2, 1.8, TZ, 9]],
     beurt(t, dt) { zetSliert(t, min(dt, .1)); if (D.regie !== X.regie) { X.regie = D.regie; if (X.regie === 'huisjes') { X.deur.forEach((d, i) => { d.q = UIT + [1.0, .4, .1][i]; d.weer = false; }); X.leesT = t + .6; atelier.regie(); haard.regie(); } if (X.regie === 'glij') { X.glijT = t; const W_ = SLIERT.filter(o => o.fase === 'pad').sort((a, c) => c.u - a.u); let u_ = 4.2; for (const o of SLIERT) if (o.fase !== 'pad' || o.u < 4.2) { o.u = -9; while (SLIERT.some(q => q.fase === 'pad' && abs(q.u - u_) < .66)) u_ += .1; Object.assign(o, { fase: 'pad', u: u_, v: 1, zit: 0, zij: 0, laan: -1, weg: 0 }); } /* wie er nog lag, wandelt al terug */ if (W_.length > 2) { const l = vrijeLaan(); if (l >= 0) { vertrek(W_[0], l, 1.7); W_[1].u = UG; W_[1].zit = 1; W_[1].v = 0; W_[2].u = max(W_[2].u, UG - .6); G.rust = .3; } } } /* er is meteen iemand onderweg als de camera er is */ if (X.regie === 'koek') bakkerij.regie(); } /* in de show gebeurt alles als de camera er is */ atelier.beurt(t, dt); haard.beurt(t, dt); bakkerij.beurt(t, dt); zetDeuren(dt); hok.zet(t, dt); zetLees(t, dt); zetEekhoorn(t, dt); },
