@@ -23,6 +23,7 @@ import { maakSlagbomen } from './slagboom.js';
 import { maakFonteinen } from './fontein.js';
 import { VS, maakFeestfilm } from './feestfilm.js';
 import filmKerst from './film-kerst.js';
+import filmEindejaar from './film-eindejaar.js';
 import { maakLasers, maakBordvuur } from './laser.js';
 import { FONTEIN } from './elfenfeest.js';
 import { maakKermis, kermisHoogte, KG, KERMISVOLK, kermisGeluid } from './kermis.js';
@@ -5656,7 +5657,7 @@ function startShow(film, soort) {
 }
 function beginShow(film) {
   const van = kshow.S.van, T = film || voor.naam !== 'show' ? van && !film ? -klem(totMiddernacht(), 0, -van) : van : voor.el.currentTime + van; if (van) kshow.gezien = true;
-  melding.classList.add('weg'); Object.assign(kshow, { aan: true, straks: 0, T, A: T, s: T, t: Math.max(0, T), nr: 0, wacht: 0, tel: 0, klok: film ? van : null, sfeer: sfeerNaam, m: 0 }); if (kshow.verhaal) { feestfilm ||= maakFeestfilm({ k: window.kerstdorp, X: FX, THREE, MAAK: { kerst: filmKerst } }); feestfilm.start(kshow.verhaal); kshow.film.A = T; kshow.film.proef = !!film; } openCadeau(); $('hint').hidden = true; controls.autoRotate = false; const laat = van && T > -14; kiesSfeer('nacht', true); startOvergang(() => gaNaar('show', true), true); // wie laat aansluit, staat meteen bij de klok
+  melding.classList.add('weg'); Object.assign(kshow, { aan: true, straks: 0, T, A: T, s: T, t: Math.max(0, T), nr: 0, wacht: 0, tel: 0, klok: film ? van : null, sfeer: sfeerNaam, m: 0 }); if (kshow.verhaal) { feestfilm ||= maakFeestfilm({ k: window.kerstdorp, X: FX, THREE, MAAK: { kerst: filmKerst, eindejaar: filmEindejaar } }); feestfilm.start(kshow.verhaal); kshow.film.A = T; kshow.film.proef = !!film; } openCadeau(); $('hint').hidden = true; controls.autoRotate = false; const laat = van && T > -14; kiesSfeer('nacht', true); startOvergang(() => gaNaar('show', true), true); // wie laat aansluit, staat meteen bij de klok
 }
 function stopShow(klaar) {
   if (!kshow.aan && !kshow.straks) return; const liep = kshow.aan; if (kshow.film) { feestfilm.stop(); kshow.S = SCRIPT.kerst; } kshow.aan = false; kshow.straks = 0; kshow.klok = null; kshow.titel = false; $('showtitel').hidden = true; $('k-feest').setAttribute('aria-pressed', false);
@@ -5707,7 +5708,7 @@ function luisterKlok(k, dt, van) { // waar zit het geluid: beeld en vuurwerk vol
   if (!document.hidden && !e.ended) { if (!kshow.wacht) e.play().catch(() => {}); if ((kshow.wacht += dt) > 3) { voor.nr++; voor.naam = null; } return k.A; } // valt het geluid even weg, dan wacht het beeld mee
   return document.hidden ? k.A : k.A + dt;
 }
-let feestfilm = null; const VERHAAL = { kerst: 'film-kerst' }, verhaalVan = soort => VERHAAL[soort] && !rustig ? soort : null; // welke periode heeft een eigen verhaal, en met welk geluid
+let feestfilm = null; const VERHAAL = { kerst: 'film-kerst', eindejaar: 'film-eindejaar' }, verhaalVan = soort => VERHAAL[soort] && !rustig ? soort : null; // welke periode heeft een eigen verhaal, en met welk geluid
 function filmTik(dt) { // net voor elke tik: zet het verhaal op de juiste tijd en op de juiste opname
   const Q = kshow.film; if (!Q || !kshow.aan) return; if (!Q.proef) { Q.A = luisterKlok(Q, dt, Q.V.van || 0); if (Q.A >= feestfilm.duur - .03) { stopShow(true); meld(kshow.P.show[1], 3000); return; } } feestfilm.naar(Q.A, dt);
 }
