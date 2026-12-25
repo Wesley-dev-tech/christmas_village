@@ -1,5 +1,6 @@
 // De shows achter de knop Feest zijn korte verhalen: per periode een eigen verhaal, opgebouwd uit opnames die elkaar op de maat opvolgen.
 // Elke opname leent het licht, de schaatsers en het vuurwerk van de show op een vast moment (A), en voegt er zijn eigen regie aan toe. De klok is het geluid.
+import { rekT, rekA } from './showklok.js';
 export const VS = { slee: undefined, camF: undefined, weg: [], wegSoort: null, ijs: undefined, bus: false, lichtjes: false, zwaai: false, staafjes: false, geenElfvuur: false, flMax: 420, t: 0, basis: null, opnlijst: null }; // stand van het verhaal, gelezen door main.js en elfenfeest.js
 const wis = () => Object.assign(VS, { slee: undefined, camF: undefined, weg: [], wegSoort: null, ijs: undefined, bus: false, lichtjes: false, zwaai: false, staafjes: false, geenElfvuur: false, flMax: 420, t: 0, basis: null, opnlijst: null });
 
@@ -29,7 +30,7 @@ export function maakFeestfilm({ k, X, THREE: T3, MAAK }) {
   const pas = f => { const a = k.camera.aspect, q = .5625 / a; return klem(2 * Math.atan(Math.tan(f * Math.PI / 360) * (a < .5625 ? q : q ** .42)) * 180 / Math.PI, 18, 104); }; // de opnames zijn getekend voor een beeld van 9 op 16. Op een smaller scherm gaat de hoek open, zodat de breedte gelijk blijft; op een breed scherm een stuk dicht, zodat er niets bijkomt dat niet in beeld hoort
   const api = { pas, k, X, V3, T3, klem, glad, mx, wil, pak, gloed, get pakjes() { return pakjes(); }, spat, flits, valt, route, plekOp, slee, geenSlee, donker, licht, gzWeg, gz, loopt, get S() { return S; }, kst };
 
-  const camVan = o => u => { const [d, p, f] = o.cam(u, u * o.duur); return [d, p, o.wijd ? f : pas(f)]; };
+  const camVan = o => { const A0 = o.A, L = o.duur * (o.r || 1), t0 = rekT(A0), t1 = rekT(A0 + L); return w => { const u = klem((rekA(t0 + w * (t1 - t0)) - A0) / L, 0, 1); /* de klok van de show versnelt en vertraagt; de camera van een opname loopt altijd gelijk met het geluid */ const [d, p, f] = o.cam(u, u * o.duur); return [d, p, o.wijd ? f : pas(f)]; }; };
   const hC = new T3.PerspectiveCamera(), vast = new Map(); // onzichtbaar meekijken: wie staat er half in beeld
   const VERHALEN = {}; // elk verhaal wordt pas gemaakt als het nodig is, en blijft dan klaarstaan
   function verhaal(naam) {
