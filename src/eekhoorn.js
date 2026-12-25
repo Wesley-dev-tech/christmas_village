@@ -1,3 +1,4 @@
+import { VS } from './feestfilm.js';
 // De eekhoorns van het elfendorp. Ze rennen in sprongen over de daken, het touw en de sneeuw, gaan rechtop zitten met een nootje, kijken rond en poetsen zich.
 // Hun pad ligt precies op het dak, het touw of de sneeuw: de hoogte komt uit de vorm van het dak zelf, dus er zweeft er nooit een.
 const { sin, cos, PI, hypot, atan2, abs, min, max, floor } = Math, TAU = PI * 2, klem = (x, a, b) => x < a ? a : x > b ? b : x, meng = (a, b, u) => a + (b - a) * u, glad = (a, b, x) => { const u = klem((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
@@ -56,19 +57,19 @@ export function maakEekhoorns({ k, los, huizen, touw }) {
   const B = new THREE.Matrix4(), M = new THREE.Matrix4(), T = new THREE.Matrix4(), R_ = new THREE.Matrix4(), NUL = new THREE.Matrix4().makeScale(0, 0, 0), eu = new THREE.Euler(0, 0, 0, 'YXZ'), qu = new THREE.Quaternion(), een = new V3(1, 1, 1), sc = new V3(), p = new V3(), p2 = new V3(), nn = new V3(), tt = new V3(), xx = new V3(), v = new V3(), w = new V3(), OP = new V3(0, 1, 0);
   const lok = (x, y, z, rx, ry, rz) => T.compose(v.set(x, y, z), qu.setFromEuler(eu.set(rx, ry, rz)), een);
   function zet(t, dt) {
-    dt = min(dt, .1); for (const e of E) {
-      const R = e.R; punt(R, e.s, p, nn); const ver = p.distanceTo(camera.position), schrik = ver < 2.6 && !rustig;
+    dt = min(dt, .1); for (const e of E) { const maat = VS.t && e.ver_ < 5 ? .001 : e.m; /* in een verhaal zit er nooit een vlak voor de camera */
+      const R = e.R; punt(R, e.s, p, nn); const ver = p.distanceTo(camera.position), schrik = ver < 2.6 && !rustig; e.ver_ = ver;
       if (e.nog <= 0) { e.v = max(0, e.v - dt * 7); if (e.v <= .02) { e.v = 0; e.rust -= dt * (schrik ? 6 : 1); if (e.rust <= 0) { e.nog = .7 + 1.9 * ((sin(e.f * 7.3) * .5 + .5)); for (const o of E) if (o !== e && o.R === R) { const voor_ = ((o.s - e.s) % R.L + R.L) % R.L; if (voor_ < e.nog + .5) e.nog = voor_ - .5; } if (e.nog < .35) { e.nog = 0; e.rust = 1; } e.f += 1; e.noot = !e.noot; e.rust = max(e.rust, 0) || 2.6 + 3.4 * (sin(e.f * 3.1) * .5 + .5); } } }
       else { const doel = (schrik ? 2.4 : 1.55) * glad(0, .3, e.nog + .05) + .12; e.v += klem(doel - e.v, -dt * 9, dt * 7); const d = min(e.nog, e.v * dt); e.s += d; e.nog -= d; if (e.nog < 1e-3) e.nog = 0; }
       const zit = e.v < .05 && e.nog <= 0; e.z = klem(e.z + (zit ? dt * 3.4 : -dt * 7), 0, 1); const z = glad(0, 1, e.z), l = 1 - z, fi = e.s / .34 * TAU, g = min(1, e.v / 1.1) * l * (rustig ? .4 : 1);
       punt(R, e.s, p, nn); punt(R, e.s + .07, p2); punt(R, e.s - .07, w); tt.subVectors(p2, w).normalize(); nn.lerp(OP, .15 + .5 * z).normalize(); if (e.tt) { e.tt.lerp(tt, min(1, dt * 14 + .02)); tt.copy(e.tt); } else e.tt = tt.clone(); xx.crossVectors(nn, tt).normalize(); tt.crossVectors(xx, nn).normalize();
-      const hop = .055 * max(0, sin(fi)) * g; B.makeBasis(xx, nn, tt).scale(sc.setScalar(e.m)).setPosition(p.addScaledVector(nn, hop * e.m)); const tel = t + e.f * 3, eet = z * (e.noot ? 1 : 0), poets = z * (e.noot ? 0 : glad(1.2, 1.6, tel % 5) * (1 - glad(3, 3.4, tel % 5))), adem = .012 * sin(t * 5 + e.i);
+      const hop = .055 * max(0, sin(fi)) * g; B.makeBasis(xx, nn, tt).scale(sc.setScalar(maat)).setPosition(p.addScaledVector(nn, hop * e.m)); const tel = t + e.f * 3, eet = z * (e.noot ? 1 : 0), poets = z * (e.noot ? 0 : glad(1.2, 1.6, tel % 5) * (1 - glad(3, 3.4, tel % 5))), adem = .012 * sin(t * 5 + e.i);
       const a = meng(-.05 - .3 * cos(fi) * g, -1.12 + adem - .1 * poets, z), hy = .05 + .002 * z; M.multiplyMatrices(B, lok(0, hy, -.03, a, 0, 0)); R_.copy(M); romp.setMatrixAt(e.i, M); // het lijf draait rond de heupen
       e.kijk += (((sin(tel * .8) + sin(tel * 1.9 + 2)) * .42) * z * (1 - .6 * eet) - e.kijk) * min(1, dt * 9); const knab = eet * sin(t * 21) * .035; M.multiplyMatrices(R_, lok(0, .012, .15, -a * .96 + .18 * eet + .3 * poets + knab + .12 * cos(fi) * g, e.kijk, .1 * sin(tel * .9) * z)); kop.setMatrixAt(e.i, M);
       for (const q of [0, 1]) { const s = q ? 1 : -1; M.multiplyMatrices(B, lok(s * .042, .047 + .003 * z, meng(-.028, -.012, z), .95 * sin(fi + q * .35) * g, s * .12 * z, 0)); achter.setMatrixAt(e.i * 2 + q, M);
         const rx = meng(.95 * sin(fi + 2.5 + q * .4) * g, -.62 * eet - (1.0 + .35 * sin(t * 15 + q)) * poets - .1 * (1 - eet - poets) * z, z); M.multiplyMatrices(R_, lok(s * meng(.026, .024, z), -.02, .118, rx, 0, -s * .3 * max(eet, poets))); voor.setMatrixAt(e.i * 2 + q, M); }
       if (eet > .02) { M.multiplyMatrices(R_, lok(0, -.062, .156, .9, 0, 0)).scale(sc.setScalar(max(.01, eet))); noot.setMatrixAt(e.i, M); } else noot.setMatrixAt(e.i, NUL);
-      if (vlek) { M.makeBasis(xx, nn, tt).scale(sc.set(.1 * e.m, 1, meng(.17, .125, z) * e.m)); w.copy(p).addScaledVector(nn, -hop * e.m + .012); M.setPosition(w); vlek.setMatrixAt(e.i, M); }
+      if (vlek) { M.makeBasis(xx, nn, tt).scale(sc.set(.1 * maat, 1, meng(.17, .125, z) * maat)); w.copy(p).addScaledVector(nn, -hop * e.m + .012); M.setPosition(w); vlek.setMatrixAt(e.i, M); }
       // de staart, in het vlak van lijf en rug: [achter, omhoog]
       { const ca = cos(a), sa = sin(a); let y = hy + (-.004 * ca - -.05 * sa), zz = -.03 + (-.05 * ca) + -.004 * sa, x = 0; const ZW = .16 * sin(t * 2.3 + e.i * 2) * z + .1 * sin(fi * .5) * g, tik = z * glad(.985, 1, sin(tel * 1.3)) * .5, stap = .0192; let o = e.i * NR * NM;
         for (let i = 0; i < NR; i++) { const u = i / (NR - 1), h1 = meng(.35, 1.72, glad(0, .42, u)) - 2.1 * glad(.6, 1, u) + tik * u, h2 = .3 + .28 * sin(u * PI) - .1 * u + .3 * sin(fi - u * 3.2) * g * u, h = meng(h2, h1, z), dz = -cos(h), dy = sin(h), br = (.012 + .038 * glad(0, .36, u) + .006 * sin(u * 9)) * (1 - .95 * glad(.72, 1, u) ** 1.9), dk = br * meng(.8, .92, z), dx = ZW * u;

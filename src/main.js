@@ -25,6 +25,7 @@ import { VS, maakFeestfilm } from './feestfilm.js';
 import filmKerst from './film-kerst.js';
 import filmEindejaar from './film-eindejaar.js';
 import filmNieuwjaar from './film-nieuwjaar.js';
+import filmWinter from './film-winter.js';
 import { maakLasers, maakBordvuur } from './laser.js';
 import { FONTEIN } from './elfenfeest.js';
 import { maakKermis, kermisHoogte, KG, KERMISVOLK, kermisGeluid } from './kermis.js';
@@ -5659,12 +5660,12 @@ function startShow(film, soort) {
 }
 function beginShow(film) {
   const van = kshow.S.van, T = film || voor.naam !== 'show' ? van && !film && kshow.nacht ? -klem(totMiddernacht(), 0, -van) : van : voor.el.currentTime + van; if (van) kshow.gezien = true;
-  melding.classList.add('weg'); Object.assign(kshow, { aan: true, straks: 0, T, A: T, s: T, t: Math.max(0, T), nr: 0, wacht: 0, tel: 0, klok: film ? van : null, sfeer: sfeerNaam, m: 0 }); if (kshow.verhaal) { feestfilm ||= maakFeestfilm({ k: window.kerstdorp, X: FX, THREE, MAAK: { kerst: filmKerst, eindejaar: filmEindejaar, nieuwjaar: filmNieuwjaar } }); feestfilm.start(kshow.verhaal); kshow.film.A = T; kshow.film.proef = !!film; } openCadeau(); $('hint').hidden = true; controls.autoRotate = false; const laat = van && T > -14; kiesSfeer('nacht', true); startOvergang(() => gaNaar('show', true), true); // wie laat aansluit, staat meteen bij de klok
+  melding.classList.add('weg'); Object.assign(kshow, { aan: true, straks: 0, T, A: T, s: T, t: Math.max(0, T), nr: 0, wacht: 0, tel: 0, klok: film ? van : null, sfeer: sfeerNaam, m: 0 }); if (kshow.verhaal) { feestfilm ||= maakFeestfilm({ k: window.kerstdorp, X: FX, THREE, MAAK: { kerst: filmKerst, eindejaar: filmEindejaar, nieuwjaar: filmNieuwjaar, winter: filmWinter } }); feestfilm.start(kshow.verhaal); kshow.film.A = T; kshow.film.proef = !!film; } openCadeau(); $('hint').hidden = true; controls.autoRotate = false; const laat = van && T > -14; kiesSfeer('nacht', true); startOvergang(() => gaNaar('show', true), true); // wie laat aansluit, staat meteen bij de klok
 }
 function stopShow(klaar) {
   if (!kshow.aan && !kshow.straks) return; const liep = kshow.aan; if (kshow.film) { feestfilm.stop(); kshow.S = SCRIPT.kerst; } kshow.aan = false; kshow.straks = 0; kshow.klok = null; kshow.titel = false; $('showtitel').hidden = true; $('k-feest').setAttribute('aria-pressed', false);
   if (voor.naam === 'show') { stopVoor(); hervat(); } if (!liep) return; paar.naFeest = true; // na het feest staat hij meteen op het podium
-  voor.el.playbackRate = 1; kshow.tel = 0; bord.oud = ''; pijlen.length = klaar ? pijlen.length : 0; dronen.doel = 0; if (kshow.sfeer !== 'nacht' && sfeerNaam === 'nacht') kiesSfeer(kshow.sfeer); if (zicht === 'show') gaNaar('dorp');
+  voor.el.playbackRate = 1; kshow.tel = 0; bord.oud = ''; pijlen.length = klaar ? pijlen.length : 0; dronen.doel = 0; if (kshow.sfeer !== sfeerNaam && (sfeerNaam === 'nacht' || kshow.verhaal)) kiesSfeer(kshow.sfeer); if (zicht === 'show') gaNaar('dorp');
 }
 /* Weigert de browser geluid voor de eerste aanraking? Dan wacht de show in een cadeau: openen start beeld en muziek samen */
 const cadeau = $('cadeau');
@@ -5710,7 +5711,7 @@ function luisterKlok(k, dt, van) { // waar zit het geluid: beeld en vuurwerk vol
   if (!document.hidden && !e.ended) { if (!kshow.wacht) e.play().catch(() => {}); if ((kshow.wacht += dt) > 3) { voor.nr++; voor.naam = null; } return k.A; } // valt het geluid even weg, dan wacht het beeld mee
   return document.hidden ? k.A : k.A + dt;
 }
-let feestfilm = null; const VERHAAL = { kerst: 'film-kerst', eindejaar: 'film-eindejaar', nieuwjaar: 'film-nieuwjaar' }, OUDGELUID = { kerst: 'show', eindejaar: 'show-eindejaar', nieuwjaar: 'show-nieuwjaar', winter: 'show-winter' }, verhaalVan = soort => VERHAAL[soort] && !rustig ? soort : null, geluidVan = P => verhaalVan(P.soort) ? VERHAAL[P.soort] : OUDGELUID[P.soort]; // welke periode heeft een eigen verhaal, en met welk geluid
+let feestfilm = null; const VERHAAL = { kerst: 'film-kerst', eindejaar: 'film-eindejaar', nieuwjaar: 'film-nieuwjaar', winter: 'film-winter' }, OUDGELUID = { kerst: 'show', eindejaar: 'show-eindejaar', nieuwjaar: 'show-nieuwjaar', winter: 'show-winter' }, verhaalVan = soort => VERHAAL[soort] && !rustig ? soort : null, geluidVan = P => verhaalVan(P.soort) ? VERHAAL[P.soort] : OUDGELUID[P.soort]; // welke periode heeft een eigen verhaal, en met welk geluid
 function filmTik(dt) { // net voor elke tik: zet het verhaal op de juiste tijd en op de juiste opname
   const Q = kshow.film; if (!Q || !kshow.aan) return; if (!Q.proef) { Q.A = luisterKlok(Q, dt, Q.V.van || 0); if (Q.A >= feestfilm.duur - .03) { stopShow(true); meld(kshow.P.show[1], 3000); return; } } feestfilm.naar(Q.A, dt);
 }
@@ -5894,7 +5895,7 @@ document.fonts?.ready.then(() => { bord.oud = ''; });
 }
 clearTimeout(window.laadTimer); MALLEN.clear();
 const zichtbaar_ = () => { const L = []; for (const A of [mensen, kermisVolk, menigte]) for (const m of A) if (!m.randWeg && !(m.schuil >= 1)) { const x = m.px ?? m.x, z = m.pz ?? m.z; if (x !== undefined && Math.abs(x) < 1e5 && !(m.py < -5)) L.push([x, z]); } for (const e of elfen) if (e.p?.y > -5) L.push([e.p.x, e.p.z]); return L; }; // wie er echt te zien is: daar valt geen pakje op
-const FX = { verkleed, baanLampen: [...Array(8)].flatMap((_, i) => [-2.3, 2.3].map(q => { const l = 20 + i * 2, s = strook(l, q); return [s.x, s.y + .3, s.z, l]; })), dorpGrond, pleinGrond, vrijNaast, nieuwBeeld: () => { opnameNu = null; FV.o = null; }, zichtbaar: zichtbaar_, kerkVlucht, dansers, menigte, uTA, uTB, PODIUM, HUIZEN, schiet, gooiCadeau, cadeaus, flits, pijlen, VUURKLEUR, dronenOpScherm, vuurOpScherm, verVuur, SCRIPT, heelDorp, passeert, podiumOpname, podiumPunt, sfeer, opPlek, maatOp, luchtTot, smalBeeld, RUIMTE_, RAND, paar, rekT, rekA, maat }; // wat een verhaal uit het dorp nodig heeft
+const FX = { verkleed, zetSneeuw: v => { const o = sneeuwStand; sneeuwStand = v; return o; }, sfeerNu: () => sfeer, baanLampen: [...Array(8)].flatMap((_, i) => [-2.3, 2.3].map(q => { const l = 20 + i * 2, s = strook(l, q); return [s.x, s.y + .3, s.z, l]; })), dorpGrond, pleinGrond, vrijNaast, nieuwBeeld: () => { opnameNu = null; FV.o = null; }, zichtbaar: zichtbaar_, kerkVlucht, dansers, menigte, uTA, uTB, PODIUM, HUIZEN, schiet, gooiCadeau, cadeaus, flits, pijlen, VUURKLEUR, dronenOpScherm, vuurOpScherm, verVuur, SCRIPT, heelDorp, passeert, podiumOpname, podiumPunt, sfeer, opPlek, maatOp, luchtTot, smalBeeld, RUIMTE_, RAND, paar, rekT, rekA, maat }; // wat een verhaal uit het dorp nodig heeft
 window.kerstdorp = { get feestfilm() { return feestfilm; }, gezin, dagritme, volgTijd, dagdeel, FV, FBRON, feest, figuren, mag, plaatsVan, kiesZin, stemVan, VOLK, RIJTEKST, tikOp, zetWolk, periode, wegwijzers, PALEN, maakVer, verRij, lees, vertel, pakIn, slagbomen, bovenKop, laatZeggen, RONDES, wolk, bovenElf, koor, KRAMEN, muziekNu, zegger, spreekt, kerk, luid, standpunt, overgang, postrij, rij, zichtbaar, IJSDANS, dansKlaar, baanPunt, dansers, uSlag, leefHouding, BANEN, KUNSTEN, kromme, H, show: { klokVan: rekA, start: startShow, stop: stopShow, stand: kshow, SHOW, SHOWVUUR, OPNAMES, vrijVak, luchtTot }, dronen, vonk, kaartHinder: () => hinder, rondSlee, loop, kaart, kiesWijze, startLoop, ROUTE, RONDE, routePunt, zetOverzicht, controls, naarKraam, elfen, elfDeel, strook, rijP, IJS, HAND, VIJVER, figuur, kudde, scene, hoogte, VLUCHT, riem, sleeSchaduw, SIER, trein, HUIZEN, werkBij, beeld: teken, meet, gaNaar, kiesSfeer, roepKerstman, renderer, raakvlakken, tik, camera, ACTIES, LIEDJES, EFFECT, klank, leesNoten, mensen, paar, stil, voor, STEM, extra, cadeaus, draaimolen, slee, uDans, veren, uTijd, wandel, SHOWVLUCHT, menigte, drukte, opwarm, warmStap, warmShow, kman, publiek, sneeuwman, raamLijst, meetKman, film, maakScript, station, kermis, zon, hoogte0 };
 renderer.compile({ traverse() { /* enkel de lampen tellen */ }, traverseVisible() { /* idem */ } }, camera, scene); // zo krijgt de eerste schaduw meteen haar blijvende shader
 telLampen();
