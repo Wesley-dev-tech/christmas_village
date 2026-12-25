@@ -1,8 +1,8 @@
 // De shows achter de knop Feest zijn korte verhalen: per periode een eigen verhaal, opgebouwd uit opnames die elkaar op de maat opvolgen.
 // Elke opname leent het licht, de schaatsers en het vuurwerk van de show op een vast moment (A), en voegt er zijn eigen regie aan toe. De klok is het geluid.
 import { rekT, rekA } from './showklok.js';
-export const VS = { slee: undefined, slede: null, camF: undefined, weg: [], wegSoort: null, ijs: undefined, bus: false, lichtjes: false, zwaai: false, staafjes: false, geenElfvuur: false, flMax: 420, t: 0, basis: null, opnlijst: null }; // stand van het verhaal, gelezen door main.js en elfenfeest.js
-const wis = () => Object.assign(VS, { slee: undefined, slede: null, camF: undefined, weg: [], wegSoort: null, ijs: undefined, bus: false, lichtjes: false, zwaai: false, staafjes: false, geenElfvuur: false, flMax: 420, t: 0, basis: null, opnlijst: null });
+export const VS = { slee: undefined, slede: null, spel: false, leeg: false, kerk: false, plaat: null, titel: false, knip: 0, spul: [], als: new Set(), camF: undefined, weg: [], wegSoort: null, ijs: undefined, bus: false, lichtjes: false, zwaai: false, staafjes: false, geenElfvuur: false, flMax: 420, t: 0, basis: null, opnlijst: null }; // stand van het verhaal, gelezen door main.js en elfenfeest.js
+const wis = () => Object.assign(VS, { slee: undefined, slede: null, spel: false, leeg: false, kerk: false, plaat: null, titel: false, knip: 0, spul: [], als: new Set(), camF: undefined, weg: [], wegSoort: null, ijs: undefined, bus: false, lichtjes: false, zwaai: false, staafjes: false, geenElfvuur: false, flMax: 420, t: 0, basis: null, opnlijst: null });
 
 export function maakFeestfilm({ k, X, THREE: T3, MAAK }) {
   const V3 = T3.Vector3, kst = k.show.stand, klem = (x, a, b) => x < a ? a : x > b ? b : x, glad = (a, b, x) => { const u = klem((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); }, mx = (a, b, u) => a + (b - a) * u, meng_ = mx, wil = (a, b) => a + Math.random() * (b - a), pak = l => l[Math.floor(Math.random() * l.length)];
@@ -38,13 +38,13 @@ export function maakFeestfilm({ k, X, THREE: T3, MAAK }) {
   }
   const stappen = n => Math.max(2, Math.round(n));
   function begin(naam, warm) {
-    const o = V.F[naam], t0 = V.T0[naam]; o.t0 = t0; sh?.o.voorbij?.(); sh = { o, naam, t0 }; VS.t = t0; VS.flMax = o.flitsMax ?? (o.duur > 7 ? 200 : 420); VS.ijs = undefined; VS.slee = undefined; VS.camF = undefined; VS.weg = o.weg || []; VS.wegSoort = o.wegSoort || ['kuiert', 'loopt']; VS.geenElfvuur = !!o.stilvuur || !!o.meer?.tekst; /* staat er tekst in de lucht, dan vliegt er niets voor */ VS.bus = !!o.bus; VS.lichtjes = !!o.lichtjes;
+    const o = V.F[naam], t0 = V.T0[naam]; o.t0 = t0; sh?.o.voorbij?.(); VS.knip++; sh = { o, naam, t0 }; VS.t = t0; VS.flMax = o.flitsMax ?? (o.duur > 7 ? 200 : 420); VS.ijs = undefined; VS.slee = undefined; VS.camF = undefined; VS.weg = o.weg || []; VS.wegSoort = o.wegSoort || ['kuiert', 'loopt']; VS.geenElfvuur = !!o.stilvuur || !!o.meer?.tekst; /* staat er tekst in de lucht, dan vliegt er niets voor */ VS.bus = !!o.bus; VS.lichtjes = !!o.lichtjes; VS.kerk = !!o.kerk;
     X.nieuwBeeld(); X.RUIMTE_.clear(); if (pakjes_) for (const g of pakjes_) g.visible = false; X.pijlen.length = 0; X.flits.intensity = 0; k.uTijd.value += 9; k.cadeaus.length = 0; gzWeg(); if (o.sfeer) k.kiesSfeer(o.sfeer, true);
     S = kst.S = { ...basisS, van: typeof o.van === 'number' ? o.van : 0, rust: [], verhaal: true, dag: !!o.dag, sprong: [] };
     sh.zetS = () => { const A0 = X.rekT(o.A), A1 = X.rekT(o.A + o.duur * (o.r || 1)), cam = camVan(o); S.opnames = [{ t: A0, naam: o.naam || naam, ...o.meer, breed: cam, smal: cam }, { t: A1 + 1e-3, naam: 'aftellen na', breed: cam, smal: cam }]; S.rust = [A0]; if (VS.opnlijst) { S.opnames = VS.opnlijst(pas); S.rust = S.opnames.map(q => q.t); } };
     kst.nr = 0; if (!o.eigen && !o.dag) donker(); o.zet?.(t => X.rekT(o.A + t * (o.r || 1)), api); sh.zetS(); if (o.stilvuur) S.opnames[0].tekst = 1; // stil: geen vuurwerk voor het moment daar is
-    kst.klok = o.A; if (o.voor && !o.begin) o.voor(0, 1 / 30, api); k.werkBij(1 / 30); if (!V) return; /* overgeslagen, net op een beeldwissel */ X.pijlen.length = 0; X.flits.intensity = 0; o.begin?.(api); X.RAND.o = null;
-    for (let i = -stappen(warm); i < 0; i++) { const t = i / 30; kst.klok = o.A + Math.min(0, t); o.voor?.(Math.min(0, t), 1 / 30, api); k.werkBij(1 / 30); if (!V) return; }
+    kst.klok = o.A; const spoor_ = t => { if (o.trein !== undefined) k.trein.hoek = o.trein + t * (o.treinV || 0); }; /* ook tijdens het klaarzetten staat de trein al waar hij hoort */ spoor_(0); if (o.voor && !o.begin) o.voor(0, 1 / 30, api); k.werkBij(1 / 30); if (!V) return; /* overgeslagen, net op een beeldwissel */ X.pijlen.length = 0; X.flits.intensity = 0; o.begin?.(api); X.RAND.o = null;
+    for (let i = -stappen(warm); i < 0; i++) { const t = i / 30; kst.klok = o.A + Math.min(0, t); spoor_(t); o.voor?.(Math.min(0, t), 1 / 30, api); k.werkBij(1 / 30); if (!V) return; }
   }
   return {
     VS, verhaal, T3,

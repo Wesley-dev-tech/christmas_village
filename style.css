@@ -367,6 +367,13 @@ body.verhaal #regel{transition:bottom .35s}
 #showtitel.aan b::before,#showtitel.aan b::after{animation:show-lijn 1s cubic-bezier(.3,.8,.3,1) .45s both}
 #showtitel.aan span{animation:show-in .7s ease-out .7s both}
 #showtitel.uit{opacity:0;transition:opacity .35s}
+#naamplaat{position:fixed;z-index:3;left:0;right:0;bottom:calc(7vh + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:.3em;padding:26px 20px 22px;text-align:center;pointer-events:none;background:radial-gradient(ellipse 46% 50% at 50% 52%,#080a20b8,#080a2070 55%,#080a2000);transition:opacity .3s}
+#naamplaat[hidden]{display:none}#naamplaat.uit{opacity:0}
+#naamplaat b{position:relative;font:600 clamp(28px,min(8vw,9vh),44px)/1 "Grenze Gotisch",Georgia,serif;color:#ffe9b8;padding:0 .3em .24em;text-shadow:0 0 .5em #ffb83c66,0 .04em .1em #2a0710}
+#naamplaat b::after{content:"";position:absolute;left:50%;bottom:0;width:4.2em;height:2px;border-radius:2px;background:linear-gradient(90deg,#e6b45000,#e6b450,#fff3cf,#e6b450,#e6b45000);transform:translateX(-50%)}
+#naamplaat span{font-size:clamp(14px,3.6vw,18px);font-weight:700;letter-spacing:.05em;text-shadow:0 2px 8px #080a20cc}
+#naamplaat:not(.uit) b{animation:show-in .5s ease-out both}#naamplaat:not(.uit) span{animation:show-in .5s ease-out .15s both}
+@media (prefers-reduced-motion:reduce){#naamplaat:not(.uit) b,#naamplaat:not(.uit) span{animation:none}}
 @keyframes show-op{from{opacity:0;transform:translateY(.35em) scale(.94)}}
 @keyframes show-in{from{opacity:0}}
 @keyframes show-lijn{from{transform:translateX(-50%) scaleX(0)}}

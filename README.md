@@ -43,6 +43,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 | Tap the letterbox | Write a letter to Santa. Pick up to three wishes and he reads them out loud, then he answers. Your text never leaves your device |
 | Button "Kerstman" (Santa) | Dance, call the sleigh, let presents fall from the sky, pick a Christmas story, pose for a photo or write a letter |
 | Button "Feest" (party) | Unwrap a present and the grand show begins |
+| Button "Reportage" (TV report) | Spend a day in the village with the Peeters family and a TV crew |
 
 The photo becomes a Christmas card with your name on it, to share or save.
 
@@ -60,9 +61,20 @@ Santa and Mrs. Claus tell five stories for children. You pick one from a bookshe
 
 ## The show
 
-The grand show takes about a minute and a quarter. There is a countdown, the tree lights up, and then come a light show on the music, fireworks, a sleigh fly-past and a greeting in the sky.
+The grand show takes about a minute and a quarter. Every season has its own story, music and light, and each one ends with fireworks, lasers and a greeting in the sky.
+
+| Season | Story |
+| --- | --- |
+| Christmas | Santa brings the light: house after house lights up where he drops a present |
+| End of the year | A disco on the ice that spreads over the whole winter fair |
+| New Year | The village counts down together until midnight |
+| Winter | A day of fun in the snow, from daylight to the campfire |
 
 During the show a LIVE sign is on screen, with a blinking red dot. You can look around by yourself in the meantime. The sign then changes to "Terug naar LIVE" (back to LIVE) and one tap takes you back to the show. The small button next to it skips the show and takes you back to the village.
+
+## The TV report
+
+"Een dag in het kerstdorp" (a day in the Christmas village) is a report of five and a half minutes, all year round. The Peeters family, Bart, Sofie, Noor and Vic, arrives by train and visits every place in the village, from the letterbox to the campfire. A TV crew walks along: Eline asks the questions, Joris films and Wout holds the microphone. The day starts in the morning light and ends in the dark, with a toast under the fireworks.
 
 ## The calendar
 
@@ -165,6 +177,9 @@ src/
   gelaat.js             The faces of the villagers and the elves
   sjaal.js              Knitted scarves that fall and blow in the wind
   verhalen.js           The five stories as short films: cast, sets, shots and timing
+  feestfilm.js          Plays the shows and the report: shots, light and timing on the music
+  film-*.js             The four shows and the report, shot by shot
+  rondleiding-*.js      The props, the lines and the timing of the report
   volk.js               What the villagers say when you tap them, and the pieces of the letter Santa reads out
   zinnen.js             Which sentence fits which figure, by place and by what they are doing
   gang.js               How the film characters walk
@@ -196,6 +211,8 @@ docs/                   Screenshot, link preview and the scripts that calculate 
 - Everything was rendered beforehand by a small sampler in Python. The notes are recordings of real instruments from [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE), [VCSL](https://github.com/sgossner/VCSL), [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) and [Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass), all four CC0.
 - The choir sings Jingle Bells, We Wish You a Merry Christmas, Deck the Halls, O Christmas Tree and Silent Night. These are traditional songs, sung by AI voices generated with [ElevenLabs](https://elevenlabs.io), then cut and timed for this project.
 
+- The report has one piece of music from start to finish: Carol of the Bells, a traditional Ukrainian melody arranged by Mykola Leontovych, in an arrangement for this project. It is played by the same recorded instruments.
+
 **Crowd and fireworks in the shows**
 
 Real recordings, cut and mixed for this project:
@@ -211,6 +228,8 @@ Real recordings, cut and mixed for this project:
 **Voices**
 
 - The voices of Santa, Mrs. Claus, the villagers, the children and the elves are computer voices, generated beforehand with [ElevenLabs](https://elevenlabs.io) (Flemish voices), then cut, timed and mixed for this project
+- The Peeters family and the TV crew have their own computer voices, also made with ElevenLabs. So are most of the small sounds in the report: the train, the grill, the sledge, the cans, the fire and the glasses
+- The camera shutter is a real recording: "[Yunon YN500 Camera Shutter](https://freesound.org/people/yfjesse/sounds/579884/)" by yfjesse, CC0
 - The laughing and playing children under the stories are real recordings from [Freesound](https://freesound.org), via the [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k) dataset, all [CC0](https://creativecommons.org/publicdomain/zero/1.0/): clips by yacou, tuhinpaul, Iamgiorgio, FunWithSound and Ben Keaton
 
 **Sounds of the station and the winter fair**

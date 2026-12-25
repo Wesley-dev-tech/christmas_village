@@ -142,5 +142,6 @@ export function leefRondedans(k, h, D) {
       e.wil(j, 1, [Q.x, Q.y, Q.z], [sin(Q.a) * cos(PI * u), -sin(PI * u) - .001, cos(Q.a) * cos(PI * u)], [F.x, F.y, F.z], .8, [g * meng(.45, 1, u), meng(-.7, -.5, u), meng(-.6, -.1, u)], true); }
     e.na = null; return 0;
   }
-  return { beurt, kind, elf, rij, R, stappen, MENS };
+  const zet = (nr, hoek) => { R.b = floor(R.b) + 1 + ((uSlag.value + ZWAAI) % 1 + 1) % 1; begin(hoek - rij[nr * 2 + 1].c, 0); }; // voor de reportage: dit kind staat nu op deze plaats van de kring
+  return { beurt, kind, elf, rij, R, stappen, MENS, zet };
 }
