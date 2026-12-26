@@ -54,7 +54,9 @@ export default ({ F, k, X, VS, a: A_ }) => {
   const KIJKT = (P, naar, a) => P.forEach(([x, z], i) => a.gz(i, { x, z, y: k.hoogte(x, z), ry: Math.atan2(naar[0] - x, naar[2] - z), blik: [naar[0] + (i - 1.5) * 6, 34, naar[2] - 40], ...(i % 2 ? { juich: 1 } : i ? { wijs: { k: 0, p: [naar[0], 34, naar[2] - 40] } } : {}) }));
   const BIJMOLEN = [[-32.3, -34.4], [-31.5, -34.9], [-30.8, -35.2], [-30.1, -35.6]];
   O('molen', 8, 12, { n: 'de windmolen', zone: [[.1, .27, .15], [.1, .27, .15]], meer: { lamp: [MOL[0] + 5.5, 8, MOL[1] + 9, 90], grond: () => [-3.4, 3.4].map(w => [MOL[0] + 1.9 + w * .91, MOL[1] + 4.1 - w * .42, .1, 3.4]) }, cam: u => [[MOL[0] - .6, 16, MOL[1]], [-26.2 - .3 * u, 3.8 + .3 * u, -26.6 - .3 * u], 85], doe(t, dt, a) { KIJKT(BIJMOLEN, [MOL[0], 0, MOL[1]], a); } });
-  O('station', 12, 16, { n: 'het station feest mee', trein: 1.225, treinV: .015, meer: { grond: () => [85, 76, 88, 73.5].map(g => [Math.sin(g * Math.PI / 180) * 41, Math.cos(g * Math.PI / 180) * 41, 3.35]) }, cam: u => [[43.6, 5, 8.2], [27.8 + .5 * u, 5.6, 15.4 - .5 * u], 62] });
+  // enkel de locomotief met haar kolenwagen: zo staat alles wat er rijdt helemaal in beeld
+  O('station', 12, 16, { n: 'het station feest mee', trein: 1.285, treinV: .012, meer: { grond: () => [85, 76, 88, 73.5].map(g => [Math.sin(g * Math.PI / 180) * 41, Math.cos(g * Math.PI / 180) * 41, 3.35]) }, cam: u => { const h = .932 + .004 * u, r = 35.6 - .2 * u; return [[39.7, 5.2, 10.1], [Math.sin(h) * r, 6.3 + .2 * u, Math.cos(h) * r], 77]; },
+    klaar() { k.trein.delen.forEach((d, i) => { d.g.visible = i < 2; }); }, voorbij() { k.trein.delen.forEach(d => { d.g.visible = true; }); } });
   O('jaartal', 16, 20, { n: 'het jaartal op de toren', cam: u => [[.5, 10.6, -17.5], [5.3 - .3 * u, 8.8 + .4 * u, 2.6 - .4 * u], 68] });
   // ---- even adem: het goud valt op de gezichten
   O('gezichten', 20, 24, { n: 'slot gezichten', meer: { salvo: 'publiek' }, cam: u => [[-1.2, 2.5, 25], [4.4 - .3 * u, 2.4, 16.4], 58 - 2 * u], doe(t, dt, a, A) { if (A % 1 < dt + 1e-3) a.flits(new V3(Math.floor(A) % 2 ? -8 : 8, 18, 4), 110, '#ffc66a'); } });
@@ -62,7 +64,7 @@ export default ({ F, k, X, VS, a: A_ }) => {
   const LAAN = [56, 52, 48, 44, 40]; // van dichtbij naar ver
   O('laan', 24, 28, { n: 'de hoofdweg vol fonteinen', weg: LAAN.flatMap(z => [[-3.6, z, 3.4], [3.6, z, 3.4]]), meer: { grond: () => LAAN.flatMap((z, i) => [[-2.1, z, .1, 4.2, rekT(24 + i * .5)], [2.1, z, .1, 4.2, rekT(24 + i * .5)]]) }, cam: u => [[0, 8, 10], [.1 - .2 * u, 3.4 - .5 * u, 66.8], 54], doe(t, dt, a) { KIJKT([[-1.1, 58.1], [-.4, 57.7], [.35, 58], [1, 57.6]], [0, 0, 0], a); } });
   O('daken', 28, 32, { n: 'fonteinen op de daken', zone: [[.09, .28, .15], [.1, .3, .22]], cam: u => [[0, 9.4, 0], [.6 - 1.2 * u, 12.4 + .8 * u, 52.5 - .5 * u], 70], meer: { regie: { pool: .45 }, grond: () => [48, 109, 139].flatMap(a => [-a, a]).map(a => { const h = X.HUIZEN.find(q => q.a === a); return [h.x, h.z, h.h + h.g + .15, 6]; }) } });
-  O('lasers', 32, 36, { weg: [[-6.4, 25.4, .8]], n: 'lasers boven het plein', meer: { salvo: 'publiek' }, cam: u => [[.2 + .8 * u, 10.6 + .4 * u, 8], [-9.8 + .6 * u, 2.6 + .3 * u, 28.6 - .3 * u], 71] });
+  O('lasers', 32, 36, { weg: [[-6.4, 25.4, .8]], n: 'lasers boven het plein', meer: { salvo: 'publiek' }, cam: u => [[.2 + .8 * u, 10.6 + .4 * u, 8], [-9.8 + .6 * u, 2.6 + .3 * u, 28.4 - .3 * u], 69] });
   // ---- alles samen, met de wens in de lucht
   const RING = [[-7.4, 31.2], [7.4, 31.2], [-13.5, 33.4], [13.5, 33.4], [-21, 29.2], [21, 29.2], [-29, 20.5], [29, 20.5], [-34, 9], [34, 9], [-35.4, -4], [35.4, -4]];
   // de regie: hooguit twee soorten licht tegelijk. Eerst vuurwerk met een lage waaier van lasers achter de huizen, vanaf 44 vuurwerk met de fonteinen rond het dorp. De wens staat erboven, in haar eigen stuk lucht
