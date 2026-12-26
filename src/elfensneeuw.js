@@ -36,7 +36,7 @@ export function bouwPlein(g) { // de forten, het scorebord, de lichtslingers en 
     for (const s of [-1, 1]) { b.cil(.065, .08, 2.95, s * 1.42, -.12, 0, '#6b4630', 8); kogel(b, .11, s * 1.42, 2.9, 0, GOUD); b.geo(new THREE.SphereGeometry(.3, 9, 4, 0, TAU, 0, HP), WIT, s * 1.42, -.05, 0, { schaal: [1, .5, 1] }); strik(b, s * 1.42, 1.0, .08, 1); }
     b.doos(2.76, 1.12, .07, 0, 1.12, -.02, '#5b3a2a'); b.doos(2.6, .96, .03, 0, 1.2, .025, '#234b38'); b.doos(.05, .9, .04, 0, 1.23, .035, '#c9a04a'); bord(7, 2.4, .5, 0, 2.86, .07); bord(26, 1.15, .24, -.65, 2.03, .1); bord(27, 1.15, .24, .65, 2.03, .1);
     for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { b.cil(.098, .098, .03, s * .65 + (i - 2) * .22, SCOREY, .035, '#c9a04a', 12, { rx: HP }); b.cil(.082, .082, .034, s * .65 + (i - 2) * .22, SCOREY, .037, '#16281f', 12, { rx: HP }); }
-    b.sneeuw(3.0, .15, .34, 0, 2.93, 0); groen(b, [-1.4, 2.3, .08], [1.4, 2.3, .08], 14, .07, .8); reeks([-1.38, 2.3, .15], [1.38, 2.3, .15], 15, WARMWIT, .03); reeks([-1.38, 1.1, .08], [1.38, 1.1, .08], 14, BONT); gloed.push([b.punt(0, 0, 1.4), 3, .8]);
+    b.sneeuw(3.0, .15, .34, 0, 3.16, 0); groen(b, [-1.4, 2.3, .08], [1.4, 2.3, .08], 14, .07, .8); reeks([-1.38, 2.3, .15], [1.38, 2.3, .15], 15, WARMWIT, .03); reeks([-1.38, 1.1, .08], [1.38, 1.1, .08], 14, BONT); gloed.push([b.punt(0, 0, 1.4), 3, .8]);
   });
   // slingers van vlag tot vlag, over het scorebord heen, en wimpels achter het publiek
   const top = F => { const [x, z] = vlagPlek(F); return [x, hoogte(x, z) + 2.2, z]; }, p = [BORD.x, hoogte(BORD.x, BORD.z) + 2.86, BORD.z];
