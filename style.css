@@ -164,6 +164,11 @@ header{top:calc(14px + var(--boven,0px));left:calc(18px + env(safe-area-inset-le
 /* ---------- Kerstcadeau: opent de show met beeld en muziek samen ---------- */
 #cadeau{position:fixed;z-index:6;inset:0;width:100%;height:100%;padding:calc(16px + var(--boven,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.6vh,26px);background:radial-gradient(circle at 50% 52%,#14143a4d,#14143ab8);touch-action:none;transition:background-color .5s;animation:cadeau-in .5s ease-out}
 #cadeau[hidden]{display:none}
+#stilbeeld{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;transition:opacity .4s}
+#stilbeeld.uit{opacity:0}
+#stilbeeld[hidden]{display:none}
+html.app #stilbeeld{bottom:auto;height:var(--vol,100%)}
+#cadeau.wacht .open{font-size:clamp(15px,4.4vw,22px);white-space:normal;max-width:min(92%,16em);text-align:center}
 #cadeau:focus-visible{outline:0}
 #cadeau:focus-visible .open{outline:3px solid #fff;outline-offset:3px}
 html.app #cadeau{bottom:auto;height:var(--vol,100%)}
