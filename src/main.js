@@ -3962,7 +3962,7 @@ function volgTijd(direct, nu = new Date()) {
 function zetSfeer(dt) {
   if (sfeerT >= 1) return;
   sfeerT = Math.min(1, sfeerT + dt / sfeerDuur); const u = glad(0, 1, sfeerT);
-  kleurSleutels.forEach(k => sfeer[k].copy(van[k]).lerp(naar[k], u)); getalSleutels.forEach(k => sfeer[k] = van[k] + (naar[k] - van[k]) * u); sfeer.zp.copy(van.zp).lerp(naar.zp, u); pasSfeerToe(!kshow.aan || sfeerT >= 1 || (schaduwBeurt = (schaduwBeurt + 1) % (sfeerDuur > 2 ? 5 : 2)) === 1); // bij de start van de show schuift de schaduw om het andere beeld op, dat scheelt een kwart van het tekenwerk
+  kleurSleutels.forEach(k => sfeer[k].copy(van[k]).lerp(naar[k], u)); getalSleutels.forEach(k => sfeer[k] = van[k] + (naar[k] - van[k]) * u); sfeer.zp.copy(van.zp).lerp(naar.zp, u); pasSfeerToe(!kshow.aan || sfeerT >= 1 || (schaduwBeurt = (schaduwBeurt + 1) % (sfeerDuur > 2 ? 3 : 2)) === 1); // bij de start van de show schuift de schaduw om het andere beeld op, dat scheelt een kwart van het tekenwerk
 }
 let schaduwBeurt = 0;
 
