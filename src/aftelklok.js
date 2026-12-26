@@ -8,9 +8,9 @@
     eindejaar: { naar: 'Nieuwjaar', groet: 'Fijne feestdagen!', lucht: [['Fijne feestdagen'], ['Fijne', 'feestdagen']], slotlucht: [['De mooiste\u2002tijd', 'van\u2002het\u2002jaar'], ['De mooiste', 'tijd\u2002van', 'het\u2002jaar']], show: ['De grote eindejaarsshow', 'Tot de volgende show!'], naam: 'show', stempel: 'Eindejaar', geluid: 'film-eindejaar', slot: [2.13, 10] },
     nieuwjaar: { naar: 'Kerstmis', groet: 'Gelukkig nieuwjaar!', lucht: [['Gelukkig nieuwjaar'], ['Gelukkig', 'nieuwjaar']], slotlucht: [['Een schitterend jaar'], ['Een schitterend', 'jaar']], show: ['De nieuwjaarsshow', 'Tot de volgende show!'], naam: 'nieuwjaarsshow', stempel: 'Nieuwjaar', geluid: 'film-nieuwjaar', slot: [1.65, 7] }
   };
-  // 1 tot 6 januari (Driekoningen) nieuwjaar, dan winter tot en met 30 november, 1 tot 26 december kerst, daarna eindejaar. Op feestdagen staat er een wens in plaats van de klok
+  // 1 tot 6 januari (Driekoningen) nieuwjaar, dan winter tot en met 6 december, 7 tot 26 december kerst, daarna eindejaar. Op feestdagen staat er een wens in plaats van de klok
   self.periode = (nu = new Date()) => {
-    const m = nu.getMonth(), d = nu.getDate(), jaar = nu.getFullYear(), soort = m === 0 && d <= 6 ? 'nieuwjaar' : m < 11 ? 'winter' : d <= 26 ? 'kerst' : 'eindejaar';
+    const m = nu.getMonth(), d = nu.getDate(), jaar = nu.getFullYear(), soort = m === 0 && d <= 6 ? 'nieuwjaar' : m < 11 || d <= 6 ? 'winter' : d <= 26 ? 'kerst' : 'eindejaar';
     return { soort, jaar, feest: soort === 'nieuwjaar' || soort === 'kerst' && d >= 25, doel: soort === 'eindejaar' ? [jaar + 1, 0, 1] : [jaar, 11, 25], ...PERIODES[soort], ...soort === 'nieuwjaar' && { lucht: PERIODES.nieuwjaar.lucht.map(r => [...r, String(jaar)]) } };
   };
   // Seconden tot nieuwjaar, enkel op 31 december. Anders oneindig ver weg
