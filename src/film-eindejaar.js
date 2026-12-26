@@ -114,7 +114,7 @@ const ZICHT = [dg, stip, flik, glitter]; ZICHT.forEach(o => { o.visible = false;
 const ijsvloer = k.scene.children.find(o => o.geometry?.type === 'CircleGeometry' && Math.hypot(o.position.x - VX, o.position.z - VZ) < .1), ruw0 = ijsvloer?.material.roughness; // de maan gaf op het gladde ijs een uitgebeten witte vlek
 return {
   orde: ['dorp', 'een', 'meer', 'disco', 'bol', 'rad', 'molen', 'trein', 'zweef', 'eend', 'blik', 'suiker', 'olie', 'ster', 'heuvel', 'paar', 'hart', 'slot'],
-  start() { if (ijsvloer) ijsvloer.material.roughness = .52; ZICHT.forEach(o => { o.visible = true; }); X.verkleed(kleed); },
+  start() { if (!this.metTitel) { this.metTitel = true; for (const n in F) { const v = F[n].voor; F[n].voor = function (t, dt, a) { const T = this.t0 + t; VS.titel = T > .15 && T < 3.6; /* openingstitel 'Live uit het kerstdorp, De grote eindejaarsshow', zoals bij de kerstshow */ return v?.call(this, t, dt, a); }; } } if (ijsvloer) ijsvloer.material.roughness = .52; ZICHT.forEach(o => { o.visible = true; }); X.verkleed(kleed); },
   stop() { if (ijsvloer) ijsvloer.material.roughness = ruw0; k.show.stand.waar = null; ZICHT.forEach(o => { o.visible = false; }); X.verkleed(null); zetRondom(false); }
 };
 };
