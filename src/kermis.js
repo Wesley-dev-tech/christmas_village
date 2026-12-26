@@ -472,7 +472,7 @@ export async function maakKermis(k) {
       if (hoera > 0) for (const q of [0, 1]) { const a = HAND[q], z_ = q ? 1 : -1; vA.set(z_ * (.3 + .04 * sin(t * 9 + q)), 1.74 + .05 * sin(t * 10 + q * 2), .06); if (hoera > .02) { a.p.lerp(wereldLijf(m, vA, S.rx, vB), rustig ? hoera * .6 : hoera); a.lok = false; a.w = 1; } } lacht(t, m, blij); m.mondO = blij; if (rem > 0) for (const q of [0, 1]) { zetBeen(q, .62 / m.s * .72, .0, (.31 + (m.kind ? 0 : .03)) / m.s - .08, .26); VOET[q] = -.5 * rem; }
     }
     // het touw: op de slee in beide handen, op het pad in de rechterhand
-    if (!voorste) { const T = S.touwP ||= new V3(); if (W > .5) opSlee(S, 0, .42 * (duo ? 1 : m.s / .68), duo ? .5 : plekZ + .32, T); else { const q = 0; wereld(m, -.2, .82, -.12, T); reik(q, T.x, T.y, T.z, 1 - W, false); } opSlee(S, 0, .2, .52 * S.lang, vB); S.hand.lerp(T, S.hand.lengthSq() ? .4 : 1); zetDun(S.i, vB, W > .5 && !duo ? T : S.hand, .011); }
+    if (!voorste) { const T = S.touwP ||= new V3(); if (W > .5) opSlee(S, 0, .42 * (duo ? 1 : m.s / .68), duo ? .5 : plekZ + .32, T); else { const q = 0; wereld(m, -.2, .82, -.12, T); reik(q, T.x, T.y, T.z, 1 - W, false); } opSlee(S, 0, .2, .52 * S.lang, vB); S.hand.lerp(T, S.hand.lengthSq() ? .4 : 1); zetDun(S.i, vB, kshow.film && VS.randStreng && (m.randWeg || m.inWeg) ? vB : W > .5 && !duo ? T : S.hand, .011); }
     if (S.fase === 'loopt' && loopt < .4) { const w = 1 - loopt / .4, V = SLEE[(S.i + 5) % 6]; blik(m, V.x, V.y + .6, V.z, w * demp((t + m.f) % 9, .5, 1.2, 6.5, 7.5), .3); kijkLucht(m, t, w); if (m.kind) spring(t, w * demp((t + m.f * 2) % 8, 1, 1.2, 2.6, 2.8), .07); } m.zit_ = W;
   }
   const SPKOERS = (() => { const v = SP.getTangentAt(.003); return atan2(v.x, v.z); })();
