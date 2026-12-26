@@ -5841,7 +5841,7 @@ function luisterKlok(k, dt, van) { // waar zit het geluid: beeld en vuurwerk vol
   if (!document.hidden && !e.ended) { if (!kshow.wacht) e.play().catch(() => {}); if ((kshow.wacht += dt) > 3) { voor.nr++; voor.naam = null; } return k.A; } // valt het geluid even weg, dan wacht het beeld mee
   return document.hidden ? k.A : k.A + dt;
 }
-let feestfilm = null; const VERHAAL = { kerst: 'film-kerst', eindejaar: 'film-eindejaar', nieuwjaar: 'film-nieuwjaar', winter: 'film-winter', rondleiding: 'film-rondleiding' }, OUDGELUID = { kerst: 'show', eindejaar: 'show-eindejaar', nieuwjaar: 'show-nieuwjaar', winter: 'show-winter' }, verhaalVan = soort => VERHAAL[soort] && (AAN[soort] || window.proefFilms) && !rustig ? soort : null, geluidVan = P => verhaalVan(P.soort) ? VERHAAL[P.soort] : OUDGELUID[P.soort]; // welke periode heeft een eigen verhaal, en met welk geluid
+let feestfilm = null; const VERHAAL = { kerst: 'film-kerst', eindejaar: 'film-eindejaar', nieuwjaar: 'film-nieuwjaar', winter: 'film-winter', rondleiding: 'film-rondleiding' }, OUDGELUID = { kerst: 'show', eindejaar: 'show-eindejaar', nieuwjaar: 'show-nieuwjaar', winter: 'show-winter' }, verhaalVan = soort => VERHAAL[soort] && (AAN[soort] || window.proefFilms) && !window.proefOud && !rustig ? soort : null, geluidVan = P => verhaalVan(P.soort) ? VERHAAL[P.soort] : OUDGELUID[P.soort]; // welke periode heeft een eigen verhaal, en met welk geluid
 function filmTik(dt) { // net voor elke tik: zet het verhaal op de juiste tijd en op de juiste opname
   const Q = kshow.film; if (!Q || !kshow.aan) return; if (!Q.proef) { Q.A = luisterKlok(Q, dt, Q.V.van || 0); if (Q.A >= feestfilm.duur - .03) { stopShow(true); meld(kshow.P.show[1], 3000); return; } } feestfilm.naar(Q.A, dt);
 }
