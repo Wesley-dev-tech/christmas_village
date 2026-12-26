@@ -1,4 +1,4 @@
-// De spullen van de familie Peeters en van de tv-ploeg. Alles is getekend op ware grootte, in meter, met het vastpakpunt in de oorsprong
+// De spullen van de familie Mertens en van de tv-ploeg. Alles is getekend op ware grootte, in meter, met het vastpakpunt in de oorsprong
 export function maakSpul(T3, vlakT) {
   const mat = new Map(), M = (kl, o = {}) => { const s = kl + JSON.stringify(o); if (!mat.has(s)) mat.set(s, new T3.MeshStandardMaterial({ color: kl, roughness: .7, ...o })); return mat.get(s); }, G = () => new T3.Group();
   const bij = (g, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => { const q = new T3.Mesh(geo, typeof m === 'string' ? M(m) : m); q.position.set(x, y, z); q.rotation.set(rx, ry, rz); if (Array.isArray(s)) q.scale.set(...s); else q.scale.setScalar(s); q.castShadow = true; g.add(q); return q; };

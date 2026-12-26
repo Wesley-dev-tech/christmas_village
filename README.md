@@ -43,7 +43,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 | Tap the letterbox | Write a letter to Santa. Pick up to three wishes and he reads them out loud, then he answers. Your text never leaves your device |
 | Button "Kerstman" (Santa) | Dance, call the sleigh, let presents fall from the sky, pick a Christmas story, pose for a photo or write a letter |
 | Button "Feest" (party) | Unwrap a present and the grand show begins |
-| Button "Reportage" (TV report) | Spend a day in the village with the Peeters family and a TV crew |
+| Button "Reportage" (TV report) | Spend a day in the village with the Mertens family and a TV crew |
 
 The photo becomes a Christmas card with your name on it, to share or save.
 
@@ -74,7 +74,7 @@ During the show a LIVE sign is on screen, with a blinking red dot. You can look 
 
 ## The TV report
 
-"Een dag in het kerstdorp" (a day in the Christmas village) is a report of five and a half minutes, all year round. The Peeters family, Bart, Sofie, Noor and Vic, arrives by train and visits every place in the village, from the letterbox to the campfire. A TV crew walks along: Eline asks the questions, Joris films and Wout holds the microphone. The day starts in the morning light and ends in the dark, with a toast under the fireworks.
+"Een dag in het kerstdorp" (a day in the Christmas village) is a report of five and a half minutes, all year round. The Mertens family, Bart, Sofie, Noor and Vic, arrives by train and visits every place in the village, from the letterbox to the campfire. A TV crew walks along: Eline asks the questions, Joris films and Wout holds the microphone. The day starts in the morning light and ends in the dark, with a toast under the fireworks.
 
 ## The calendar
 
@@ -228,7 +228,7 @@ Real recordings, cut and mixed for this project:
 **Voices**
 
 - The voices of Santa, Mrs. Claus, the villagers, the children and the elves are computer voices, generated beforehand with [ElevenLabs](https://elevenlabs.io) (Flemish voices), then cut, timed and mixed for this project
-- The Peeters family and the TV crew have their own computer voices, also made with ElevenLabs. So are most of the small sounds in the report: the train, the grill, the sledge, the cans, the fire and the glasses
+- The Mertens family and the TV crew have their own computer voices, also made with ElevenLabs. So are most of the small sounds in the report: the train, the grill, the sledge, the cans, the fire and the glasses
 - The camera shutter is a real recording: "[Yunon YN500 Camera Shutter](https://freesound.org/people/yfjesse/sounds/579884/)" by yfjesse, CC0
 - The laughing and playing children under the stories are real recordings from [Freesound](https://freesound.org), via the [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k) dataset, all [CC0](https://creativecommons.org/publicdomain/zero/1.0/): clips by yacou, tuhinpaul, Iamgiorgio, FunWithSound and Ben Keaton
 
