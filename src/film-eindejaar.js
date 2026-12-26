@@ -2,7 +2,7 @@
 // Plaatsen: de vijver, het reuzenrad, de draaimolen, de feesttrein, de zweefmolen, de eendjes, de blikken, de suikerspin, de oliebollen, de sleeheuvel en het podium van de kerstman
 export default ({ F, k, X, VS, a: A_ }) => {
 const { V3, T3, klem, glad } = A_, B = 4 * 60 / 132, R_ = 1.1, VX = -15, VZ = 23.5; // B = een maat op 132 tellen per minuut
-const a3=(p,q,u)=>p.map((v,i)=>v+(q[i]-v)*u),zacht=u=>u*u*(3-2*u),bijKoor=(x,y,z)=>{const q=k.koor.plek,c=Math.cos(q.ry),n=Math.sin(q.ry);return [q.x+x*c+z*n,y,q.z-x*n+z*c]},M=(h,r,y=0)=>[Math.sin(h)*r,y,Math.cos(h)*r];
+const a3=(p,q,u)=>p.map((v,i)=>v+(q[i]-v)*u),zacht=u=>u*u*(3-2*u);
 const PAL=['#b23cff','#ff3fae','#ffb52e','#6a5cff','#ff5fd0','#ffd257'].map(c=>new T3.Color(c));
 const pl=n=>PAL[((n%6)+6)%6];
 const TINT=[['#b23cff','#ffb52e'],['#ff3fae','#7a4dff'],['#ffb52e','#ff3fae'],['#8a4dff','#ff6ad0'],['#ff3fae','#ffc24a'],['#a64bff','#ffb52e']].map(p=>p.map(c=>new T3.Color(c)));
