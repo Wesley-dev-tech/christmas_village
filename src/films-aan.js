@@ -6,7 +6,7 @@ export const AAN = {
   kerst: false,
 
 
-  eindejaar: false,
+  eindejaar: true,
 
 
   nieuwjaar: false,
