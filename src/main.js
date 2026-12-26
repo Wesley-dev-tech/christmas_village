@@ -5730,6 +5730,7 @@ function maakTorenbeeld() {
 // film: op eigen klok, voor een opname of een proef. soort: 'kerst', 'nieuwjaar' of 'middernacht', anders beslist de kalender
 // De klokken staan in showklok.js. rek = hoeveel seconden er in het echt voorbijgaan per seconde van het draaiboek
 function zetShowklok(A) { const k = kshow; k.A = A; k.T = rekT(A); k.s = maat(A); k.rek = (rekA(k.T + .01) - rekA(Math.max(0, k.T - .01))) / (k.T > .01 ? .02 : .01 + k.T) || 1; }
+let plekNu = ''; function zetPlek(p) { p ||= ''; if (p === plekNu) return; plekNu = p; const e = $('plekplaat'); if (p) { e.textContent = p; e.hidden = false; e.classList.remove('uit'); } else e.classList.add('uit'); } // de plaats waar de reportage aankomt, klein links bovenaan
 let plaatNu = ''; function zetPlaat(p, titel) { // de naam van wie aan het woord is, en de titel van een uitzending
   const e = $('naamplaat'), n = p ? p.join('|') : ''; if (n !== plaatNu) { plaatNu = n; if (n) { e.firstElementChild.textContent = p[0]; e.lastElementChild.textContent = p[1]; e.hidden = false; e.classList.remove('uit'); } else e.classList.add('uit'); }
   if (titel && !kshow.titel) toonTitel(); else if (!titel && kshow.titel) { kshow.titel = false; $('showtitel').classList.add('uit'); }
@@ -5844,6 +5845,7 @@ function zetKerstshow(dt) {
     zetShowklok(k.A);
     k.t = Math.max(0, k.T);
     if (k.nr > 0 && k.T < DRAAIBOEK[k.nr - 1][0] - .5) k.nr = 0; while (k.nr < DRAAIBOEK.length && DRAAIBOEK[k.nr][0] <= k.T) { const [t, f] = DRAAIBOEK[k.nr++]; if (k.T - t < .6) f(); } // wie vooruitspoelt, slaat over
+    zetPlek(k.film && !repet.nu ? VS.plek : null);
     if (k.film && !repet.nu) zetPlaat(VS.plaat, VS.titel); if (k.titel && k.T > 2.15 && !k.film) { k.titel = false; $('showtitel').classList.add('uit'); }
     if (k.t >= SHOW.eind && !k.film) { stopShow(true); meld(k.P.show[1], 3000); }
   }

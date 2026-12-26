@@ -374,6 +374,8 @@ body.verhaal #regel{transition:bottom .35s}
 #showtitel.uit{opacity:0;transition:opacity .35s}
 #naamplaat{position:fixed;z-index:3;left:0;right:0;bottom:calc(7vh + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:.3em;padding:26px 20px 22px;text-align:center;pointer-events:none;background:radial-gradient(ellipse 46% 50% at 50% 52%,#080a20b8,#080a2070 55%,#080a2000);transition:opacity .3s}
 #naamplaat[hidden]{display:none}#naamplaat.uit{opacity:0}
+#plekplaat{position:fixed;z-index:3;top:calc(14px + var(--boven,0px));left:calc(14px + env(safe-area-inset-left,0px));max-width:58vw;min-height:36px;display:flex;align-items:center;padding:0 14px 0 12px;border-left:3px solid #e6b450;border-radius:4px 10px 10px 4px;background:#0d1030b8;box-shadow:0 2px 12px #14143a66;color:#fff3cf;font-size:clamp(14px,3.9vw,18px);font-weight:700;letter-spacing:.03em;line-height:1.15;pointer-events:none;transition:opacity .45s,transform .45s}
+#plekplaat[hidden]{display:none}#plekplaat.uit{opacity:0;transform:translateX(-10px)}
 #naamplaat b{position:relative;font:600 clamp(28px,min(8vw,9vh),44px)/1 "Grenze Gotisch",Georgia,serif;color:#ffe9b8;padding:0 .3em .24em;text-shadow:0 0 .5em #ffb83c66,0 .04em .1em #2a0710}
 #naamplaat b::after{content:"";position:absolute;left:50%;bottom:0;width:4.2em;height:2px;border-radius:2px;background:linear-gradient(90deg,#e6b45000,#e6b450,#fff3cf,#e6b450,#e6b45000);transform:translateX(-50%)}
 #naamplaat span{font-size:clamp(14px,3.6vw,18px);font-weight:700;letter-spacing:.05em;text-shadow:0 2px 8px #080a20cc}
