@@ -11,7 +11,7 @@ const REGIE = [
   // nul: vijf over de hele breedte, en een tel later nog drie
   [0, 'goud', .84, .3, GOUD, 1], [0, 'bol', .46, .55, BLAUW, .85], [0, 'chrysant', 0, .55, CHAMPAGNE, .95], [1, 'chrysant', .65, .5, CHAMPAGNE, .9], [1, 'goud', 0, .6, GOUD, .9],
   // de windmolen: links en rechts om de beurt, hoog boven de wieken
-  [8, 'palm', -.42, .5, GOUD, 1], [9, 'bol', .42, .7, ROOD, .95], [10, 'chrysant', -.42, .7, BLAUW, 1], [11, 'bol', .42, .5, GOUD, 1],
+  [8, 'palm', -.42, .5, GOUD, 1.25], [9, 'bol', .42, .7, ROOD, 1.2], [10, 'chrysant', -.42, .7, BLAUW, 1.25], [11, 'bol', .42, .5, GOUD, 1.25],
   // de kerstmarkt: in de lucht boven de kramen
   [12, 'chrysant', .28, .45, BLAUW, 1], [13, 'goud', -.4, .5, GOUD, 1.1], [14, 'bol', .1, .2, ROOD, 1], [15, 'chrysant', -.45, .75, CHAMPAGNE, 1],
   // de fonteinen op de daken: buiten goud, midden blauw, om de beurt
@@ -71,7 +71,7 @@ export default ({ F, k, X, VS, a: A_ }) => {
   // het gezin: papa en mama klinken en vallen elkaar in de armen, de kinderen klinken met hun kinderchampagne
   const GEZIN = (P, naar, a, v1, v2) => { KIJKT(P, naar, a); const g = X.gezin; X.feestvolk.paar(g[0], g[1], v1, false); X.feestvolk.paar(g[2], g[3], v2, false); };
   const BIJMOLEN = [[-32.3, -34.4], [-31.5, -34.9], [-30.8, -35.2], [-30.1, -35.6]];
-  O('molen', 8, 12, { n: 'de windmolen', zone: [[.1, .27, .15], [.1, .27, .15]], meer: { fans: WAAIERS([[MOL[0] - .6, 16, MOL[1]], [-26.3, 3.9, -26.7]], [[40, 8, 24, .95, 64, 3, 1, 0, 3], [36, 5, 16, .72, 40, 2.4, 0, 0, 3]]), lamp: [MOL[0] + 5.5, 8, MOL[1] + 9, 90], grond: () => [-3.4, 3.4].map(w => [MOL[0] + 1.9 + w * .91, MOL[1] + 4.1 - w * .42, .1, 3.4]) }, cam: u => [[MOL[0] - .6, 16, MOL[1]], [-26.2 - .3 * u, 3.8 + .3 * u, -26.6 - .3 * u], 85], klaar(a) { GEZIN(BIJMOLEN, [MOL[0], 0, MOL[1]], a, 0, 1); }, doe(t, dt, a) { KIJKT(BIJMOLEN, [MOL[0], 0, MOL[1]], a); } });
+  O('molen', 8, 12, { n: 'de windmolen', zone: [[.1, .27, .15], [.1, .27, .15]], meer: { fans: WAAIERS([[MOL[0] - .6, 16, MOL[1]], [-26.3, 3.9, -26.7]], [[40, 8, 24, .82, 130, 3.2, 1, 0, 3], [36, 5, 16, .62, 80, 2.6, 0, 0, 3]]), lamp: [MOL[0] + 5.5, 8, MOL[1] + 9, 90], grond: () => [-3.4, 3.4].map(w => [MOL[0] + 1.9 + w * .91, MOL[1] + 4.1 - w * .42, .1, 3.4]) }, cam: u => [[MOL[0] - .6, 17.1, MOL[1]], [-26.2 - .3 * u, 3.8 + .3 * u, -26.6 - .3 * u], 85], klaar(a) { GEZIN(BIJMOLEN, [MOL[0], 0, MOL[1]], a, 0, 1); }, doe(t, dt, a) { KIJKT(BIJMOLEN, [MOL[0], 0, MOL[1]], a); } });
   // de kerstmarkt: de verkopers komen achter hun toog vandaan. Een koppel valt elkaar in de armen, een verkoper en een bezoeker klinken op de tel, en wie achter de toog staat heft het glas
   const RAD = Math.PI / 180, KR = 88 * RAD, bijKraam = (r, e) => ({ x: Math.sin(KR) * r + Math.cos(KR) * e, z: Math.cos(KR) * r - Math.sin(KR) * e }), kraamPunt = (r, e, y) => { const q = bijKraam(r, e); return [q.x, y, q.z]; };
   const MARKT = () => { const M = k.mensen, vk = n => M.find(m => m.kraam === n), P = M.filter(m => m.soort === 'praat' && !m.ding[0] && !m.ding[1]); return { toog: vk('gluhwein'), a: [vk('wafelsM'), P[0]], b: [vk('kerstbal'), P[1]] }; };
