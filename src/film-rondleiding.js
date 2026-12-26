@@ -200,7 +200,7 @@ export default ({ F, k, X, VS, a: A_ }) => {
   }, { sfeer: 'schemer', in: () => { si_ = 0; }, uit: () => faseUit('suikerman'), weg: [[27.0, 69.8, 2.0], [28.25, 68.7, .5]] });
   // ==== oliebollen: poedersuiker op zijn neus
   // mama ziet het, de kinderen lachen, en Eline toont papa waar de poedersuiker zit
-  let neus = null; sc('olie', [[3.35, u => [[20.4, 1.5, 54.1], [20.4 + .1 * u, 1.55, 58.6 - .15 * u], 58]], [1.6, u => [[20.34, 1.46, 54], [20.35 - .05 * u, 1.6, 56.75], 48]]], (t, i) => { const hap = 1 - glad(.25, .6, t), wijst_ = glad(.9, 1.3, t) * (1 - glad(2.9, 3.3, t)), veeg = glad(3.35, 3.65, t);
+  let neus = null; sc('olie', [[3.35, u => [[20.4, 1.5, 54.1], [20.4 + .1 * u, 1.55, 58.6 - .15 * u], 58]], [1.6, u => [[20.34, 1.36, 54], [20.35 - .05 * u, 1.6, 56.75], 48]]], (t, i) => { const hap = 1 - glad(.25, .6, t), wijst_ = glad(.9, 1.3, t) * (1 - glad(2.9, 3.3, t)), veeg = glad(3.35, 3.65, t);
     fam(B, { x: 19.95, z: 53.98, ry: .4, blik: i ? (t < 4.2 ? hoofd(EL) : [20.4, 1.5, 56.4]) : hoofd(SO), handen: [{ k: 0, x: -.1, y: 1.24 + .2 * hap, z: .3 - .06 * hap }, ...(veeg > 0 ? [{ k: 1, x: .06, y: 1.2 + .32 * veeg, z: .28 - .06 * veeg, w: veeg }] : [])] }); vast('oliebol', B, 0);
     if (!i) { fam(SO, { x: 20.66, z: 53.98, ry: -.7, blik: hoofd(B), ...(wijst_ > .02 ? h1(0, -.2, 1.5, .36, wijst_) : {}), ...(t > 2.8 ? lacht_(1) : {}) });
       fam(N, { x: 20.9, z: 54.66, ry: -.4, blik: hoofd(B), ...(t > 1.6 ? h2(0, 1.36, .16, .05) : {}), ...lacht_(1) }); fam(VI, { x: 19.66, z: 54.7, ry: .35, blik: t < 1.4 ? [19.9, 1.3, 56] : [hoofd(B)[0] + .5, 1.6, 54.75], ...h1(1, .1, 1.2, .3) }, 1); vast('oliebol_2', VI, 1); }
