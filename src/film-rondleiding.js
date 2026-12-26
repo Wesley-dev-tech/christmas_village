@@ -264,7 +264,7 @@ export default ({ F, k, X, VS, a: A_ }) => {
     const d = k.kermis.elfdorp.buurt.X.deur[DH]; d.weer = false; d.q = t < 1.35 ? 1 : 14.2 + Math.min((t - 1.35) * 2.4, 3.2) + Math.max(0, t - 2.7) * .5 /* Vic is een stap achteruit voor de deur openzwaait */; const kl = Math.abs(Math.sin(t * 8)) * (t < 1.15 ? 1 : 0), dr = deur(DH, 1.2, .15, 1.1), elf_ = deur(DH, 1.8, 0, 1.2), stap = i ? 1 : glad(1.12, 1.5, t), HR = PE.huis[DH][2];
     fam(VI, opD(1.75 + (i ? 1.4 : .62) * stap, i ? .47 : .1 - .08 * stap, { ...(t < 1.2 ? h1(0, -.06, 1.35, .36 + .08 * kl) : t > 2.4 && t < 3.6 ? { wuif: 1 } : {}), ry: HR + Math.PI + (i ? .35 : 0), op: .04 * Math.abs(Math.sin(t * 9)) * even(t, 1.4, 2.1) }, t > 1.7 ? elf_ : t > 1.1 ? hoofd(N) : dr));
     const W_ = {}; fam(N, opD(i ? 1.96 : 2.38, i ? .97 : -.57, { ...W_, ...(t > 2.6 && t < 3.8 ? { klap: .7 } : {}) }, t < 1.2 ? hoofd(VI) : t < 3.5 ? elf_ : hoofd(VI))); fam(SO, opD(i ? 2.45 : 2.58, i ? .46 : .88, { ...W_, kop: [knik(t, 2.7, 2), 0, 0] }, i ? (t < 3.4 ? elf_ : hoofd(VI)) : hoofd(B, .1)));
-    fam(B, opD(i ? 2.62 : 2.75, i ? -.51 : .4, { ...W_, ...(t > 2.7 && t < 3.7 ? { wuif: 1 } : {}) }, i ? (t < 3.6 ? elf_ : hoofd(VI)) : hoofd(SO)));
+    fam(B, opD(i ? 2.62 : 2.75, i ? -.51 : .4, { ...W_, kop: [knik(t, 2.8, 2), 0, 0] }, i ? (t < 3.6 ? elf_ : hoofd(VI)) : hoofd(SO)));
   }, { weg: [[3.3, 0, 1.1], [4.7, 0, 1.4], [2.5, .95, .8], [2.6, -.9, .8]].map(([r_, e_, w_]) => { const q = deur(DH, r_, e_, 0); return [q[0], q[2], w_]; }) });
   // ==== Word een elf: eerst passen, dan samen op de foto
   const AT = ATELIER;
