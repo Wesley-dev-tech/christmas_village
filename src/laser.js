@@ -20,7 +20,7 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
         if(a.z>n) ua=(n-a.z)/(b.z-a.z); if(b.z>n) ub=(n-a.z)/(b.z-a.z); float u=mix(ua,ub,position.y); vec3 p=mix(a,b,u), d=normalize(b-a), z=cross(d,normalize(p)); float l=length(z); z=l>1e-4?z/l:vec3(1.,0.,0.);
         float br=max(.34,2.6*-p.z/uSchaal); p+=z*position.x*br; vU.y=u; vW=mix(van,naar,u); vD=smoothstep(3.,14.,-p.z); gl_Position=projectionMatrix*vec4(p,1.); vC=gl_Position; }`,
     fragmentShader: `varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD; uniform float uTijd,uVakA; uniform vec4 uVak;
-      void main(){ float x=abs(vU.x), kern=smoothstep(.2,.04,x), gloed=pow(1.-x,3.)*.34, ver=pow(1.-vU.y,1.25)*(1.+2.2*exp(-vU.y*26.));
+      void main(){ float x=abs(vU.x), kern=smoothstep(.2,.04,x), gloed=pow(1.-x,3.)*.34, ver=pow(1.-vU.y,1.25)*(1.+2.2*exp(-vU.y*26.))*smoothstep(1.,.72,vU.y);
         float damp=.78+.22*sin(vW.x*.33+vW.y*.27+uTijd*.55)*sin(vW.z*.29-vW.y*.19-uTijd*.4); vec2 q=(vC.xy/vC.w-uVak.xy)/uVak.zw; float vrij=mix(1.,smoothstep(.75,1.35,length(q)),uVakA);
         vec3 k=(mix(vK.rgb,vec3(1.),.45)*kern*.85+vK.rgb*gloed)*ver*damp*vK.a*vrij*vD; gl_FragColor=vec4(k,1.);
         #include <colorspace_fragment>
