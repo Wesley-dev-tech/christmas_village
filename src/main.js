@@ -4503,8 +4503,9 @@ function wieZegt(f) { // begint er iemand anders, dan krijgt de vorige meteen zi
   const v = zegger.fig; if (v && v !== f) { const elf = !!v.kopM || !v.soort, L = v.opKop.find(q => q[0].deel === (elf ? 'lippen' : 'glimlach')); if (L) { if (v.kopM) zegger.M.copy(v.kopM); else v.opKop[0][0].getMatrixAt(v.opKop[0][1], zegger.M); L[0].setMatrixAt(L[1], zegger.M); L[0].instanceMatrix.needsUpdate = true; } } if (v !== f) { zegger.st[0] = 0; zegger.tot = uTijd.value + .45; } zegger.fig = f; if (!f) for (let i = 0; i < 3; i++) ZM.zet(i, zegger.nul, 0, 1, .6, 0);
 }
 function zetZegger(t) {
-  const Z = zegger, f = Z.fig; if (!f) return; const dt = klem(t - Z.t0, 0, .1); Z.t0 = t; const praat = voor.naam === Z.id, s = voor.el.currentTime; if (praat) Z.tot = t + .45;
-  if (praat && s > 0) { const u = klem(s * 15, 0, Z.z.mond.length - 1.001), i = Math.floor(u), o = meng(+Z.z.mond[i], +(Z.z.mond[i + 1] ?? 0), u - i) / 9; PRAAT(o, klankOp(Z.K, s, Z.k), .6, Z.D); } else MONDDICHT(.7, Z.D);
+  const V_ = VS.spel ? VS.zegt : null; if (V_ && zegger.fig !== V_.fig) wieZegt(V_.fig); const Z = zegger, f = Z.fig; if (!f) return; const dt = klem(t - Z.t0, 0, .1); Z.t0 = t; const praat = !!V_ || voor.naam === Z.id, s = voor.el.currentTime; if (praat) Z.tot = t + .45; /* V_ = een elf die in de reportage spreekt */
+  if (V_) { Z.k[0] = .45; Z.k[1] = .3; Z.k[2] = .2; PRAAT(V_.open, Z.k, .6, Z.D); }
+  else if (praat && s > 0) { const u = klem(s * 15, 0, Z.z.mond.length - 1.001), i = Math.floor(u), o = meng(+Z.z.mond[i], +(Z.z.mond[i + 1] ?? 0), u - i) / 9; PRAAT(o, klankOp(Z.K, s, Z.k), .6, Z.D); } else MONDDICHT(.7, Z.D);
   volgMond(Z.st, Z.D, dt, praat); const elf = !!f.kopM || !f.soort, L = f.opKop.find(q => q[0].deel === (elf ? 'lippen' : 'glimlach')), klaar = t > Z.tot;
   if (f.kopM) Z.M.copy(f.kopM); else f.opKop[0][0].getMatrixAt(f.opKop[0][1], Z.M); if (L) { if (klaar) L[0].setMatrixAt(L[1], Z.M); else L[0].setMatrixAt(L[1], Z.nul); L[0].instanceMatrix.needsUpdate = true; }
   const nr = elf ? 2 : /^#[0-9a]/.test(f.huid || '#f') ? 1 : 0; for (let i = 0; i < 3; i++) ZM.zet(i, i === nr && !klaar ? Z.M : Z.nul, Z.st[0], Z.st[1], Z.st[2], Z.st[3]); if (klaar) Z.fig = null;
