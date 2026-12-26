@@ -7,7 +7,7 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   const B = []; // [x, y, z, groep, plaats van -1 tot 1]
   for (let i = 0; i < 24; i++) { const u = (i / 23) * 2 - 1; B.push([u * 27, .5, -27 - (i % 2) * 3, 0, u]); }
   for (let i = 0; i < 16; i++) { const s = i < 8 ? -1 : 1, q = i % 8 / 7; B.push([s * 2.75, hoogte(s * 2.75, 14.2) + 4.6, 14.2, 1, s * (.12 + .88 * q)]); }
-  for (let i = 0; i < 18; i++) { const u = (i / 17) * 2 - 1; B.push([u * 26, .5, 48.5, 2, u]); }
+  for (let i = 0; i < 18; i++) { const u = (i / 17) * 2 - 1; B.push([u * 26, .06, 48.5, 2, u]); }
   const N = B.length, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   const van = new Float32Array(N * 3), naar = new Float32Array(N * 3), kl = new Float32Array(N * 4); B.forEach((b, i) => van.set([b[0], b[3] === 1 ? b[1] : hoogte(b[0], b[2]) + b[1], b[2]], i * 3));
   const A = (n, a, k) => { const q = new THREE.InstancedBufferAttribute(a, k); q.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, q); return q; }, van0 = van.slice(), aVan = A('van', van, 3), aNaar = A('naar', naar, 3), aKl = A('kl', kl, 4); g.instanceCount = N;

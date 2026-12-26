@@ -3,12 +3,13 @@
 // Een paar is altijd hetzelfde paar. Ze staan even ver van hun gezamenlijke midden: zo raken de glazen elkaar echt, en gaan de armen om de ander heen en niet erdoor.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const { sin, cos, PI, atan2, hypot, abs, floor, exp, sqrt } = Math, RONDE = 8; // een ronde duurt acht tellen: klinken, slok, omhelzen, samen feesten
-export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, lacht, stapt, kshow, inZicht, camera, schiet, klem, glad, meng }) {
+export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, lacht, stapt, kshow, inZicht, camera, schiet, klem, glad, meng, hoogte, vlekMat }) {
   // ---- het glas: zelfde maten als de champagneglazen in de reportage, met weinig vlakken. De oorsprong is waar de hand het vasthoudt
   const N = 220, draai = (P, n = 10) => { const g = new THREE.LatheGeometry(P.map(([x, y]) => new THREE.Vector2(x * 1.2, y * 1.2)), n); g.deleteAttribute('uv'); return g; };
   const glas = new THREE.InstancedMesh(mergeGeometries([draai([[.0001, -.072], [.038, -.077], [.0062, -.07], [.0055, .018], [.018, .036], [.026, .066], [.0295, .11], [.0295, .15], [.027, .19]])]), new THREE.MeshBasicMaterial({ color: '#e4eeff', transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide }), N);
   const sap = new THREE.InstancedMesh(draai([[.0001, .026], [.014, .037], [.0225, .066], [.0258, .11], [.0262, .15], [.0001, .15]]), new THREE.MeshBasicMaterial({ color: '#ffffff' }), N);
   for (const m of [sap, glas]) { m.frustumCulled = false; m.visible = false; m.count = 0; scene.add(m); } glas.renderOrder = 2; const kG = new THREE.Color('#ffa51c'), kR = new THREE.Color('#ff5a86'); sap.setColorAt(0, kG);
+  const vlek = new THREE.InstancedMesh(new THREE.CircleGeometry(.36, 16).rotateX(-PI / 2), vlekMat, 4); vlek.frustumCulled = false; vlek.visible = false; scene.add(vlek); // de schaduw onder het gezin: buiten het plein hebben ze er anders geen, en dan lijken ze te zweven
   const M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), S = new THREE.Vector3(), rond = a => atan2(sin(a), cos(a));
   const GLAS = new Set(['menigte', 'praat', 'koopt', 'verkoop', 'kijk', 'kind', 'koud', 'loopt', 'foto', 'gezin']), HB = [null, null]; // HB: naar welke kant een elleboog wijst, null = vanzelf
   const plek = m => m.soort === 'gezin' ? m.F ? [m.F.x, m.F.z] : null : m.fp ? [m.fp.x, m.fp.z] : m.menigte ? [m.x + m.g.hx * m.d, m.z + m.g.hz * m.d] : [m.x, m.z], richting = m => m.soort === 'gezin' ? m.F.ry : m.fp ? m.fp.ry : m.menigte ? m.ry : m.ry;
@@ -29,7 +30,7 @@ export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, la
       else { const k = vrij(a, 0) && vrij(b, 0) ? 0 : 1; a.gk = b.gk = k; }
     },
     los(m) { if (m.fm) m.fm.maat.fm = null; m.fm = null; },
-    stop() { F.aan = false; glas.visible = sap.visible = false; for (const L of [F.menigte, F.mensen]) for (const m of L || []) { m.fm = null; m.gk = -1; m.fp = null; } },
+    stop() { F.aan = false; glas.visible = sap.visible = vlek.visible = false; for (const L of [F.menigte, F.mensen]) for (const m of L || []) { m.fm = null; m.gk = -1; m.fp = null; } },
     // waar het paar in zijn ronde zit
     tel(m) { const f = m.fm; return ((kshow.A + f.van) % RONDE + RONDE) % RONDE; },
     // hoeveel van de houding voor het paar is (0 = juicht en danst gewoon mee)
@@ -70,9 +71,10 @@ export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, la
     naar(m, k, x, y, z, w) { if (w <= 0) return; const c = cos(H.ry), n = sin(H.ry), dx = (x - H.x) / m.s, dz = (z - H.z) / m.s, X = dx * c - dz * n, Z = dx * n + dz * c, Y = (y - H.y - (m.menigte ? m.hoogte0 : 0) - .04) / m.s - HEUP, cb = cos(H.buk), sb = sin(H.buk); grijp(k, X, HEUP + Y * cb + Z * sb, Z * cb - Y * sb, w); },
     // de glazen zelf, in een keer getekend. Enkel wie in beeld is
     teken() {
-      if (!F.aan || camera.position.y > 40) { glas.visible = sap.visible = false; return; } let n = 0;
-      for (const L of [F.menigte, F.mensen]) for (const m of L) { if (m.gk < 0 || m.glas < 0 || !m.glasM || m.randWeg || m.inWeg || m.schuil >= 1 || m.menigte && (m.zicht < .5 || VS.leeg) || n >= N || abs(m.px) > 1e5 || !F.alles && !inZicht(m.px, 1.2, m.pz, 1)) continue;
+      if (!F.aan || camera.position.y > 40) { glas.visible = sap.visible = vlek.visible = false; return; } let n = 0, v = 0;
+      for (const L of [F.menigte, F.mensen]) for (const m of L) { if (m.gk < 0 || m.glas < 0 || !m.glasM || m.randWeg || m.inWeg || m.schuil >= 1 || m.menigte && (m.zicht < .5 || VS.leeg) || n >= N || abs(m.px) > 1e5 || !F.alles && !inZicht(m.px, 1.2 + grond(m), m.pz, 1)) continue;
         const g = maatVan(m), w = m.menigte ? 0 : .02; P.set(0, m.menigte ? -.05 : -.07, m.menigte ? 0 : .012).applyMatrix4(m.glasM); M.compose(P, Q.setFromEuler(E.set(m.kip || 0, m.pr, 0, 'YXZ')), S.setScalar(g)).multiply(M2.makeTranslation(0, w, w)); glas.setMatrixAt(n, M); sap.setMatrixAt(n, M); sap.setColorAt(n, m.jong ? kR : kG); n++; }
+      for (const m of F.mensen) if (m.soort === 'gezin' && m.F && !m.tour && !m.schaats && v < 4) { const h = (x, z) => hoogte(m.px + x, m.pz + z); vlek.setMatrixAt(v++, M.compose(P.set(m.px, h(0, 0) + .05, m.pz), Q.setFromUnitVectors(S.set(0, 1, 0), new THREE.Vector3(h(-.3, 0) - h(.3, 0), .6, h(0, -.3) - h(0, .3)).normalize()), S.setScalar(m.s))); } vlek.count = v; vlek.visible = v > 0; if (v) vlek.instanceMatrix.needsUpdate = true;
       glas.count = sap.count = n; glas.visible = sap.visible = n > 0; if (!n) return; glas.instanceMatrix.needsUpdate = sap.instanceMatrix.needsUpdate = sap.instanceColor.needsUpdate = true;
     } };
   const maatVan = m => m.jong ? .95 : 1.15;

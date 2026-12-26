@@ -2276,7 +2276,7 @@ function menigteHouding(m, i, t) {
   const o = (m.nr * 38 + 36) * 4, d = drukte.bot; if (feestvolk.aan) kracht = 0; /* elk een glas, geen lichtje erbij */ d[o] = m.zicht; d[o + 1] = 4 + lh; d[o + 2] = VS.staafjes ? 3 : Math.max(0, m.licht); d[o + 3] = kracht; d[o + 4] = m.f;
 }
 
-const feestvolk = maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, lacht, stapt, kshow, inZicht: (...a) => inZicht(...a), camera, schiet: (...a) => schiet(...a), klem, glad, meng }); // glazen, klinken en omhelzen op oudejaarsnacht
+const feestvolk = maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, lacht, stapt, kshow, inZicht: (...a) => inZicht(...a), camera, schiet: (...a) => schiet(...a), klem, glad, meng, hoogte, vlekMat: figuur.vlek.material }); // glazen, klinken en omhelzen op oudejaarsnacht
 // Enkel wie in beeld is, wordt elk beeldje berekend. Wie erbuiten staat komt af en toe aan de beurt, zodat hij klaarstaat als de camera draait
 const zichtF = [new THREE.Frustum(), new THREE.Frustum()], zichtM = new THREE.Matrix4(), zichtB = new THREE.Sphere(), zichtC = new THREE.PerspectiveCamera(); let beeldNr = 0; const zichtbaar = { dorp: true, publiek: true };
 function zetZicht() { // het beeld van daarnet, en bij een verhaal meteen ook het beeld dat nu komt
