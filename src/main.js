@@ -5634,7 +5634,7 @@ let overgeslagen = -1e9; $('k-over').onclick = () => { // het feest overslaan: z
 };
 function vuurboek(vuur, ver) { return [...vuur.flatMap(([t, vorm, x, y, kl, s]) => knalA(t).map(A => [rekT(A - 1), () => vuurOpScherm(A > 88.9 ? t : rekT(A), vorm, x, y, VUURKLEUR[kl], s)])), ...ver.flatMap(([t, x, h, k]) => knalA(t).map(A => [rekT(A), () => verVuur(rekT(A), x, h, VUURKLEUR[k])]))]; } // een seconde klimmen, dan de knal: gelijk met het geluid
 function wens(kl, duur, ...tijden) { dronenOpScherm(kshow.P.lucht, smalBeeld() ? .94 : .7, .13, .2, 84, duur, kl, ...tijden); }
-function toonTitel() { const e = $('showtitel'); e.lastElementChild.textContent = kshow.P.show[0]; e.hidden = false; e.classList.remove('uit', 'aan'); void e.offsetWidth; e.classList.add('aan'); kshow.titel = true; } // openingstitel van de uitzending
+function toonTitel() { const e = $('showtitel'); e.lastElementChild.textContent = kshow.film && VS.titelTekst || kshow.P.show[0]; e.hidden = false; e.classList.remove('uit', 'aan'); void e.offsetWidth; e.classList.add('aan'); kshow.titel = true; } // openingstitel van de uitzending
 function slotwens(kl) { dronenOpScherm(kshow.P.slotlucht, smalBeeld() ? .94 : .7, .13, .2, 84, 2, kl, 58.1, 59, 60, 61.5); } // de groet staat er maar een keer: het slot zegt wat hij dan ook uitspreekt
 function slotboek(kl) { return [[SHOW.tekst, () => wens(kl, 2.2, 47.1, 49.5, 51.9)], [56.9, () => slotwens(kl)], [61.6, () => { dronen.doel = 0; }]]; }
 const DRAAIBOEK = [

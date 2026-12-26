@@ -48,7 +48,7 @@ export function maakFeestfilm({ k, X, THREE: T3, MAAK }) {
   }
   return {
     VS, verhaal, T3,
-    start(naam) { V = verhaal(naam); basisS = VS.basis = kst.S; sh = null; VS.staafjes = !!V.staafjes; V.start?.(); kst.film = { A: V.van || 0, V }; kst.klok = 0; return V; },
+    start(naam) { V = verhaal(naam); basisS = VS.basis = kst.S; sh = null; VS.staafjes = !!V.staafjes; V.start?.(); kst.film = { A: V.van || 0, V }; kst.klok = V.van || 0; /* de showklok begint waar de film begint: stond ze een beeld lang op nul, dan vuurde het draaiboek daar al de 0 van het aftellen af */ return V; },
     // tau = tijd in het verhaal. Bij een nieuwe opname staat alles klaar voor het eerste beeld getekend wordt
     naar(tau, dt, warm = 4) {
       if (!V) return; const L = V.orde; let i = 0; while (i < L.length - 1 && V.T0[L[i + 1]] <= tau + (V.van ? -V.van : 0) + 1e-4) i++; const u = tau - (V.van || 0);
