@@ -39,7 +39,7 @@ export default ({ F, k, X, VS, a: A_ }) => {
   const TK = { tekst: 1 }, POORT = v => () => [-1, 1].flatMap(s => [[s * 2.75, 14.2, 4.75, 2.2, v[0]], [s * 4.15, 14.5, .1, 3.4, v[1]], [s * 5.7, 12.4, 3.05, 2.6, v[2]]]);
   // ---- de laatste seconden van het jaar: elke tel meer licht en meer lasers
   O('dorp', -20, -17, { wijd: 1, n: 'aftellen dorp', cam: u => X.heelDorp(.85 - .23 * zacht(u), -.12 + .14 * u, .26, .4) });
-  O('ijs', -17, -15, { n: 'aftellen op het ijs', cam: u => [[-3.9 + .2 * u, 7.8, -8], [-14.6 + .5 * u, 3.2 + .1 * u, 34.8 - .4 * u], 62] });
+  O('ijs', -17, -15, { n: 'aftellen op het ijs', cam: u => [[-3.9 + .2 * u, 7.8, -8], [-14.6 + .5 * u, 3.2 + .1 * u, 34.8 - .4 * u], 62] , klaar() { k.IJSDANS.aan = null; k.IJS.tijd = k.IJS.n * k.IJS.C + 1.5; for (const m of X.dansers()) if (m.lichtspoor) m.lichtspoor.length = 0; }, doe() { VS.ijs = [1, 1, 1, 1, 0, 0, 0, 0, 0, 0]; } }); // twee koppels, altijd op hetzelfde punt van hun dans: zo blijven ze alle vier helemaal in beeld
   O('bord', -15, -12, { n: 'aftellen bord', meer: TK, cam: u => [[0, 5.9, 12], [-.4 + .4 * u, 4.4 + .1 * u, 25.5 - .6 * u], 58] });
   O('schouders', -12, -10, { n: 'aftellen schuin onder het bord', cam: u => [[-.3, 4.7, 12], [5 - .5 * u, 3.1, 26.4 - .4 * u], 58] });
   O('tien', -10, -7, { n: 'aftellen tien', meer: TK, cam: u => [[0, 9.5 + .2 * u, 0], [.3 - .3 * u, 4.6 - .2 * u, 34.6 - 1 * u], 56] });
@@ -49,7 +49,7 @@ export default ({ F, k, X, VS, a: A_ }) => {
   // ---- middernacht
   O('nul', 0, 2.2, { wijd: 1, n: 'slot nul', meer: { ...TK, licht: .8, regie: { pool: .2, waaier: A => ({ k: 2.1, open: .15 + .75 * (1 - Math.exp(-A * 2.6)), hoog: breed() ? 26 : 34, a: '#ffb648', b: '#8fc0ff' }) } }, zone: [[.42, .52, .11], [.34, .5, .17]], cam: u => X.heelDorp(.74 + .06 * zacht(u), .02 - .03 * u, .54, .14) });
   O('wens', 2.2, 4, { n: 'iedereen juicht', meer: { salvo: 'publiek', lamp: [0, 5, 18, 46] }, cam: u => [[.1 - .1 * u, 1.6, 28], [.4 - .5 * u, 9.4 + .3 * u, 15.6 - .2 * u], 61] });
-  O('plein', 4, 8, { n: 'slot plein', meer: { ...TK, salvo: 'plein' }, cam: u => [[0, 12.4, 0], [-.3 + .6 * u, 2.4 + .3 * u, 31], 66] });
+  O('plein', 4, 8, { n: 'slot plein', meer: { ...TK, salvo: 'plein' }, cam: u => [[0, 12, 0], [-.3 + .6 * u, 2.4 + .2 * u, 31.2], 66] });
   // een gezin kijkt naar het vuurwerk: aan de voet van de molen, en later midden op de hoofdweg
   const KIJKT = (P, naar, a) => P.forEach(([x, z], i) => a.gz(i, { x, z, y: k.hoogte(x, z), ry: Math.atan2(naar[0] - x, naar[2] - z), blik: [naar[0] + (i - 1.5) * 6, 34, naar[2] - 40], ...(i % 2 ? { juich: 1 } : i ? { wijs: { k: 0, p: [naar[0], 34, naar[2] - 40] } } : {}) }));
   const BIJMOLEN = [[-32.3, -34.4], [-31.5, -34.9], [-30.8, -35.2], [-30.1, -35.6]];
