@@ -1500,7 +1500,7 @@ function slagen(weg, kracht, bocht = 0) { // afzetten naar achter en opzij, glij
   for (const k of [0, 1]) { const d = Math.max(0, k ? s : -s) ** .85 * kracht, kruis = Math.max(0, bocht * (k ? -1 : 1)) * Math.max(0, k ? -s : s) * kracht; H.b[k] = [meng(-.42 * kracht, .72, d) - kruis * .35, meng(.75 * kracht + .05, .16, d), meng(.03, .42, d) - kruis * .32]; H.a[k] = [(k ? -s : s) * .55 * kracht - .1, .72 + .12 * Math.abs(s), -.28]; }
 }
 const VOORUIT = new V3();
-function spat(m, n = 10) { if (IJS.w > .1 || IJS.stilte) return; for (let i = 0; i < n; i++) schiet(new V3(m.px, .1, m.pz), willekeur(-1.4, 1.4), willekeur(.5, 1.6), willekeur(-1.4, 1.4), '#ffffff', .6, .06, 1); }
+function spat(m, n = 10) { if (IJS.w > .1 || IJS.stilte || VS.ijsIn && m.wachtIjs) return; for (let i = 0; i < n; i++) schiet(new V3(m.px, .1, m.pz), willekeur(-1.4, 1.4), willekeur(.5, 1.6), willekeur(-1.4, 1.4), '#ffffff', .6, .06, 1); }
 function sprong(m, q, soort) { // q = tijd sinds het loskomen; geeft de draaiing om de eigen as terug
   if (q < -1.7 || q > 2.5) return 0; const L = soort === 'spreid' ? .72 : .68, hoog = { axel: .56, dubbel: .62, spreid: .5 }[soort], h = klem(q / L, 0, 1), eind = `${IJS.n}${soort}`; let r = 0;
   if (soort === 'dubbel') { // omdraaien, achterwaarts glijden, met de punt van de schaats in het ijs prikken
@@ -1718,6 +1718,24 @@ function schaatsHouding(m, t) {
   else if (w1 > 0) { glijHouding(m, r, A.P, A.t); const X = H.x, Z = H.z; neemHouding(m, vA); vA.deel = 2; nulHouding(m); schaatsLus(m, t); mengHouding(m, vA, w1); H.x = X; H.z = Z; } else glijHouding(m, r, A.P, A.t);
 }
 
+// Niemand duikt zomaar op: wie in een verhaal nog niet meedanst, wacht aan de rand van het ijs en glijdt dan naar zijn plaats.
+// VS.ijsIn[r] = 0 of minder: wachten, 0 tot 1: onderweg, 1 of meer: danst mee. VS.ijsPlan = { hoek, boog, duur } per schaatser: plek aan de rand, bocht in de weg (meter) en reistijd (seconden)
+const IJSRAND = 6.45, vB = vorm_(), dP3 = { ...dP }, ijsU = { x: 0, z: 0, vx: 0, vz: 0 };
+function ijsWeg(r, u, px, pz, vx = 0, vz = 0) { // plek en snelheid op weg naar (px, pz), gemeten vanaf het midden van de vijver
+  const G = VS.ijsPlan, w = klem(u, 0, 1), e = w * w * (3 - 2 * w), de = 6 * w * (1 - w) / G.duur[r], ex = Math.sin(G.hoek[r]) * IJSRAND, ez = Math.cos(G.hoek[r]) * IJSRAND, dx = px - ex, dz = pz - ez, l = Math.hypot(dx, dz) || 1, b = G.boog[r] * Math.sin(Math.PI * e), db = G.boog[r] * Math.PI * Math.cos(Math.PI * e) * de;
+  ijsU.x = ex + dx * e + dz / l * b; ijsU.z = ez + dz * e - dx / l * b; ijsU.vx = dx * de + vx * e + dz / l * db; ijsU.vz = dz * de + vz * e - dx / l * db; return ijsU;
+}
+function ijsAankomst(m, t) {
+  const r = dansers().indexOf(m), G = VS.ijsPlan, u = VS.ijsIn[r] ?? 1; m.wachtIjs = u < .8; if (u >= 1 || !G) return;
+  const A = IJSDANS.aan, p = A ? baanPunt(A.P, r, A.t, dP3) : null, W = ijsWeg(r, u, H.x - VIJVER.x, H.z - VIJVER.z, p ? p.vx : 0, p ? p.vz : 0), X = W.x, Z = W.z, v = u > 0 ? Math.hypot(W.vx, W.vz) : 0, danst = H.ry, naarMidden = G.hoek[r] + Math.PI;
+  neemHouding(m, vA); vA.deel = 3; nulHouding(m); // de danshouding even opzij
+  staat(m, t, .6); H.a = [[-.05, .2, -.3], [-.05, .2, -.3]]; { const tel = VS.t * 2.2, k_ = r % 3 === 1 ? 0 : glad(0, .8, VS.t - 1 - r * .1) * (1 - glad(-.35, -.1, u)), open = Math.abs(Math.sin(tel * Math.PI / 2)); for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * (.025 + .11 * open), 1.17 + .02 * open, .31, k_); H.hy += .1 * Math.sin(t * .7 + r); } // rustig wachten, de meesten klappen mee op de maat
+  if (u > 0) { neemHouding(m, vB); vB.deel = 4; nulHouding(m); slagen(.4 + u * G.duur[r] * Math.PI * 1.25, glad(.3, 3, v) * .92, 0); mengHouding(m, vB, glad(.3, 1.8, v)); } // afzetten en glijden
+  const w = glad(.62, 1, u); if (w > 0) mengHouding(m, vA, 1 - w);
+  const d1 = Math.atan2(W.vx, W.vz) - naarMidden, rij = naarMidden + (v > .05 ? Math.atan2(Math.sin(d1), Math.cos(d1)) * glad(.02, .2, u) : 0); let d = Math.atan2(Math.sin(danst - rij), Math.cos(danst - rij)); if (u < .5) m.ijD = undefined; else { if (m.ijD !== undefined && m.ijN === VS.knip) d += TAU * Math.round((m.ijD - d) / TAU); m.ijD = d; m.ijN = VS.knip; }
+  H.ry = rij + d * glad(.5, 1, u); H.x = VIJVER.x + X; H.z = VIJVER.z + Z;
+}
+
 // Licht: lichtstaafjes in de handen, een zachte gloed rond ieder en een spoor op het ijs
 const ijsLicht = { n: 26, w: 0 };
 {
@@ -1741,11 +1759,11 @@ function nachtIjs(L, w, dt) {
 function zetIjslicht(dt = 0) {
   const A = IJSDANS.aan, L = ijsLicht, w = !A ? 0 : A.soort === 'show' ? glad(1.2, 3.5, A.t) * (1 - .4 * glad(63, 64, A.t)) * (kshow.ijsT ? .42 : 1) : L.stop * (1 - glad(0, 2.2, A.t)); if (A?.soort === 'show') L.stop = w; const aan = w > .004; L.nw = aan ? 0 : klem((L.nw || 0) + dt / 1.2, 0, glad(.5, .95, sfeer.ster)); const nacht = !aan && L.nw > .004, W = aan ? w : nacht ? L.nw * .7 : 0; L.punten.visible = L.staaf.visible = L.vlak.visible = aan || nacht; if (Math.abs(W - L.w) > .02 || !W && L.w > 0) { L.w = W; feller(W); } if (nacht) nachtIjs(L, L.nw, dt); if (!aan) return;
   const D = dansers(), P = L.punten.geometry.attributes, tel = A.soort === 'show' && A.t > 12 ? (A.t - 12) / .5 : 0, slag_ = tel ? Math.exp(-(tel % 2) * 1.4) : 0; let i = 0; const zet = (x, y, z, m, s) => { P.position.setXYZ(i, x, y, z); P.kleur.setXYZ(i, ijK.r * s, ijK.g * s, ijK.b * s); P.maat.setX(i++, m); };
-  const wB = w; D.forEach((m, r, _q, w = wB * (VS.ijs ? VS.ijs[r] ?? 1 : 1)) => { const groep = A.t < 12 && A.soort === 'show' ? 0 : r < 6 ? r >> 1 & 1 : r & 1; ijK.copy(groep ? uTB.value : uTA.value); const mx = Math.max(ijK.r, ijK.g, ijK.b, .01); ijK.multiplyScalar(1 / mx).lerp(ijW, .12);
+  const wB = w; D.forEach((m, r, _q, w = wB * (VS.ijs ? VS.ijs[r] ?? 1 : 1) * (VS.ijsIn ? glad(.05, .7, VS.ijsIn[r]) : 1)) => { const groep = A.t < 12 && A.soort === 'show' ? 0 : r < 6 ? r >> 1 & 1 : r & 1; ijK.copy(groep ? uTB.value : uTA.value); const mx = Math.max(ijK.r, ijK.g, ijK.b, .01); ijK.multiplyScalar(1 / mx).lerp(ijW, .12);
     L.vlak.setMatrixAt(r, ijM.makeTranslation(m.px, .072 + r * .0004, m.pz)); L.vlak.setColorAt(r, eK.copy(ijK).multiplyScalar(w * (.34 + .2 * slag_)));
     for (const k of [0, 1]) { const h = m.staaf[k], s = w * m.staafW[k]; L.staaf.setMatrixAt(r * 2 + k, ijM.copy(h).scale(sH.setScalar(Math.max(.001, s)))); L.staaf.setColorAt(r * 2 + k, eK.copy(ijK).lerp(ijW, .55).multiplyScalar(1.6)); aD.setFromMatrixPosition(h); zet(aD.x, aD.y, aD.z, .85, s * (.62 + .25 * slag_)); }
     zet(m.px, 1.0 + (m.los ? 1 : 0) * 1.1, m.pz, 2.1, w * .13); // gloed om het kostuum
-    let ox = m.px, oz = m.pz; for (let j = 1; j <= L.n - 3; j++) { const T = A.t - j * .075, B = T >= 0 || !A.van?.P ? A.P : A.van.P, p = baanPunt(B, r, T >= 0 ? T : B === A.P ? 0 : A.van.t + T, dP2), x = VIJVER.x + p.x, z = VIJVER.z + p.z, d = klem(Math.hypot(x - ox, z - oz) / .13, 0, 1); ox = x; oz = z; zet(x, .1, z, .42 - j * .009, w * d * .5 * (1 - j / (L.n - 2)) ** 1.4); } });
+    let ox = m.px, oz = m.pz; for (let j = 1; j <= L.n - 3; j++) { const T = A.t - j * .075, B = T >= 0 || !A.van?.P ? A.P : A.van.P, p_ = baanPunt(B, r, T >= 0 ? T : B === A.P ? 0 : A.van.t + T, dP2), p = VS.ijsIn && VS.ijsPlan ? ijsWeg(r, VS.ijsIn[r] - j * .068 / VS.ijsPlan.duur[r], p_.x, p_.z) : p_ /* het spoor volgt ook wie nog onderweg is */, x = VIJVER.x + p.x, z = VIJVER.z + p.z, d = klem(Math.hypot(x - ox, z - oz) / .13, 0, 1); ox = x; oz = z; zet(x, .1, z, .42 - j * .009, w * d * .5 * (1 - j / (L.n - 2)) ** 1.4); } });
   // lijnen van licht op het ijs: de ster tijdens het vuurwerk en het hart in de finale
   const T = A.t, ster_ = A.soort === 'show' ? demp(T, 29.4, 30.6, 34.2, 35) : 0, hart = A.soort === 'show' ? glad(51.8, 52.4, T) * (1 - glad(61.4, 63, T)) : 0; ijK.copy(uTA.value).multiplyScalar(1 / Math.max(uTA.value.r, uTA.value.g, uTA.value.b, .01)).lerp(ijW, .15); if (hart > 0) ijK.setRGB(1, .25, .3);
   for (let j = 0; j < 150; j++) { if (ster_ > 0) { const u = j / 15, q = Math.floor(u), f = u - q, a = DPLEK.sterH + q * Math.PI / 5, b = a + Math.PI / 5, R0 = q % 2 ? 2.15 : 4.75, R1 = q % 2 ? 4.75 : 2.15; zet(VIJVER.x + meng(Math.sin(a) * R0, Math.sin(b) * R1, f), .1, VIJVER.z + meng(Math.cos(a) * R0, Math.cos(b) * R1, f), .5, w * ster_ * glad(29.4 + (1 - Math.abs(f - (q % 2))) * .9, 30 + (1 - Math.abs(f - (q % 2))) * .9, T) * (.4 + .25 * slag_)); }
@@ -2051,7 +2069,7 @@ function leefHouding(m, i, t) {
       const k = m.hand, q = k ? 1 : -1; if (!m.arm) reik(k, Math.sin(a) * KRING + n * .02, .735, Math.cos(a) * KRING + c * .02, 1, false); else if (!m.vrouw) { HAND[k].w = 0; reik(k, q * .09, 1.05, .235); } else { const S = KRING + .1 * Math.sign(m.e); reik(k, Math.sin(a) * S + n * .13, 1.11, Math.cos(a) * S + c * .13, 1, false); }
     }
     if (m.ding.includes('cadeau')) { reik(0, -.13, 1.08, .27); reik(1, .13, 1.06, .27); }
-  } else if (m.soort === 'schaats') { schaatsHouding(m, t); bezig = true; }
+  } else if (m.soort === 'schaats') { schaatsHouding(m, t); if (VS.ijsIn) ijsAankomst(m, t); bezig = true; }
   else if (m.soort === 'rijdt') { // schrijlings op het paard: volgt de draaiing en het op en neer gaan precies
     const p = draaimolen.paarden[m.paard], a = draaimolen.rotation.y + p.rotation.y, c = Math.cos(a), n = Math.sin(a), y = draaimolen.position.y + p.position.y, ouder = m.ouder ||= mensen.find(o => o.volgt === m), bob = Math.cos(extra.paardFase + m.paard * 1.6);
     H.x = CAROUSEL.x + n * 2.9 - c * .17; H.z = CAROUSEL.z + c * 2.9 + n * .17; H.ry = a + Math.PI / 2; H.y = y + .395 - HEUP * m.s - .04; m.py = y + .8; m.los = 1; bezig = true;
