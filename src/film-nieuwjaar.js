@@ -49,7 +49,7 @@ export default ({ F, k, X, VS, a: A_ }) => {
   // ---- middernacht
   O('nul', 0, 2.2, { wijd: 1, n: 'slot nul', meer: { ...TK, licht: .8, regie: { pool: .2, waaier: A => ({ k: 2.1, open: .15 + .75 * (1 - Math.exp(-A * 2.6)), hoog: breed() ? 26 : 34, a: '#ffb648', b: '#8fc0ff' }) } }, zone: [[.42, .52, .11], [.34, .5, .17]], cam: u => X.heelDorp(.74 + .06 * zacht(u), .02 - .03 * u, .54, .14) });
   O('wens', 2.2, 4, { n: 'iedereen juicht', meer: { salvo: 'publiek', lamp: [0, 5, 18, 46] }, cam: u => [[.1 - .1 * u, 1.6, 28], [.4 - .5 * u, 9.4 + .3 * u, 15.6 - .2 * u], 61] });
-  O('plein', 4, 8, { n: 'slot plein', meer: { ...TK, salvo: 'plein' }, cam: u => [[0, 12, 0], [-.3 + .6 * u, 2.4 + .2 * u, 31.2], 66] });
+  O('plein', 4, 8, { n: 'slot plein', meer: { ...TK, salvo: 'plein' }, cam: u => [[0, 12, 0], [-.3 + .6 * u, 2.5, 31.2 + .4 * u], 66] });
   // een gezin kijkt naar het vuurwerk: aan de voet van de molen, en later midden op de hoofdweg
   const KIJKT = (P, naar, a) => P.forEach(([x, z], i) => a.gz(i, { x, z, y: k.hoogte(x, z), ry: Math.atan2(naar[0] - x, naar[2] - z), blik: [naar[0] + (i - 1.5) * 6, 34, naar[2] - 40], ...(i % 2 ? { juich: 1 } : i ? { wijs: { k: 0, p: [naar[0], 34, naar[2] - 40] } } : {}) }));
   const BIJMOLEN = [[-32.3, -34.4], [-31.5, -34.9], [-30.8, -35.2], [-30.1, -35.6]];
