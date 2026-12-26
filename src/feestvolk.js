@@ -21,9 +21,9 @@ export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, la
       for (const g of new Set(menigte.map(m => m.g))) { const L = g.leden.filter(m => m.gk >= 0).sort((a, b) => a.dx - b.dx); for (const gemengd of [0, 1]) for (let i = 0; i + 1 < L.length; i++) if (!L[i].fm && !L[i + 1].fm && (gemengd || !!L[i].jong === !!L[i + 1].jong)) F.paar(L[i], L[i + 1], (g.i * 3 + i) % RONDE); }
       for (const m of mensen) if (m.soort === 'praat' && m.maat && !m.fm && m.gk >= 0 && m.maat.gk >= 0) F.paar(m, m.maat, m.stijl % RONDE);
     },
-    // a en b horen bij elkaar. van = hoeveel tellen ze verschoven zijn, zij = naast elkaar met de arm om de schouder in plaats van borst tegen borst
-    paar(a, b, van = 0, zij = a.jong !== b.jong || (van * 5 + (a.nr || 0)) % 3 === 0) {
-      for (const [m, w] of [[a, b], [b, a]]) m.fm = { maat: w, van, zij, baas: m === a, tik: -1 };
+    // a en b horen bij elkaar. klaar = ze staan al naar elkaar toe als de ronde begint. van = hoeveel tellen ze verschoven zijn, zij = naast elkaar met de arm om de schouder in plaats van borst tegen borst
+    paar(a, b, van = 0, zij = a.jong !== b.jong || (van * 5 + (a.nr || 0)) % 3 === 0, klaar = false) {
+      for (const [m, w] of [[a, b], [b, a]]) m.fm = { maat: w, van, zij, klaar, baas: m === a, tik: -1 };
       const p = plek(a), q = plek(b); if (!p || !q) return; const th = atan2(q[0] - p[0], q[1] - p[1]), ry = richting(a), l = rond(th + PI / 2 - ry), r = rond(th - PI / 2 - ry); a.fm.kijk = b.fm.kijk = abs(l) < abs(r) ? th + PI / 2 : th - PI / 2; // naast elkaar kijken ze samen naar het feest
       if (zij) for (const m of [a, b]) { const w = m.fm.maat, [mx, mz] = plek(m), [wx, wz] = plek(w), c = m.fm.kijk, x = (wx - mx) * cos(c) - (wz - mz) * sin(c), k = x > 0 ? 0 : 1; if (vrij(m, k)) m.gk = k; } /* het glas zit in de buitenste hand, de binnenste arm gaat om de ander */
       else { const k = vrij(a, 0) && vrij(b, 0) ? 0 : 1; a.gk = b.gk = k; }
@@ -33,7 +33,7 @@ export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, la
     // waar het paar in zijn ronde zit
     tel(m) { const f = m.fm; return ((kshow.A + f.van) % RONDE + RONDE) % RONDE; },
     // hoeveel van de houding voor het paar is (0 = juicht en danst gewoon mee)
-    deel(m) { const f = m.fm; if (!F.aan || !f || kshow.A < 0 || m.randWeg || f.maat.randWeg || m.inWeg || f.maat.inWeg) return 0; const u = F.tel(m); return glad(0, .5, u) * (1 - glad(5.6, 6.2, u)) * glad(0, .4, kshow.A); },
+    deel(m) { const f = m.fm; if (!F.aan || !f || kshow.A < 0 || m.randWeg || f.maat.randWeg || m.inWeg || f.maat.inWeg) return 0; const u = F.tel(m); return (f.klaar ? 1 : glad(0, .5, u)) * (1 - glad(5.6, 6.2, u)) * glad(0, .4, kshow.A); },
     // na de gewone houding: het glas in de hand, en alles wat een paar samen doet
     houding(m, t, vast = 0) {
       m.glas = -1; HB[0] = HB[1] = null; if (!F.aan || m.gk < 0) return; const k = m.gk, q = k ? 1 : -1, A = kshow.A, s = m.s, p = F.deel(m); m.glas = k; m.kip = 0;
@@ -54,7 +54,7 @@ export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, la
       // het glas: voor de borst, naar het midden op de tel, en dan een slok
       const Y = by * .5 + wy * .5 + (kind ? 1.42 * Math.min(s, w.s) : 1.27 * gem), g = maatVan(m) * .036, hz = m.menigte ? .012 : .045, na = u > 1 ? .02 * sin((u - 1) * 50) * exp(-(u - 1) * 12) : 0, kx = mx - ux * (g + na), kz = mz - uz * (g + na);
       grijp(k, q * .15, 1.18, .29, p); F.naar(m, k, kx - ux * hz, Y - .02, kz - uz * hz, klinkt); m.kip = .1 * klinkt;
-      { const L = .228 * maatVan(m) / s; grijp(k, q * .012, 1.45 + .092 * m.kop - L * .85 + .02, .115 * m.kop + .02 + L * .52, drinkt); } m.kip -= .56 * drinkt; H.hx -= .16 * drinkt; if (om < .5) lacht(t, m, p * (1 - drinkt) * .5 * glad(1.1, 1.4, u));
+      { const L = .228 * maatVan(m) / s; grijp(k, q * .012, 1.45 + .092 * m.kop - L * .85 + (m.menigte ? .02 : 0), .115 * m.kop + (m.menigte ? .01 : -.045) + L * .52, drinkt); } m.kip -= .56 * drinkt; H.hx -= .16 * drinkt; if (om < .5) lacht(t, m, p * (1 - drinkt) * .5 * glad(1.1, 1.4, u));
       if (f.zij) { // naast elkaar: de binnenste arm achter de rug van de ander, op zijn schouder. Wie kleiner is, houdt de ander om het middel
         const groot = s > w.s + .001 || abs(s - w.s) < .001 && f.baas, kj = f.kijk, ax = -sin(kj), az = -cos(kj), h = groot ? kind ? 1.22 : 1.36 : 1.06; const v = kind && groot ? -.07 : .07, ac = kind && groot ? .22 : .19; F.naar(m, vrije, bx + ux * v * w.s + ax * ac * w.s, by + h * w.s, bz + uz * v * w.s + az * ac * w.s, om); if (om > .3) HB[vrije] = groot ? [(vrije ? 1 : -1) * .5, .1, -1] : [(vrije ? 1 : -1) * .3, -.6, -1];
         grijp(k, q * .26, meng(1.3, 1.74, .5 + .5 * sin(A * PI / 2 + f.van)), .17, om); H.lz += zwier * 1.6; H.hz += (vrije ? -1 : 1) * .1 * om; H.hx -= .14 * om;
