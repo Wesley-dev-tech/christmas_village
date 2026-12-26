@@ -73,5 +73,5 @@ export default ({ F, k, X, VS, a: A_ }) => {
   O('slot', 36, 55, { wijd: 1, n: 'groot slot', trein: 2.2, treinV: .06, zone: [[.385, .5, .112], [.33, .5, .18]], meer: { tekst: 1, licht: .78, regie: { pool: .3, waaier: WAAIER }, grond: () => RING.map(([x, z], i) => [x, z, .1, 12, rekT(44 + (i >> 1) * .25)]) },
     cam: u => X.heelDorp((breed() ? .68 : .76) + .2 * zacht(klem(u * 1.1, 0, 1)), .07 - .12 * u, .54, .14), klaar() { this.w = 0; },
     doe(t, dt, a, A) { if (!this.w) { this.w = 1; X.dronenMidden(X.smalBeeld() ? [['Gelukkig', 'nieuwjaar', jaar()]] : [['Gelukkig nieuwjaar ' + jaar()]], .92, X.smalBeeld() ? .088 : .12, .12, 84, .45, ['#ffb638', '#ffe2a0'], rekT(36.1), rekT(42), rekT(54.9)); } } });
-  return { orde, van: -20 };
+  return { orde, van: -20, start() { X.feestvolk.begin(X.menigte, X.mensen); }, stop() { X.feestvolk.stop(); } };
 };
