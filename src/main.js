@@ -5784,7 +5784,7 @@ function* repeteer(verhaal, soort) {
   const schaar = renderer.getScissorTest(), vak = renderer.getScissor(new THREE.Vector4());
   try { for (let i = 0; i < T.length && kshow.film === Q; i++) { Q.A = T[i]; feestfilm.naar(T[i], 1 / 30, 1); werkBij(1 / 30); if (kshow.film !== Q) break; pakIn(camera); renderer.compile(scene, camera); renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); renderer.render(scene, camera); renderer.setScissorTest(schaar); renderer.setScissor(vak); repet.deel = (i + 1) / T.length; yield; } }
   finally { renderer.setScissorTest(schaar); renderer.setScissor(vak); }
-  for (let i = 0; i < 14 && kshow.film === Q; i++) { repet.deel = 1; yield; } // de teller staat even op 100% voor de show begint
+  { const t1 = performance.now(); repet.deel = 1; while (performance.now() - t1 < 700 && kshow.film === Q) yield; } // de teller staat even op 100% voor de show begint
   if (kshow.aan) stopShow(); paar.naFeest = naFeest; gaNaar('dorp', true); repetVeeg(); repet.af.add(verhaal);
 }
 function repetStap() { // een stukje per beeld, zodat het cadeau blijft bewegen
