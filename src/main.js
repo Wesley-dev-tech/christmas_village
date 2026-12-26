@@ -5756,6 +5756,8 @@ function repetWacht(soort) { // iemand wil starten terwijl er nog klaargezet wor
   const e = voor.el, tour = soort === 'rondleiding'; if (!cadeau.hidden) { cadeau.classList.add('wacht'); cadeau.querySelector('.open').textContent = 'Even geduld, de show wordt klaargezet'; } else meld(tour ? 'De reportage wordt klaargezet' : 'De show wordt klaargezet', 60000);
   try { dempTrein(true); stil.muziek?.pause(); e.pause(); voor.nr++; voor.naam = null; e.muted = true; e.src = haalShow(tour ? VERHAAL.rondleiding : geluidVan(periode())).url; e.play().then(() => { if (voor.naam !== 'show') e.pause(); e.muted = false; }).catch(() => { e.muted = false; }); } catch { e.muted = false; }
 }
+// Na de repetitie mag er niets van blijven hangen: geen tekst in de lucht, geen vuurpijlen onderweg, geen slotwoord op het scherm
+function repetVeeg() { pijlen.length = 0; dronen.vast = null; dronen.regels = ''; dronen.doel = 0; dronen.a = 0; dronen.m = 1; dronen.groep.visible = false; melding.classList.add('weg'); $('showtitel')?.classList.add('uit'); kshow.titel = false; }
 function* repeteer(verhaal, soort) {
   stilBeeld(true); yield; while (kerkTaken.length) { try { kerkTaken.shift()(); } catch { /* de deur bouwt de rest */ } yield; } // ook de kerk is af voor de show begint
   const naFeest = paar.naFeest; startShow(true, soort === 'middernacht' || !soort && magAftellen() ? 'nieuwjaar' : soort); const Q = kshow.film; if (!Q) { stopShow(); repet.af.add(verhaal); return; }
@@ -5763,10 +5765,10 @@ function* repeteer(verhaal, soort) {
   const schaar = renderer.getScissorTest(), vak = renderer.getScissor(new THREE.Vector4());
   try { for (let i = 0; i < T.length && kshow.film === Q; i++) { Q.A = T[i]; feestfilm.naar(T[i], 1 / 30, 1); werkBij(1 / 30); if (kshow.film !== Q) break; pakIn(camera); renderer.compile(scene, camera); renderer.setScissor(0, 0, 1, 1); renderer.setScissorTest(true); renderer.render(scene, camera); renderer.setScissorTest(schaar); renderer.setScissor(vak); repet.deel = (i + 1) / T.length; yield; } }
   finally { renderer.setScissorTest(schaar); renderer.setScissor(vak); }
-  if (kshow.aan) stopShow(); paar.naFeest = naFeest; gaNaar('dorp', true); repet.af.add(verhaal);
+  if (kshow.aan) stopShow(); paar.naFeest = naFeest; gaNaar('dorp', true); repetVeeg(); repet.af.add(verhaal);
 }
 function repetStap() { // een stukje per beeld, zodat het cadeau blijft bewegen
-  const R = repet, t0 = performance.now(); let r = { done: true }; try { do r = R.nu.next(); while (!r.done && performance.now() - t0 < 45); } catch { try { if (kshow.aan) stopShow(); gaNaar('dorp', true); } catch { /* dan start de show zoals vroeger */ } R.af.add(R.verhaal); }
+  const R = repet, t0 = performance.now(); let r = { done: true }; try { do r = R.nu.next(); while (!r.done && performance.now() - t0 < 45); } catch { try { if (kshow.aan) stopShow(); gaNaar('dorp', true); repetVeeg(); } catch { /* dan start de show zoals vroeger */ } R.af.add(R.verhaal); }
   if (!r.done) { const p = Math.round(R.deel * 20) * 5; if (R.daarna && p !== R.pct) { R.pct = p; const tour = R.daarna.soort === 'rondleiding', tekst = `${tour ? 'De reportage' : 'De show'} wordt klaargezet: ${p}%`; if (!cadeau.hidden) cadeau.querySelector('.open').textContent = `Even geduld, ${tekst.charAt(0).toLowerCase()}${tekst.slice(1)}`; else if (melding.classList.contains('weg')) meld(tekst, 60000); else melding.textContent = tekst; } return; }
   R.nu = null; R.pct = -1; cadeau.classList.remove('wacht'); const d = R.daarna; R.daarna = null; if (d) startShow(undefined, d.soort); else { zetWens(periode()); stilBeeld(false); }
 }
