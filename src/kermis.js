@@ -511,18 +511,18 @@ export async function maakKermis(k) {
   }
 
   /* ---------- Eendjes vissen ---------- */
-  const EY = hoogte(PL.eend.x, PL.eend.z) + BAD.y + .02, N_E = 8, W_E = .2, STUK = TAU / N_E / W_E, ES = { plons: -99 };
+  const EY = hoogte(PL.eend.x, PL.eend.z) + BAD.y + .02, N_E = 8, W_E = .2, STUK = TAU / N_E / W_E, ES = { plons: -99, schuif: 0 };
   const eendjes = losMesh(q => { q.geo(new THREE.SphereGeometry(.105, 12, 8), '#fff', 0, .045, 0, { schaal: [.88, .72, 1.18] }); q.geo(new THREE.ConeGeometry(.05, .1, 7), '#fff', 0, .085, -.115, { rx: -.9 }); q.geo(new THREE.SphereGeometry(.066, 11, 8), '#fff', 0, .155, .068); for (const s of [-1, 1]) q.geo(new THREE.SphereGeometry(.05, 7, 5), '#efe0b0', s * .08, .06, -.015, { schaal: [.45, .7, 1.2] }); q.eigen(() => { q.geo(new THREE.ConeGeometry(.03, .06, 6), '#ee7a22', 0, .145, .142, { rx: HP, schaal: [1.2, 1, .6] }); for (const s of [-1, 1]) q.geo(new THREE.SphereGeometry(.011, 6, 4), '#1d1715', s * .033, .172, .118); q.geo(new THREE.TorusGeometry(.032, .007, 4, 9), '#d9dde2', 0, .235, .06, { ry: HP }); }); }, N_E, figMat, i => ['#ffcf2e', '#ffcf2e', '#ff9ab0', '#ffcf2e', '#8fd0ff', '#ffcf2e', '#ffcf2e', '#b8e06a'][i]);
   const vis = nr => { const m = met('visser')[nr]; return m; }, VIS = [0, 1, 2].map(nr => ({ hoek: vis(nr).hoek, t0: nr * 4.1, tip: new V3() })), haakT = 14.2 / 14.2 * STUK * 3;
   function visStand(n, t) { // welke eend hangt er aan de haak, en hoe hoog
     const V = VIS[n], e = (t * W_E - V.hoek) / (TAU / N_E), nr = floor(e), sinds = (e - nr) * STUK, beurt = ((nr + n) % 3 + 3) % 3 === 0, eend = ((-nr) % N_E + N_E) % N_E; return { eend, sinds, op: beurt ? demp(sinds, .15, 1, 1.9, 2.9) : 0, bij: beurt ? 1 - glad(2.9, 3.4, sinds) : ((nr + 1 + n) % 3 + 3) % 3 === 0 ? glad(STUK - 1.1, STUK - .1, sinds) * 0 : 0 };
   }
   const eendPlek = (i, t, uit) => { const a = t * W_E + i * TAU / N_E, r = .82 + .1 * sin(i * 2.4); return uit.set(PL.eend.x + sin(a) * r, EY + .012 * sin(t * 2.1 + i * 1.7), PL.eend.z + cos(a) * r); };
-  function zetEendjes(t) {
+  function zetEendjes(t) { t += ES.schuif; // schuif: een film zet de vijver zo dat er in het korte shot een eendje wordt opgevist
     const op_ = Array(N_E).fill(0), pl = t - ES.plons; VIS.forEach((V, n) => { const s = V.st = visStand(n, t); op_[s.eend] = max(op_[s.eend], s.op); });
     for (let i = 0; i < N_E; i++) { eendPlek(i, t, vA); const a = t * W_E + i * TAU / N_E, hop = pl < 1.6 ? abs(sin(pl * 5 + i)) * .3 * Math.exp(-pl * 1.6) : 0; eendjes.setMatrixAt(i, maakM(M1, vA.x, vA.y + op_[i] * .42 + hop, vA.z, op_[i] * .25 * sin(t * 6) + .05 * sin(t * 1.9 + i), a + HP + .25 * sin(t * .5 + i * 2), .06 * sin(t * 2.3 + i), 1.12)); }
   }
-  function visHouding(m, t) {
+  function visHouding(m, t) { t += ES.schuif;
     const V = VIS[m.nr], st = V.st, x = PL.eend.x + sin(m.hoek) * 1.72, z = PL.eend.z + cos(m.hoek) * 1.72; plaats(m, x, z, m.hoek + PI); staat(m, t, .3); H.buk += .1; const rust = vB.set(PL.eend.x + sin(m.hoek) * .82, EY + .5 + .03 * sin(t * 1.3 + m.nr), PL.eend.z + cos(m.hoek) * .82), wens = st.bij > 0 ? eendPlek(st.eend, t, vA).add(OPT.set(0, .27 + .42 * st.op + .52, 0)).lerp(rust, 1 - st.bij) : rust; V.tip.lerp(wens, V.tip.lengthSq() ? .16 : 1);
     wereld(m, -.05, 1.1, .33, vA); const greep = vA.clone(); reik(0, vA.x, vA.y, vA.z, 1, false); wereld(m, .07, 1.0, .22, vA); reik(1, vA.x, vA.y, vA.z, 1, false); zetDun(DUN.hengel + m.nr, vA, V.tip, .016); // hengel van de onderste hand naar de top
     const haak = st.bij > .5 && st.sinds < 3 ? eendPlek(st.eend, t, vB).add(OPT.set(0, .27 + .42 * st.op, 0)) : vB.set(V.tip.x, V.tip.y - .42, V.tip.z); zetDun(DUN.lijn + m.nr, haak, V.tip, .0055); void greep; blik(m, haak.x, haak.y, haak.z, .85, 0); lacht(t, m, st.op); H.hx += .05; spring(t, st.op * (m.nr === 2 ? 1 : .4), .05); V.tip.y = max(V.tip.y, EY + .3);
@@ -728,7 +728,7 @@ export async function maakKermis(k) {
     straal_: () => new THREE.Raycaster(),
 standpunt(a) { const s = 1 - glad(.7, 1.5, a); return [new V3(meng(21.8, 21.5, s), meng(2, 1.2, s), meng(54, 55, s)), new V3(meng(17.5, 14.5, s), meng(11.5, 13, s), meng(86, 82, s))]; }, // liggend past alles naast elkaar, staand kijk je van wat verder
     // voor de reportage: het rad en de zweefmolen beginnen altijd in dezelfde stand, met dezelfde mensen erin
-    film: { rad(m, hoek) { R.bak.fill(null); [0, 1, 2, 4, 5].forEach((b_, i) => { R.bak[b_] = R.groepen[i]; }); R.wacht = [R.groepen[5]]; R.fase = 'draait'; radDraait(); R.stap = 5; const i = R.bak.findIndex(g => g?.includes(m)); R.h0 = -i * TAU / N_B; const e = hoek / (R.stap / N_B * TAU); R.T = R.duur * (e * .86 + .07); zetRad(0); }, zweef(hoek) { Z.hoek = hoek; } },
+    film: { rad(m, hoek) { R.bak.fill(null); [0, 1, 2, 4, 5].forEach((b_, i) => { R.bak[b_] = R.groepen[i]; }); R.wacht = [R.groepen[5]]; R.fase = 'draait'; radDraait(); R.stap = 5; const i = R.bak.findIndex(g => g?.includes(m)); R.h0 = -i * TAU / N_B; const e = hoek / (R.stap / N_B * TAU); R.T = R.duur * (e * .86 + .07); zetRad(0); }, zweef(hoek) { Z.hoek = hoek; }, eend(t, na = .3) { const stap_ = TAU / N_E / W_E; let nr = Math.ceil(((t + na) * W_E - VIS[2].hoek) / (TAU / N_E)); while (((nr + 2) % 3 + 3) % 3) nr++; ES.schuif = (nr * (TAU / N_E) + VIS[2].hoek) / W_E - (t + na); void stap_; } /* de derde visser haalt vlak na het begin van het shot een eendje op */, blik(t, na = .75) { BS.t0 = t - (WORP[0] - na); BS.raak = -99; } /* de eerste worp valt kort na het begin van het shot */ },
     groep, elfdorp, PL, R, SLEE, ZT, BS, SP, RP, LP, RIJ, volk, baan, helt, reis, wandelStand, trek, sleeTijd, zichtbaar: false, zetAan, TAFELS, PALEN, spar,
     // weg = de kermis moet plaatsmaken voor een verhaal. Terugkomen doet ze liefst als niemand kijkt
     zet(dt, t, weg) {
