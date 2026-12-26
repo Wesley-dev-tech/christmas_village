@@ -407,3 +407,4 @@ html[data-deel=schemer]{--hemel:#223c78}html[data-deel=dag]{--hemel:#3f86c6}
 html:has(#welkom:not([hidden])){--hemel:#0b113c}html[data-deel=schemer]:has(#welkom:not([hidden])){--hemel:#232b62}html[data-deel=dag]:has(#welkom:not([hidden])){--hemel:#2b669c}
 html.waas #laden,html.waas[data-deel] #laden{padding-top:58px;background-color:var(--lucht);background-origin:content-box;background-repeat:no-repeat}
 }
+#k-rond[hidden]{display:none!important}
