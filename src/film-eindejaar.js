@@ -76,7 +76,7 @@ const vrijeRand=cam=>{const C=new T3.PerspectiveCamera(),p=new V3(),L=[];for(con
 // 1. het dorp ligt stil, de schaatsers staan klaar aan de overkant. De kraan zakt rustig van boven de daken naar de lege vijver met de lichtboog en de spiegelbol
 deel('dorp',3,16.4,{weg:[[-2,27,5.5]],meer:NACHT,naam:'aftellen dorp',stilvuur:1,kr:0,cam:u=>{const e=zacht(klem(u*1.04-.02,0,1))*.8+u*.2,s=X.smalBeeld()?0:1;return kraan(-.38+.1*e,24-10.4*e,20-14.4*e-1.2*s*e,(4.6+3*s)-(1.2+2*s)*e,66+5*e)},zet(T,a){RUST(a,T)}});
 // 2. een schaatser, en onder hem licht het ijs op. Dan komen er twee bij
-deel('een',3,18.9,{meer:NACHT,naam:'aftellen een schaatser',stilvuur:1,kr:0,cam:opIjs([-.05,0,10.99,-.13,1.75,.37,4.88,70.4,.29],[.61,.05,9.55,.33,1.5,-.2,2.74,65,.74]),zet(T,a){RUST(a,T)}});
+deel('een',3,18.9,{meer:NACHT,naam:'aftellen een schaatser',stilvuur:1,kr:0,cam:opIjs([-.05,0,10.99,-.13,1.05,.1,4.9,70.4,.29],[.61,.05,9.55,.33,1.5,-.2,2.74,65,.74]),zet(T,a){RUST(a,T)}});
 deel('meer',2,25.7,{meer:NACHT,naam:'aftellen ijsballet',stilvuur:1,kr:0,cam:opIjs([.35,-.03,13.5,.7,7,.38,4.31,76,.47],[-.62,.07,13.48,-.35,3,-1,2.56,55,-.3]),zet(T,a){RUST(a,T)}});
 // 3. de disco barst los
 deel('disco',3,27.9,{klaar(){VS.weg=voorLens(X.smalBeeld()?1.1:1.0).concat(vrijeRand(this.cam))},kr:.8,meer:{lamp:[VX,6,VZ,8],grond:()=>[-1,1].flatMap(q=>[2.05,2.55].map(a=>[VX+Math.sin(HOEK+q*a)*8.35,VZ+Math.cos(HOEK+q*a)*8.35,.1,3.4]))},naam:'ijsballet los',rond:1,cam:opIjs([1.12,.09,13.2,.7,4.9,.25,5,78,-.25],[1.01,.01,12.51,.2,3,-1,2.0,57.7,-.9]),zet(T,a){FEEST(a,T,{juich:[[T(0),0,2.6]]})}});
@@ -86,13 +86,13 @@ deel('rad',2,25.4,{waar:'kermis',meer:{grond:()=>{const R=k.kermis.PL.rad;return
 deel('molen',2,19.4,{keer:[[14.4,30,3.6]],naam:'draaimolen',meer:{lamp:[16.5,3.2,31.5,16],grond:()=>[[10.3,18.6,.1,7],[18.7,18.6,.1,7]]},cam:u=>[[14.4,X.smalBeeld()?5.9:3.2,23.5],[(X.smalBeeld()?17.8:16.6)-(X.smalBeeld()?1.4:.7)*u,1.9+.5*u,35.2+.2*u],76],zet(T,a){FEEST(a,T)}});
 deel('trein',2,21.4,{klaar(){VS.weg=[[VX+6,VZ+9,6],[-4,30,6],[-14,34,4]]},naam:'feesttrein',trein:-.82,treinV:.13,cam:u=>{const A=-.82+.47*u,h=-.085,q=A*.75+h*.25;return [[Math.sin(q)*37.1,X.smalBeeld()?2.6:.6+1.3*u,Math.cos(q)*37.1],[Math.sin(h)*40.2,1.9+.3*u,Math.cos(h)*40.2],60]},zet(T,a){FEEST(a,T)},rond:1,meer:{lamp:['mee',9]}});
 deel('zweef',1,25.4,{weg:[[30.2,63.5,1.2],[28.9,63.2,.8],[31.6,65.4,1.4],[28.9,60.7,1],[27.2,66.3,1.1]],naam:'zweefmolen',cam:u=>X.smalBeeld()?[[26.2,4.1,63.5],[32.0-.4*u,1.5+.2*u,65.8+.4*u],78]:[[26.5,2.75,63.4],[32.0-.3*u,1.9+.2*u,66.7+.2*u],71],zet(T,a){FEEST(a,T)}});
-deel('eend',1,25.4,{weg:[[15.15,50.5,.8],[16.3,50.7,.8]],naam:'eendjes vissen',cam:u=>X.smalBeeld()?[[14.55,1.8,52.4],[14.4-.2*u,2.0+.1*u,48.6],84]:[[15.1,1.0,52.4],[15.0-.2*u,2.2+.1*u,49.2],84],zet(T,a){FEEST(a,T)}});
+deel('eend',1,25.4,{weg:[[15.15,50.5,.8],[16.3,50.7,.8]],naam:'eendjes vissen',cam:u=>X.smalBeeld()?[[14.85,1.8,52.4],[15.0-.2*u,2.0+.1*u,48.9],82]:[[15.1,1.0,52.4],[15.0-.2*u,2.2+.1*u,49.2],84],zet(T,a){FEEST(a,T)}});
 deel('blik',1,25.4,{keer:[[9.6,53,3]],weg:[[8.1,54.7,.9],[13.4,52.6,.6]],naam:'blikken gooien',cam:u=>[[9.45,X.smalBeeld()?2.2:1.7,51.6],[10.1-.4*u,2.0,57.8-.2*u],X.smalBeeld()?62:68],zet(T,a){FEEST(a,T)}});
 deel('suiker',.5,25.4,{weg:[[19.5,61.6,.8]],keer:[[27.3,69.5,2.6]],naam:'suikerspin',meer:{lamp:[27.4,2.8,70.6,8]},cam:u=>[[27.25,X.smalBeeld()?2.45:1.6,67.4],[27.6-.3*u,1.9,72.4],68],zet(T,a){FEEST(a,T)}});
 deel('olie',.5,25.4,{keer:[[20.6,54,2]],weg:[[24.6,52.4,.8]],naam:'oliebollen',cam:u=>X.smalBeeld()?[[20.3,2.3,51.9],[20.0+.2*u,2.0,58.2],63]:[[20.3,1.75,51.9],[22.7+.2*u,2.0,57.4],62],zet(T,a){FEEST(a,T)}});
 // 5. terug naar het ijs: de ster, de sleeheuvel, het kerstpaar, het hart
 deel('ster',3,56.4,{klaar(){VS.weg=voorLens(X.smalBeeld()?.6:.28).concat(vrijeRand(this.cam))},kr:.75,naam:'ijsballet ster',rond:1,cam:opIjs([.64,.02,13.46,-.62,8.59,-.52,5,73,-.77],[.3,-.04,14.5,.39,6.5,-1,2.22,53.5,.24]),zet(T,a){FEEST(a,T)}});
-deel('heuvel',2,25.4,{waar:'heuvel',naam:'de sleeheuvel',cam:u=>[[33.7-.2*u,X.smalBeeld()?2.7:1.9,51],[30.5-.2*u,8.4-.5*u,70.4-.5*u],58],zet(T,a){FEEST(a,T)}});
+deel('heuvel',2,25.4,{waar:'heuvel',weg:[[31.3,63.6,1],[32,62.5,1],[36.8,59.4,1.6]],naam:'de sleeheuvel',cam:u=>[[33.5-.1*u,2.3,51],[31.9-.2*u,8.3-.3*u,70-.3*u],54.5],zet(T,a){FEEST(a,T)}});
 deel('paar',2,18.4,{weg:[[-3.4,18.9,1.2],[-2.4,18.2,.8]],naam:'het kerstpaar danst',cam:u=>{const p=X.podiumOpname(X.smalBeeld()?1.2-1.2*u:3.0-.6*u,3.7+.4*u,6.9,0,2.1,0);return [p[1],p[0],X.smalBeeld()?70:62]},zet(T,a){FEEST(a,T)}});
 deel('hart',3,88.4,{klaar(){VS.weg=RONDWEG.concat(voorLens(.45)).concat(vrijeRand(this.cam))},kr:.75,meer:{grond:()=>rondIjs(2.8)},naam:'ijsballet hart',rond:1,cam:opIjs([.48,.03,11.93,-.55,7.5,-.65,5,71.5,.46],[.37,.05,10.58,-.12,6,-.68,.8,51,-.02]),zet(T,a){FEEST(a,T)}});
 const SLOTIJS=opIjs([-.5,-.11,12.21,-.64,2.8,.07,4.8,75,-.54],[.28,-.05,11.7,-.39,3,-1,3.05,55,-.65]);
