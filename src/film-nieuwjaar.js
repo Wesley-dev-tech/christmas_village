@@ -1,15 +1,17 @@
 // Nieuwjaar: middernacht. Het dorp telt samen af, en dan barst het los. Tijd A = seconden na nul: van -20 tot 55.
 // Op oudejaarsavond loopt het aftellen gelijk met de echte klok. Van 1 tot 6 januari telt de show zelf af.
-// Plaatsen: de poort met het bord, het plein, de torenklok, de windmolen, het station, de hoofdweg en de daken
+// Plaatsen: het plein met de poort en het bord (het hoofdtoneel, telkens uit een andere hoek), en elk een keer: de vijver, de windmolen, het station, de toren, de hoofdweg en de daken
 import { rekT } from './showklok.js';
 // [tijd na nul, vorm, plaats van -1 tot 1, hoogte, kleur, grootte]: dezelfde knallen zitten in het geluid
-const PLAN = [[4.0, 'bol', -0.85, 30.0, 0, 1.0], [4.5, 'chrysant', -0.6071428571428571, 31.3, 4, 1.0], [5.0, 'bol', -0.36428571428571427, 32.6, 1, 1.0], [5.5, 'chrysant', -0.12142857142857144, 33.9, 2, 1.0], [6.0, 'bol', 0.12142857142857144, 35.2, 3, 1.0], [6.5, 'chrysant', 0.3642857142857142, 36.5, 4, 1.0], [7.0, 'bol', 0.6071428571428571, 37.8, 5, 1.0], [7.5, 'chrysant', 0.85, 39.1, 0, 1.0], [8, 'palm', -0.75, 45, 4, 1.2], [9, 'bol', 0.75, 45, 0, 1.0], [10, 'chrysant', -0.8, 46, 2, 1.0], [11, 'ring', 0.8, 46, 5, 1.0], [12, 'chrysant', 0.55, 38, 3, 1.0], [13, 'goud', -0.55, 39, 4, 1.1], [14, 'bol', 0.1, 40, 1, 1.0], [15, 'chrysant', -0.4, 37, 4, 1.0], [16, 'goud', -0.7, 39, 4, 1.0], [17, 'bol', 0.75, 37, 2, 0.9], [18, 'chrysant', -0.7, 38, 1, 0.9], [19, 'ring', 0.7, 38, 0, 0.9], [20, 'goud', -0.6, 39, 4, 1.3], [21, 'goud', 0.6, 40, 7, 1.3], [22, 'goud', 0, 41, 4, 1.3], [23, 'goud', -0.75, 39, 7, 1.3], [24.0, 'bol', -0.7, 33, 1, 1.0999999999999999], [24.5, 'chrysant', 0.6, 38, 3, 0.95], [25.0, 'palm', 0, 34, 4, 0.95], [25.5, 'ring', -0.4, 39, 2, 0.95], [26.0, 'bol', 0.8, 35, 0, 1.0999999999999999], [26.5, 'goud', -0.8, 40, 5, 0.95], [27.0, 'bol', 0.3, 36, 4, 0.95], [27.5, 'chrysant', -0.1, 41, 1, 0.95], [32.0, 'bol', -0.7, 41, 1, 1.0999999999999999], [32.5, 'goud', 0.6, 37, 3, 0.95], [33.0, 'bol', 0, 33, 4, 0.95], [33.5, 'chrysant', -0.4, 38, 2, 0.95], [34.0, 'palm', 0.8, 34, 0, 1.0999999999999999], [34.5, 'ring', -0.8, 39, 5, 0.95], [35.0, 'bol', 0.3, 35, 4, 0.95], [35.5, 'goud', -0.1, 40, 1, 0.95]];
-// De verre beelden, met zicht op heel het dorp, hebben hun eigen vuurwerkregie. Altijd gelijk links en rechts van het midden, en op dezelfde knallen in het geluid: valt er een halve tel weg, dan is dat om het rustig te houden.
+const PLAN = [[4.0, 'bol', -0.85, 30.0, 0, 1.0], [4.5, 'chrysant', -0.6071428571428571, 31.3, 4, 1.0], [5.0, 'bol', -0.36428571428571427, 32.6, 1, 1.0], [5.5, 'chrysant', -0.12142857142857144, 33.9, 2, 1.0], [6.0, 'bol', 0.12142857142857144, 35.2, 3, 1.0], [6.5, 'chrysant', 0.3642857142857142, 36.5, 4, 1.0], [7.0, 'bol', 0.6071428571428571, 37.8, 5, 1.0], [7.5, 'chrysant', 0.85, 39.1, 0, 1.0], [12, 'chrysant', 0.55, 38, 3, 1.0], [13, 'goud', -0.55, 39, 4, 1.1], [14, 'bol', 0.1, 40, 1, 1.0], [15, 'chrysant', -0.4, 37, 4, 1.0], [16, 'goud', -0.7, 39, 4, 1.0], [17, 'bol', 0.75, 37, 2, 0.9], [18, 'chrysant', -0.7, 38, 1, 0.9], [19, 'ring', 0.7, 38, 0, 0.9], [20, 'goud', -0.6, 39, 4, 1.3], [21, 'goud', 0.6, 40, 7, 1.3], [22, 'goud', 0, 41, 4, 1.3], [23, 'goud', -0.75, 39, 7, 1.3], [24.0, 'bol', -0.7, 33, 1, 1.0999999999999999], [24.5, 'chrysant', 0.6, 38, 3, 0.95], [25.0, 'palm', 0, 34, 4, 0.95], [25.5, 'ring', -0.4, 39, 2, 0.95], [26.0, 'bol', 0.8, 35, 0, 1.0999999999999999], [26.5, 'goud', -0.8, 40, 5, 0.95], [27.0, 'bol', 0.3, 36, 4, 0.95], [27.5, 'chrysant', -0.1, 41, 1, 0.95], [32.0, 'bol', -0.7, 41, 1, 1.0999999999999999], [32.5, 'goud', 0.6, 37, 3, 0.95], [33.0, 'bol', 0, 33, 4, 0.95], [33.5, 'chrysant', -0.4, 38, 2, 0.95], [34.0, 'palm', 0.8, 34, 0, 1.0999999999999999], [34.5, 'ring', -0.8, 39, 5, 0.95], [35.0, 'bol', 0.3, 35, 4, 0.95], [35.5, 'goud', -0.1, 40, 1, 0.95]];
+// De verre beelden, met zicht op heel het dorp, en de molen hebben hun eigen vuurwerkregie. Links en rechts van het midden gelijk of om de beurt, en op dezelfde knallen in het geluid: valt er een halve tel weg, dan is dat om het rustig te houden.
 // [tijd na nul, vorm, afstand tot het midden (0 = een knal in het midden, anders een paar), hoogte in de vuurwerkzone (0 = onder, 1 = boven), kleur, grootte]
 const GOUD = 4, BLAUW = 2, CHAMPAGNE = 7, ROOD = 0;
 const REGIE = [
   // nul: vier over de hele breedte, met het midden vrij onder de grote nul, en een tel later nog een paar
   [0, 'goud', .84, .3, GOUD, 1], [0, 'bol', .46, .55, BLAUW, .85], [1, 'chrysant', .65, .5, CHAMPAGNE, .9],
+  // de windmolen: links en rechts om de beurt, hoog boven de wieken
+  [8, 'palm', -.42, .5, GOUD, 1], [9, 'bol', .42, .7, ROOD, .95], [10, 'chrysant', -.42, .7, BLAUW, 1], [11, 'bol', .42, .5, GOUD, 1],
   // de fonteinen op de daken: buiten goud, midden blauw, om de beurt
   [28, 'goud', .62, .35, GOUD, 1], [29, 'chrysant', 0, .8, BLAUW, 1.1], [30, 'goud', .62, .35, GOUD, 1], [31, 'chrysant', 0, .8, BLAUW, 1.1],
   // slot, een: links en rechts, dan het midden. Goud en blauw
@@ -22,14 +24,13 @@ const REGIE = [
   [48, 'bol', .8, .3, GOUD, .72], [48.5, 'bol', .4, .5, ROOD, .72], [49, 'bol', 0, .6, GOUD, .8], [49.5, 'bol', .4, .5, ROOD, .72], [50, 'bol', .8, .3, GOUD, .72], [50.5, 'bol', .4, .5, ROOD, .72], [51, 'bol', 0, .6, GOUD, .8],
   // het boeket: een boog van gouden wilgen die traag over het dorp uitvalt
   [52, 'goud', 0, .55, GOUD, 1.05], [52, 'goud', .42, .2, CHAMPAGNE, 1.05], [52, 'goud', .84, -.2, GOUD, 1.05]
-].flatMap(q => Math.abs(q[2]) > 0 && !(q[0] >= 41 && q[0] <= 43) ? [q.map((w, i) => i === 2 ? -w : w), q] : [q]);
+].flatMap(q => Math.abs(q[2]) > 0 && !(q[0] >= 41 && q[0] <= 43 || q[0] >= 8 && q[0] < 12) ? [q.map((w, i) => i === 2 ? -w : w), q] : [q]);
 export default ({ F, k, X, VS, a: A_ }) => {
   const { V3, klem, glad, mx } = A_, a3 = (p, q, u) => p.map((v, i) => v + (q[i] - v) * u), zacht = u => u * u * (3 - 2 * u), MOL = [-34, -41];
   const breed = () => k.camera.aspect > .8, jaar = () => String(k.show.stand.P.jaar); let pn = 0, rn = 0;
-  let K = null; const kind = () => { if (K) return K; const m = X.menigte.filter(m => m.op).sort((a, b) => Math.hypot(a.op.x - .6, a.op.z - 29) - Math.hypot(b.op.x - .6, b.op.z - 29))[0].op; return K = [m.x, m.z]; }; // het kind op de schouders, vooraan in het publiek
-  const orde = [], O = (naam, van, tot, o) => { orde.push(naam); F[naam] = { eigen: 1, trein: 2.6, A: van, duur: tot - van, van: -20, ...o, naam: o.n || naam,
+  const orde = [], O = (naam, van, tot, o) => { orde.push(naam); F[naam] = { eigen: 1, trein: 2.6, A: van, duur: tot - van, van: -20, ...o, meer: { voeten: 1, ...o.meer }, naam: o.n || naam, /* voeten: iedereen staat van kop tot teen in beeld, of niet */
     zet(T, a) { const S = a.S, r = rekT; Object.assign(S, { van: -20, uit: -12, volk: -36, feestTot: 54, laser: [[0, r(19.6)], [r(24), r(54.6)]], boek: VS.basis.boek.filter(q => q[0] > -10.4 && q[0] <= 0), boom: [0, 1.4], golf: [0, 2.6], op: [0, 1.6], start: 0, ster: 0,
-      kerk: [[-30, 0], [-29, 12], [.8, 15], [r(8), 17], [r(15.9), 13], [r(20), 18], [r(24), 16], [r(30), 17], [r(36), 15], [r(44), 17], [r(50), 15]],
+      kerk: [[-30, 0], [-29, 12], [.8, 15], [r(8), 17], [r(15.2), 13], [r(20), 18], [r(24), 16], [r(30), 17], [r(36), 15], [r(44), 17], [r(50), 15]],
       juich: [...Array.from({ length: 10 }, (_, i) => [i - 10, -.16, .42]), [0, -.1, 7.6], [r(8), -.1, 3.6], [r(12), 0, 3.6], [r(16), 0, 3.6], [r(20.2), -.1, 3.4], [r(24), 0, 7.6], [r(32), 0, 3.6], [r(36), -.1, 17]],
       sprong: [...Array.from({ length: 10 }, (_, i) => [i - 10, 1, .55 + i * .04]), [.05, 7, 1.2], [4, 7, 1.1], [r(12), 4, 1], [r(24), 6, 1.1], [r(30), 5, 1.1], [r(36), 7, 1.2], [r(44), 6, 1.1], [r(52), 5, 1.2]], roep: [] }); },
     begin(a) { pn = rn = 0; while (pn < PLAN.length && PLAN[pn][0] < van - .02) pn++; while (rn < REGIE.length && REGIE[rn][0] < van - .02) rn++; o.klaar?.(a); },
@@ -37,28 +38,30 @@ export default ({ F, k, X, VS, a: A_ }) => {
       while (rn < REGIE.length && REGIE[rn][0] <= Math.min(A + 1, tot - .02)) { const [q, vorm, x, y, c, s] = REGIE[rn++], [boven, onder, r] = (breed() ? o.zone[1] : o.zone[0]); X.vuurOpPunt(rekT(q), vorm, x, onder + (boven - onder) * y, r * s, X.VUURKLEUR[c], klem(q - A, .03, 1) + (q ? 0 : .07 * Math.abs(x))); } } }; };
   const TK = { tekst: 1 }, POORT = v => () => [-1, 1].flatMap(s => [[s * 2.75, 14.2, 4.75, 2.2, v[0]], [s * 4.15, 14.5, .1, 3.4, v[1]], [s * 5.7, 12.4, 3.05, 2.6, v[2]]]);
   // ---- de laatste seconden van het jaar: elke tel meer licht en meer lasers
-  O('dorp', -20, -17, { wijd: 1, n: 'aftellen dorp', cam: u => X.heelDorp(.85 - .45 * zacht(u), -.12 + .14 * u, .26, .4) });
-  O('toren', -17, -15, { n: 'aftellen toren', cam: u => [[.2, 8.2, -17.5], [5.9 - .9 * u, 8.6 + .3 * u, -1.6 - 1.6 * u], 58 - 3 * u] });
-  O('bord', -15, -12, { n: 'aftellen bord', meer: TK, cam: u => [[0, 5.5, 12], [-1.3 + .9 * u, 3.6 + .2 * u, 25.6 - 1.2 * u], 60] });
-  O('schouders', -12, -10, { n: 'aftellen op de schouders', cam: u => { const [x, z] = kind(); return [[x * .6, 4.6, 14], [x - 1.0 + .5 * u, 2.75, z + 3.7 - .4 * u], breed() ? 42 : 60]; } });
-  O('tien', -10, -7, { n: 'aftellen tien', meer: TK, cam: u => [[0, (breed() ? 13.5 : 9.4) + .2 * u, 0], [.3 - .3 * u, 4.6 - .3 * u, 37 - 1.4 * u], 64] });
+  O('dorp', -20, -17, { wijd: 1, n: 'aftellen dorp', cam: u => X.heelDorp(.85 - .23 * zacht(u), -.12 + .14 * u, .26, .4) });
+  O('ijs', -17, -15, { n: 'aftellen op het ijs', cam: u => [[-3.9 + .2 * u, 7.8, -8], [-14.6 + .5 * u, 3.2 + .1 * u, 34.8 - .4 * u], 62] });
+  O('bord', -15, -12, { n: 'aftellen bord', meer: TK, cam: u => [[0, 5.9, 12], [-.4 + .4 * u, 4.4 + .1 * u, 25.5 - .6 * u], 58] });
+  O('schouders', -12, -10, { n: 'aftellen schuin onder het bord', cam: u => [[-.3, 4.7, 12], [5 - .5 * u, 3.1, 26.4 - .4 * u], 58] });
+  O('tien', -10, -7, { n: 'aftellen tien', meer: TK, cam: u => [[0, 9.5 + .2 * u, 0], [.3 - .3 * u, 4.6 - .2 * u, 34.6 - 1 * u], 56] });
   O('roep', -7, -5, { n: 'aftellen roep', meer: { tekst: 1, lamp: [0, 5, 18, 30] }, cam: u => [[.1, 4.5, 24], [-.5 + .7 * u, 3.8, 14.5 + .2 * u], 68] });
-  O('hoog', -5, -3, { n: 'aftellen boven het plein', meer: TK, cam: u => breed() ? [[0, 14, 0], [2.4 - 1.2 * u, 5.4 - .3 * u, 40 - 1.2 * u], 64] : [[0, 8.8, -4], [-9.5 + 1.2 * u, 7.2 - .4 * u, 40 - 1.2 * u], 64] });
-  O('drie', -3, 0, { n: 'aftellen drie', meer: { ...TK, grond: POORT([-3, -2, -1]) }, cam: u => [[0, (breed() ? 12.6 : 9.0) + .2 * u, 0], [-.2 + .2 * u, 3.5 + .1 * u, 31.5 - 2.6 * u], 66] });
+  O('hoog', -5, -3, { n: 'aftellen boven het plein', meer: TK, cam: u => [[.6, 8.1, 8], [7.4 - .8 * u, 8.5 - .3 * u, 34.5 - .8 * u], 60] });
+  O('drie', -3, 0, { n: 'aftellen drie', meer: { ...TK, grond: POORT([-3, -2, -1]) }, cam: u => [[0, 9.8 + .2 * u, 0], [-.2 + .2 * u, 3.2 + .1 * u, 24.6 - 1 * u], 66] });
   // ---- middernacht
   O('nul', 0, 2.2, { wijd: 1, n: 'slot nul', meer: { ...TK, licht: .8, regie: { pool: .2, waaier: A => ({ k: 2.1, open: .15 + .75 * (1 - Math.exp(-A * 2.6)), hoog: breed() ? 26 : 34, a: '#ffb648', b: '#8fc0ff' }) } }, zone: [[.42, .52, .11], [.34, .5, .17]], cam: u => X.heelDorp(.74 + .06 * zacht(u), .02 - .03 * u, .54, .14) });
-  O('wens', 2.2, 4, { n: 'iedereen juicht', meer: { salvo: 'publiek', lamp: [0, 5, 18, 46] }, cam: u => [[.1 - .1 * u, 5.2, 24], [.5 - .6 * u, 4.1 + .15 * u, 14.2 - .2 * u], 70] });
-  O('plein', 4, 8, { weg: [[-6.8, 22.3, .8], [8.2, 21, .8]], n: 'slot plein', meer: { ...TK, salvo: 'plein' }, cam: u => breed() ? [[0, 8.4, 0], [-.9 + 1.4 * u, 3.7 + .3 * u, 30.4], 78] : [[0, 9.2, 0], [-1.3 + 1.7 * u, 3.0 + .3 * u, 35.0], 72] });
-  O('molen', 8, 12, { n: 'de windmolen', meer: { lamp: [MOL[0] + 5.5, 8, MOL[1] + 9, 90], grond: () => [[-36.4, -36.4, .1, 4.6], [-28.9, -40.3, .1, 4.6]] }, cam: u => [[MOL[0], (breed() ? 13.6 : 11.6) - .4 * u, MOL[1]], [-26.4 - 1.2 * u, 5.4 + .8 * u, -26.6 - .6 * u], breed() ? 94 : 85] });
-  O('station', 12, 16, { n: 'het station feest mee', trein: 1.33, treinV: .03, cam: u => { const h = (breed() ? 1.28 : 1.264) + .035 * u, q = 1.42; return [[Math.sin(q) * 43, 4.4, Math.cos(q) * 43], [Math.sin(h) * 30.8, 3.6, Math.cos(h) * 30.8], 70]; } });
-  O('jaartal', 16, 20, { n: 'het jaartal op de toren', cam: u => [[0, 10.6, -17.5], [5.0 - .8 * u, 8.4 + .6 * u, 1.8 - .8 * u], breed() ? 82 : 67] });
+  O('wens', 2.2, 4, { n: 'iedereen juicht', meer: { salvo: 'publiek', lamp: [0, 5, 18, 46] }, cam: u => [[.1 - .1 * u, 1.6, 28], [.4 - .5 * u, 9.4 + .3 * u, 15.6 - .2 * u], 61] });
+  O('plein', 4, 8, { n: 'slot plein', meer: { ...TK, salvo: 'plein' }, cam: u => [[0, 12.4, 0], [-.3 + .6 * u, 2.4 + .3 * u, 31], 66] });
+  // een gezin staat aan de voet van de molen naar het vuurwerk te kijken
+  const BIJMOLEN = [[-30.6, -32.6], [-29.9, -33.2], [-29.2, -33.2], [-28.5, -33.9]];
+  O('molen', 8, 12, { n: 'de windmolen', zone: [[.1, .27, .15], [.1, .27, .15]], meer: { lamp: [MOL[0] + 5.5, 8, MOL[1] + 9, 90], grond: () => [-3.4, 3.4].map(w => [MOL[0] + 1.9 + w * .91, MOL[1] + 4.1 - w * .42, .1, 3.4]) }, cam: u => [[MOL[0] - .2, 15.6, MOL[1]], [-26.2 - .3 * u, 3.8 + .3 * u, -26.8 - .5 * u], 82], doe(t, dt, a) { BIJMOLEN.forEach(([x, z], i) => a.gz(i, { x, z, y: k.hoogte(x, z), ry: Math.atan2(MOL[0] - x, MOL[1] - z), blik: [MOL[0] + (i - 1.5) * 6, 34, -80], ...(i % 2 ? { juich: 1 } : i ? { wijs: { k: 0, p: [MOL[0], 34, -80] } } : {}) })); } });
+  O('station', 12, 16, { n: 'het station feest mee', trein: 1.27, treinV: .03, meer: { grond: () => [85, 76, 88, 73.5].map(g => [Math.sin(g * Math.PI / 180) * 41, Math.cos(g * Math.PI / 180) * 41, 3.35]) }, cam: u => [[43.6, 5, 8.2], [27.8 + .5 * u, 5.6, 15.4 - .5 * u], 62] });
+  O('jaartal', 16, 20, { n: 'het jaartal op de toren', cam: u => [[-.2, 10.3, -17.5], [4.9 - .3 * u, 8.8 + .4 * u, 2.6 - .5 * u], 68] });
   // ---- even adem: het goud valt op de gezichten
-  O('gezichten', 20, 24, { weg: [[-.3, 17.2, 1.7]], n: 'slot gezichten', meer: { salvo: 'publiek' }, cam: u => breed() ? [[.6 - .3 * u, 2.0, 24.5], [-.9 + .5 * u, 2.75, 15.9], 56] : [[.36 - .06 * u, 2.0, 24.5], [-.5 + .1 * u, 2.75, 15.9], 59 - 2 * u], doe(t, dt, a, A) { if (A % 1 < dt + 1e-3) a.flits(new V3(Math.floor(A) % 2 ? -8 : 8, 18, 4), 110, '#ffc66a'); } });
+  O('gezichten', 20, 24, { n: 'slot gezichten', meer: { salvo: 'publiek' }, cam: u => [[-1.2, 2.5, 25], [4.4 - .3 * u, 2.4, 16.4], 58 - 2 * u], doe(t, dt, a, A) { if (A % 1 < dt + 1e-3) a.flits(new V3(Math.floor(A) % 2 ? -8 : 8, 18, 4), 110, '#ffc66a'); } });
   // ---- de grote show: waaiers over de hele hoofdweg, dan de daken, dan de lasers boven het plein
-  const LAAN = [32.4, 28.8, 25.2, 21.6, 18];
-  O('laan', 24, 28, { n: 'de hoofdweg vol fonteinen', weg: LAAN.flatMap(z => [[-3.5, z, 1.3], [3.5, z, 1.3]]), meer: { grond: () => LAAN.flatMap((z, i) => [[-3.5, z, .1, 4.2, rekT(24 + i * .5)], [3.5, z, .1, 4.2, rekT(24 + i * .5)]]) }, cam: u => [[0, 8.4, 0], [.5 - .5 * u, 3.3 + .8 * u, 37 + 1.2 * u], breed() ? 74 : 65] });
+  const LAAN = [56, 52, 48, 44, 40]; // van dichtbij naar ver
+  O('laan', 24, 28, { n: 'de hoofdweg vol fonteinen', weg: LAAN.flatMap(z => [[-2.1, z, 1.3], [2.1, z, 1.3]]), meer: { grond: () => LAAN.flatMap((z, i) => [[-2.1, z, .1, 4.2, rekT(24 + i * .5)], [2.1, z, .1, 4.2, rekT(24 + i * .5)]]) }, cam: u => [[0, 8, 10], [.2 - .2 * u, 3.4 + .4 * u, 66.6 - 1 * u], 54] });
   O('daken', 28, 32, { n: 'fonteinen op de daken', zone: [[.09, .28, .15], [.1, .3, .22]], cam: u => [[0, 9.4, 0], [.6 - 1.2 * u, 12.4 + .8 * u, 52.5 - .5 * u], 70], meer: { regie: { pool: .45 }, grond: () => [48, 109, 139].flatMap(a => [-a, a]).map(a => { const h = X.HUIZEN.find(q => q.a === a); return [h.x, h.z, h.h + h.g + .15, 6]; }) } });
-  O('lasers', 32, 36, { n: 'lasers boven het plein', meer: { salvo: 'publiek' }, cam: u => [[0, 10 + .6 * u, 0], [breed() ? -1.6 + 1.6 * u : -.15 + .3 * u, 3.2 + .3 * u, 36.4], breed() ? 76 : 73] });
+  O('lasers', 32, 36, { n: 'lasers boven het plein', meer: { salvo: 'publiek' }, cam: u => [[1, 10.6 + .4 * u, 8], [-9.8 + .6 * u, 2.6 + .3 * u, 28.6 - .3 * u], 71] });
   // ---- alles samen, met de wens in de lucht
   const RING = [[-7.4, 31.2], [7.4, 31.2], [-13.5, 33.4], [13.5, 33.4], [-21, 29.2], [21, 29.2], [-29, 20.5], [29, 20.5], [-34, 9], [34, 9], [-35.4, -4], [35.4, -4]];
   // de regie: hooguit twee soorten licht tegelijk. Eerst vuurwerk met een lage waaier van lasers achter de huizen, vanaf 44 vuurwerk met de fonteinen rond het dorp. De wens staat erboven, in haar eigen stuk lucht
