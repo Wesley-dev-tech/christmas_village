@@ -581,8 +581,10 @@ const KLOKJE = `vec4 klokje(vec2 q,float b){ float l=length(q); if(l>2.4) return
           vec2 h1=vec2(dot(q,vec2(cos(uKlok.x),-sin(uKlok.x))),dot(q,vec2(sin(uKlok.x),cos(uKlok.x)))), h2=vec2(dot(q,vec2(cos(uKlok.y),-sin(uKlok.y))),dot(q,vec2(sin(uKlok.y),cos(uKlok.y)))); float wz=max(smoothstep(.1,.075,abs(h1.x)+max(0.,h1.y-.5)*.3)*step(-.18,h1.y)*step(h1.y,.78),smoothstep(.065,.045,abs(h2.x)+max(0.,h2.y-.8)*.15)*step(-.22,h2.y)*step(h2.y,1.12)); w=mix(w,vec3(.17,.04,.1),max(wz,smoothstep(.13,.1,l))); uit=vec4(w*(.98+.1*sl),1.); }
         return uit; }
 `;
+// In de nieuwjaarsfilm is het op elke klok middernacht, wat het echte uur ook is: ervoor lopen de laatste seconden van het oude jaar, erna de eerste van het nieuwe
+const klokUur = () => kshow.aan && kshow.S?.van ? new Date(2000, 0, 1, 0, 0, kshow.T) : new Date();
 function zetKlok() {
-  const n = new Date(), m = n.getMinutes() + n.getSeconds() / 60, u = n.getHours() % 12 + m / 60;
+  const n = klokUur(), m = n.getMinutes() + n.getSeconds() / 60, u = n.getHours() % 12 + m / 60;
   uKlok.value.set(u / 12 * TAU, m / 60 * TAU); for (const [a, b] of wijzers) { a.rotation.z = -u / 12 * TAU; b.rotation.z = -m / 60 * TAU; }
 }
 
@@ -5692,7 +5694,7 @@ function maakTorenbeeld() {
         if(n<12.5){ vec3 k=nacht(p); float klaar=1.-clamp(uKl.x/10.,0.,1.); if(spits>.5){ float s=fract(ang/6.2832*3.+p.y*.22-uTijd*.12), op=step(p.y,14.+klaar*9.8); return vec4(mix(k,mix(GO,LG,s)*(.55+.45*step(.5,s)),op*smoothstep(.0,.05,s)*smoothstep(.62,.56,s)),.95); }
           vec2 q=p-vec2(0.,10.1); float l=length(q), a=atan(q.x,q.y), h=mod(a/6.2832+1.,1.), uur=floor(h*12.+.5), u=abs(fract(h*12.+.5)-.5)*l*.5236;
           if(l<2.72){ k=mix(vec3(.015,.03,.13),vec3(.06,.11,.34),smoothstep(2.4,0.,l))+GO*uKl.w*.35; float aan=step(uur<.5?12.:uur,uKl.z+.5); k=mix(k,mix(vec3(.2,.16,.12),LG,aan),smoothstep(uur==0.||uur==12.?.17:.1,.05,u)*step(1.75,l)*step(l,2.15)); k=mix(k,GO*(.85+.4*uKl.w),smoothstep(.12,.07,abs(l-2.34))); k=mix(k,LG,step(h,klaar)*smoothstep(.1,.06,abs(l-2.58)));
-            vec2 w1=dr(uKl.x*.001745)*q, w2=dr(uKl.x*.000145)*q, w3=dr(uKl.x*.10472)*q; float wz=max(smoothstep(.13,.08,abs(w2.x)+max(0.,w2.y-1.)*.25)*step(-.25,w2.y)*step(w2.y,1.3),smoothstep(.09,.05,abs(w1.x)+max(0.,w1.y-1.5)*.15)*step(-.35,w1.y)*step(w1.y,1.95)); k=mix(k,vec3(1.,.97,.86),max(wz,smoothstep(.22,.17,l))); k=mix(k,vec3(1.,.24,.16),max(smoothstep(.06,.03,abs(w3.x))*step(-.6,w3.y)*step(w3.y,2.05),smoothstep(.22,.17,l))*smoothstep(0.,.05,uKl.x)); }
+            vec2 w1=dr(uKl.x*.001745)*q, w2=dr(uKl.x*.000145)*q; float wz=max(smoothstep(.13,.08,abs(w2.x)+max(0.,w2.y-1.)*.25)*step(-.25,w2.y)*step(w2.y,1.3),smoothstep(.09,.05,abs(w1.x)+max(0.,w1.y-1.5)*.15)*step(-.35,w1.y)*step(w1.y,1.95)); k=mix(k,vec3(1.,.97,.86),max(wz,smoothstep(.22,.17,l))); }
           else k+=GO*exp(-(l-2.72)*2.2)*(.14+.7*uKl.w);
           if(uKl.y>.5){ vec2 d=p-vec2(0.,5.3); float g=5.6*(1.+.1*uKl.w); vec4 c=uKl.y>9.5?goud(d+vec2(1.05,0.),1.,5.2):goud(d,floor(uKl.y),g); if(uKl.y>9.5){ vec4 e=goud(d-vec2(1.05,0.),0.,5.2); c=mix(c,e,e.a); } k=mix(k+GO*exp(-length(d)*.9)*(.25+.5*uKl.w),c.rgb,c.a); }
           return vec4(k,.96); }
@@ -5916,7 +5918,7 @@ function werkBij(dt) {
     vonk.vers = false; vonk.van = -1; vonk.aantal = 0;
   }
   zetZegger(t); zetKman(dt); wegwijzers.kermis = kermis.groep; wegwijzers.beurt(); zetKerk(dt); zetCamera(dt); kerk.na(dt); if (kshow.aan && zicht === 'show' && opnameNu?.lamp?.[0] === 'mee') { const l = puntLichten[4]; l.position.copy(camera.position); l.position.y += .5; } zetDronen(dt); station.licht(); filmNa(); zetWaar(dt); zetLees(dt); zetWolk();
-  if ((klokTik -= dt) < 0) { klokTik = .25; zetKlok(); zetUurwerk(); station.klok(kshow.aan && kshow.S?.van ? kshow.T < 0 ? new Date(2000, 0, 1, 23, 59) : new Date(2000, 0, 2) : undefined); /* in de nieuwjaarsfilm is het ook aan het station middernacht */ zetBord(); zetFeestdag(); } else if (bordStand() !== null || bord.vuur?.aan) zetBord();
+  if ((klokTik -= dt) < 0) { klokTik = .25; zetKlok(); zetUurwerk(); station.klok(klokUur()); zetBord(); zetFeestdag(); } else if (bordStand() !== null || bord.vuur?.aan) zetBord();
 }
 await adem(29);
 /* ---------- Opwarmen: wat pas later in beeld komt, ligt vooraf al klaar op de grafische kaart ---------- */
