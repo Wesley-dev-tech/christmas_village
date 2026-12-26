@@ -338,7 +338,7 @@ export async function maakKermis(k) {
     }); t.needsUpdate = true; };
     teken(); document.fonts?.load('600 120px "Grenze Gotisch"').then(teken).catch(() => {});
     const mat = new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .34, roughness: .6 });
-    bordMeshes = [q => [5, 8, 9].includes(q.nr), q => ![5, 8, 9].includes(q.nr) && (q.nr < 15 || q.nr === 31), q => q.nr > 14 && q.nr !== 31].map(f => { const m = new THREE.Mesh(mergeGeometries(borden.filter(f).map(o => { const q = new THREE.PlaneGeometry(o.w, o.h).applyMatrix4(o.m), uv = q.attributes.uv; for (let j = 0; j < 4; j++) uv.setXY(j, (o.nr % 2 + uv.getX(j)) / 2, 1 - ((o.nr >> 1) + (1 - uv.getY(j)) * o.f) / RIJEN); return q; })), mat); (f(borden.find(q => q.nr === 15)) ? elfGroep : groep).add(m); return m; }); // rad, start en finish apart: tijdens de opname van de heuvel vallen de andere namen aan de rand weg
+    bordMeshes = [q => [5, 8, 9].includes(q.nr), q => ![1, 5, 8, 9].includes(q.nr) && (q.nr < 15 || q.nr === 31), q => q.nr > 14 && q.nr !== 31, q => q.nr === 1].map(f => { const m = new THREE.Mesh(mergeGeometries(borden.filter(f).map(o => { const q = new THREE.PlaneGeometry(o.w, o.h).applyMatrix4(o.m), uv = q.attributes.uv; for (let j = 0; j < 4; j++) uv.setXY(j, (o.nr % 2 + uv.getX(j)) / 2, 1 - ((o.nr >> 1) + (1 - uv.getY(j)) * o.f) / RIJEN); return q; })), mat); (f(borden.find(q => q.nr === 15)) ? elfGroep : groep).add(m); return m; }); // rad, start en finish apart: tijdens de opname van de heuvel vallen de andere namen aan de rand weg
   }
   /* ====================================================================
      Alles wat beweegt. De klok van elk onderdeel loopt altijd door, het
@@ -731,7 +731,7 @@ export async function maakKermis(k) {
     straal_: () => new THREE.Raycaster(),
 standpunt(a) { const s = 1 - glad(.7, 1.5, a); return [new V3(meng(21.8, 21.5, s), meng(2, 1.2, s), meng(54, 55, s)), new V3(meng(17.5, 14.5, s), meng(11.5, 13, s), meng(86, 82, s))]; }, // liggend past alles naast elkaar, staand kijk je van wat verder
     // voor de reportage: het rad en de zweefmolen beginnen altijd in dezelfde stand, met dezelfde mensen erin
-    film: { rad(m, hoek) { R.bak.fill(null); [0, 1, 2, 4, 5].forEach((b_, i) => { R.bak[b_] = R.groepen[i]; }); R.wacht = [R.groepen[5]]; R.fase = 'draait'; radDraait(); R.stap = 5; const i = R.bak.findIndex(g => g?.includes(m)); R.h0 = -i * TAU / N_B; const e = hoek / (R.stap / N_B * TAU); R.T = R.duur * (e * .86 + .07); zetRad(0); }, zweef(hoek) { Z.hoek = hoek; } },
+    film: { rad(m, hoek) { R.bak.fill(null); [0, 1, 2, 4, 5].forEach((b_, i) => { R.bak[b_] = R.groepen[i]; }); R.wacht = [R.groepen[5]]; R.fase = 'draait'; radDraait(); R.stap = 5; const i = R.bak.findIndex(g => g?.includes(m)); R.h0 = -i * TAU / N_B; const e = hoek / (R.stap / N_B * TAU); R.T = R.duur * (e * .86 + .07); zetRad(0); }, zweef(hoek) { Z.hoek = hoek; }, afscheid(aan) { bordMeshes[3].visible = aan; } /* de tekst op de achterkant van de poort */ },
     groep, elfdorp, PL, R, SLEE, ZT, BS, SP, RP, LP, RIJ, volk, baan, helt, reis, wandelStand, trek, sleeTijd, zichtbaar: false, zetAan, TAFELS, PALEN, spar,
     // weg = de kermis moet plaatsmaken voor een verhaal. Terugkomen doet ze liefst als niemand kijkt
     zet(dt, t, weg) {
