@@ -21,7 +21,7 @@ const REGIE = [
   // slot, vier: van buiten naar binnen en terug, elke halve tel. Goud en rood
   [48, 'bol', .8, .3, GOUD, .72], [48.5, 'bol', .4, .5, ROOD, .72], [49, 'bol', 0, .6, GOUD, .8], [49.5, 'bol', .4, .5, ROOD, .72], [50, 'bol', .8, .3, GOUD, .72], [50.5, 'bol', .4, .5, ROOD, .72], [51, 'bol', 0, .6, GOUD, .8],
   // het boeket: een boog van gouden wilgen die traag over het dorp uitvalt
-  [52, 'goud', 0, .55, GOUD, 1.05], [52, 'goud', .42, .35, CHAMPAGNE, 1.05], [52, 'goud', .84, .05, GOUD, 1.05]
+  [52, 'goud', 0, .55, GOUD, 1.05], [52, 'goud', .42, .2, CHAMPAGNE, 1.05], [52, 'goud', .84, -.2, GOUD, 1.05]
 ].flatMap(q => Math.abs(q[2]) > 0 && !(q[0] >= 41 && q[0] <= 43) ? [q.map((w, i) => i === 2 ? -w : w), q] : [q]);
 export default ({ F, k, X, VS, a: A_ }) => {
   const { V3, klem, glad, mx } = A_, a3 = (p, q, u) => p.map((v, i) => v + (q[i] - v) * u), zacht = u => u * u * (3 - 2 * u), MOL = [-34, -41];
@@ -33,8 +33,8 @@ export default ({ F, k, X, VS, a: A_ }) => {
       juich: [...Array.from({ length: 10 }, (_, i) => [i - 10, -.16, .42]), [0, -.1, 7.6], [r(8), -.1, 3.6], [r(12), 0, 3.6], [r(16), 0, 3.6], [r(20.2), -.1, 3.4], [r(24), 0, 7.6], [r(32), 0, 3.6], [r(36), -.1, 17]],
       sprong: [...Array.from({ length: 10 }, (_, i) => [i - 10, 1, .55 + i * .04]), [.05, 7, 1.2], [4, 7, 1.1], [r(12), 4, 1], [r(24), 6, 1.1], [r(30), 5, 1.1], [r(36), 7, 1.2], [r(44), 6, 1.1], [r(52), 5, 1.2]], roep: [] }); },
     begin(a) { pn = rn = 0; while (pn < PLAN.length && PLAN[pn][0] < van - .02) pn++; while (rn < REGIE.length && REGIE[rn][0] < van - .02) rn++; o.klaar?.(a); },
-    voor(t, dt, a) { a.geenSlee(); const A = van + t; while (pn < PLAN.length && PLAN[pn][0] <= Math.min(A + 1, tot - .02)) { const [q, vorm, x, y, c, s] = PLAN[pn++], w = k.dronen.vast; k.dronen.vast = null; X.vuurOpScherm(rekT(q), vorm, x, y, X.VUURKLEUR[c], s * 1.2, klem(q - A, .03, 1)); k.dronen.vast = w; }
-      while (rn < REGIE.length && REGIE[rn][0] <= Math.min(A + 1, tot - .02)) { const [q, vorm, x, y, c, s] = REGIE[rn++], [boven, onder, r] = (breed() ? o.zone[1] : o.zone[0]); X.vuurOpPunt(rekT(q), vorm, x, onder + (boven - onder) * y, r * s, X.VUURKLEUR[c], klem(q - A, .03, 1) + (q ? 0 : .07 * Math.abs(x))); } if (A >= 1.25 && A < 36) k.dronen.doel = 0; o.doe?.(t, dt, a, A); } }; };
+    voor(t, dt, a) { a.geenSlee(); const A = van + t; if (A >= 1.25 && A < 35.5) k.dronen.doel = 0; o.doe?.(t, dt, a, A); while (pn < PLAN.length && PLAN[pn][0] <= Math.min(A + 1, tot - .02)) { const [q, vorm, x, y, c, s] = PLAN[pn++], w = k.dronen.vast; k.dronen.vast = null; X.vuurOpScherm(rekT(q), vorm, x, y, X.VUURKLEUR[c], s * 1.2, klem(q - A, .03, 1)); k.dronen.vast = w; }
+      while (rn < REGIE.length && REGIE[rn][0] <= Math.min(A + 1, tot - .02)) { const [q, vorm, x, y, c, s] = REGIE[rn++], [boven, onder, r] = (breed() ? o.zone[1] : o.zone[0]); X.vuurOpPunt(rekT(q), vorm, x, onder + (boven - onder) * y, r * s, X.VUURKLEUR[c], klem(q - A, .03, 1) + (q ? 0 : .07 * Math.abs(x))); } } }; };
   const TK = { tekst: 1 }, POORT = v => () => [-1, 1].flatMap(s => [[s * 2.75, 14.2, 4.75, 2.2, v[0]], [s * 4.15, 14.5, .1, 3.4, v[1]], [s * 5.7, 12.4, 3.05, 2.6, v[2]]]);
   // ---- de laatste seconden van het jaar: elke tel meer licht en meer lasers
   O('dorp', -20, -17, { wijd: 1, n: 'aftellen dorp', cam: u => X.heelDorp(.85 - .45 * zacht(u), -.12 + .14 * u, .26, .4) });
@@ -46,25 +46,25 @@ export default ({ F, k, X, VS, a: A_ }) => {
   O('hoog', -5, -3, { n: 'aftellen boven het plein', meer: TK, cam: u => breed() ? [[0, 14, 0], [2.4 - 1.2 * u, 5.4 - .3 * u, 40 - 1.2 * u], 64] : [[0, 8.8, -4], [-9.5 + 1.2 * u, 7.2 - .4 * u, 40 - 1.2 * u], 64] });
   O('drie', -3, 0, { n: 'aftellen drie', meer: { ...TK, grond: POORT([-3, -2, -1]) }, cam: u => [[0, (breed() ? 12.6 : 9.0) + .2 * u, 0], [-.2 + .2 * u, 3.5 + .1 * u, 31.5 - 2.6 * u], 66] });
   // ---- middernacht
-  O('nul', 0, 2.2, { wijd: 1, n: 'slot nul', meer: { ...TK, licht: .8, regie: { pool: .2, waaier: A => ({ k: 2.1, open: .15 + .75 * (1 - Math.exp(-A * 2.6)), hoog: 34, a: '#ffb648', b: '#8fc0ff' }) } }, zone: [[.42, .52, .11], [.34, .5, .17]], cam: u => X.heelDorp(.74 + .06 * zacht(u), .02 - .03 * u, .54, .14) });
+  O('nul', 0, 2.2, { wijd: 1, n: 'slot nul', meer: { ...TK, licht: .8, regie: { pool: .2, waaier: A => ({ k: 2.1, open: .15 + .75 * (1 - Math.exp(-A * 2.6)), hoog: breed() ? 26 : 34, a: '#ffb648', b: '#8fc0ff' }) } }, zone: [[.42, .52, .11], [.34, .5, .17]], cam: u => X.heelDorp(.74 + .06 * zacht(u), .02 - .03 * u, .54, .14) });
   O('wens', 2.2, 4, { n: 'iedereen juicht', meer: { salvo: 'publiek', lamp: [0, 5, 18, 46] }, cam: u => [[.1 - .1 * u, 5.2, 24], [.5 - .6 * u, 4.1 + .15 * u, 14.2 - .2 * u], 70] });
   O('plein', 4, 8, { weg: [[-6.8, 22.3, .8], [8.2, 21, .8]], n: 'slot plein', meer: { ...TK, salvo: 'plein' }, cam: u => breed() ? [[0, 8.4, 0], [-.9 + 1.4 * u, 3.7 + .3 * u, 30.4], 78] : [[0, 9.2, 0], [-1.3 + 1.7 * u, 3.0 + .3 * u, 35.0], 72] });
-  O('molen', 8, 12, { n: 'de windmolen', meer: { lamp: [MOL[0] + 5.5, 8, MOL[1] + 9, 90], grond: () => [[-36.4, -36.4, .1, 4.6], [-28.9, -40.3, .1, 4.6]] }, cam: u => [[MOL[0], 11.6 - .4 * u, MOL[1]], [-26.4 - 1.2 * u, 5.4 + .8 * u, -26.6 - .6 * u], breed() ? 88 : 74] });
+  O('molen', 8, 12, { n: 'de windmolen', meer: { lamp: [MOL[0] + 5.5, 8, MOL[1] + 9, 90], grond: () => [[-36.4, -36.4, .1, 4.6], [-28.9, -40.3, .1, 4.6]] }, cam: u => [[MOL[0], (breed() ? 13.6 : 11.6) - .4 * u, MOL[1]], [-26.4 - 1.2 * u, 5.4 + .8 * u, -26.6 - .6 * u], breed() ? 94 : 85] });
   O('station', 12, 16, { n: 'het station feest mee', trein: 1.33, treinV: .03, cam: u => { const h = (breed() ? 1.28 : 1.264) + .035 * u, q = 1.42; return [[Math.sin(q) * 43, 4.4, Math.cos(q) * 43], [Math.sin(h) * 30.8, 3.6, Math.cos(h) * 30.8], 70]; } });
-  O('jaartal', 16, 20, { n: 'het jaartal op de toren', cam: u => [[0, 10.6, -17.5], [5.0 - .8 * u, 8.4 + .6 * u, 1.8 - .8 * u], breed() ? 82 : 63] });
+  O('jaartal', 16, 20, { n: 'het jaartal op de toren', cam: u => [[0, 10.6, -17.5], [5.0 - .8 * u, 8.4 + .6 * u, 1.8 - .8 * u], breed() ? 82 : 67] });
   // ---- even adem: het goud valt op de gezichten
-  O('gezichten', 20, 24, { weg: [[-.3, 17.2, 1.7]], n: 'slot gezichten', meer: { salvo: 'publiek' }, cam: u => [[.6 - .3 * u, 2.0, 24.5], [-.9 + .5 * u, 2.75, 15.9], 56], doe(t, dt, a, A) { if (A % 1 < dt + 1e-3) a.flits(new V3(Math.floor(A) % 2 ? -8 : 8, 18, 4), 110, '#ffc66a'); } });
+  O('gezichten', 20, 24, { weg: [[-.3, 17.2, 1.7]], n: 'slot gezichten', meer: { salvo: 'publiek' }, cam: u => breed() ? [[.6 - .3 * u, 2.0, 24.5], [-.9 + .5 * u, 2.75, 15.9], 56] : [[.36 - .06 * u, 2.0, 24.5], [-.5 + .1 * u, 2.75, 15.9], 59 - 2 * u], doe(t, dt, a, A) { if (A % 1 < dt + 1e-3) a.flits(new V3(Math.floor(A) % 2 ? -8 : 8, 18, 4), 110, '#ffc66a'); } });
   // ---- de grote show: waaiers over de hele hoofdweg, dan de daken, dan de lasers boven het plein
   const LAAN = [32.4, 28.8, 25.2, 21.6, 18];
-  O('laan', 24, 28, { n: 'de hoofdweg vol fonteinen', weg: LAAN.flatMap(z => [[-3.5, z, 1.3], [3.5, z, 1.3]]), meer: { grond: () => LAAN.flatMap((z, i) => [[-3.5, z, .1, 4.2, rekT(24 + i * .5)], [3.5, z, .1, 4.2, rekT(24 + i * .5)]]) }, cam: u => [[0, 8.4, 0], [.5 - .5 * u, 3.3 + .8 * u, 37 + 1.2 * u], 74] });
+  O('laan', 24, 28, { n: 'de hoofdweg vol fonteinen', weg: LAAN.flatMap(z => [[-3.5, z, 1.3], [3.5, z, 1.3]]), meer: { grond: () => LAAN.flatMap((z, i) => [[-3.5, z, .1, 4.2, rekT(24 + i * .5)], [3.5, z, .1, 4.2, rekT(24 + i * .5)]]) }, cam: u => [[0, 8.4, 0], [.5 - .5 * u, 3.3 + .8 * u, 37 + 1.2 * u], breed() ? 74 : 65] });
   O('daken', 28, 32, { n: 'fonteinen op de daken', zone: [[.09, .28, .15], [.1, .3, .22]], cam: u => [[0, 9.4, 0], [.6 - 1.2 * u, 12.4 + .8 * u, 52.5 - .5 * u], 70], meer: { regie: { pool: .45 }, grond: () => [48, 109, 139].flatMap(a => [-a, a]).map(a => { const h = X.HUIZEN.find(q => q.a === a); return [h.x, h.z, h.h + h.g + .15, 6]; }) } });
   O('lasers', 32, 36, { n: 'lasers boven het plein', meer: { salvo: 'publiek' }, cam: u => [[0, 10 + .6 * u, 0], [breed() ? -1.6 + 1.6 * u : -.15 + .3 * u, 3.2 + .3 * u, 36.4], breed() ? 76 : 73] });
   // ---- alles samen, met de wens in de lucht
   const RING = [[-7.4, 31.2], [7.4, 31.2], [-13.5, 33.4], [13.5, 33.4], [-21, 29.2], [21, 29.2], [-29, 20.5], [29, 20.5], [-34, 9], [34, 9], [-35.4, -4], [35.4, -4]];
   // de regie: hooguit twee soorten licht tegelijk. Eerst vuurwerk met een lage waaier van lasers achter de huizen, vanaf 44 vuurwerk met de fonteinen rond het dorp. De wens staat erboven, in haar eigen stuk lucht
-  const WAAIER = A => { const aan = glad(36, 36.6, A) * (1 - glad(42.8, 43.8, A)), blauw = A >= 40.5; return { k: 2.1 * aan, open: .5 + .35 * zacht(.5 - .5 * Math.cos((A - 36) * Math.PI / 4)), hoog: 34, a: blauw ? '#8fc0ff' : '#ffb648', b: blauw ? '#cfe2ff' : '#ffe0a0' }; };
+  const WAAIER = A => { const aan = glad(36, 36.6, A) * (1 - glad(42.8, 43.8, A)) * (1 - .97 * Math.exp(-(((A - 40.5) / .25) ** 2))) /* even gedoofd terwijl de kleur wisselt: geen sprong */, blauw = A >= 40.5; return { k: 2.1 * aan, open: .5 + .35 * zacht(.5 - .5 * Math.cos((A - 36) * Math.PI / 4)), hoog: breed() ? 26 : 34, a: blauw ? '#8fc0ff' : '#ffb648', b: blauw ? '#cfe2ff' : '#ffe0a0' }; };
   O('slot', 36, 55, { wijd: 1, n: 'groot slot', trein: 2.2, treinV: .06, zone: [[.385, .5, .112], [.33, .5, .18]], meer: { tekst: 1, licht: .78, regie: { pool: .3, waaier: WAAIER }, grond: () => RING.map(([x, z], i) => [x, z, .1, 12, rekT(44 + (i >> 1) * .25)]) },
     cam: u => X.heelDorp((breed() ? .68 : .76) + .2 * zacht(klem(u * 1.1, 0, 1)), .07 - .12 * u, .54, .14), klaar() { this.w = 0; },
-    doe(t, dt, a, A) { if (!this.w && A >= 36) { this.w = 1; X.dronenMidden(X.smalBeeld() ? [['Gelukkig', 'nieuwjaar', jaar()]] : [['Gelukkig nieuwjaar ' + jaar()]], .92, X.smalBeeld() ? .088 : .12, .12, 84, .45, ['#ffb638', '#ffe2a0'], rekT(36.1), rekT(42), rekT(54.9)); } } });
+    doe(t, dt, a, A) { if (!this.w) { this.w = 1; X.dronenMidden(X.smalBeeld() ? [['Gelukkig', 'nieuwjaar', jaar()]] : [['Gelukkig nieuwjaar ' + jaar()]], .92, X.smalBeeld() ? .088 : .12, .12, 84, .45, ['#ffb638', '#ffe2a0'], rekT(36.1), rekT(42), rekT(54.9)); } } });
   return { orde, van: -20 };
 };
