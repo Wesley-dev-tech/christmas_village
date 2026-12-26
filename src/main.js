@@ -5804,12 +5804,13 @@ function openCadeau() {
 }
 cadeau.onclick = e => { cadeau.toets = e?.detail === 0; if (!cadeau.classList.contains('open')) startShow(undefined, magAftellen() ? undefined : cadeau.soort); };
 { let van_ = null; cadeau.addEventListener('touchstart', e => { const q = e.touches[0]; van_ = [q.clientX, q.clientY]; }, { passive: true }); cadeau.addEventListener('touchend', e => { const q = e.changedTouches[0]; if (van_ && Math.hypot(q.clientX - van_[0], q.clientY - van_[1]) > 10) cadeau.onclick(); van_ = null; }); } // ook een veeg opent het cadeau
-/* Op 25 en 26 december en van 1 tot 6 januari opent het dorp met de show, maar enkel de eerste keer dat je die dag komt. Daarna start ze met de knop Feest. En ook als de klok middernacht slaat */
+/* Op 25 en 26 december, van 27 tot 31 december en van 1 tot 6 januari opent het dorp met de show, maar enkel de eerste keer dat je die dag komt. Daarna start ze met de knop Feest. En ook als de klok middernacht slaat */
 const FEESTDAG = 'kerstdorp-feestdag', dagNu = (nu = new Date()) => [nu.getFullYear(), nu.getMonth() + 1, nu.getDate()].join('-'); let feestDag = ''; try { feestDag = localStorage.getItem(FEESTDAG) || ''; } catch { /* dan onthoudt enkel dit bezoek het */ }
 function feestGehad(dag = dagNu()) { if (window.__stil || feestDag === dag) return; feestDag = dag; try { localStorage.setItem(FEESTDAG, dag); } catch { /* dan onthoudt enkel dit bezoek het */ } }
 let feestWacht = false, laatsteTik = -1e9; for (const n of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(n, e => { if (n !== 'pointermove' || e.buttons) laatsteTik = performance.now(); }, { passive: true });
-try { if (sessionStorage.getItem('kerstdorp-gezien') && window.aftellen().feest) feestGehad(); sessionStorage.removeItem('kerstdorp-gezien'); } catch { /* opslag niet beschikbaar */ }
-const magVanzelf = () => window.aftellen().feest && feestDag !== dagNu() && !window.__stil; feestWacht = magVanzelf();
+const showDag = (P = periode()) => P.feest || P.soort === 'eindejaar'; // op deze dagen komt het cadeau een keer per dag vanzelf
+try { if (sessionStorage.getItem('kerstdorp-gezien') && showDag()) feestGehad(); sessionStorage.removeItem('kerstdorp-gezien'); } catch { /* opslag niet beschikbaar */ }
+const magVanzelf = () => showDag() && feestDag !== dagNu() && !window.__stil && !(periode().soort === 'eindejaar' && totMiddernacht() < 180); /* vlak voor middernacht komt het aftellen, niet meer de eindejaarsshow */ feestWacht = magVanzelf();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && magVanzelf()) feestWacht = true; }); // de app bleef open staan en het is een nieuwe feestdag
 const bezet = () => kshow.aan || kshow.straks || !!repet.nu || !cadeau.hidden || slee.t >= 0 || ['markt', 'slee', 'kerstman', 'kman', 'binnen'].includes(zicht) || !keuze.hidden || !!voor.naam || vingers.size > 0 || performance.now() - laatsteTik < 2500;
 function zetFeestdag() {
@@ -5817,11 +5818,11 @@ function zetFeestdag() {
   if (nu !== wasPeriode) { // middernacht: een andere wens, en op een feestdag de show
     wasPeriode = nu; zetWens(P); const loopt = kshow.S?.van && (kshow.aan || kshow.straks); // wie al mee aftelt, zit goed
     if (nacht) { if (bezet() && cadeau.hidden) meld('Bijna middernacht! Kom naar het dorp en tel mee af', 6000); } else if (!loopt) { feestWacht = magVanzelf() && cadeau.hidden; if (feestWacht && bezet()) meld(`${P.groet} De ${P.naam} begint zo meteen`, 6000); }
-    if (!P.feest && cadeau.zelf && !cadeau.hidden) { cadeau.hidden = true; document.body.classList.remove('cadeau'); }
+    if (!showDag(P) && cadeau.zelf && !cadeau.hidden) { cadeau.hidden = true; document.body.classList.remove('cadeau'); }
   }
   if (nacht && rest > .8 && !document.hidden && !bezet() && performance.now() - overgeslagen > 6e4) startShow(); // mag het geluid nog niet, dan verschijnt het cadeau
   if (feestWacht && STEM.show.klaar && !document.hidden && !bezet()) { feestWacht = false; kshow.gezien = true; toonCadeau(); cadeau.zelf = true; }
-  if (P.feest && !repet.nu && (kshow.aan || cadeau.zelf && !cadeau.hidden && !laadbeeld && !buiten)) feestGehad(); // wie het cadeau of de show vandaag al zag, krijgt ze niet nog eens vanzelf. Op het startscherm telt het nog niet
+  if (showDag(P) && !repet.nu && (kshow.aan || cadeau.zelf && !cadeau.hidden && !laadbeeld && !buiten)) feestGehad(); // wie het cadeau of de show vandaag al zag, krijgt ze niet nog eens vanzelf. Op het startscherm telt het nog niet
 }
 const kSter = ster.children[0].material.color.clone();
 // De gloed van de ster in de show: een warme halo met stralen die traag draaien. Enkel zichtbaar op haar eigen moment, daarna dooft ze zacht uit
