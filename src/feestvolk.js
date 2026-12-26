@@ -16,13 +16,13 @@ export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, la
   const F = { aan: false, alles: false, HB, sap, glas,
     // wie met wie: iedereen van de menigte die naast elkaar staat, en wie op de markt samen staat. Wie een kind op de schouders heeft, houdt het vast en heeft geen glas
     begin(menigte, mensen) {
-      F.aan = true; F.menigte = menigte; F.mensen = mensen; for (const m of [...menigte, ...mensen]) { m.fm = null; m.gk = -1; }
+      F.aan = true; F.menigte = menigte; F.mensen = mensen; for (const m of [...menigte, ...mensen]) { m.fm = null; m.gk = -1; m.jong = !!m.kind || m.soort === 'kind'; }
       for (const m of [...menigte, ...mensen]) if (GLAS.has(m.soort) && !m.op && !m.draagt && !m.tour && !m.schaats && !m.buggy) m.gk = vrij(m, 0) ? 0 : vrij(m, 1) ? 1 : -1;
-      for (const g of new Set(menigte.map(m => m.g))) { const L = g.leden.filter(m => m.gk >= 0).sort((a, b) => a.dx - b.dx); for (const gemengd of [0, 1]) for (let i = 0; i + 1 < L.length; i++) if (!L[i].fm && !L[i + 1].fm && (gemengd || !!L[i].kind === !!L[i + 1].kind)) F.paar(L[i], L[i + 1], (g.i * 3 + i) % RONDE); }
+      for (const g of new Set(menigte.map(m => m.g))) { const L = g.leden.filter(m => m.gk >= 0).sort((a, b) => a.dx - b.dx); for (const gemengd of [0, 1]) for (let i = 0; i + 1 < L.length; i++) if (!L[i].fm && !L[i + 1].fm && (gemengd || !!L[i].jong === !!L[i + 1].jong)) F.paar(L[i], L[i + 1], (g.i * 3 + i) % RONDE); }
       for (const m of mensen) if (m.soort === 'praat' && m.maat && !m.fm && m.gk >= 0 && m.maat.gk >= 0) F.paar(m, m.maat, m.stijl % RONDE);
     },
     // a en b horen bij elkaar. van = hoeveel tellen ze verschoven zijn, zij = naast elkaar met de arm om de schouder in plaats van borst tegen borst
-    paar(a, b, van = 0, zij = a.kind !== b.kind || (van * 5 + (a.nr || 0)) % 3 === 0) {
+    paar(a, b, van = 0, zij = a.jong !== b.jong || (van * 5 + (a.nr || 0)) % 3 === 0) {
       for (const [m, w] of [[a, b], [b, a]]) m.fm = { maat: w, van, zij, baas: m === a, tik: -1 };
       const p = plek(a), q = plek(b); if (!p || !q) return; const th = atan2(q[0] - p[0], q[1] - p[1]), ry = richting(a), l = rond(th + PI / 2 - ry), r = rond(th - PI / 2 - ry); a.fm.kijk = b.fm.kijk = abs(l) < abs(r) ? th + PI / 2 : th - PI / 2; // naast elkaar kijken ze samen naar het feest
       if (zij) for (const m of [a, b]) { const w = m.fm.maat, [mx, mz] = plek(m), [wx, wz] = plek(w), c = m.fm.kijk, x = (wx - mx) * cos(c) - (wz - mz) * sin(c), k = x > 0 ? 0 : 1; if (vrij(m, k)) m.gk = k; } /* het glas zit in de buitenste hand, de binnenste arm gaat om de ander */
@@ -40,7 +40,7 @@ export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, la
       // alleen: voor nul staat het glas voor de borst en gaat het met het aftellen mee omhoog, na nul gaat het de lucht in op de maat
       { const n = floor(A), w = A - n, puls = exp(-w * 4) * glad(0, .12, w), beurt = .5 + .5 * sin(A * PI / 4 + m.f * 2.1), op = A < 0 ? .16 * glad(-10, -1, A) + .1 * puls * (A > -10 ? 1 : 0) : glad(0, .35, A) * (A < 2.2 ? 1 : meng(.28, 1, glad(.3, .62, beurt))), wieg = sin(A * PI + m.f * 6) * .05 * op;
         grijp(k, q * meng(.17, .3, op) + wieg, meng(1.17, 1.8, op) + .05 * op * abs(sin(A * PI)), meng(.29, .13, op), 1); m.palm[k] = 0; }
-      if (p <= 0) return; const f = m.fm, w = f.maat, a = plek(m), b = plek(w); if (!a || !b) return; const u = F.tel(m), dx = b[0] - a[0], dz = b[1] - a[1], D0 = hypot(dx, dz) || 1, ux = dx / D0, uz = dz / D0, th = atan2(dx, dz), gem = (s + w.s) / 2, kind = m.kind !== w.kind;
+      if (p <= 0) return; const f = m.fm, w = f.maat, a = plek(m), b = plek(w); if (!a || !b) return; const u = F.tel(m), dx = b[0] - a[0], dz = b[1] - a[1], D0 = hypot(dx, dz) || 1, ux = dx / D0, uz = dz / D0, th = atan2(dx, dz), gem = (s + w.s) / 2, kind = m.jong !== w.jong;
       const klinkt = glad(.4, .96, u) * (1 - glad(1.1, 1.5, u)), drinkt = glad(1.45, 1.85, u) * (1 - glad(2.1, 2.45, u)), om = glad(2.55, 3.1, u) * (1 - glad(5.4, 5.95, u)), arm = f.zij ? om : glad(2.75, 3.2, u) * (1 - glad(5.1, 5.45, u)), open = glad(2.3, 2.7, u) * (1 - glad(5.55, 6, u)), D1 = kind ? .6 : .72 * gem, D2 = f.zij ? .43 * gem : .35 * gem, naast = f.zij ? glad(2.4, 3, u) * (1 - glad(5.4, 6, u)) : 0;
       const D = meng(meng(D0, D1, glad(.05, .7, u) * (1 - glad(5.4, 6.1, u))), D2, om), zwier = om * .02 * sin(A * PI + f.van), sch = (D0 - D) / 2;
       // de voeten: kleine pasjes naar elkaar toe en terug
@@ -50,7 +50,7 @@ export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, la
       const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, wy = grond(m), by = grond(w), bx = mx + ux * D / 2 - lx * e * w.s, bz = mz + uz * D / 2 - lz * e * w.s; // waar de ander nu staat
       const vrije = 1 - k; HAND[vrije].w *= 1 - p; H.a[vrije] = [-.06, .17, -.3];
       // ze kijken elkaar aan, tot ze elkaar vasthebben
-      blik(m, bx, by + 1.6 * w.s - (m.menigte ? wy : 0), bz, p * (1 - om) * (1 - naast), 0); if (kind && !m.kind) H.buk += .22 * p * (1 - om) * glad(.2, .8, u);
+      blik(m, bx, by + 1.6 * w.s - (m.menigte ? wy : 0), bz, p * (1 - om) * (1 - naast), 0); if (kind && !m.jong) H.buk += .22 * p * (1 - om) * glad(.2, .8, u);
       // het glas: voor de borst, naar het midden op de tel, en dan een slok
       const Y = by * .5 + wy * .5 + (kind ? 1.42 * Math.min(s, w.s) : 1.27 * gem), g = maatVan(m) * .036, hz = m.menigte ? .012 : .045, na = u > 1 ? .02 * sin((u - 1) * 50) * exp(-(u - 1) * 12) : 0, kx = mx - ux * (g + na), kz = mz - uz * (g + na);
       grijp(k, q * .15, 1.18, .29, p); F.naar(m, k, kx - ux * hz, Y - .02, kz - uz * hz, klinkt); m.kip = .1 * klinkt;
@@ -72,9 +72,9 @@ export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, la
     teken() {
       if (!F.aan || camera.position.y > 40) { glas.visible = sap.visible = false; return; } let n = 0;
       for (const L of [F.menigte, F.mensen]) for (const m of L) { if (m.gk < 0 || m.glas < 0 || !m.glasM || m.randWeg || m.inWeg || m.schuil >= 1 || m.menigte && (m.zicht < .5 || VS.leeg) || n >= N || abs(m.px) > 1e5 || !F.alles && !inZicht(m.px, 1.2, m.pz, 1)) continue;
-        const g = maatVan(m), w = m.menigte ? 0 : .02; P.set(0, m.menigte ? -.05 : -.07, m.menigte ? 0 : .012).applyMatrix4(m.glasM); M.compose(P, Q.setFromEuler(E.set(m.kip || 0, m.pr, 0, 'YXZ')), S.setScalar(g)).multiply(M2.makeTranslation(0, w, w)); glas.setMatrixAt(n, M); sap.setMatrixAt(n, M); sap.setColorAt(n, m.kind ? kR : kG); n++; }
+        const g = maatVan(m), w = m.menigte ? 0 : .02; P.set(0, m.menigte ? -.05 : -.07, m.menigte ? 0 : .012).applyMatrix4(m.glasM); M.compose(P, Q.setFromEuler(E.set(m.kip || 0, m.pr, 0, 'YXZ')), S.setScalar(g)).multiply(M2.makeTranslation(0, w, w)); glas.setMatrixAt(n, M); sap.setMatrixAt(n, M); sap.setColorAt(n, m.jong ? kR : kG); n++; }
       glas.count = sap.count = n; glas.visible = sap.visible = n > 0; if (!n) return; glas.instanceMatrix.needsUpdate = sap.instanceMatrix.needsUpdate = sap.instanceColor.needsUpdate = true;
     } };
-  const maatVan = m => m.kind ? .95 : 1.15;
+  const maatVan = m => m.jong ? .95 : 1.15;
   return F;
 }
