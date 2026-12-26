@@ -192,5 +192,5 @@ export function leefHok({ k, los, maakM, uTijd }) {
   const hand = (x, y, z, ry, rx) => wortel.setMatrixAt(8, maakM(M, x, y, z, rx, ry, 0, 1)); // de wortel in de hand van de elf
   wortel.setMatrixAt(9, maakM(M, KIND_[0] - .42, Y1 + .024, KIND_[1] + .3, 0, 2.2, 0, .9));
   const bijMij = s => { const r = bezet[s]; return r && !r.doel && !r.hop ? r : null; };
-  return { R, zet, tik, hand, opArm, bijMij, vrij, VAST, PLEK, wortels, DO };
+  return { R, wortel, zet, tik, hand, opArm, bijMij, vrij, VAST, PLEK, wortels, DO };
 }
