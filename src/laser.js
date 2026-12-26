@@ -26,7 +26,7 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
         #include <colorspace_fragment>
       }` });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 5; m.visible = false; scene.add(m);
-  const kA = new THREE.Color(), kB = new THREE.Color(), pal = PALET.map(k => new THREE.Color(k)), L = { mesh: m, kleur: new THREE.Color(), op: 0, puls: 0, groot: 0, uVak, uVakA, n: N };
+  const kA = new THREE.Color(), kB = new THREE.Color(), pal = PALET.map(k => new THREE.Color(k)), L = { mesh: m, kleur: new THREE.Color(), op: 0, puls: 0, groot: 0, uVak, uVakA, n: N, regie: null };
   // de figuren: elk geeft [zijwaarts, naar voren] in radialen, vanaf recht omhoog
   const FIG = [
     (b, i, t) => [.42 * sin(t * .55 + i * .7), .1],
@@ -38,6 +38,7 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   const VOLG = [1, 3, 2, 4, 1, 2, 3, 4, 1, 2]; // van tien tot een telkens een andere figuur
   const VOLG_ = [1, 3, 0, 4, 2], PAL_ = [0, 8, 3, 1, 9, 2, 5, 7].map(i => pal[i]); // na nul: om de vier seconden een andere figuur en een andere kleur
   L.zet = (T, kracht, rustig, cijfers, vol = 0, sinds = 0) => {
+    if (L.regie) return waaier(L.regie, kracht * (T >= 0 ? vol : 1), rustig);
     if (T >= 0) return naNul(kracht * vol, rustig, cijfers, max(0, sinds));
     const op = glad(-20.5, -16, T) * .2 + glad(-16, -10.4, T) * .28 + glad(-10.4, -1, T) * .52; L.op = T < -20.5 ? 0 : op * kracht; m.visible = L.op > .004; if (!m.visible) { L.puls = 0; return; }
     const tel = T + 10, stap = T < -10 ? floor((T + 28) / 4) : floor(tel), in_ = T < -10 ? glad(0, 1.6, (T + 28) / 4 % 1 * 4) : glad(0, .42, tel - floor(tel)), fig = s => T < -10 ? FIG[((s % 3) + 3) % 3] : FIG[VOLG[klem(s, 0, 9)]], nu = fig(stap), oud = T >= -10 && stap === 0 ? FIG[(floor(18 / 4)) % 3] : fig(stap - 1);
@@ -63,6 +64,14 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
       const c = i % 3 === 1 ? kB : kA, q = i * 4; kl[q] = c.r; kl[q + 1] = c.g; kl[q + 2] = c.b; kl[q + 3] = sterk * (rustig ? .6 : 1) * (.9 + .6 * L.puls + .8 * exp(-na * 3)) * (1 + 1.3 * L.groot) * (b[3] === 2 ? .5 + .5 * exp(-na * 5) : 1);
     });
     aNaar.needsUpdate = aKl.needsUpdate = true; uVakA.value = cijfers * (1 - .3 * L.groot);
+  }
+  // In de verre beelden: een enkele waaier achter de huizen, netjes van links naar rechts opengevouwen, zodat er nooit twee stralen kruisen.
+  // R = { k: sterkte, open: hoe ver de buitenste stralen overhellen, hoog: tot waar ze reiken, a en b: de kleuren om de drie stralen }
+  function waaier(R, sterk, rustig) {
+    L.op = sterk * R.k; L.puls = 0; m.visible = L.op > .004; if (!m.visible) return; kA.set(R.a); kB.set(R.b || R.a); L.kleur.copy(kA);
+    B.forEach((b, i) => { const j = i * 3, q = i * 4; if (b[3]) { kl[q + 3] = 0; return; } const h = b[4] * R.open, c = min(i, 23 - i) % 3 === 1 ? kB : kA, lang = R.hoog / cos(h);
+      naar[j] = van[j] + sin(h) * lang; naar[j + 1] = van[j + 1] + R.hoog; naar[j + 2] = van[j + 2]; kl[q] = c.r; kl[q + 1] = c.g; kl[q + 2] = c.b; kl[q + 3] = L.op * (rustig ? .6 : 1); });
+    aNaar.needsUpdate = aKl.needsUpdate = true; uVakA.value = 0; // de stralen eindigen ruim onder de tekst
   }
   return L;
 }
