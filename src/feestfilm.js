@@ -44,7 +44,7 @@ export function maakFeestfilm({ k, X, THREE: T3, MAAK }) {
     sh.zetS = () => { const A0 = X.rekT(o.A), A1 = X.rekT(o.A + o.duur * (o.r || 1)), cam = camVan(o); S.opnames = [{ t: A0, naam: o.naam || naam, ...o.meer, breed: cam, smal: cam }, { t: A1 + 1e-3, naam: 'aftellen na', breed: cam, smal: cam }]; S.rust = [A0]; if (VS.opnlijst) { S.opnames = VS.opnlijst(pas); S.rust = S.opnames.map(q => q.t); } };
     kst.nr = 0; if (!o.eigen && !o.dag) donker(); o.zet?.(t => X.rekT(o.A + t * (o.r || 1)), api); sh.zetS(); if (o.stilvuur) S.opnames[0].tekst = 1; // stil: geen vuurwerk voor het moment daar is
     kst.klok = o.A; const spoor_ = t => { if (o.trein !== undefined) k.trein.hoek = o.trein + t * (o.treinV || 0); }; /* ook tijdens het klaarzetten staat de trein al waar hij hoort */ spoor_(0); if (o.voor && !o.begin) o.voor(0, 1 / 30, api); k.werkBij(1 / 30); if (!V) return; /* overgeslagen, net op een beeldwissel */ X.pijlen.length = 0; X.flits.intensity = 0; o.begin?.(api); X.RAND.o = null;
-    for (let i = -stappen(warm); i < 0; i++) { const t = i / 30; kst.klok = o.A + Math.min(0, t); spoor_(t); o.voor?.(Math.min(0, t), 1 / 30, api); k.werkBij(1 / 30); if (!V) return; }
+    for (let i = -Math.ceil(stappen(warm) / 2); i < 0; i++) { const t = i / 15; kst.klok = o.A + Math.min(0, t); spoor_(t); o.voor?.(Math.min(0, t), 1 / 15, api); k.werkBij(1 / 15); if (!V) return; } // twee grote stappen in plaats van vier kleine: even ver in de tijd, half zoveel rekenwerk op de beeldwissel
   }
   return {
     VS, verhaal, T3,
