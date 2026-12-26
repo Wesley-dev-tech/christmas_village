@@ -1491,7 +1491,7 @@ for (const b of BANEN) { // afgelegde weg, omgezet in een heel aantal schaatssla
 function zetShow(t) {
   if (IJS.t < 0) IJS.t = t; const dt = klem(t - IJS.t, 0, .1); IJS.t = t;
   const A = IJSDANS.aan; if (A || kshow.aan) { IJS.pir = -99; IJS.w = 0; if (kshow.aan && kshow.t > .1 /* niet in het eerste beeld, dat heeft al werk genoeg */ && A?.soort !== 'show') { if (!A || A.t > 1.25 && A.t < A.duur - 1.25) startDans(dt); } else if (!kshow.aan && A?.soort === 'show' && A.t > A.t0 + 1.35) stopDans(); }
-  if (IJSDANS.aan) { const d = IJSDANS.aan; if (d.soort === 'show') d.t = kshow.aan ? kshow.ijsT ?? (kshow.A > TOCHT.kermis && kshow.A < TOCHT.eind ? Math.min(44.5, 12.4 + kshow.A - TOCHT.kermis) : kshow.t) : d.t + dt; else { d.t += dt; IJS.tijd = IJS.n * IJS.C + d.u1 + d.t; IJS.n = Math.floor(IJS.tijd / IJS.C); IJS.u = IJS.tijd - IJS.n * IJS.C; if (d.t >= d.duur) IJSDANS.aan = null; } return; }
+  if (IJSDANS.aan) { const d = IJSDANS.aan; if (d.soort === 'show') d.t = kshow.aan ? kshow.ijsT ?? kshow.ijsEigen ?? (kshow.A > TOCHT.kermis && kshow.A < TOCHT.eind ? Math.min(44.5, 12.4 + kshow.A - TOCHT.kermis) : kshow.t) : d.t + dt; else { d.t += dt; IJS.tijd = IJS.n * IJS.C + d.u1 + d.t; IJS.n = Math.floor(IJS.tijd / IJS.C); IJS.u = IJS.tijd - IJS.n * IJS.C; if (d.t >= d.duur) IJSDANS.aan = null; } return; }
   IJS.w = demp(t - IJS.pir, 0, .7, 4.1, 4.9);
   IJS.tijd += dt * (1 - IJS.w); IJS.n = Math.floor(IJS.tijd / IJS.C); IJS.u = IJS.tijd - IJS.n * IJS.C;
 }
@@ -5999,14 +5999,14 @@ function lus(nu) {
   const echt = (nu - vorige) / 1000; vorige = nu; if (moetMeten) meet(); if (buiten) { laadTijd ||= nu; warmBeeld(nu - laadTijd); return; }
   if (repet.nu) { repetStap(); return; } if (repet.doek && !repet.doek.hidden && !repet.doek.classList.contains('uit') && !kshow.straks && !kshow.aan) stilBeeld(false); // het stilstaand beeld blijft nooit hangen
   { const stap = Math.min(echt, kshow.aan ? .1 : .05); /* in een show mag een traag beeld de mensen niet vertragen: zij blijven gelijk met de muziek */ filmTik(stap); werkBij(stap); } laadTijd ||= nu; if (!kshow.film) warmBeeld(nu - laadTijd); /* tijdens een verhaal wordt er niets meer gebouwd */ teken(); if (laadbeeld && ++laadbeeld === 3) dorpKlaar();
-  if (nu > 5000 && echt < .3 && opwarm.af) pasKwaliteit(echt);
+  if (nu > 5000 && echt < .3 && (opwarm.af || kshow.film)) pasKwaliteit(echt);
 }
 // Loopt het traag, dan wordt het beeld iets minder fijn. Helpt dat niet (een iPhone in de spaarstand tekent altijd 30 beelden), dan komt de volle kwaliteit terug. In een verhaal of de show gebeurt het enkel op een beeldwissel, zo zie je er niets van
 const fijn = { was: 0, traag: 0, stop: false, beeld: null };
 function pasKwaliteit(echt) {
   const F = fijn;
   if (kshow.aan && kshow.film) { // in een film: was het vorige beeld te zwaar voor dit toestel, dan tekent de rest wat lichter. De wissel gebeurt op een beeldwissel, na de film komt de volle kwaliteit terug
-    F.fn = (F.fn || 0) + 1; if (echt > .045) F.fz = (F.fz || 0) + 1; if (VS.knip !== F.fk) { if (F.fn > 40 && (F.fz || 0) / F.fn > .15 && pr > 1.25) { F.vol ||= pr; pr = Math.max(1.25, pr * .8); moetMeten = true; } F.fk = VS.knip; F.fn = F.fz = 0; } return;
+    F.fn = (F.fn || 0) + 1; if (echt > .045) F.fz = (F.fz || 0) + 1; F.ft = (F.ft || 0) + echt; if (VS.knip !== F.fk || F.ft > 1.5) { if (F.fn > 20 && (F.ft / F.fn > .036 || (F.fz || 0) / F.fn > .15) && pr > 1.3) { F.vol ||= pr; pr = Math.max(1.3, pr * .8); moetMeten = true; } F.fk = VS.knip; F.fn = F.fz = F.ft = 0; } return; // minder dan 28 beelden per seconde: iets minder fijn tekenen
   } else if (F.vol) { pr = F.vol; F.vol = 0; F.fn = F.fz = 0; moetMeten = true; }
   if (F.stop) return; const verhaalt = kman.soort === 'verhaal', film_ = kshow.aan || verhaalt; if (!film_ && stappen >= 2 && !F.was) { duur = beelden = 0; return; }
   duur += echt; beelden++; const nuBeeld = kshow.aan ? opnameNu : verhaalt ? kman.beeld : null, wissel = nuBeeld !== F.beeld; F.beeld = nuBeeld; if (beelden < 90 || film_ && !wissel) return;
