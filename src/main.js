@@ -2341,7 +2341,7 @@ function zetMensen(t) {
     aZ.set(0, 0, 1).transformDirection(mT); mX.set(1, 0, 0).transformDirection(mT); mY.set(0, 1, 0).transformDirection(mT); const rc = Math.cos(H.romp), rs = Math.sin(H.romp);
     for (const k of [0, 1]) {
       const q = k ? 1 : -1, b = H.b[k], a = H.a[k], d = HAND[k], dik = m.dik;
-      if (m.zit) { // ruiter: dij over het zadel, scheen langs de flank
+      if (m.zit || m.F?.als?.zit) { // ruiter: dij over het zadel, scheen langs de flank
         aS.set(q * .15, HEUP, 0).applyMatrix4(mB); aE.set(q * .487, HEUP - .085, .19).applyMatrix4(mB); aT.set(q * .515, HEUP - .45, .09).applyMatrix4(mB);
         zetIn(m.opDij, k, bot(mP, aS, aE, 1, s)); zetIn(m.opScheen, k, bot(mP, aE, aT, 1, s)); zetIn(m.opVoet, k, maakM(mO, q * .515, HEUP - .45, .09, -.12, q * .22, 0).premultiply(mB));
       } else {
@@ -2367,7 +2367,7 @@ function zetMensen(t) {
     }
     if (m.opGsm) { const G = m.gsm, S = G.s > .02 ? G.s : 0; maakM(mP, G.x, G.y, G.z, G.rx, G.ry, 0).multiply(mD.makeRotationZ(G.rol)).multiply(mO.makeScale(S, S, S)).premultiply(mT); zetIn(m.opGsm, 0, mP); const F = G.flits * S; mP.multiply(mO.makeTranslation(.02, .053, .02)).multiply(mD.makeScale(F, F, F)); zetIn(m.opFlits, 0, mP); }
     if (m.ding[0] === null && m.ding[1] === 'tas' || m.ding[0] === 'tas' && !m.ding[1]) zetIn(m.opDing, 1, mD.makeScale(0, 0, 0)); // één tas
-    maakM(mD, H.x, schaats ? .075 : .1 + (m.vloer || 0), H.z, 0, 0, 0, m.zit || m.op ? .001 : s * (m.menigte ? m.zicht : 1) * (1 - klem(H.y - (m.vloer || 0), 0, .6) * (m.los && schaats ? .2 : .6))); (m.vlekken || figuur.vlek).setMatrixAt(i, mD);
+    maakM(mD, H.x, schaats ? .075 : .1 + (m.vloer || 0), H.z, 0, 0, 0, m.zit || m.op || m.F?.als?.zit ? .001 : s * (m.menigte ? m.zicht : 1) * (1 - klem(H.y - (m.vloer || 0), 0, .6) * (m.los && schaats ? .2 : .6))); (m.vlekken || figuur.vlek).setMatrixAt(i, mD);
   };
   { const film_ = kman.soort === 'verhaal', ver3 = !!kshow.film && camera.position.y > 40, dt0 = dtm, v0_ = volg; if (ver3) { dtm = Math.min(.1, dtn * 3); volg = 1 - Math.exp(-dtm * 11); } let dorp = false, pub = false, gedaanD = false, gedaanP = false; // iedereen om de acht beelden, en meteen wie in beeld is
     mensen.forEach((m, i) => { if (m.tour ? VS.spel : m.F?.als) { dorp = true; return; } /* de familie Mertens komt na de kermis: ze neemt de houding over van wie daar zit of staat */ if (m.groep > publiek.niv) return; if (m.soort === 'perron') { const leeg = perronLeeg(); if (leeg ? !m.isLeeg : station.tekent(m)) { teken(m, i); dorp = gedaanD = true; } m.isLeeg = leeg; return; } if (m.groep === 2) { const P = m.rol?.G ? plekOp(m.rol.G, film.F.t) : m.rol ? [m.rol.x, m.rol.z] : null, ja = !!P && inZicht(P[0], 1 + (m.rol.y || 0) + (m.rol.vloer || 0), P[1], 1.7); if (!ja) { if (!m.uitBeeld) { const r = m.rol; m.rol = null; teken(m, i); m.rol = r; m.uitBeeld = m.uit_ = true; gedaanP = true; } return; } m.uitBeeld = false; pub = gedaanP = true; teken(m, i); return; }
