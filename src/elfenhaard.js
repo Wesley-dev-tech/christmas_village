@@ -177,7 +177,7 @@ export function leefHaard({ k, h, D, los, zit, keert, volkVan }) {
   };
 
   /* ---------- Papa, het meisje en het jongetje op de bank ---------- */
-  const zie = m => !!m && m.beeld_ === A.beeld, hand = (m, j, uit, y = -.08, z = .03) => { const [q, i] = m.opHand[0]; q.getMatrixAt(i + j, M2); return uit.set(0, y, z).applyMatrix4(M2); }, voorLijf = (j, x, y, z, w = 1) => grijp(j, x, y + max(0, .755 - H.hoog), z, w), familie = () => A.fam ||= volkVan('edvuur').sort((a, c) => a.nr - c.nr);
+  const zie = m => !!m && m.beeld_ === A.beeld && !(m.inWeg || m.randWeg) /* wie in een verhaal even niet in beeld is, laat ook niets zweven */, hand = (m, j, uit, y = -.08, z = .03) => { const [q, i] = m.opHand[0]; q.getMatrixAt(i + j, M2); return uit.set(0, y, z).applyMatrix4(M2); }, voorLijf = (j, x, y, z, w = 1) => grijp(j, x, y + max(0, .755 - H.hoog), z, w), familie = () => A.fam ||= volkVan('edvuur').sort((a, c) => a.nr - c.nr);
   const boven = m => () => { const [q, i] = m.opKop[0]; q.getMatrixAt(i, M2); return new V3(0, .5, 0).applyMatrix4(M2); }, bijMens = (m, o, w) => { if (o?.px !== undefined && w > 0) blik(m, o.px, Y + 1.12 * o.s, o.pz, w, 0); };
   function edvuur(m, t) {
     const i = m.nr, [px, pz] = opBank(PLEK[i]), [x, z] = HO(px, pz), q = A.qb, F = familie(), lach_ = demp((t + 2) % 23, 14, 14.6, 18.4, 19.4), leun = (i === 0 ? 1 : i === 2 ? -.5 : -1) * (.07 * lach_ + .05 * demp((t + 9) % 31, 18, 19.4, 27, 28.6)), juich = max(demp(A.klaar, .9, 1.4, 3.8, 4.4), schok() * .9, na(`volk${i}`, 1.8, 2.6)), kind = m.kind; m.beeld_ = A.beeld; m.vlekWeg = true; m.zit_ = 1; plaats(m, x, z, BANK.ry + [.1, .05, 0][i]); staat(m, t, .4); stil(.4);

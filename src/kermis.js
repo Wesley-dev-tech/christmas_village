@@ -501,7 +501,7 @@ export async function maakKermis(k) {
       const e = u - WORP[w], haal = demp(e, -.95, -.35, -.2, -.02), gooi = demp(e, -.2, 0, .12, .6), vast = e < 0 ? 1 : 0, X = [meng(meng(-.1, -.27, haal), -.1, gooi), meng(meng(1.12, 1.5, haal), 1.5, gooi), meng(meng(.3, -.2, haal), .44, gooi)]; H.romp += haal * .5 - gooi * .45; H.buk += gooi * .22 - haal * .08; H.b[1] = [meng(H.b[1][0], -.3, haal + gooi), H.b[1][1] + .1 * gooi, .05]; grijp(0, ...X, demp(e, -1.2, -.8, .4, 1)); grijp(1, .14, 1.2, .36, haal * .9);
       hand = 1; if (vast) wereld(m, ...X, vA).add(vB.set(0, .03, 0)); else if (e < .42) { const v = e / .42; wereld(m, -.1, 1.5, .44, vB); const l = ORDE[w][0], [sx, rij] = stapel(l); inKraam(BLIK.x[m.nr] + sx, BLIK.y + BLIK.h * (rij + .4), BLIK.z, vA); vA.set(meng(vB.x, vA.x, v), meng(vB.y, vA.y, v) + sin(v * PI) * .22, meng(vB.z, vA.z, v)); } else hand = 0;
     }
-    ballen.setMatrixAt(m.nr, hand ? maakM(M1, vA.x, vA.y, vA.z, 0, 0, 0, 1) : NUL); const juich = max(speelt ? demp(u, 6.7, 6.95, 8.2, 8.8) : 0, demp(t - BS.raak, .4, .6, 2.6, 3.1)); rustArmen(m, t, w >= 0 ? [0, 0] : [1 - juich, 1 - juich]); inKraam(BLIK.x[m.nr], 1.35, BLIK.z, vA); blik(m, vA.x, vA.y, vA.z, w >= 0 ? .8 : .4, 0);
+    ballen.setMatrixAt(m.nr, hand && !(m.inWeg || m.randWeg) ? maakM(M1, vA.x, vA.y, vA.z, 0, 0, 0, 1) : NUL); const juich = max(speelt ? demp(u, 6.7, 6.95, 8.2, 8.8) : 0, demp(t - BS.raak, .4, .6, 2.6, 3.1)); rustArmen(m, t, w >= 0 ? [0, 0] : [1 - juich, 1 - juich]); inKraam(BLIK.x[m.nr], 1.35, BLIK.z, vA); blik(m, vA.x, vA.y, vA.z, w >= 0 ? .8 : .4, 0);
     if (juich > 0) { for (const q of [0, 1]) grijp(q, (q ? 1 : -1) * .3, 1.72 + .05 * sin(t * 9 + q), .1, juich); spring(t, juich, .13); lacht(t, m, juich); } if (w < 0) kijkLucht(m, t, 1 - juich);
   }
   function blikmanHouding(m, t) {
@@ -519,13 +519,13 @@ export async function maakKermis(k) {
   }
   const eendPlek = (i, t, uit) => { const a = t * W_E + i * TAU / N_E, r = .82 + .1 * sin(i * 2.4); return uit.set(PL.eend.x + sin(a) * r, EY + .012 * sin(t * 2.1 + i * 1.7), PL.eend.z + cos(a) * r); };
   function zetEendjes(t) {
-    const op_ = Array(N_E).fill(0), pl = t - ES.plons; VIS.forEach((V, n) => { const s = V.st = visStand(n, t); op_[s.eend] = max(op_[s.eend], s.op); });
+    const op_ = Array(N_E).fill(0), pl = t - ES.plons; VIS.forEach((V, n) => { const s = V.st = visStand(n, t), m = vis(n); if ((m.inWeg || m.randWeg) && !VS.als.has(m)) s.op = s.bij = 0; op_[s.eend] = max(op_[s.eend], s.op); });
     for (let i = 0; i < N_E; i++) { eendPlek(i, t, vA); const a = t * W_E + i * TAU / N_E, hop = pl < 1.6 ? abs(sin(pl * 5 + i)) * .3 * Math.exp(-pl * 1.6) : 0; eendjes.setMatrixAt(i, maakM(M1, vA.x, vA.y + op_[i] * .42 + hop, vA.z, op_[i] * .25 * sin(t * 6) + .05 * sin(t * 1.9 + i), a + HP + .25 * sin(t * .5 + i * 2), .06 * sin(t * 2.3 + i), 1.12)); }
   }
   function visHouding(m, t) {
     const V = VIS[m.nr], st = V.st, x = PL.eend.x + sin(m.hoek) * 1.72, z = PL.eend.z + cos(m.hoek) * 1.72; plaats(m, x, z, m.hoek + PI); staat(m, t, .3); H.buk += .1; const rust = vB.set(PL.eend.x + sin(m.hoek) * .82, EY + .5 + .03 * sin(t * 1.3 + m.nr), PL.eend.z + cos(m.hoek) * .82), wens = st.bij > 0 ? eendPlek(st.eend, t, vA).add(OPT.set(0, .27 + .42 * st.op + .52, 0)).lerp(rust, 1 - st.bij) : rust; V.tip.lerp(wens, V.tip.lengthSq() ? .16 : 1);
     wereld(m, -.05, 1.1, .33, vA); const greep = vA.clone(); reik(0, vA.x, vA.y, vA.z, 1, false); wereld(m, .07, 1.0, .22, vA); reik(1, vA.x, vA.y, vA.z, 1, false); zetDun(DUN.hengel + m.nr, vA, V.tip, .016); // hengel van de onderste hand naar de top
-    const haak = st.bij > .5 && st.sinds < 3 ? eendPlek(st.eend, t, vB).add(OPT.set(0, .27 + .42 * st.op, 0)) : vB.set(V.tip.x, V.tip.y - .42, V.tip.z); zetDun(DUN.lijn + m.nr, haak, V.tip, .0055); void greep; blik(m, haak.x, haak.y, haak.z, .85, 0); lacht(t, m, st.op); H.hx += .05; spring(t, st.op * (m.nr === 2 ? 1 : .4), .05); V.tip.y = max(V.tip.y, EY + .3);
+    const haak = st.bij > .5 && st.sinds < 3 ? eendPlek(st.eend, t, vB).add(OPT.set(0, .27 + .42 * st.op, 0)) : vB.set(V.tip.x, V.tip.y - .42, V.tip.z); zetDun(DUN.lijn + m.nr, haak, V.tip, .0055); if ((m.inWeg || m.randWeg) && !VS.als.has(m)) for (const d of [DUN.hengel, DUN.lijn]) dun.setMatrixAt(d + m.nr, NUL); /* geen hengel zonder visser */ void greep; blik(m, haak.x, haak.y, haak.z, .85, 0); lacht(t, m, st.op); H.hx += .05; spring(t, st.op * (m.nr === 2 ? 1 : .4), .05); V.tip.y = max(V.tip.y, EY + .3);
   }
   const OPT = new V3();
 
