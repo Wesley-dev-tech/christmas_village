@@ -38,11 +38,7 @@ export function maakFeestfilm({ k, X, THREE: T3, MAAK }) {
   }
   const stappen = n => Math.max(2, Math.round(n));
   function begin(naam, warm) {
-<<<<<<< HEAD
-    const o = V.F[naam], t0 = V.T0[naam]; o.t0 = t0; sh?.o.voorbij?.(); VS.knip++; sh = { o, naam, t0 }; VS.t = t0; VS.flMax = o.flitsMax ?? (o.duur > 7 ? 200 : 420); VS.ijs = undefined; VS.ijsIn = undefined; VS.slee = undefined; VS.camF = undefined; VS.weg = o.weg || []; VS.wegSoort = o.wegSoort || ['kuiert', 'loopt']; VS.geenElfvuur = !!o.stilvuur || !!o.meer?.tekst; /* staat er tekst in de lucht, dan vliegt er niets voor */ VS.bus = !!o.bus; VS.lichtjes = !!o.lichtjes; VS.kerk = !!o.kerk;
-=======
     const o = V.F[naam], t0 = V.T0[naam]; o.t0 = t0; sh?.o.voorbij?.(); VS.knip++; sh = { o, naam, t0 }; VS.t = t0; VS.flMax = o.flitsMax ?? (o.duur > 7 ? 200 : 420); VS.ijs = undefined; VS.ijsIn = undefined; VS.slee = undefined; VS.camF = undefined; VS.weg = o.weg || []; VS.keer = o.keer || []; /* wie in deze kringen [x, z, straal] met de rug naar de camera staat, draait zich om */ VS.wegSoort = o.wegSoort || ['kuiert', 'loopt']; VS.geenElfvuur = !!o.stilvuur || !!o.meer?.tekst || !!o.meer?.regie; /* staat er tekst in de lucht, dan vliegt er niets voor */ VS.bus = !!o.bus; VS.lichtjes = !!o.lichtjes; VS.kerk = !!o.kerk;
->>>>>>> efbb58d (Eindejaar: publiek niet meer met de rug vooraan, sleeheuvel in plaats van het dubbele kermisbeeld, trein van voren, nieuwe kaders op het ijs)
     X.nieuwBeeld(); X.RUIMTE_.clear(); if (pakjes_) for (const g of pakjes_) g.visible = false; X.pijlen.length = 0; X.flits.intensity = 0; k.uTijd.value += 9; k.cadeaus.length = 0; gzWeg(); if (o.sfeer) k.kiesSfeer(o.sfeer, true);
     S = kst.S = { ...basisS, van: typeof o.van === 'number' ? o.van : 0, rust: [], verhaal: true, dag: !!o.dag, sprong: [] };
     sh.zetS = () => { const A0 = X.rekT(o.A), A1 = X.rekT(o.A + o.duur * (o.r || 1)), cam = camVan(o); S.opnames = [{ t: A0, naam: o.naam || naam, ...o.meer, breed: cam, smal: cam }, { t: A1 + 1e-3, naam: 'aftellen na', breed: cam, smal: cam }]; S.rust = [A0]; if (VS.opnlijst) { S.opnames = VS.opnlijst(pas); S.rust = S.opnames.map(q => q.t); } };
