@@ -492,5 +492,5 @@ export default ({ F, k, X, VS, a: A_ }) => {
     klinken: [...paar_(0, 'goud', .8, .12, 0, 1, .1), ...paar_(1, 'chrysant', .8, .12, 1, 1, .1), [2, 'goud', 0, .1, 0, 1.2, .12]], samen: [...paar_(0, 'goud', .55, .24, 2, 1, .15), [1, 'chrysant', 0, .17, 1, 1, .16]],
     einde: [[0, 'goud', 0, .42, 0, 1.05, .16], ...paar_(0, 'goud', .5, .46, 1, 1, .15), ...paar_(0, 'goud', .95, .52, 0, 1, .13)] };
   const TEKST_ = () => { const v = TEKST[soort()]; return typeof v === 'function' ? v() : v; };
-  return { orde, start() { nu_ = ''; VS.spel = true; VS.leeg = true; }, stop() { VS.plek = null; VS.spel = false; VS.leeg = VS.geenPost = false; VS.als.clear(); for (const n of Object.keys(kast)) kast[n].visible = false; VS.spul.length = 0; for (let j = 8; j < g.length; j++) g[j].F = undefined; } };
+  return { orde, start() { k.kerk.bouwAlles(); /* het interieur van de kerk staat dan al lang klaar, met zijn muren en ramen, wanneer het gezin er op het einde binnenkomt */ nu_ = ''; VS.spel = true; VS.leeg = true; }, stop() { VS.plek = null; VS.spel = false; VS.leeg = VS.geenPost = false; VS.als.clear(); for (const n of Object.keys(kast)) kast[n].visible = false; VS.spul.length = 0; for (let j = 8; j < g.length; j++) g[j].F = undefined; } };
 };
