@@ -7,10 +7,10 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   const B = []; // [x, y, z, groep, plaats van -1 tot 1]
   for (let i = 0; i < 24; i++) { const u = (i / 23) * 2 - 1; B.push([u * 27, .5, -27 - (i % 2) * 3, 0, u]); }
   for (let i = 0; i < 16; i++) { const s = i < 8 ? -1 : 1, q = i % 8 / 7; B.push([s * 2.75, hoogte(s * 2.75, 14.2) + 4.6, 14.2, 1, s * (.12 + .88 * q)]); }
-  for (let i = 0; i < 18; i++) { const u = (i / 17) * 2 - 1; B.push([u * 26, .5, 48.5, 2, u]); }
+  for (let i = 0; i < 18; i++) { const u = (i / 17) * 2 - 1; B.push([u * 26, .06, 48.5, 2, u]); }
   const N = B.length, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   const van = new Float32Array(N * 3), naar = new Float32Array(N * 3), kl = new Float32Array(N * 4); B.forEach((b, i) => van.set([b[0], b[3] === 1 ? b[1] : hoogte(b[0], b[2]) + b[1], b[2]], i * 3));
-  const A = (n, a, k) => { const q = new THREE.InstancedBufferAttribute(a, k); q.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, q); return q; }, aVan = A('van', van, 3), aNaar = A('naar', naar, 3), aKl = A('kl', kl, 4); g.instanceCount = N;
+  const A = (n, a, k) => { const q = new THREE.InstancedBufferAttribute(a, k); q.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, q); return q; }, van0 = van.slice(), aVan = A('van', van, 3), aNaar = A('naar', naar, 3), aKl = A('kl', kl, 4); g.instanceCount = N;
   const uVak = { value: new THREE.Vector4(0, 9, 1, 1) }, uVakA = { value: 0 };
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTijd, uSchaal, uVak, uVakA },
     vertexShader: `attribute vec3 van,naar; attribute vec4 kl; uniform float uSchaal; varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD;
@@ -20,13 +20,13 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
         if(a.z>n) ua=(n-a.z)/(b.z-a.z); if(b.z>n) ub=(n-a.z)/(b.z-a.z); float u=mix(ua,ub,position.y); vec3 p=mix(a,b,u), d=normalize(b-a), z=cross(d,normalize(p)); float l=length(z); z=l>1e-4?z/l:vec3(1.,0.,0.);
         float br=max(.34,2.6*-p.z/uSchaal); p+=z*position.x*br; vU.y=u; vW=mix(van,naar,u); vD=smoothstep(3.,14.,-p.z); gl_Position=projectionMatrix*vec4(p,1.); vC=gl_Position; }`,
     fragmentShader: `varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD; uniform float uTijd,uVakA; uniform vec4 uVak;
-      void main(){ float x=abs(vU.x), kern=smoothstep(.2,.04,x), gloed=pow(1.-x,3.)*.34, ver=pow(1.-vU.y,1.25)*(1.+2.2*exp(-vU.y*26.));
+      void main(){ float x=abs(vU.x), kern=smoothstep(.2,.04,x), gloed=pow(1.-x,3.)*.34, ver=pow(1.-vU.y,1.25)*(1.+2.2*exp(-vU.y*26.))*smoothstep(1.,.72,vU.y);
         float damp=.78+.22*sin(vW.x*.33+vW.y*.27+uTijd*.55)*sin(vW.z*.29-vW.y*.19-uTijd*.4); vec2 q=(vC.xy/vC.w-uVak.xy)/uVak.zw; float vrij=mix(1.,smoothstep(.75,1.35,length(q)),uVakA);
         vec3 k=(mix(vK.rgb,vec3(1.),.45)*kern*.85+vK.rgb*gloed)*ver*damp*vK.a*vrij*vD; gl_FragColor=vec4(k,1.);
         #include <colorspace_fragment>
       }` });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 5; m.visible = false; scene.add(m);
-  const kA = new THREE.Color(), kB = new THREE.Color(), pal = PALET.map(k => new THREE.Color(k)), L = { mesh: m, kleur: new THREE.Color(), op: 0, puls: 0, groot: 0, uVak, uVakA, n: N, regie: null };
+  const kA = new THREE.Color(), kB = new THREE.Color(), pal = PALET.map(k => new THREE.Color(k)), L = { mesh: m, kleur: new THREE.Color(), op: 0, puls: 0, groot: 0, uVak, uVakA, n: N, regie: null, adem: 1 }; let verzet = false;
   // de figuren: elk geeft [zijwaarts, naar voren] in radialen, vanaf recht omhoog
   const FIG = [
     (b, i, t) => [.42 * sin(t * .55 + i * .7), .1],
@@ -38,9 +38,10 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   const VOLG = [1, 3, 2, 4, 1, 2, 3, 4, 1, 2]; // van tien tot een telkens een andere figuur
   const VOLG_ = [1, 3, 0, 4, 2], PAL_ = [0, 8, 3, 1, 9, 2, 5, 7].map(i => pal[i]); // na nul: om de vier seconden een andere figuur en een andere kleur
   L.zet = (T, kracht, rustig, cijfers, vol = 0, sinds = 0) => {
+    if (L.regie?.fans) return waaiers(L.regie, kracht * (T >= 0 ? vol : 1), rustig); if (verzet) { van.set(van0); aVan.needsUpdate = true; verzet = false; }
     if (L.regie) return waaier(L.regie, kracht * (T >= 0 ? vol : 1), rustig);
     if (T >= 0) return naNul(kracht * vol, rustig, cijfers, max(0, sinds));
-    const op = glad(-20.5, -16, T) * .2 + glad(-16, -10.4, T) * .28 + glad(-10.4, -1, T) * .52; L.op = T < -20.5 ? 0 : op * kracht; m.visible = L.op > .004; if (!m.visible) { L.puls = 0; return; }
+    const op = glad(-20.5, -16, T) * .2 + glad(-16, -10.4, T) * .28 + glad(-10.4, -1, T) * .52; L.op = T < -20.5 ? 0 : op * kracht * L.adem; m.visible = L.op > .004; if (!m.visible) { L.puls = 0; return; }
     const tel = T + 10, stap = T < -10 ? floor((T + 28) / 4) : floor(tel), in_ = T < -10 ? glad(0, 1.6, (T + 28) / 4 % 1 * 4) : glad(0, .42, tel - floor(tel)), fig = s => T < -10 ? FIG[((s % 3) + 3) % 3] : FIG[VOLG[klem(s, 0, 9)]], nu = fig(stap), oud = T >= -10 && stap === 0 ? FIG[(floor(18 / 4)) % 3] : fig(stap - 1);
     const kl_ = s => pal[T < -10 ? ((s % 3) + 3) % 3 : klem(s, 0, 9) + 1], w = T >= -10 && T < 0 ? tel - floor(tel) : 9; kA.copy(T >= -10 && stap === 0 ? pal[1] : kl_(stap - 1)).lerp(kl_(stap), in_); kB.copy(kA).lerp(kl_(stap + 2), .55); L.kleur.copy(kA); L.puls = rustig ? 0 : glad(0, .1, w) * exp(-w * 3.4);
     const samen = glad(-1.15, -.12, T), tt = rustig ? T * .3 : T;
@@ -50,7 +51,7 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
       if (b[3] === 2) voor = -voor; // vanachter het publiek hellen ze weg van het plein
       const punt = [0, 36, b[3] === 2 ? 60 : -16]; let dx = sin(zij) * cos(voor), dy = cos(zij) * cos(voor), dz = sin(voor);
       if (samen) { let px = punt[0] - van[j], py = punt[1] - van[j + 1], pz = punt[2] - van[j + 2]; const l = Math.hypot(px, py, pz); px /= l; py /= l; pz /= l; dx = meng(dx, px, samen); dy = meng(dy, py, samen); dz = meng(dz, pz, samen); const n = Math.hypot(dx, dy, dz); dx /= n; dy /= n; dz /= n; }
-      const lang = 74; naar[j] = van[j] + dx * lang; naar[j + 1] = van[j + 1] + dy * lang; naar[j + 2] = van[j + 2] + dz * lang; const c = i % 3 === 1 ? kB : kA, q = i * 4; kl[q] = c.r; kl[q + 1] = c.g; kl[q + 2] = c.b; kl[q + 3] = aan * kracht * (rustig ? .6 : 1) * (.8 + .75 * L.puls);
+      const lang = 74; naar[j] = van[j] + dx * lang; naar[j + 1] = van[j + 1] + dy * lang; naar[j + 2] = van[j + 2] + dz * lang; const c = i % 3 === 1 ? kB : kA, q = i * 4; kl[q] = c.r; kl[q + 1] = c.g; kl[q + 2] = c.b; kl[q + 3] = aan * kracht * L.adem * (rustig ? .6 : 1) * (.8 + .75 * L.puls);
     });
     aNaar.needsUpdate = aKl.needsUpdate = true; uVakA.value = cijfers;
   };
@@ -72,6 +73,15 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
     B.forEach((b, i) => { const j = i * 3, q = i * 4; if (b[3]) { kl[q + 3] = 0; return; } const h = b[4] * R.open, c = min(i, 23 - i) % 3 === 1 ? kB : kA, lang = R.hoog / cos(h);
       naar[j] = van[j] + sin(h) * lang; naar[j + 1] = van[j + 1] + R.hoog; naar[j + 2] = van[j + 2]; kl[q] = c.r; kl[q + 1] = c.g; kl[q + 2] = c.b; kl[q + 3] = L.op * (rustig ? .6 : 1); });
     aNaar.needsUpdate = aKl.needsUpdate = true; uVakA.value = 0; // de stralen eindigen ruim onder de tekst
+  }
+  // Meer waaiers tegelijk, elk op zijn eigen plaats en in zijn eigen kleur: achter een molen, achter het dorp, vanaf de poort. Binnen een waaier kruisen de stralen nooit.
+  // fans = [{ n: hoeveel stralen, van, tot: het begin en het einde van de rij waar ze staan, open: hoe ver de buitenste overhellen, hoog: tot waar ze reiken, k: sterkte, a en b: de kleuren om de drie stralen, golf: een lichtgolf van binnen naar buiten }]
+  function waaiers(R, sterk, rustig) {
+    L.op = sterk * (R.k ?? 1); L.puls = 0; m.visible = L.op > .004; if (!m.visible) return; let i = 0; verzet = true; kA.set(R.fans[0].a); L.kleur.copy(kA);
+    for (const f of R.fans) { let lx = f.tot[0] - f.van[0], lz = f.tot[2] - f.van[2]; const l = Math.hypot(lx, lz) || 1; lx /= l; lz /= l; kA.set(f.a); kB.set(f.b || f.a);
+      for (let q = 0; q < f.n && i < N; q++, i++) { const u = f.n > 1 ? q / (f.n - 1) * 2 - 1 : 0, w = (u + 1) / 2, j = i * 3, o = i * 4, h = u * f.open, c = min(q, f.n - 1 - q) % 3 === 1 ? kB : kA, zij = Math.tan(h) * f.hoog, x = meng(f.van[0], f.tot[0], w), z = meng(f.van[2], f.tot[2], w), y = meng(f.van[1], f.tot[1], w);
+        van[j] = x; van[j + 1] = y; van[j + 2] = z; naar[j] = x + lx * zij; naar[j + 1] = y + f.hoog; naar[j + 2] = z + lz * zij; kl[o] = c.r; kl[o + 1] = c.g; kl[o + 2] = c.b; kl[o + 3] = L.op * (f.k ?? 1) * (rustig ? .6 : 1) * (f.golf === undefined ? 1 : .72 + .28 * cos((abs(u) * 1.2 - f.golf) * 2 * PI)); } }
+    for (; i < N; i++) kl[i * 4 + 3] = 0; aVan.needsUpdate = aNaar.needsUpdate = aKl.needsUpdate = true; uVakA.value = 0;
   }
   return L;
 }
