@@ -4353,9 +4353,9 @@ for (const n in STEM) if (n !== 'show') fetch(`stem/${n}.mp3`).then(a => a.ok ? 
 // De muziek van de show verschilt per periode. Enkel die van nu wordt opgehaald; lukt dat niet, dan speelt show.mp3
 const showGeluid = {}, haalShow = naam => showGeluid[naam] ||= (() => {
   const G = { duur: 64, url: `stem/${naam}.mp3`, klaar: false }, blob = n => fetch(`stem/${n}.mp3`).then(a => a.ok ? a.blob() : Promise.reject());
-  // op oudejaarsavond roept het plein het jaartal dat begint: het geluid bestaat uit drie stukken die naadloos aansluiten, en het middelste verschilt per jaar
-  const nacht = async () => { const d = new Date(), jaar = d.getFullYear() + (d.getMonth() > 5 ? 1 : 0); const [d1, r] = naam === 'film-nieuwjaar' ? [naam, 'film-roep'] : ['show-middernacht', 'roep']; return new Blob(await Promise.all([blob(`${d1}-a`), blob(`${r}-${jaar}`).catch(() => blob(r)), blob(`${d1}-b`)]), { type: 'audio/mpeg' }); };
-  (naam === 'show-middernacht' || naam === 'film-nieuwjaar' ? nacht().catch(() => blob(naam)) : blob(naam)).catch(() => { G.nood = true; return blob('show'); }).then(b => { G.url = URL.createObjectURL(b); }).catch(() => { /* dan speelt het bestand rechtstreeks */ }).then(() => { G.klaar = true; }); return G;
+  // in de oude show van middernacht roept het plein het jaartal dat begint: dat geluid bestaat uit drie stukken die naadloos aansluiten, en het middelste verschilt per jaar. De nieuwjaarsfilm is een doorlopend bestand, met nul op 20 s, en daar roept niemand
+  const nacht = async () => { const d = new Date(), jaar = d.getFullYear() + (d.getMonth() > 5 ? 1 : 0); return new Blob(await Promise.all([blob(`${naam}-a`), blob(`roep-${jaar}`).catch(() => blob('roep')), blob(`${naam}-b`)]), { type: 'audio/mpeg' }); };
+  (naam === 'show-middernacht' ? nacht().catch(() => blob(naam)) : blob(naam)).catch(() => { G.nood = true; return blob('show'); }).then(b => { G.url = URL.createObjectURL(b); }).catch(() => { /* dan speelt het bestand rechtstreeks */ }).then(() => { G.klaar = true; }); return G;
 })(); STEM.show = haalShow(periode().geluid);
 addEventListener('online', () => { for (const n in showGeluid) if (showGeluid[n].nood) delete showGeluid[n]; });
 const klanken = {}, stil = { muziek: null, lied: -1 };
