@@ -161,6 +161,7 @@ if(vGlans.x>.01){float c=dot(normalize(vNormal),normalize(vViewPosition));vec3 g
 totalEmissiveRadiance*=diffuseColor.rgb;`);
   }; mat.customProgramCacheKey = () => 'duif2';
   const geo = [bouw(THREE, true), bouw(THREE, false)], stand = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3), tint = new THREE.InstancedBufferAttribute(new Float32Array(PLEKKEN.flatMap(d => d.tint)), 4); stand.setUsage(THREE.DynamicDrawUsage); for (const g of geo) { g.setAttribute('iStand', stand); g.setAttribute('iTint', tint); }
+  const D_ = { weg: false }; // weg: even niet te zien, voor een beeld waarin ze zouden storen
   const lijf = new THREE.InstancedMesh(geo[1], mat, N); lijf.instanceMatrix.setUsage(THREE.DynamicDrawUsage); lijf.frustumCulled = false; root.add(lijf);
   const vlekMat = new THREE.MeshBasicMaterial({ color: '#1b1630', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); vlekMat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float iVlek;varying vec3 vVl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvVl=vec3(uv*2.-1.,iVlek);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vVl;').replace('#include <color_fragment>', '#include <color_fragment>\n{float d=clamp(1.-dot(vVl.xy,vVl.xy),0.,1.);diffuseColor.a*=vVl.z*d*d;}'); }; vlekMat.customProgramCacheKey = () => 'duifvlek';
   const vg = new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), vlekA = new THREE.InstancedBufferAttribute(new Float32Array(N), 1); vlekA.setUsage(THREE.DynamicDrawUsage); vg.setAttribute('iVlek', vlekA); const vlek = new THREE.InstancedMesh(vg, vlekMat, N); vlek.instanceMatrix.setUsage(THREE.DynamicDrawUsage); vlek.frustumCulled = false; vlek.renderOrder = 1; root.add(vlek);
@@ -282,12 +283,12 @@ totalEmissiveRadiance*=diffuseColor.rgb;`);
   const V = new V3(); let wasShow = false, eerst = true;
   function zet(dt) {
     const sh = !!show(); if (sh !== wasShow) { wasShow = sh; for (const b of vogels) if (b.d.plein && b.t > 1e8) opvliegen(b); } // tijdens de show zitten ze allemaal hoog en droog
-    const ver = camera.position.distanceTo(root.position), aan = ver < 120; lijf.visible = vlek.visible = aan; rustig -= dt; let dicht = 1e9; V.copy(camera.position); root.worldToLocal(V);
+    const ver = camera.position.distanceTo(root.position), aan = ver < 120 && !D_.weg; lijf.visible = vlek.visible = aan; rustig -= dt; let dicht = 1e9; V.copy(camera.position); root.worldToLocal(V);
     const n = Math.max(1, Math.ceil(dt / .034 - 1e-6)), h = dt / n; vogels.forEach((b, i) => { for (let k = 0; k < n; k++) { if (b.t < 1e8) b.t += h; if (b.t < 1e8 && b.t > b.d.weg) { if (!lucht(b, h)) rust(b, 0); } else if (aan) rust(b, h); } if (aan) { dicht = Math.min(dicht, V.distanceTo(b.p)); schrijf(b, i); } });
     if (!aan) return; const g = geo[dicht < (lijf.geometry === geo[0] ? 15 : 14) ? 0 : 1]; if (eerst) { eerst = false; } if (lijf.geometry !== g) lijf.geometry = g; tex.needsUpdate = lijf.instanceMatrix.needsUpdate = vlek.instanceMatrix.needsUpdate = stand.needsUpdate = vlekA.needsUpdate = true;
   }
   function op(s) { // true = vlieg op, false = meteen weer op hun plek, een getal = zoveel seconden na het opvliegen
     if (s === false) for (const b of vogels) { b.t = 1e9; b.plek = b.doel = b.d.plein && !show() ? b.d.grond : b.d.rand; b.p.set(...b.plek.p); b.ry = b.ryDoel = b.plek.ry; b.daad = b.tocht = null; b.vouwtijd = 9; b.rol = b.zak = b.zakv = 0; Object.assign(b.wL, vl()); Object.assign(b.wR, vl()); b.vuil = 3; plant(b); }
     else for (const b of vogels) opvliegen(b, typeof s === 'number' ? s : 0); return VLIEG + 3; }
-  return { lijf, vlek, vogels, PLEKKEN, zet, op, get rustig() { return vogels.every(b => b.t > 1e8); }, daad(i, n, kant = 1) { const b = vogels[i]; b.daad = n; b.dt = 0; b.kant = kant; b.aantal = 3; b.tocht = null; return DADEN[n][0]; }, geo };
+  Object.assign(D_, { lijf, vlek, vogels, PLEKKEN, zet, op, get rustig() { return vogels.every(b => b.t > 1e8); }, daad(i, n, kant = 1) { const b = vogels[i]; b.daad = n; b.dt = 0; b.kant = kant; b.aantal = 3; b.tocht = null; return DADEN[n][0]; }, geo }); return D_;
 }

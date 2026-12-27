@@ -11,18 +11,18 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   const N = B.length, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   const van = new Float32Array(N * 3), naar = new Float32Array(N * 3), kl = new Float32Array(N * 4); B.forEach((b, i) => van.set([b[0], b[3] === 1 ? b[1] : hoogte(b[0], b[2]) + b[1], b[2]], i * 3));
   const A = (n, a, k) => { const q = new THREE.InstancedBufferAttribute(a, k); q.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, q); return q; }, van0 = van.slice(), aVan = A('van', van, 3), aNaar = A('naar', naar, 3), aKl = A('kl', kl, 4); g.instanceCount = N;
-  const uDun = { value: 1 }, uVak = { value: new THREE.Vector4(0, 9, 1, 1) }, uVakA = { value: 0 };
-  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTijd, uSchaal, uVak, uVakA, uDun },
+  const uDun = { value: 1 }, uPlaf = { value: new THREE.Vector2(9, 0) }, uVak = { value: new THREE.Vector4(0, 9, 1, 1) }, uVakA = { value: 0 };
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTijd, uSchaal, uVak, uVakA, uDun, uPlaf },
     vertexShader: `attribute vec3 van,naar; attribute vec4 kl; uniform float uSchaal,uDun; varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD;
       void main(){ vU=position.xy; vK=kl; if(kl.a<.004){ gl_Position=vec4(2.,2.,2.,1.); vW=vec3(0.); vC=vec4(0.,0.,0.,1.); vD=1.; return; }
         vec3 a=(viewMatrix*vec4(van,1.)).xyz, b=(viewMatrix*vec4(naar,1.)).xyz; float n=-.4, ua=0., ub=1.; // het stuk achter de camera valt weg
         if(a.z>n&&b.z>n){ gl_Position=vec4(2.,2.,2.,1.); vC=vec4(0.,0.,0.,1.); vW=vec3(0.); vD=1.; return; }
         if(a.z>n) ua=(n-a.z)/(b.z-a.z); if(b.z>n) ub=(n-a.z)/(b.z-a.z); float u=mix(ua,ub,position.y); vec3 p=mix(a,b,u), d=normalize(b-a), z=cross(d,normalize(p)); float l=length(z); z=l>1e-4?z/l:vec3(1.,0.,0.);
         float br=max(.34,2.6*-p.z/uSchaal)*uDun; p+=z*position.x*br; vU.y=u; vW=mix(van,naar,u); vD=smoothstep(3.,14.,-p.z); gl_Position=projectionMatrix*vec4(p,1.); vC=gl_Position; }`,
-    fragmentShader: `varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD; uniform float uTijd,uVakA; uniform vec4 uVak;
+    fragmentShader: `varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD; uniform float uTijd,uVakA; uniform vec4 uVak; uniform vec2 uPlaf;
       void main(){ float x=abs(vU.x), kern=smoothstep(.2,.04,x), gloed=pow(1.-x,3.)*.34, ver=pow(1.-vU.y,1.25)*(1.+2.2*exp(-vU.y*26.))*smoothstep(1.,.72,vU.y);
         float damp=.78+.22*sin(vW.x*.33+vW.y*.27+uTijd*.55)*sin(vW.z*.29-vW.y*.19-uTijd*.4); vec2 q=(vC.xy/vC.w-uVak.xy)/uVak.zw; float vrij=mix(1.,smoothstep(.75,1.35,length(q)),uVakA);
-        vec3 k=(mix(vK.rgb,vec3(1.),.45)*kern*.85+vK.rgb*gloed)*ver*damp*vK.a*vrij*vD; gl_FragColor=vec4(k,1.);
+        vec3 k=(mix(vK.rgb,vec3(1.),.45)*kern*.85+vK.rgb*gloed)*ver*damp*vK.a*vrij*vD*mix(1.,smoothstep(uPlaf.x,uPlaf.x-.16,vC.y/vC.w),uPlaf.y); gl_FragColor=vec4(k,1.);
         #include <colorspace_fragment>
       }` });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 5; m.visible = false; scene.add(m);
@@ -67,6 +67,7 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
     aNaar.needsUpdate = aKl.needsUpdate = true; uVakA.value = cijfers * (1 - .3 * L.groot);
   }
   L.dun = v => { uDun.value = v; };
+  L.plafond = (y, k) => uPlaf.value.set(y, k); // zo hoog op het scherm mogen de stralen komen: net onder de letters in de lucht
   // de plekken waar een zoeklicht de grond raakt: een zachte lichtvlek op de sneeuw
   const doek = document.createElement('canvas'); doek.width = doek.height = 64; { const x = doek.getContext('2d'), v = x.createRadialGradient(32, 32, 0, 32, 32, 32); v.addColorStop(0, '#fff'); v.addColorStop(.45, '#8a8a8a'); v.addColorStop(1, '#000'); x.fillStyle = v; x.fillRect(0, 0, 64, 64); }
   const vlek = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(doek), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), 6), vM = new THREE.Matrix4(); vlek.count = 0; vlek.frustumCulled = false; vlek.visible = false; vlek.renderOrder = 4; vlek.setColorAt(0, new THREE.Color()); scene.add(vlek);
