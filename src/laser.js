@@ -11,18 +11,18 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   const N = B.length, g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   const van = new Float32Array(N * 3), naar = new Float32Array(N * 3), kl = new Float32Array(N * 4); B.forEach((b, i) => van.set([b[0], b[3] === 1 ? b[1] : hoogte(b[0], b[2]) + b[1], b[2]], i * 3));
   const A = (n, a, k) => { const q = new THREE.InstancedBufferAttribute(a, k); q.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, q); return q; }, van0 = van.slice(), aVan = A('van', van, 3), aNaar = A('naar', naar, 3), aKl = A('kl', kl, 4); g.instanceCount = N;
-  const uVak = { value: new THREE.Vector4(0, 9, 1, 1) }, uVakA = { value: 0 };
-  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTijd, uSchaal, uVak, uVakA },
-    vertexShader: `attribute vec3 van,naar; attribute vec4 kl; uniform float uSchaal; varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD;
+  const uDun = { value: 1 }, uPlaf = { value: new THREE.Vector2(9, 0) }, uVak = { value: new THREE.Vector4(0, 9, 1, 1) }, uVakA = { value: 0 };
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTijd, uSchaal, uVak, uVakA, uDun, uPlaf },
+    vertexShader: `attribute vec3 van,naar; attribute vec4 kl; uniform float uSchaal,uDun; varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD;
       void main(){ vU=position.xy; vK=kl; if(kl.a<.004){ gl_Position=vec4(2.,2.,2.,1.); vW=vec3(0.); vC=vec4(0.,0.,0.,1.); vD=1.; return; }
         vec3 a=(viewMatrix*vec4(van,1.)).xyz, b=(viewMatrix*vec4(naar,1.)).xyz; float n=-.4, ua=0., ub=1.; // het stuk achter de camera valt weg
         if(a.z>n&&b.z>n){ gl_Position=vec4(2.,2.,2.,1.); vC=vec4(0.,0.,0.,1.); vW=vec3(0.); vD=1.; return; }
         if(a.z>n) ua=(n-a.z)/(b.z-a.z); if(b.z>n) ub=(n-a.z)/(b.z-a.z); float u=mix(ua,ub,position.y); vec3 p=mix(a,b,u), d=normalize(b-a), z=cross(d,normalize(p)); float l=length(z); z=l>1e-4?z/l:vec3(1.,0.,0.);
-        float br=max(.34,2.6*-p.z/uSchaal); p+=z*position.x*br; vU.y=u; vW=mix(van,naar,u); vD=smoothstep(3.,14.,-p.z); gl_Position=projectionMatrix*vec4(p,1.); vC=gl_Position; }`,
-    fragmentShader: `varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD; uniform float uTijd,uVakA; uniform vec4 uVak;
+        float br=max(.34,2.6*-p.z/uSchaal)*uDun; p+=z*position.x*br; vU.y=u; vW=mix(van,naar,u); vD=smoothstep(3.,14.,-p.z); gl_Position=projectionMatrix*vec4(p,1.); vC=gl_Position; }`,
+    fragmentShader: `varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD; uniform float uTijd,uVakA; uniform vec4 uVak; uniform vec2 uPlaf;
       void main(){ float x=abs(vU.x), kern=smoothstep(.2,.04,x), gloed=pow(1.-x,3.)*.34, ver=pow(1.-vU.y,1.25)*(1.+2.2*exp(-vU.y*26.))*smoothstep(1.,.72,vU.y);
         float damp=.78+.22*sin(vW.x*.33+vW.y*.27+uTijd*.55)*sin(vW.z*.29-vW.y*.19-uTijd*.4); vec2 q=(vC.xy/vC.w-uVak.xy)/uVak.zw; float vrij=mix(1.,smoothstep(.75,1.35,length(q)),uVakA);
-        vec3 k=(mix(vK.rgb,vec3(1.),.45)*kern*.85+vK.rgb*gloed)*ver*damp*vK.a*vrij*vD; gl_FragColor=vec4(k,1.);
+        vec3 k=(mix(vK.rgb,vec3(1.),.45)*kern*.85+vK.rgb*gloed)*ver*damp*vK.a*vrij*vD*mix(1.,smoothstep(uPlaf.x,uPlaf.x-.16,vC.y/vC.w),uPlaf.y); gl_FragColor=vec4(k,1.);
         #include <colorspace_fragment>
       }` });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 5; m.visible = false; scene.add(m);
@@ -38,12 +38,12 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   const VOLG = [1, 3, 2, 4, 1, 2, 3, 4, 1, 2]; // van tien tot een telkens een andere figuur
   const VOLG_ = [1, 3, 0, 4, 2], PAL_ = [0, 8, 3, 1, 9, 2, 5, 7].map(i => pal[i]); // na nul: om de vier seconden een andere figuur en een andere kleur
   L.zet = (T, kracht, rustig, cijfers, vol = 0, sinds = 0) => {
-    if (L.regie?.fans) return waaiers(L.regie, kracht * (T >= 0 ? vol : 1), rustig); if (verzet) { van.set(van0); aVan.needsUpdate = true; verzet = false; }
+    vlek.visible = false; if (L.regie?.fans) return waaiers(L.regie, kracht * (T >= 0 ? vol : 1), rustig); if (verzet) { van.set(van0); aVan.needsUpdate = true; verzet = false; }
     if (L.regie) return waaier(L.regie, kracht * (T >= 0 ? vol : 1), rustig);
     if (T >= 0) return naNul(kracht * vol, rustig, cijfers, max(0, sinds));
     const op = glad(-20.5, -16, T) * .2 + glad(-16, -10.4, T) * .28 + glad(-10.4, -1, T) * .52; L.op = T < -20.5 ? 0 : op * kracht * L.adem; m.visible = L.op > .004; if (!m.visible) { L.puls = 0; return; }
-    const tel = T + 10, stap = T < -10 ? floor((T + 28) / 4) : floor(tel), in_ = T < -10 ? glad(0, 1.6, (T + 28) / 4 % 1 * 4) : glad(0, .42, tel - floor(tel)), fig = s => T < -10 ? FIG[((s % 3) + 3) % 3] : FIG[VOLG[klem(s, 0, 9)]], nu = fig(stap), oud = T >= -10 && stap === 0 ? FIG[(floor(18 / 4)) % 3] : fig(stap - 1);
-    const kl_ = s => pal[T < -10 ? ((s % 3) + 3) % 3 : klem(s, 0, 9) + 1], w = T >= -10 && T < 0 ? tel - floor(tel) : 9; kA.copy(T >= -10 && stap === 0 ? pal[1] : kl_(stap - 1)).lerp(kl_(stap), in_); kB.copy(kA).lerp(kl_(stap + 2), .55); L.kleur.copy(kA); L.puls = rustig ? 0 : glad(0, .1, w) * exp(-w * 3.4);
+    const tel = T + 10, stap = T < -10 ? floor((T + 28) / 4) : floor(tel), na_ = T >= -10 && T < 0 ? glad(.55, 1, tel - floor(tel)) : 0, in_ = T < -10 ? glad(0, 1.6, (T + 28) / 4 % 1 * 4) : glad(0, .42, tel - floor(tel)), fig = s => T < -10 ? FIG[((s % 3) + 3) % 3] : FIG[VOLG[klem(s, 0, 9)]], nu = fig(stap), oud = T >= -10 && stap === 0 ? FIG[(floor(18 / 4)) % 3] : fig(stap - 1);
+    const kl_ = s => pal[T < -10 ? ((s % 3) + 3) % 3 : klem(s, 0, 9) + 1], w = T >= -10 && T < 0 ? tel - floor(tel) : 9; kA.copy(T >= -10 && stap === 0 ? pal[1] : kl_(stap - 1)).lerp(kl_(stap), in_); if (L.vooraf) { if (T >= -10) kA.copy(kl_(stap)).lerp(kl_(min(9, stap + 1)), na_); else { const f = (T + 28) / 4; kA.copy(kl_(stap)).lerp(T < -12.01 ? kl_(stap + 1) : pal[1], glad(.86, 1, f - floor(f))); } } /* de kleur loopt over naar de volgende VOOR de tel valt: na een beeldwissel blijft ze dus staan */ kB.copy(kA).lerp(kl_(stap + 2), L.vooraf ? .3 : .55); L.kleur.copy(kA); L.puls = rustig ? 0 : glad(0, .1, w) * exp(-w * 3.4);
     const samen = glad(-1.15, -.12, T), tt = rustig ? T * .3 : T;
     B.forEach((b, i) => {
       const rang = ((i * 7) % N) / N, aan = glad(rang * .92, rang * .92 + .1, op * 1.02), [z0, v0] = oud(b, i, tt), [z1, v1] = nu(b, i, tt); let zij = meng(z0, z1, in_), voor = meng(v0, v1, in_); const j = i * 3;
@@ -66,6 +66,11 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
     });
     aNaar.needsUpdate = aKl.needsUpdate = true; uVakA.value = cijfers * (1 - .3 * L.groot);
   }
+  L.dun = v => { uDun.value = v; };
+  L.plafond = (y, k) => uPlaf.value.set(y, k); // zo hoog op het scherm mogen de stralen komen: net onder de letters in de lucht
+  // de plekken waar een zoeklicht de grond raakt: een zachte lichtvlek op de sneeuw
+  const doek = document.createElement('canvas'); doek.width = doek.height = 64; { const x = doek.getContext('2d'), v = x.createRadialGradient(32, 32, 0, 32, 32, 32); v.addColorStop(0, '#fff'); v.addColorStop(.45, '#8a8a8a'); v.addColorStop(1, '#000'); x.fillStyle = v; x.fillRect(0, 0, 64, 64); }
+  const vlek = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(doek), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), 6), vM = new THREE.Matrix4(); vlek.count = 0; vlek.frustumCulled = false; vlek.visible = false; vlek.renderOrder = 4; vlek.setColorAt(0, new THREE.Color()); scene.add(vlek);
   // In de verre beelden: een enkele waaier achter de huizen, netjes van links naar rechts opengevouwen, zodat er nooit twee stralen kruisen.
   // R = { k: sterkte, open: hoe ver de buitenste stralen overhellen, hoog: tot waar ze reiken, a en b: de kleuren om de drie stralen }
   function waaier(R, sterk, rustig) {
@@ -78,8 +83,9 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   // fans = [{ n: hoeveel stralen, van, tot: het begin en het einde van de rij waar ze staan, open: hoe ver de buitenste overhellen, hoog: tot waar ze reiken, k: sterkte, a en b: de kleuren om de drie stralen, golf: een lichtgolf van binnen naar buiten }]
   function waaiers(R, sterk, rustig) {
     L.op = sterk * (R.k ?? 1); L.puls = 0; m.visible = L.op > .004; if (!m.visible) return; let i = 0; verzet = true; kA.set(R.fans[0].a); L.kleur.copy(kA);
-    for (const f of R.fans) { let lx = f.tot[0] - f.van[0], lz = f.tot[2] - f.van[2]; const l = Math.hypot(lx, lz) || 1; lx /= l; lz /= l; kA.set(f.a); kB.set(f.b || f.a);
-      for (let q = 0; q < f.n && i < N; q++, i++) { const u = f.n > 1 ? q / (f.n - 1) * 2 - 1 : 0, w = (u + 1) / 2, j = i * 3, o = i * 4, h = u * f.open, c = min(q, f.n - 1 - q) % 3 === 1 ? kB : kA, zij = Math.tan(h) * f.hoog, x = meng(f.van[0], f.tot[0], w), z = meng(f.van[2], f.tot[2], w), y = meng(f.van[1], f.tot[1], w);
+    for (const f of R.fans) { if (f.spots) { let n = 0; for (const [a, b, c_] of f.spots) { if (i >= N) break; const j = i * 3, o = i * 4, y = hoogte(b[0], b[1]); van.set(a, j); naar.set([b[0], y + .1, b[1]], j); kA.set(c_); kA.toArray(kl, o); kl[o + 3] = L.op * f.k; i++; vlek.setMatrixAt(n, vM.makeScale(f.r, 1, f.r).setPosition(b[0], y + .13, b[1])); vlek.setColorAt(n, kB.copy(kA).multiplyScalar(f.k * L.op * .3)); n++; } vlek.count = n; vlek.visible = n > 0; vlek.instanceMatrix.needsUpdate = vlek.instanceColor.needsUpdate = true; continue; }
+      let lx = f.tot[0] - f.van[0], lz = f.tot[2] - f.van[2]; const l = Math.hypot(lx, lz) || 1; lx /= l; lz /= l; kA.set(f.a); kB.set(f.b || f.a);
+      for (let q = 0; q < f.n && i < N; q++, i++) { const u = f.n > 1 ? q / (f.n - 1) * 2 - 1 : 0, w = (u + 1) / 2, j = i * 3, o = i * 4, h = u * f.open + (f.zwenk || 0), c = min(q, f.n - 1 - q) % 3 === 1 ? kB : kA, zij = Math.tan(h) * f.hoog, x = meng(f.van[0], f.tot[0], w), z = meng(f.van[2], f.tot[2], w), y = meng(f.van[1], f.tot[1], w);
         van[j] = x; van[j + 1] = y; van[j + 2] = z; naar[j] = x + lx * zij; naar[j + 1] = y + f.hoog; naar[j + 2] = z + lz * zij; kl[o] = c.r; kl[o + 1] = c.g; kl[o + 2] = c.b; kl[o + 3] = L.op * (f.k ?? 1) * (rustig ? .6 : 1) * (f.golf === undefined ? 1 : .72 + .28 * cos((abs(u) * 1.2 - f.golf) * 2 * PI)); } }
     for (; i < N; i++) kl[i * 4 + 3] = 0; aVan.needsUpdate = aNaar.needsUpdate = aKl.needsUpdate = true; uVakA.value = 0;
   }
@@ -89,8 +95,8 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
 // Het bord op de boog in de laatste tellen: vuurwerk dat erop ontploft, met de tekst of het cijfer ervoor
 export function maakBordvuur({ THREE, breed, hoog, tekst }) {
   const uT = { value: 0 }, uN = { value: 0 }, uP = { value: 0 }, uA = { value: 0 };
-  const mat = new THREE.ShaderMaterial({ transparent: true, uniforms: { uT, uN, uP, uA, uM: { value: tekst } }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `varying vec2 vU; uniform float uT,uN,uP,uA; uniform sampler2D uM; const float V=${(breed / hoog).toFixed(3)};
+  const mat = new THREE.ShaderMaterial({ transparent: true, uniforms: { uT, uN, uP, uA, uM: { value: tekst }, uD: { value: 1 } }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `varying vec2 vU; uniform float uT,uN,uP,uA,uD; uniform sampler2D uM; const float V=${(breed / hoog).toFixed(3)};
       float r(float n){ return fract(sin(n*91.345+4.7)*43758.5453); }
       vec3 kleur(float n){ float k=floor(r(n)*6.); return k<1.?vec3(1.,.72,.2):k<2.?vec3(1.,.25,.3):k<3.?vec3(.25,.75,1.):k<4.?vec3(.35,1.,.5):k<5.?vec3(.8,.35,1.):vec3(1.,.95,.8); }
       vec3 knal(vec2 p,float i){ float duur=1.5+.5*r(i+3.), q=uT/duur+r(i), n=floor(q)*17.+i*5., u=fract(q); vec2 c=vec2((r(n)*.9-.45)*V,.02+r(n+1.)*.3); vec3 k=kleur(n+2.); float s=0.;
@@ -99,7 +105,7 @@ export function maakBordvuur({ THREE, breed, hoog, tekst }) {
         for(float j=0.;j<2.;j++){ float m=j<.5?18.:11., h=(floor(a*m)+.5)/m, z=R*(j<.5?1.:.58)*(.9+.2*r(n+h*50.+j)); vec2 e=vec2(cos((h-.5)*6.28318),sin((h-.5)*6.28318)); float langs=dot(d,e), dw=length(d-e*langs), st=smoothstep(z-.13*(1.-w*.5),z,langs)*smoothstep(z+.012,z,langs); s+=st*exp(-dw*dw*9000.)*1.2+exp(-dot(d-e*z,d-e*z)*2600.); }
         return (k*s+k*exp(-l*l*60.)*.3*(1.-w)+vec3(1.)*exp(-l*l*900.)*(1.-smoothstep(0.,.25,w)))*uit; }
       void main(){ vec2 p=vec2((vU.x-.5)*V,vU.y-.5); vec3 k=mix(vec3(.012,.018,.075),vec3(.05,.045,.2),1.-vU.y); for(float i=0.;i<7.;i++) k+=knal(p,i)*smoothstep(i-.02,i+1.,uN);
-        vec4 t=texture2D(uM,vU); k=mix(k,t.rgb/max(t.a,.001)*(1.+.35*uP),t.a); vec2 b=abs(p)-vec2(V*.5,.5)+.028; float rand=max(b.x,b.y); k=mix(k,vec3(.82,.46,.07)*(1.+.8*uP),smoothstep(-.014,-.006,rand)*smoothstep(.014,.006,rand)); gl_FragColor=vec4(k,uA);
+        vec4 t=texture2D(uM,vU); k=mix(k,t.rgb/max(t.a,.001)*(1.+.35*uP),t.a); vec2 b=abs(p)-vec2(V*.5,.5)+.028; float rand=max(b.x,b.y); k=mix(k,vec3(.82,.46,.07)*(1.+.8*uP),smoothstep(-.014,-.006,rand)*smoothstep(.014,.006,rand)); gl_FragColor=vec4(k*uD,uA);
         #include <colorspace_fragment>
       }` });
   const maak = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(breed, hoog), mat); m.visible = false; return m; };
