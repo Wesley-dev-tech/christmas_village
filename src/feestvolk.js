@@ -44,7 +44,7 @@ b.groep_ = a.groep_;
     },
     // de extra feestvierders krijgen in elk beeld een nieuwe plaats: P = [[x, z, richting], ...], twee na twee een paar dat samen klinkt
     zetGasten(P, naar) {
-      const G = F.gasten || []; G.forEach((m, i) => { const p = P[i]; F.los(m); m.randN = -1; m.isWeg = false; m.px = m.pz = undefined; if (!p) { m.schuil = 1; m.x = m.z = 1e6; return; } m.schuil = 0; m.x = p[0]; m.z = p[1]; m.ry = m.kr = p[2]; m.hoogte0 = m.vloer = hoogte(m.x, m.z); m.dta = 0; m.elleboog?.forEach(e => e.set(0, 0, 0)); m.rij = floor(m.z / 2.2) & 3; m.groep_ = 200 + (i >> 1); });
+      const G = F.gasten || []; G.forEach((m, i) => { const p = P[i]; F.los(m); m.randN = -1; m.isWeg = false; m.px = m.pz = undefined; if (!p) { m.schuil = 1; m.x = m.z = 1e6; return; } m.schuil = 0; m.x = p[0]; m.z = p[1]; m.ry = m.kr = p[2]; m.hoogte0 = m.vloer = hoogte(m.x, m.z); m.helt = [-Math.atan((hoogte(m.x, m.z + .3) - hoogte(m.x, m.z - .3)) / .6), Math.atan((hoogte(m.x + .3, m.z) - hoogte(m.x - .3, m.z)) / .6)]; /* op een helling ligt de schaduw mee schuin */ m.dta = 0; m.elleboog?.forEach(e => e.set(0, 0, 0)); m.rij = floor(m.z / 2.2) & 3; m.groep_ = 200 + (i >> 1); });
       for (let i = 0; i + 1 < min(P.length, G.length); i += 2) if (P[i][3]) F.paar(G[i], G[i + 1], P[i][3] - 1);
     },
     // vul lege plekken in dit beeld: n paren in de vakken V = [[x0, x1, z0, z1], ...], enkel waar niemand of niets staat, en waar ze het hele beeld lang van kop tot teen te zien zijn. naar = [x, z] waar ze naar kijken, vrij = plekken die leeg blijven [x, z, straal]
