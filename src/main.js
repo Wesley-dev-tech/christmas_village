@@ -1718,18 +1718,18 @@ function walsPaar(n, T) { // plek vanaf het midden van de vijver, kijkrichting v
   const M = VS.wals.M, u = T / M, W = walsP, glij = T + .3 * M / TAU * Math.sin(TAU * (u - .06)); W.tel = u; W.ry = n * 2.3 + .4 - Math.PI * u - .1 * Math.sin(TAU * u);
   if (n > WALSN) { const p = VS.wals.kant || [0, 0]; W.x = p[0]; W.z = p[1]; W.lx = W.lz = 0; return W; } // papa en mama, aan de rand
   if (!n) { const a = -.5 * T; W.x = .3 * Math.sin(a); W.z = .3 * Math.cos(a); W.lx = -.02 * Math.sin(a); W.lz = -.02 * Math.cos(a); W.h = 0; return W; }
-  const h = W.h = (n - 1) / WALSN * TAU + .29 * glij, R = 4.85 + .16 * Math.sin(n * 1.9 + T * .5); W.x = Math.sin(h) * R; W.z = Math.cos(h) * R; W.lx = -.045 * Math.sin(h); W.lz = -.045 * Math.cos(h); return W;
+  const h = W.h = (n - 1) / WALSN * TAU + .29 * glij, R = 4.6 + .16 * Math.sin(n * 1.9 + T * .5); W.x = Math.sin(h) * R; W.z = Math.cos(h) * R; W.lx = -.045 * Math.sin(h); W.lz = -.045 * Math.cos(h); return W;
 }
 function walsHouding(m, n, zij, T, y0 = 0, AF = .215) { // zij = 0 de heer, 1 de dame
   const W = walsPaar(n, T), q = zij ? -1 : 1, c = Math.cos(W.ry), sn = Math.sin(W.ry), u = W.tel, L = VS.wals.lift, los = !n && L && T > L[0] && T < L[3] ? glad(L[0], L[1], T) * (1 - glad(L[2], L[3], T)) : 0, diep = (.5 + .5 * Math.cos(TAU * (u - .07))) * (1 - los * (zij ? 1 : .6));
   m.los = 0; m.uit = .1; m.wals = 1; m.spin = zij ? .22 + .1 * diep + .2 * los : 0; H.ry = W.ry + (zij ? Math.PI : 0);
   const X0 = q * .045, Z0 = -q * AF; H.x = VIJVER.x + W.x + X0 * c + Z0 * sn; H.z = VIJVER.z + W.z - X0 * sn + Z0 * c; const f = W.lx * Math.sin(H.ry) + W.lz * Math.cos(H.ry), z = W.lx * Math.cos(H.ry) - W.lz * Math.sin(H.ry); H.lx = f; H.lz = -z;
   // de voeten: elk been doet om de andere maat de grote pas. Heer rechts vooruit en dan links achteruit, de dame in spiegelbeeld
-  H.b[0] = [-.1 - .3 * diep, .2 + .6 * diep, .03]; H.b[1] = [-.1 - .3 * diep, .2 + .6 * diep, .03];
-  for (const k of [0, 1]) { const paar_ = (zij ? 1 - k : k), v = ((u - paar_ + 1.001) % 2 + 2) % 2 - 1, w = glad(-.24, .1, v) * (1 - glad(.2, .72, v)) * (1 - los), voor = k === 0 ? 1 : -1, b = H.b[k], a = H.b[1 - k], sluit = demp(v, .3, .55, .62, .9) * (1 - los); b[0] -= .4 * w * voor; b[1] += (voor > 0 ? -.12 : .1) * w; a[0] += .3 * w * voor; a[1] += .16 * w; b[2] += .13 * sluit; }
+  { const dp = diep * (n > WALSN && zij ? .5 : 1); H.b[0] = [-.1 - .3 * dp, .2 + .6 * dp, .03]; H.b[1] = [-.1 - .3 * dp, .2 + .6 * dp, .03]; }
+  for (const k of [0, 1]) { const paar_ = (zij ? 1 - k : k), v = ((u - paar_ + 1.001) % 2 + 2) % 2 - 1, w = glad(-.24, .1, v) * (1 - glad(.2, .72, v)) * (1 - los), voor = k === 0 ? 1 : -1, b = H.b[k], a = H.b[1 - k], sluit = demp(v, .3, .55, .62, .9) * (1 - los); const jas = n > WALSN && zij ? .45 : 1; /* mama's lange mantel laat geen grote pas toe */ b[0] -= .4 * w * voor * jas; b[1] += (voor > 0 ? -.12 : .1) * w; a[0] += .3 * w * voor * jas; a[1] += .16 * w; b[2] += .13 * sluit; }
   H.buk = zij ? -.05 - .03 * diep : .02; H.romp = .05 * Math.sin(TAU * u) * q; H.hx = zij ? -.1 : .1; H.hy = .1 * Math.sin(TAU * u / 2 + n);
   const D = .045 * diep, punt = (k, X, Y, Z, w = 1) => { const yy = Y - D; HAND[k].w = 0; eindHand(k, W.x + X * c + Z * sn + W.lx * yy, yy + y0, W.z - X * sn + Z * c + W.lz * yy, w); };
-  if (!los) { if (zij) { punt(1, -.15, 1.4, -.16); punt(0, .55, 1.37, .045); } else { punt(0, -.17, 1.2, .29); punt(1, .55, 1.37, -.02); } return; }
+  if (!los) { if (zij) { punt(1, -.15, 1.4, -.16); punt(0, .55, 1.37, .045); } else { n > WALSN ? punt(0, -.27, 1.2, .2) : punt(0, -.17, 1.2, .29); punt(1, .55, 1.37, -.02); } return; }
   // de tilfiguur: hij neemt haar bij de lende, tilt haar in de draai op en zet haar op de maat weer neer. Op de hoogste noot gaan haar armen open
   const op = .4 * los + .13 * demp(T - L[4], -.36, 0, .06, .4), g = glad(0, .3, los), hoogst = glad(L[4] - .4, L[4], T) * (1 - glad(L[2] - .1, L[2] + .3, T)), l = (a, b) => a + (b - a) * g;
   if (zij) { H.y += op; m.los = glad(.05, .5, los); H.lx += .1 * los; H.buk -= .1 * los; H.b[0] = [l(H.b[0][0], .22), l(H.b[0][1], .35 + .75 * los), .05]; H.b[1] = [l(H.b[1][0], .1), l(H.b[1][1], .25), .05]; H.hx = -.22 * los - .1; punt(1, l(-.15, -.17), 1.41, l(-.16, -.14)); punt(0, l(.55, .2), l(1.37, 1.42), l(.045, -.14)); H.a[0] = [-.12, 1.75, -.12]; H.a[1] = [-.12, 1.75, -.12]; for (const k of [0, 1]) HAND[k].w = 1 - hoogst; }
