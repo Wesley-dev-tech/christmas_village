@@ -15,7 +15,7 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTijd, uSchaal, uVak, uVakA, uDun, uPlaf },
     vertexShader: `attribute vec3 van,naar; attribute vec4 kl; attribute vec2 vorm; uniform float uSchaal,uDun; varying vec2 vS; varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD;
       void main(){ vU=position.xy; vK=kl; vS=vorm; if(kl.a<.004){ gl_Position=vec4(2.,2.,2.,1.); vW=vec3(0.); vC=vec4(0.,0.,0.,1.); vD=1.; return; }
-        if(vorm.y<0.){ vec4 q=viewMatrix*vec4(van,1.); q.xyz*=1.-.5/max(1.,length(q.xyz)); q.xy+=vec2(position.x,position.y*2.-1.)*(vorm.x+.012*-q.z); vU=vec2(position.x,position.y*2.-1.); vW=van; vD=1.; gl_Position=projectionMatrix*q; vC=gl_Position; return; } // een lamp die naar het publiek kijkt: een ronde gloed
+        if(vorm.y<0.){ vec4 q=viewMatrix*vec4(van,1.); q.xyz*=1.-.5/max(1.,length(q.xyz)); q.xy+=vec2(position.x,position.y*2.-1.)*(vorm.x+.018*-q.z); vU=vec2(position.x,position.y*2.-1.); vW=van; vD=1.; gl_Position=projectionMatrix*q; vC=gl_Position; return; } // een lamp die naar het publiek kijkt: een ronde gloed
         vec3 a=(viewMatrix*vec4(van,1.)).xyz, b=(viewMatrix*vec4(naar,1.)).xyz; float n=-.4, ua=0., ub=1.; // het stuk achter de camera valt weg
         if(a.z>n&&b.z>n){ gl_Position=vec4(2.,2.,2.,1.); vC=vec4(0.,0.,0.,1.); vW=vec3(0.); vD=1.; return; }
         if(a.z>n) ua=(n-a.z)/(b.z-a.z); if(b.z>n) ub=(n-a.z)/(b.z-a.z); float u=mix(ua,ub,position.y); vec3 p=mix(a,b,u), d=normalize(b-a), z=cross(d,normalize(p)); float l=length(z); z=l>1e-4?z/l:vec3(1.,0.,0.);
