@@ -5297,7 +5297,7 @@ $('k-sfeer').onclick = () => { const r = ['nacht', 'dag', 'schemer']; kiesSfeer(
 let sneeuwStand = 1; // 0 = droog, 1 = sneeuw, 2 = storm
 $('k-sneeuw').onclick = () => { sneeuwStand = (sneeuwStand + 1) % 3; $('k-sneeuw').setAttribute('aria-pressed', sneeuwStand > 0); if (sneeuwStand === 2) geluid('wind'); else geluid('plop'); meld(['Geen sneeuw', 'Het sneeuwt', 'Sneeuwstorm!'][sneeuwStand], 1500); };
 $('k-kerstman').onclick = () => keuze.hidden ? openKerstman() : sluitKeuze();
-$('k-feest').onclick = () => { if (kshow.aan) gaNaar('show'); else if (kshow.straks) return; else if (window.proefAftellen) { controls.autoRotate = false; sluitKeuze(); toonCadeau('nieuwjaar'); } /* enkel in het testvoorbeeld: zelf het aftellen starten */ else if (totMiddernacht() < 75 && totMiddernacht() > NACHTVAN) meld('Nog even geduld, zo meteen tellen we af naar middernacht', 5000); else { controls.autoRotate = false; sluitKeuze(); toonCadeau(); } }; // eerst het cadeau, openen start de show
+$('k-feest').onclick = () => { if (kshow.aan) gaNaar('show'); else if (kshow.straks) return; else if (window.proefAftellen) { controls.autoRotate = false; sluitKeuze(); toonCadeau('nieuwjaar'); } /* enkel in het testvoorbeeld: zelf het aftellen starten */ else if (totMiddernacht() < 75 && totMiddernacht() > NACHTVAN) meld('Nog even geduld: tik hier opnieuw in de laatste 20 seconden en tel mee af', 5000); else if (magAftellen()) { controls.autoRotate = false; sluitKeuze(); startShow(); } /* de laatste seconden van het jaar: meteen aftellen, gelijk met de klok */ else { controls.autoRotate = false; sluitKeuze(); toonCadeau(); } }; // eerst het cadeau, openen start de show
 $('k-wijze').onclick = () => { controls.autoRotate = false; geluid('plop'); kiesWijze(kaart.modus ? 'route' : 'vrij'); };
 function gaBinnen() { controls.autoRotate = false; sluitKeuze(); kerk.ga(); meld('De deuren gaan open. Kom binnen', 2600); }
 $('k-binnen').onclick = gaBinnen; $('k-luid').onclick = () => { const k = raakvlakken.find(q => q.userData.naam === 'kerk'); tik(k, new V3(0, 9, -17.5)); };
@@ -5826,10 +5826,10 @@ function zetFeestdag() {
   const P = periode(), rest = totMiddernacht(), nacht = magAftellen(rest), nu = P.soort + P.feest + nacht; STEM.show = haalShow(geluidVan(P)); haalShow(geluidVan(periode(new Date(Date.now() + 6e5)))); if (rest < 600) { haalShow(NACHTKLANK); maakScript('middernacht'); } else if (P.soort === 'nieuwjaar') maakScript(rustig ? 'nieuwjaar' : 'middernacht'); // wat straks nodig is, ligt tien minuten vooraf klaar
   if (nu !== wasPeriode) { // middernacht: een andere wens, en op een feestdag de show
     wasPeriode = nu; zetWens(P); const loopt = kshow.S?.van && (kshow.aan || kshow.straks); // wie al mee aftelt, zit goed
-    if (nacht) { if (bezet() && cadeau.hidden) meld('Bijna middernacht! Kom naar het dorp en tel mee af', 6000); } else if (!loopt) { feestWacht = magVanzelf() && cadeau.hidden; if (feestWacht && bezet()) meld(`${P.groet} De ${P.naam} begint zo meteen`, 6000); }
+    if (nacht) { if (bezet() && cadeau.hidden) meld('Bijna middernacht! Tik in het dorp op de feestknop en tel mee af', 6000); } else if (!loopt) { feestWacht = magVanzelf() && cadeau.hidden; if (feestWacht && bezet()) meld(`${P.groet} De ${P.naam} begint zo meteen`, 6000); }
     if (!P.feest && cadeau.zelf && !cadeau.hidden) { cadeau.hidden = true; document.body.classList.remove('cadeau'); }
   }
-  if (nacht && rest > .8 && !document.hidden && !bezet() && performance.now() - overgeslagen > 6e4) startShow(); // mag het geluid nog niet, dan verschijnt het cadeau
+  // het aftellen start niet meer vanzelf: enkel wie in de laatste seconden zelf op de feestknop tikt, telt mee af, gelijk met de klok
   if (feestWacht && STEM.show.klaar && !document.hidden && !bezet()) { feestWacht = false; kshow.gezien = true; toonCadeau(); cadeau.zelf = true; }
   if (P.feest && !repet.nu && (kshow.aan || cadeau.zelf && !cadeau.hidden && !laadbeeld && !buiten)) feestGehad(); // wie het cadeau of de show vandaag al zag, krijgt ze niet nog eens vanzelf. Op het startscherm telt het nog niet
 }
