@@ -1144,7 +1144,7 @@ const SIERKLEUR = { warm: ['#ffd58a'], bont: BONT, ijs: ['#8fd0ff', '#f2f9ff'], 
   });
 }
 const dorpDelen = dorp.klaar(scene, true, vastMat, 26);
-lampjes(gloedPlekken.filter(g => g[1] === 4.6).map(([p]) => ({ p: new V3(p.x, 3.6, p.z), k: '#c9762f' })), scene, .75, 0, .2);
+const lantaarnGloed = lampjes(gloedPlekken.filter(g => g[1] === 4.6).map(([p]) => ({ p: new V3(p.x, 3.6, p.z), k: '#c9762f' })), scene, .75, 0, .2);
 maakSnoeren(snoeren, scene); lampjes(lampLijst, scene, .15); station.lampen = lampjes(station.lampLijst, scene, .15); station.lampen.frustumCulled = true; station.lampen.geometry.computeBoundingSphere();
 
 await adem(14);
@@ -1736,7 +1736,7 @@ function walsHouding(m, n, zij, T, y0 = 0, AF = .215) { // zij = 0 de heer, 1 de
   else { H.hx = -.16 * los; const y = 1.03 + op; punt(0, l(-.17, -.17), l(1.2, y), l(.29, .19)); punt(1, l(.55, .12), l(1.37, y), l(-.02, .19)); }
 }
 function schaatsHouding(m, t) {
-  m.wals = 0; if (VS.wals) { const r = dansers().indexOf(m), S = VS.wals.solo ||= { [[6, 7, 8, 9].find(i => !dansers()[i].vrouw)]: [5, 0], [[6, 7, 8, 9].find(i => dansers()[i].vrouw)]: [5, 1] }; if (r > 5 && !S[r]) { m.spin = m.uit = m.los = 0; H.x = H.z = 900; H.y = -40; return; } /* bij de solisten is er een heer: hij danst met een van de dames, de andere twee rusten even */ const [n, zij] = r < 6 ? [[0, 1, 3][r >> 1], r % 2] : S[r]; m.spin = m.uit = m.los = 0; walsHouding(m, n, zij, VS.wals.t); return; }
+  m.wals = 0; if (VS.geenIjs) { m.spin = m.uit = m.los = 0; H.x = H.z = 900; H.y = -40; return; } /* de baan is nog leeg */ if (VS.wals) { const r = dansers().indexOf(m), S = VS.wals.solo ||= { [[6, 7, 8, 9].find(i => !dansers()[i].vrouw)]: [5, 0], [[6, 7, 8, 9].find(i => dansers()[i].vrouw)]: [5, 1] }; if (r > 5 && !S[r]) { m.spin = m.uit = m.los = 0; H.x = H.z = 900; H.y = -40; return; } /* bij de solisten is er een heer: hij danst met een van de dames, de andere twee rusten even */ const [n, zij] = r < 6 ? [[0, 1, 3][r >> 1], r % 2] : S[r]; m.spin = m.uit = m.los = 0; walsHouding(m, n, zij, VS.wals.t); return; }
   const A = IJSDANS.aan; if (!A) { schaatsLus(m, t); return; } const r = dansers().indexOf(m);
   if (A.soort === 'show') { const w = glad(A.t0, A.t0 + 1.3, A.t); if (w < 1) { if (A.van) glijHouding(m, r, A.van.P, Math.min(A.van.t + A.t, (A.van.P.n - 1) * DANS_STAP)); else { const o = IJS.u; IJS.u = (((A.u0 + A.t) % IJS.C) + IJS.C) % IJS.C; schaatsLus(m, t); IJS.u = o; } neemHouding(m, vA); vA.deel = 0; nulHouding(m); } dansHouding(m, r, A.t, A.P); if (w < 1) mengHouding(m, vA, w); return; }
   const w0 = glad(0, 1.2, A.t), w1 = glad(A.duur - 1.2, A.duur, A.t); if (w0 < 1) { if (A.van.show) dansHouding(m, r, Math.min(A.van.t + A.t, 64.4), A.van.P); else glijHouding(m, r, A.van.P, A.van.t + A.t); neemHouding(m, vA); vA.deel = 1; const o = baanPunt(A.van.P, r, Math.min(A.van.t + A.t, (A.van.P.n - 1) * DANS_STAP)), ox = (H.x - VIJVER.x - o.x) * (1 - w0), oz = (H.z - VIJVER.z - o.z) * (1 - w0); nulHouding(m); glijHouding(m, r, A.P, A.t); mengHouding(m, vA, w0); H.x += ox; H.z += oz; }
@@ -2288,6 +2288,8 @@ function volkHouding(m, v, t) {
   else if (D === 'praat') { const om = Math.sin(t * .9 + f) > (m.nr % 2 ? 0 : -.2) ? 1 : 0; m.zg = (m.zg || 0) + (om - (m.zg || 0)) * Math.min(1, m.dt1 * 5); gebaar(m, t, k, m.zg); lacht(t, m, .5); }
   else if (D === 'wijs' && B) wijst(m, k, B[0], B[1], B[2], 1); else if (D === 'mok') { const slok = demp((t + f * 3) % 6, 1, 1.6, 2.6, 3.2); grijp(k, q * meng(.13, .05, slok), meng(1.1, 1.42, slok), meng(.3, .21, slok), 1); H.hx -= .12 * slok; }
   else if (D === 'draag') { const n = v.neer || 0; for (const j of [0, 1]) grijp(j, (j ? 1 : -1) * .2, meng(1.08, .93, n), meng(.33, .42, n), v.los !== undefined ? 1 - v.los : 1); H.buk += .22 * n * (1 - (v.los || 0)); }
+  else if (D === 'rek') { const u = v.rek || 0; for (const j of [0, 1]) grijp(j, (j ? 1 : -1) * meng(.3, .34 - .1 * u, u), meng(1.0, 1.82, u), meng(.12, -.04, u), glad(0, .25, u)); H.buk -= .13 * u; H.hx -= .22 * u; H.lz += .04 * Math.sin(t * 1.3) * u; }
+  else if (D === 'draagbezem') { grijp(k, q * .17, 1.12, .24, 1); grijp(1 - k, q * .1, .84, .27, 1); }
   else if (D === 'veeg') { const z = Math.sin(t * 3.4 + f); grijp(k, q * (.05 + .1 * z), 1.24, .27, 1); grijp(1 - k, -q * .1 + q * .2 * z, .92, .37, 1); H.buk += .14; H.romp += .12 * z * q; }
   else if (D === 'klink') { const o = demp((VS.t - (v.op ?? 0)) , -.5, -.05, .5, 1); grijp(k, q * .12, 1.14 + .36 * o, .3 + .14 * o, 1); } else if (D === 'zing') { H.lz += .07 * Math.sin(maat * Math.PI + (m.nr % 2) * .3); H.hx -= .1; lacht(t, m, .4); }
   else if (D === 'gooi') { const u = ((VS.t - f % 1 * 2.083 + 20.833) / 2.083) % 1, op = demp(u, .3, .55, .62, .7), los_ = demp(u, .62, .7, .78, .95); grijp(k, q * .24, 1.2 + .5 * op + .25 * los_, .2 - .34 * op + .32 * los_, 1); H.buk += .16 * los_ - .08 * op; }
@@ -3365,20 +3367,20 @@ let schok = 0;
 const puntLichten = [['#ffb25e', 95, 0, 7, 7, 32], ['#ffb25e', 90, 0, 7, -9.5, 28], ['#ffa550', 60, -10, 6, 1, 24], ['#ffa550', 60, 10, 6, 1, 24], ['#ffb060', 70, CAROUSEL.x, 9.5, CAROUSEL.z + 5, 24], ['#ffc48a', 60, -4, 5.5, 23, 15]].map(([k, i, x, y, z, d]) => { const l = new THREE.PointLight(k, i, d, 1.9); l.position.set(x, y, z); l.userData.i = i; scene.add(l); return l; });
 
 /* ---------- Rook ---------- */
-const uTrein = { value: new THREE.Vector3() }, uRook = { value: new THREE.Color('#fff') };
+const uTrein = { value: new THREE.Vector3() }, uRook = { value: new THREE.Color('#fff') }, uRookOp = { value: 9 }; // uRookOp: hoe ver de schouwen al roken. 0 = nog geen enkele, vanaf 2 allemaal voluit
 {
   const per = 12, tr = 26, n = schouwen.length * per + tr, pos = new Float32Array(n * 3), d = new Float32Array(n * 2); let i = 0;
   schouwen.forEach((s, j) => { for (let k = 0; k < per; k++, i++) { pos.set([s.x, s.y, s.z], i * 3); d.set([(k + (j * .37) % 1) / per, 0], i * 2); } });
   for (let k = 0; k < tr; k++, i++) d.set([k / tr, 1], i * 2);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('d', new THREE.BufferAttribute(d, 2));
   const p = new THREE.Points(g, new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { uTijd, uSchaal, uTrein, uRook, uT1 },
-    vertexShader: `attribute vec2 d; uniform float uTijd,uSchaal; uniform vec3 uTrein; uniform vec4 uT1; varying float vA;
+    transparent: true, depthWrite: false, uniforms: { uTijd, uSchaal, uTrein, uRook, uT1, uRookOp },
+    vertexShader: `attribute vec2 d; uniform float uTijd,uSchaal,uRookOp; uniform vec3 uTrein; uniform vec4 uT1; varying float vA;
       void main(){ float trein=d.y, duur=mix(7.,3.4,trein), u=fract(uTijd/duur+d.x), s=u*duur; vec3 p=position;
       if(trein>.5){ float a=uTrein.x+1.65/uTrein.z-uTrein.y*s; p=vec3(sin(a)*uTrein.z,3.3,cos(a)*uTrein.z); }
       p.y+=s*mix(.62,.8,trein); p.x+=u*u*2.6+sin(s*1.3+d.x*40.)*.14*s*.5; p.z+=sin(s+d.x*70.)*.12*s*.4;
       vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=min((.45+u*1.9)*uSchaal/-mv.z,260.);
-      vA=smoothstep(0.,.1,u)*pow(1.-u,1.5)*.42*(1.-.72*trein*clamp(uT1.x,0.,1.)); /* in de show een dunne pluim, zodat het publiek erachter zichtbaar blijft */ }`,
+      vA=smoothstep(0.,.1,u)*pow(1.-u,1.5)*.42*(1.-.72*trein*clamp(uT1.x,0.,1.)); /* in de show een dunne pluim, zodat het publiek erachter zichtbaar blijft */ if(trein<.5&&uRookOp<8.){ float h=clamp(uRookOp-fract(position.x*.37+position.z*.61),0.,1.); vA*=2.1*smoothstep(0.,.12,h)*(1.-smoothstep(h*1.3-.15,h*1.3+.05,u)); } /* in de opening van de winterfilm groeit elke pluim vanuit haar schouw */ }`,
     fragmentShader: `varying float vA; uniform vec3 uRook; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=smoothstep(1.,.1,d)*vA; if(a<.004) discard; gl_FragColor=vec4(uRook,a);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -3980,8 +3982,8 @@ await adem(27);
 /* ---------- Sferen ---------- */
 const SFEREN = {
   dag: { naam: 'Dag', boven: '#3f86c6', midden: '#9cc8e6', horizon: '#f3e4d8', hs: '#c3dcff', hg: '#a9a2b0', hi: .82, zon: '#ffe6c2', zi: 1.75, zp: [-48, 58, 40], licht: .75, lamp: .4, gloed: 0, punt: 0, ster: 0, maan: 0, vlok: '#ffffff', rook: '#f2f4fa', belicht: 1.3 },
-  dageraad: { naam: 'Dageraad', boven: '#0c1738', midden: '#2b3a74', horizon: '#75699a', hs: '#6f86d6', hg: '#3f3f66', hi: .84, zon: '#a9b4ff', zi: 1.0, zp: [-60, 40, 30], licht: 1.5, lamp: 1, gloed: .5, punt: .9, ster: .45, maan: .4, vlok: '#dfe6ff', rook: '#9a9cc4', belicht: 1.04 }, // enkel in de winterfilm: vlak voor zonsopgang, zonder noorderlicht
-  ochtend: { naam: 'Ochtend', boven: '#4c74ba', midden: '#d99fb6', horizon: '#ffc9a4', hs: '#c3b6ee', hg: '#8d7488', hi: .9, zon: '#ffb894', zi: 1.5, zp: [-60, 40, 36], licht: 1.2, lamp: .75, gloed: .25, punt: .45, ster: .05, maan: .2, vlok: '#fff2f0', rook: '#efd3dc', belicht: 1.12 },
+  dageraad: { naam: 'Dageraad', boven: '#0c1738', midden: '#2b3a74', horizon: '#54548c', hs: '#5674c8', hg: '#2c3358', hi: .74, zon: '#8fa4f0', zi: .8, zp: [-60, 40, 30], licht: 1.7, lamp: .5, gloed: .24, punt: .3, ster: .45, maan: .4, vlok: '#cfd8ff', rook: '#8d92c0', belicht: 1.0 }, // enkel in de winterfilm: vlak voor zonsopgang, zonder noorderlicht
+  ochtend: { naam: 'Ochtend', boven: '#4c74ba', midden: '#c98cae', horizon: '#ffbd9a', hs: '#a9a0e6', hg: '#7a6684', hi: .84, zon: '#ffab88', zi: 1.3, zp: [-60, 40, 36], licht: 1.45, lamp: .5, gloed: .16, punt: .25, ster: .05, maan: .2, vlok: '#fff2f0', rook: '#efd3dc', belicht: 1.0 },
   schemer: { naam: 'Schemer', boven: '#223c78', midden: '#8b6cab', horizon: '#f2a58e', hs: '#8fa0ea', hg: '#6a5680', hi: .92, zon: '#ffa283', zi: 1.4, zp: [-68, 32, 36], licht: 1.45, lamp: 1, gloed: .42, punt: .8, ster: .35, maan: .55, vlok: '#f4ecff', rook: '#c9b6d6', belicht: 1 },
   nacht: { naam: 'Nacht', boven: '#040919', midden: '#10244c', horizon: '#33517f', hs: '#5674c8', hg: '#232f52', hi: .8, zon: '#a8c0ff', zi: 1, zp: [-55, 50, -28], licht: 1.55, lamp: 1.05, gloed: .5, punt: 1, ster: 1, maan: 1, vlok: '#cfdcff', rook: '#7f8fb8', belicht: 1.05 }
 };
@@ -4494,10 +4496,22 @@ function schakelHuis(id) {
   meld(`Huis nummer ${id + 1}: licht ${uit ? 'uit' : 'aan'}`, 1600);
 }
 // Voor een film: lichtjes van het dorp een voor een zacht laten aan- of uitgaan. Een plek = alles wat licht geeft in een bol rond [x, y, z], samen met de gloed op de grond eronder
-const straatlicht = { oud: new Map(), oudG: new Map(),
-  plek(x, y, z, r, gloed = 0) { const p = dorpDelen.licht.geometry.attributes.position, L = []; for (let i = 0; i < p.count; i++) if ((p.getX(i) - x) ** 2 + (p.getY(i) - y) ** 2 + (p.getZ(i) - z) ** 2 < r * r) L.push(i); return { L, G: gloed ? gloedPlekken.map((q, i) => Math.hypot(q[0].x - x, q[0].z - z) < gloed ? i : -1).filter(i => i >= 0) : [], v: 1 }; },
-  zet(P, v, uit = [.03, .035, .06]) { if (Math.abs(P.v - v) < .002) return; P.v = v; const k = dorpDelen.licht.geometry.attributes.color, g = gloedMesh.geometry.attributes.color; for (const i of P.L) { let o = this.oud.get(i); if (!o) this.oud.set(i, o = [k.getX(i), k.getY(i), k.getZ(i)]); k.setXYZ(i, meng(uit[0], o[0], v), meng(uit[1], o[1], v), meng(uit[2], o[2], v)); } for (const n of P.G) for (let j = n * 4; j < n * 4 + 4; j++) { let o = this.oudG.get(j); if (o === undefined) this.oudG.set(j, o = g.getX(j)); g.setXYZ(j, o * v, o * v, o * v); } k.needsUpdate = true; if (P.G.length) g.needsUpdate = true; },
-  herstel() { if (!this.oud.size && !this.oudG.size) return; const k = dorpDelen.licht.geometry.attributes.color, g = gloedMesh.geometry.attributes.color; for (const [i, o] of this.oud) k.setXYZ(i, ...o); for (const [j, o] of this.oudG) g.setXYZ(j, o, o, o); this.oud.clear(); this.oudG.clear(); k.needsUpdate = g.needsUpdate = true; } };
+// Een ding = { L: hoekpunten, G: gloedvlakken, H: nummer van het lichtpuntje van een lantaarn, v: hoe fel het nu brandt }
+const straatlicht = { oud: new Map(), oudG: new Map(), oudH: new Map(),
+  lantaarns() { const p = dorpDelen.licht.geometry.attributes.position; let h = 0; return gloedPlekken.map((q, i) => [q, i]).filter(([q]) => q[1] === 4.6).map(([q, i]) => { const L = []; for (let j = 0; j < p.count; j++) if (Math.hypot(p.getX(j) - q[0].x, p.getZ(j) - q[0].z) < .4 && p.getY(j) > 3 && p.getY(j) < 4) L.push(j); return { x: q[0].x, z: q[0].z, L, G: [i], H: h++, v: 1 }; }); },
+  ramen() { // alle ramen van de huizen en de kerk, en het lampje en de gloed bij elke voordeur
+    const p = dorpDelen.licht.geometry.attributes.position, v = new V3(), R = raamLijst.map(({ m, x, y, z, w, h }) => { const c = new V3(x, y + h / 2, z).applyMatrix4(m), H = HUIZEN.reduce((a, q) => Math.hypot(q.x - c.x, q.z - c.z) < Math.hypot(a.x - c.x, a.z - c.z) ? q : a); return { x: c.x, y: c.y, z: c.z, huis: H.id, inv: m.clone().invert(), m: [x, y, z, w, h], L: [], G: [], v: 1 }; }), vak = new Map(), S = (x, z) => Math.floor(x / 2) + ',' + Math.floor(z / 2);
+    const D = HUIZEN.map(q => ({ deur: q.id, huis: q.id, L: [], G: gloedPlekken.map((g, i) => g[2] === q.id ? i : -1).filter(i => i >= 0), v: 1 })); for (const d of D) { const g = gloedPlekken[d.G[0]]; d.x = g?.[0].x ?? 1e9; d.z = g?.[0].z ?? 1e9; d.y = 2; }
+    const K_ = [-1, 1].flatMap(s => [-2, -1, 0, 1, 2].map(i => ({ x: s * 4.2, y: 3, z: -26.9 - s * i * 2.6, huis: -1, L: [], G: [], v: 1 })));
+    for (const r of R) for (const a of [-1.5, 0, 1.5]) for (const b of [-1.5, 0, 1.5]) { const s = S(r.x + a, r.z + b); if (!vak.has(s)) vak.set(s, new Set()); vak.get(s).add(r); }
+    for (let i = 0; i < p.count; i++) { const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i); if (Z < -19.5 && Math.abs(X) < 4.4 && Math.abs(X) > 4 && Y < 5.2) { K_.reduce((a, q) => Math.hypot(q.x - X, q.z - Z) < Math.hypot(a.x - X, a.z - Z) ? q : a).L.push(i); continue; }
+      let klaar = false; for (const r of vak.get(S(X, Z)) || []) { v.set(X, Y, Z).applyMatrix4(r.inv); const [x, y, z, w, h] = r.m; if (Math.abs(v.x - x) < w / 2 + .03 && v.y > y - .03 && v.y < y + h + .03 && Math.abs(v.z - z) < .12) { r.L.push(i); klaar = true; break; } }
+      if (!klaar && Y > 1.8 && Y < 2.3) for (const d of D) if (Math.hypot(d.x - X, d.z - Z) < 2.3) { d.L.push(i); break; } }
+    return [...R, ...D, ...K_].filter(r => r.L.length); },
+  zet(P, v, uit = [.03, .035, .06]) { if (Math.abs(P.v - v) < .002) return; P.v = v; const k = dorpDelen.licht.geometry.attributes.color, g = gloedMesh.geometry.attributes.color; for (const i of P.L) { let o = this.oud.get(i); if (!o) this.oud.set(i, o = [k.getX(i), k.getY(i), k.getZ(i)]); k.setXYZ(i, meng(uit[0], o[0], v), meng(uit[1], o[1], v), meng(uit[2], o[2], v)); } for (const n of P.G) for (let j = n * 4; j < n * 4 + 4; j++) { let o = this.oudG.get(j); if (o === undefined) this.oudG.set(j, o = g.getX(j)); g.setXYZ(j, o * v, o * v, o * v); }
+    if (P.H !== undefined) { const h = lantaarnGloed.geometry.attributes.kleur; let o = this.oudH.get(P.H); if (!o) this.oudH.set(P.H, o = [h.getX(P.H), h.getY(P.H), h.getZ(P.H)]); h.setXYZ(P.H, o[0] * v, o[1] * v, o[2] * v); h.needsUpdate = true; } k.needsUpdate = true; if (P.G.length) g.needsUpdate = true; },
+  rook(v) { uRookOp.value = v; },
+  herstel() { uRookOp.value = 9; if (!this.oud.size && !this.oudG.size && !this.oudH.size) return; const k = dorpDelen.licht.geometry.attributes.color, g = gloedMesh.geometry.attributes.color, h = lantaarnGloed.geometry.attributes.kleur; for (const [i, o] of this.oud) k.setXYZ(i, ...o); for (const [j, o] of this.oudG) g.setXYZ(j, o, o, o); for (const [i, o] of this.oudH) h.setXYZ(i, ...o); this.oud.clear(); this.oudG.clear(); this.oudH.clear(); k.needsUpdate = g.needsUpdate = h.needsUpdate = true; } };
 const BOOMKLEUREN = [['#ffd58a'], BONT, ['#ff4a4a', '#fff1dc'], ['#7fc4ff', '#f0f8ff']], BOOMNAMEN = ['warm wit', 'bont', 'rood en wit', 'ijsblauw']; let boomStand = 0;
 function kleurBoom() { boomStand = (boomStand + 1) % 4; const a = boomLicht.geometry.attributes.kleur, c = new THREE.Color(), l = BOOMKLEUREN[boomStand]; for (let i = 0; i < a.count; i++) { c.set(l[i % l.length]); a.setXYZ(i, c.r, c.g, c.b); } a.needsUpdate = true; geluid('tover'); regenVonken(ster.position, 90, BOOMKLEUREN[boomStand]); meld(`Kerstboom: ${BOOMNAMEN[boomStand]}`, 1600); }
 const extra = { molen: 1, carrousel: 1, paardFase: 0, molenTot: 0, treinTot: 0, sprong: -1, trein: 1, storm: 0, feest: 0, sneeuwman: 1 };
