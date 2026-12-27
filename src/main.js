@@ -1731,7 +1731,7 @@ function walsHouding(m, n, zij, T, y0 = 0, AF = .215) { // zij = 0 de heer, 1 de
   const D = .045 * diep, punt = (k, X, Y, Z, w = 1) => { const yy = Y - D; HAND[k].w = 0; eindHand(k, W.x + X * c + Z * sn + W.lx * yy, yy + y0, W.z - X * sn + Z * c + W.lz * yy, w); };
   if (!los) { if (zij) { punt(1, -.15, 1.4, -.16); punt(0, .55, 1.37, .045); } else { punt(0, -.17, 1.2, .29); punt(1, .55, 1.37, -.02); } return; }
   // de tilfiguur: hij neemt haar bij de lende, tilt haar in de draai op en zet haar op de maat weer neer. Op de hoogste noot gaan haar armen open
-  const op = .4 * los, g = glad(0, .3, los), hoogst = glad(L[4] - .4, L[4], T) * (1 - glad(L[2] - .1, L[2] + .3, T)), l = (a, b) => a + (b - a) * g;
+  const op = .4 * los + .13 * demp(T - L[4], -.36, 0, .06, .4), g = glad(0, .3, los), hoogst = glad(L[4] - .4, L[4], T) * (1 - glad(L[2] - .1, L[2] + .3, T)), l = (a, b) => a + (b - a) * g;
   if (zij) { H.y += op; m.los = glad(.05, .5, los); H.lx += .1 * los; H.buk -= .1 * los; H.b[0] = [l(H.b[0][0], .22), l(H.b[0][1], .35 + .75 * los), .05]; H.b[1] = [l(H.b[1][0], .1), l(H.b[1][1], .25), .05]; H.hx = -.22 * los - .1; punt(1, l(-.15, -.17), 1.41, l(-.16, -.14)); punt(0, l(.55, .2), l(1.37, 1.42), l(.045, -.14)); H.a[0] = [-.12, 1.75, -.12]; H.a[1] = [-.12, 1.75, -.12]; for (const k of [0, 1]) HAND[k].w = 1 - hoogst; }
   else { H.hx = -.16 * los; const y = 1.03 + op; punt(0, l(-.17, -.17), l(1.2, y), l(.29, .19)); punt(1, l(.55, .12), l(1.37, y), l(-.02, .19)); }
 }
@@ -2289,6 +2289,7 @@ function volkHouding(m, v, t) {
   else if (D === 'wijs' && B) wijst(m, k, B[0], B[1], B[2], 1); else if (D === 'mok') { const slok = demp((t + f * 3) % 6, 1, 1.6, 2.6, 3.2); grijp(k, q * meng(.13, .05, slok), meng(1.1, 1.42, slok), meng(.3, .21, slok), 1); H.hx -= .12 * slok; }
   else if (D === 'klink') { const o = demp((VS.t - (v.op ?? 0)) , -.5, -.05, .5, 1); grijp(k, q * .12, 1.14 + .36 * o, .3 + .14 * o, 1); } else if (D === 'zing') { H.lz += .07 * Math.sin(maat * Math.PI + (m.nr % 2) * .3); H.hx -= .1; lacht(t, m, .4); }
   else if (D === 'gooi') { const u = ((VS.t - f % 1 * 2.083 + 20.833) / 2.083) % 1, op = demp(u, .3, .55, .62, .7), los_ = demp(u, .62, .7, .78, .95); grijp(k, q * .24, 1.2 + .5 * op + .25 * los_, .2 - .34 * op + .32 * los_, 1); H.buk += .16 * los_ - .08 * op; }
+  if (VS.hup > 0 && !loopt && v.zit === undefined && (D === 'juich' || D === 'wuif' || D === 'klap' && m.kind)) { H.y += VS.hup * (m.kind ? .2 : .1) * (.7 + .3 * Math.sin(f * 7)); if (D === 'juich') for (const j of [0, 1]) grijp(j, (j ? 1 : -1) * .27, 1.86, .06, VS.hup); }
   if (v.zit !== undefined) { m.los = 1; H.lz = 0; H.y = v.zit - HEUP * m.s; for (const j of [0, 1]) H.b[j] = v.been || [-1.42, 1.38, .08]; if (v.houd) for (const j of [0, 1]) grijp(j, (j ? 1 : -1) * .14, 1.0, .34, 1); }
   for (const j of [0, 1]) { const d = HAND[j], z_ = j ? 1 : -1, op_ = d.w > 0 && d.lok && D !== 'mok' ? glad(1.3, 1.42, d.p.y) : 0; if (op_) { const x_ = .19 * m.kop + .07; if (d.p.x * z_ < x_) d.p.x = z_ * meng(d.p.x * z_, x_, op_); } }
   const o = (m.nr * 38 + 36) * 4, d = drukte.bot; d[o] = 1; d[o + 1] = 4 + k; d[o + 2] = 0; d[o + 3] = 0; d[o + 4] = m.f;
