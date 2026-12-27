@@ -6062,8 +6062,9 @@ function lus(nu) {
 const fijn = { was: 0, traag: 0, stop: false, beeld: null };
 function pasKwaliteit(echt) {
   const F = fijn;
+  if (kshow.aan && kshow.film && VS.fijn && mobiel && pr > VS.fijn) { F.vol ||= pr; pr = VS.fijn; moetMeten = true; } // een avondbeeld vol lampen kost op een gsm het meest per beeldpunt: dat begint meteen wat minder fijn, op de beeldwissel zelf
   if (kshow.aan && kshow.film) { // in een film: was het vorige beeld te zwaar voor dit toestel, dan tekent de rest wat lichter. De wissel gebeurt op een beeldwissel, na de film komt de volle kwaliteit terug
-    F.fn = (F.fn || 0) + 1; if (echt > .045) F.fz = (F.fz || 0) + 1; F.ft = (F.ft || 0) + echt; if (VS.knip !== F.fk || F.ft > 1.5) { if (F.fn > 20 && (F.ft / F.fn > .036 || (F.fz || 0) / F.fn > .15) && pr > 1.3) { F.vol ||= pr; pr = Math.max(1.3, pr * .8); moetMeten = true; } F.fk = VS.knip; F.fn = F.fz = F.ft = 0; } return; // minder dan 28 beelden per seconde: iets minder fijn tekenen
+    F.fn = (F.fn || 0) + 1; if (echt > .045) F.fz = (F.fz || 0) + 1; F.ft = (F.ft || 0) + echt; if (VS.knip !== F.fk || F.ft > 1.5) { if (F.fn > 20 && (F.ft / F.fn > (VS.stil ? .0262 : .036) /* de winterfilm mikt op 40 beelden per seconde */ || (F.fz || 0) / F.fn > .15) && pr > 1.3) { F.vol ||= pr; pr = Math.max(1.3, pr * .8); moetMeten = true; } F.fk = VS.knip; F.fn = F.fz = F.ft = 0; } return; // minder dan 28 beelden per seconde: iets minder fijn tekenen
   } else if (F.vol) { pr = F.vol; F.vol = 0; F.fn = F.fz = 0; moetMeten = true; }
   if (F.stop) return; const verhaalt = kman.soort === 'verhaal', film_ = kshow.aan || verhaalt; if (!film_ && stappen >= 2 && !F.was) { duur = beelden = 0; return; }
   duur += echt; beelden++; const nuBeeld = kshow.aan ? opnameNu : verhaalt ? kman.beeld : null, wissel = nuBeeld !== F.beeld; F.beeld = nuBeeld; if (beelden < 90 || film_ && !wissel) return;
