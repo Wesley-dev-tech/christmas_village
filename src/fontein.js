@@ -12,7 +12,7 @@ export function maakFonteinen({ THREE, groep, uTijd, uSchaal, slot, mobiel, hoog
       vec3 baan(vec4 b,vec3 d,float v,float a){ return b.xyz+d*v*a-vec3(0.,${(G / 2).toFixed(1)}*a*a,0.); }
       void main(){ int s=int(w+.5); vec4 b=uB[s]; float k=uK[s]; vU=position.xy; vG=0.; if(k<.03){ gl_Position=vec4(2.,2.,2.,1.); vK=vec4(0.); return; }
         float h=b.w*k; vec4 mv; vec2 kant; float br;
-        if(z.w<0.){ vG=1.; mv=modelViewMatrix*vec4(b.x,b.y+h*.34,b.z,1.); mv.xy+=vec2(position.x*h*.42,(position.y-.5)*h*1.3); gl_Position=projectionMatrix*mv; vK=vec4(1.,.58,.2,.17*k); return; }
+        if(z.w<0.){ vG=1.; mv=modelViewMatrix*vec4(b.x,b.y+h*.34,b.z,1.); mv.xy+=vec2(position.x*h*.3,(position.y-.5)*h*1.05); gl_Position=projectionMatrix*mv; vK=vec4(1.,.58,.2,.17*k); return; }
         float v0=sqrt(${(2 * G).toFixed(1)}*h), T=1.55*v0/${G.toFixed(1)}, a=fract(uTijd/T+z.x)*T, v=v0*(.7+.3*sqrt(z.y)), hoek=z.z*6.2832, wijd=.012+.1*z.w*z.w; vec3 d=vec3(sin(hoek)*wijd,sqrt(1.-wijd*wijd),cos(hoek)*wijd);
         float u=a/T, duur=.045+.02*z.w; vec3 p=baan(b,d,v,a), q=baan(b,d,v,max(0.,a-duur)); if(p.y<b.y-.05){ gl_Position=vec4(2.,2.,2.,1.); vK=vec4(0.); return; }
         vec4 A=projectionMatrix*modelViewMatrix*vec4(p,1.), B=projectionMatrix*modelViewMatrix*vec4(q,1.); if(A.w<.1||B.w<.1){ gl_Position=vec4(2.,2.,2.,1.); vK=vec4(0.); return; }
