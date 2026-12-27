@@ -2292,7 +2292,7 @@ function volkHouding(m, v, t) {
   if (VS.hup > 0 && !loopt && v.zit === undefined && (D === 'juich' || D === 'wuif' || D === 'klap' && m.kind)) { H.y += VS.hup * (m.kind ? .2 : .1) * (.7 + .3 * Math.sin(f * 7)); if (D === 'juich') for (const j of [0, 1]) grijp(j, (j ? 1 : -1) * .27, 1.86, .06, VS.hup); }
   if (v.zit !== undefined) { m.los = 1; H.lz = 0; H.y = v.zit - HEUP * m.s; for (const j of [0, 1]) H.b[j] = v.been || [-1.42, 1.38, .08]; if (v.houd) for (const j of [0, 1]) grijp(j, (j ? 1 : -1) * .14, 1.0, .34, 1); }
   for (const j of [0, 1]) { const d = HAND[j], z_ = j ? 1 : -1, op_ = d.w > 0 && d.lok && D !== 'mok' ? glad(1.3, 1.42, d.p.y) : 0; if (op_) { const x_ = .19 * m.kop + .07; if (d.p.x * z_ < x_) d.p.x = z_ * meng(d.p.x * z_, x_, op_); } }
-  const o = (m.nr * 38 + 36) * 4, d = drukte.bot; d[o] = 1; d[o + 1] = 4 + k; d[o + 2] = 0; d[o + 3] = 0; d[o + 4] = m.f;
+  const o = (m.nr * 38 + 36) * 4, d = drukte.bot; d[o] = 1; d[o + 1] = 4 + k; d[o + 2] = 0; d[o + 3] = v.licht || 0; d[o + 4] = m.f;
 }
 function menigteHouding(m, i, t) {
   if (VS.volk) { const v = VS.volk[m.nr]; if (v) { volkHouding(m, v, t); return; } }

@@ -77,7 +77,7 @@ export function bouwKampvuur(g) {
     /* de slee met hout en een deken, en de vacht voor de hond */
     b.met(.32, 0, 2.98, 1.15, () => { for (const s of [-1, 1]) { stok(b, [s * .17, .035, -.42], [s * .17, .035, .36], .016, IJZER, 'vast', 6); const kr = a => [s * .17, .035 + .11 * (1 - cos(a)), .36 + .11 * sin(a)]; for (let i = 0; i < 6; i++) stok(b, kr(i / 6 * 2.5), kr((i + 1) / 6 * 2.5), .016, IJZER, 'vast', 6); for (const z of [-.3, .22]) stok(b, [s * .17, .04, z], [s * .15, .2, z], .016, H2, 'vast', 6); } for (let i = 0; i < 4; i++) b.doos(.085, .022, .84, -.147 + i * .098, .2, -.03, i % 2 ? '#b03040' : '#c4394a'); for (const z of [-.3, .22]) b.doos(.4, .02, .05, 0, .185, z, H2);
       for (const [x, y] of [[-.1, .285], [.04, .285], [.17, .275], [-.03, .4], [.1, .4]]) stam([x, y, -.4], [x, y, .12], .064, x > 0 ? H2 : '#7f5434'); b.doos(.3, .05, .16, .01, .222, .24, '#2f6a45'); b.doos(.302, .012, .162, .01, .24, .24, '#f1d9a6'); });
-    b.met(HOND[0], .04, HOND[1], .62, () => vacht(.92, 1.12));
+    b.met(HOND[0], .04, HOND[1], .62, () => vacht(.92, 1.12, 0, 0, '#a5323f'));
   });
   spar.push([KV.x - 1.72, KV.z - 2.86, .34, 'warm'], [KV.x + 1.5, KV.z - 2.72, .3, 'bont']);
   const tikvak = (deel, w, h, d, [x, z]) => raak(deel, w, h, d, KV.x + x, KV.z + z);
