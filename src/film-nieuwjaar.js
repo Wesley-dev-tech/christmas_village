@@ -78,11 +78,11 @@ export default ({ F, k, X, VS, a: A_ }) => {
   O('dorp', -20, -17, { volk: [105, [[-13, 13, 12, 37], [-2.4, 2.4, 39, 66]], [0, -4], { ruim: .78 }], wijd: 1, n: 'aftellen dorp', meer: { fans: A => ({ fans: DORPFANS(A, .9 + 1.3 * glad(-20, -17, A), .62, 120) }) }, cam: u => X.heelDorp(.82 - .22 * zacht(u), -.12 + .14 * u, .24, .3) });
   // het ijs komt drie keer terug in het aftellen, telkens voller en van een andere kant: dat is de opbouw
   const VX = -15, VZ = 23.5, IJSVOLK = (n, z1) => [n, [[-25, -2, 10, z1]], [VX, VZ], { ruim: .68, dicht: 3, weg: [[VX, VZ, 8]] }];
-  O('ijs', -17, -15, { volk: IJSVOLK(80, 40), n: 'aftellen op het ijs', meer: { voeten: 0 }, cam: u => [[-14.3, 2.6, 21], [-25.2 + .6 * u, 12 - .3 * u, 41.8 - .5 * u], 72] });
+  O('ijs', -17, -15, { volk: IJSVOLK(80, 40), n: 'aftellen op het ijs', meer: { voeten: 0 }, cam: u => [[-14.7, 3, 21], [-25.2 + .6 * u, 12 - .3 * u, 41.8 - .5 * u], 69] });
   O('bord', -15, -12, { volk: [105, [[-7, 7, 10, 25]], [0, -4], { ruim: .72, poort: true, keer: .4 }], n: 'aftellen bord', meer: TK, cam: u => [[0, 5.6, 12], [-.4 + .4 * u, 5.4 + .1 * u, 28.6 - .6 * u], 56] });
-  O('schouders', -12, -10, { volk: IJSVOLK(80, 36), n: 'aftellen, het ijs loopt vol', meer: { voeten: 0 }, cam: u => [[-15.3, 6.6, 23.2], [-29.8 + .7 * u, 12 - .3 * u, 39.6 - .3 * u], 72] });
+  O('schouders', -12, -10, { volk: IJSVOLK(80, 36), n: 'aftellen, het ijs loopt vol', meer: { voeten: 0 }, cam: u => [[-14.7, 6.7, 23.2], [-29.8 + .7 * u, 12 - .3 * u, 39.6 - .3 * u], 72] });
   O('tien', -10, -7, { volk: [100, [[-11, 11, 12, 32]], [0, -4], { ruim: .78, keer: .35 }], cijfer: 0.155, n: 'aftellen tien', meer: TK, cam: u => [[0, 9.5 + .2 * u, 0], [.3 - .3 * u, 4.6 - .2 * u, 34.6 - 1 * u], 56] });
-  O('roep', -7, -5, { volk: [105, [[-14, 14, 17, 48]], [0, -4], { ruim: .78 }], cijfer: 0.3, n: 'aftellen roep', meer: { voeten: 1, tekst: 1, lamp: [0, 5, 18, 30] }, cam: u => [[.1, 5, 24], [-.5 + .7 * u, 3.8, 14.5 + .2 * u], 74] });
+  O('roep', -7, -5, { weg: [[0, 16, 2]], /* wie vlak onder de camera staat, zou bij het springen met zijn muts in beeld komen */ volk: [105, [[-14, 14, 17, 48]], [0, -4], { ruim: .78 }], cijfer: 0.3, n: 'aftellen roep', meer: { voeten: 1, tekst: 1, lamp: [0, 5, 18, 30] }, cam: u => [[.1, 5, 24], [-.5 + .7 * u, 3.8, 14.5 + .2 * u], 74] });
   O('hoog', -5, -3, { volk: IJSVOLK(100, 36), cijfer: 0.15, n: 'aftellen boven het volle ijs', meer: { ...TK, voeten: 0, fans: ZIJFANS([[-11.7, 8, 15], [-22.3, 12.8, 44.7]], [['#8a4dff', '#ff3fa8'], ['#19c4ff', '#8a4dff']]) }, cam: u => [[-11.7, 8.1, 15], [-22.7 + .8 * u, 13 - .4 * u, 45 - .6 * u], 69] });
   O('drie', -3, 0, { volk: [105, [[-7, 7, 9, 25]], [0, -4], { ruim: .72, poort: true, keer: .3 }], cijfer: 0.145, n: 'aftellen drie', meer: { ...TK, licht: .7, grond: POORT([-3, -2, -1]) }, cam: u => [[.14, 8 + .2 * u, 0], [-.06 + .16 * u, 5.4 + .1 * u, 29.4 - .5 * u], 56] });
   // ---- middernacht
