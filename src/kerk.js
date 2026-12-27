@@ -148,7 +148,8 @@ export function maakKerk(o) {
     plekken: { buiten: { p: PAD[1][1], d: PAD[1][2], breed: 1 }, portaal: { p: PAD[2][1], d: PAD[2][2], breed: 1 }, gang: { p: PAD[3][1], d: PAD[3][2], breed: 1 }, stal: { p: PAD[4][1], d: PAD[4][2], breed: 1 }, kindje: { p: [.1, 1.72, -28.95], d: [0, 1.2, -30.7], breed: .6 }, toren: { p: [6.4, 5.4, -2.5], d: [0, 10.6, -17.5], breed: .3 } },
     zet(s) { if (s === null || s === undefined) { deur.vast = false; return; } deur.vast = s > 0; deur.s = deur.doel = klem(s, 0, 1); }, // stand van de deuren, 0 = dicht en 1 = open. Boven nul blijft die staan tot zet(0) of zet(null)
     feest: null, // tijdens de show: { m: sterkte, puls: 0-1 op de maat, tel }
-    slaan(n, klank) { slag.n = klem(Math.round(n), 1, 12); slag.t = 0; slag.vers = true; slag.klank = !!klank; return SLAG.aanloop + (slag.n - 1) * SLAG.om; }, // zonder geluid: dat start wie erom vraagt
+    slaan(n, klank, vanaf = 0) { slag.n = klem(Math.round(n), 1, 12); slag.t = vanaf; /* vanaf: de klok zwaait al, voor een film die op een slag begint */ slag.vers = true; slag.klank = !!klank; return SLAG.aanloop + (slag.n - 1) * SLAG.om; }, // zonder geluid: dat start wie erom vraagt
+    klokStil() { if (slag.t < 1e8) { slag.t = 1e9; klok.rotation.set(0, 0, 0); klepel.rotation.set(0, 0, 0); } },
     stopSlag() { if (slag.t < 1e8) { slag.n = Math.max(1, Math.min(slag.n, Math.floor((slag.t - SLAG.aanloop) / SLAG.om) + 1)); slag.klank = false; } },
     duiven: s => duif.op(s), // true = vlieg op, false = meteen weer op de rand, een getal = zoveel seconden na het opvliegen
     betreed(naam, direct) { // aangeroepen door gaNaar
