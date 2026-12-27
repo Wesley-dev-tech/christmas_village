@@ -104,7 +104,7 @@ nav .pijl{top:calc(50% - 10px)}nav .terug{left:-14px}nav .verder{right:-14px}
 @media (max-width:374px){.tegels button{font-size:11px}nav{left:20px;right:20px}}
 @media (max-height:640px){.tegels.op{max-height:188px}}
 @media (max-height:470px){:root{--rij:0px}.tegels.op{max-height:188px}}
-#melding{position:fixed;z-index:2;left:16px;right:16px;bottom:calc(84px + var(--rij) + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:12px;background:#1d1d48e6;text-align:center;transition:opacity .4s;pointer-events:none}
+#melding{font-variant-numeric:tabular-nums lining-nums;position:fixed;z-index:2;left:16px;right:16px;bottom:calc(84px + var(--rij) + env(safe-area-inset-bottom,0px));margin:auto;width:fit-content;max-width:calc(100% - 32px);padding:8px 14px;border-radius:12px;background:#1d1d48e6;text-align:center;transition:opacity .4s;pointer-events:none}
 #melding.weg{opacity:0}
 #wolk{position:fixed;z-index:1;left:0;top:0;max-width:min(290px,78vw);padding:8px 12px;border-radius:14px;background:var(--wit);color:#4a1020;font-weight:700;text-align:center;pointer-events:none;box-shadow:0 4px 16px #14143a66}
 #wolk.los::after,#wolk[data-kant=los]::after{display:none}
@@ -168,7 +168,7 @@ header{top:calc(14px + var(--boven,0px));left:calc(18px + env(safe-area-inset-le
 #stilbeeld.uit{opacity:0}
 #stilbeeld[hidden]{display:none}
 html.app #stilbeeld{bottom:auto;height:var(--vol,100%)}
-#cadeau.wacht .open{font-size:clamp(15px,4.4vw,22px);white-space:normal;max-width:min(92%,16em);text-align:center}
+#cadeau.wacht .open{font-size:clamp(15px,4.4vw,22px);white-space:normal;max-width:min(92%,16em);text-align:center;font-variant-numeric:tabular-nums lining-nums}
 #cadeau:focus-visible{outline:0}
 #cadeau:focus-visible .open{outline:3px solid #fff;outline-offset:3px}
 html.app #cadeau{bottom:auto;height:var(--vol,100%)}
