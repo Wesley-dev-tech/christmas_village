@@ -77,7 +77,7 @@ export function bouwKampvuur(g) {
     /* de slee met hout en een deken, en de vacht voor de hond */
     b.met(.32, 0, 2.98, 1.15, () => { for (const s of [-1, 1]) { stok(b, [s * .17, .035, -.42], [s * .17, .035, .36], .016, IJZER, 'vast', 6); const kr = a => [s * .17, .035 + .11 * (1 - cos(a)), .36 + .11 * sin(a)]; for (let i = 0; i < 6; i++) stok(b, kr(i / 6 * 2.5), kr((i + 1) / 6 * 2.5), .016, IJZER, 'vast', 6); for (const z of [-.3, .22]) stok(b, [s * .17, .04, z], [s * .15, .2, z], .016, H2, 'vast', 6); } for (let i = 0; i < 4; i++) b.doos(.085, .022, .84, -.147 + i * .098, .2, -.03, i % 2 ? '#b03040' : '#c4394a'); for (const z of [-.3, .22]) b.doos(.4, .02, .05, 0, .185, z, H2);
       for (const [x, y] of [[-.1, .285], [.04, .285], [.17, .275], [-.03, .4], [.1, .4]]) stam([x, y, -.4], [x, y, .12], .064, x > 0 ? H2 : '#7f5434'); b.doos(.3, .05, .16, .01, .222, .24, '#2f6a45'); b.doos(.302, .012, .162, .01, .24, .24, '#f1d9a6'); });
-    b.met(HOND[0], .04, HOND[1], .62, () => vacht(.92, 1.12));
+    b.met(HOND[0], .04, HOND[1], .62, () => vacht(.92, 1.12, 0, 0, '#a5323f'));
   });
   spar.push([KV.x - 1.72, KV.z - 2.86, .34, 'warm'], [KV.x + 1.5, KV.z - 2.72, .3, 'bont']);
   const tikvak = (deel, w, h, d, [x, z]) => raak(deel, w, h, d, KV.x + x, KV.z + z);
@@ -197,7 +197,7 @@ export function leefKampvuur({ k, h, g }) {
     if (!rustig && t > volgende) { volgende = t + willekeur(.5, 1.6); schiet(W(willekeur(-.2, .2), .6, willekeur(-.2, .2), new V3()), willekeur(-.35, .35), willekeur(1.2, 2.4), willekeur(-.35, .35), '#ffb45a', willekeur(.7, 1.3), .035, 1); }
     if (A.klank && !A.klank.paused && !k.muziekVrij()) { A.klank.pause(); A.klank = null; }
     // de hond: slaapt, ademt, en kijkt af en toe op
-    const c = t % 31, w = max(demp(c, 15, 16.4, 21, 22.8), na('hond', 4.6, 6), show ? kshow.kijk * .9 : 0), kw = min(1, na('hond', 4.2, 5.2) + (show ? kshow.kijk * .7 : 0) + .25 * demp(c, 17, 17.5, 20, 21)), ad = rustig ? 1 : 1 + .018 * sin(t * 1.5); maakM(M1, KV.x + HOND[0], Y + .055, KV.z + HOND[1], 0, .62, 0, 1.12); hond.setMatrixAt(0, M2.compose(v.set(0, 0, 0), Q.identity(), v2.set(ad, ad, 1)).premultiply(M1));
+    const c = t % 31, w = max(demp(c, 15, 16.4, 21, 22.8), na('hond', 4.6, 6), show ? kshow.kijk * .9 : 0), kw = min(1, na('hond', 4.2, 5.2) + (show ? kshow.kijk * .7 : 0) + .25 * demp(c, 17, 17.5, 20, 21)), ad = rustig ? 1 : 1 + .018 * sin(t * 1.5); maakM(M1, KV.x + HOND[0], Y + .055 - (VS.geenHond ? 9 : 0) /* enkel een oor in beeld is lelijker dan geen hond */, KV.z + HOND[1], 0, .62, 0, 1.12); hond.setMatrixAt(0, M2.compose(v.set(0, 0, 0), Q.identity(), v2.set(ad, ad, 1)).premultiply(M1));
     maakM(MK, 0, meng(.105, .27, w), meng(.33, .29, w), meng(.1, -.1, w) + .05 * sin(t * 3) * na('hond', 3, 4), w * (.35 * k.ruis1(t * .45, 7) + .1), .1 * w * sin(t * .8), 1).premultiply(M1); hondkop.setMatrixAt(0, MK); const open = max(.12, glad(.15, .6, w) * (1 - demp(t % 3.7, 3.4, 3.48, 3.54, 3.62))); for (const j of [0, 1]) hondoog.setMatrixAt(j, M2.compose(v.set((j ? 1 : -1) * .043, .078, .185), Q.identity(), v2.set(1, open, 1)).premultiply(MK)); staart.setMatrixAt(0, maakM(M2, 0, .1, -.44, .06, .35 + .5 * sin(t * 11) * kw * (rustig ? .3 : 1), 0, 1).premultiply(M1));
   }
   const rechtop = (uit, p, ry) => uit.compose(p, Q.setFromAxisAngle(OP, ry), EEN), langsDe = (uit, a, c) => uit.compose(a, Q.setFromUnitVectors(OP, v4.subVectors(c, a).normalize()), EEN), inHand = (m, j, slot) => zie(m) ? hand(m, j, new V3(), -.085, .03).add(v4.set(0, -.045, 0)) : slot.clone().setY(-9);
