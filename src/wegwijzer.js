@@ -62,7 +62,7 @@ if (!ver) gloedPlekken.push([new THREE.Vector3(x, 0, z), 2.6, -1, y0 + .02, .55]
     let h = 92; do { h -= 2; g.font = `600 ${h}px "Grenze Gotisch", "Alegreya Sans", serif`; } while (g.measureText(n).width > B * .7); g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(n), ty = y + RIJ / 2 + (w.actualBoundingBoxAscent - w.actualBoundingBoxDescent) / 2; g.fillStyle = 'rgba(0,0,0,.45)'; g.fillText(n, m + 2, ty + 4); g.fillStyle = '#ffedc4'; g.fillText(n, m, ty); g.restore(); } }); t.needsUpdate = true; };
   teken(); document.fonts?.load('600 92px "Grenze Gotisch"').then(teken).catch(() => {});
   const verf = new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: .36, roughness: .55 }); for (const q of groepen) q.children.at(-1).material = verf;
-  return { groepen, beurt() { if (volg()) groepen[1].visible = volg().visible; },
+  return { groepen, weg: false /* even niet te zien, voor een beeld waarin ze half aan de rand zouden staan */, beurt() { groepen[0].visible = !this.weg; groepen[1].visible = !this.weg && (volg() ? volg().visible : true); },
     // waar gaat een tik naartoe: de pijl op die hoogte
     bij(nr, y) { const [x, z, , P] = PALEN[nr], i = Math.round((TOP - (y - hoogte(x, z))) / STAP), n = P[max(0, min(P.length - 1, i))], [, , knop] = DOEL[n]; return { naam: n, knop, x, z, y: hoogte(x, z) + hoogteVan(P.indexOf(n)) }; } };
 }

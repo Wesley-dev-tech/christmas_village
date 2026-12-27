@@ -42,8 +42,8 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
     if (L.regie) return waaier(L.regie, kracht * (T >= 0 ? vol : 1), rustig);
     if (T >= 0) return naNul(kracht * vol, rustig, cijfers, max(0, sinds));
     const op = glad(-20.5, -16, T) * .2 + glad(-16, -10.4, T) * .28 + glad(-10.4, -1, T) * .52; L.op = T < -20.5 ? 0 : op * kracht * L.adem; m.visible = L.op > .004; if (!m.visible) { L.puls = 0; return; }
-    const tel = T + 10, stap = T < -10 ? floor((T + 28) / 4) : floor(tel), in_ = T < -10 ? glad(0, 1.6, (T + 28) / 4 % 1 * 4) : glad(0, .42, tel - floor(tel)), fig = s => T < -10 ? FIG[((s % 3) + 3) % 3] : FIG[VOLG[klem(s, 0, 9)]], nu = fig(stap), oud = T >= -10 && stap === 0 ? FIG[(floor(18 / 4)) % 3] : fig(stap - 1);
-    const kl_ = s => pal[T < -10 ? ((s % 3) + 3) % 3 : klem(s, 0, 9) + 1], w = T >= -10 && T < 0 ? tel - floor(tel) : 9; kA.copy(T >= -10 && stap === 0 ? pal[1] : kl_(stap - 1)).lerp(kl_(stap), in_); kB.copy(kA).lerp(kl_(stap + 2), .55); L.kleur.copy(kA); L.puls = rustig ? 0 : glad(0, .1, w) * exp(-w * 3.4);
+    const tel = T + 10, stap = T < -10 ? floor((T + 28) / 4) : floor(tel), na_ = T >= -10 && T < 0 ? glad(.55, 1, tel - floor(tel)) : 0, in_ = T < -10 ? glad(0, 1.6, (T + 28) / 4 % 1 * 4) : glad(0, .42, tel - floor(tel)), fig = s => T < -10 ? FIG[((s % 3) + 3) % 3] : FIG[VOLG[klem(s, 0, 9)]], nu = fig(stap), oud = T >= -10 && stap === 0 ? FIG[(floor(18 / 4)) % 3] : fig(stap - 1);
+    const kl_ = s => pal[T < -10 ? ((s % 3) + 3) % 3 : klem(s, 0, 9) + 1], w = T >= -10 && T < 0 ? tel - floor(tel) : 9; kA.copy(T >= -10 && stap === 0 ? pal[1] : kl_(stap - 1)).lerp(kl_(stap), in_); if (L.vooraf) { if (T >= -10) kA.copy(kl_(stap)).lerp(kl_(min(9, stap + 1)), na_); else { const f = (T + 28) / 4; kA.copy(kl_(stap)).lerp(T < -12.01 ? kl_(stap + 1) : pal[1], glad(.86, 1, f - floor(f))); } } /* de kleur loopt over naar de volgende VOOR de tel valt: na een beeldwissel blijft ze dus staan */ kB.copy(kA).lerp(kl_(stap + 2), L.vooraf ? .3 : .55); L.kleur.copy(kA); L.puls = rustig ? 0 : glad(0, .1, w) * exp(-w * 3.4);
     const samen = glad(-1.15, -.12, T), tt = rustig ? T * .3 : T;
     B.forEach((b, i) => {
       const rang = ((i * 7) % N) / N, aan = glad(rang * .92, rang * .92 + .1, op * 1.02), [z0, v0] = oud(b, i, tt), [z1, v1] = nu(b, i, tt); let zij = meng(z0, z1, in_), voor = meng(v0, v1, in_); const j = i * 3;
@@ -95,8 +95,8 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
 // Het bord op de boog in de laatste tellen: vuurwerk dat erop ontploft, met de tekst of het cijfer ervoor
 export function maakBordvuur({ THREE, breed, hoog, tekst }) {
   const uT = { value: 0 }, uN = { value: 0 }, uP = { value: 0 }, uA = { value: 0 };
-  const mat = new THREE.ShaderMaterial({ transparent: true, uniforms: { uT, uN, uP, uA, uM: { value: tekst } }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `varying vec2 vU; uniform float uT,uN,uP,uA; uniform sampler2D uM; const float V=${(breed / hoog).toFixed(3)};
+  const mat = new THREE.ShaderMaterial({ transparent: true, uniforms: { uT, uN, uP, uA, uM: { value: tekst }, uD: { value: 1 } }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `varying vec2 vU; uniform float uT,uN,uP,uA,uD; uniform sampler2D uM; const float V=${(breed / hoog).toFixed(3)};
       float r(float n){ return fract(sin(n*91.345+4.7)*43758.5453); }
       vec3 kleur(float n){ float k=floor(r(n)*6.); return k<1.?vec3(1.,.72,.2):k<2.?vec3(1.,.25,.3):k<3.?vec3(.25,.75,1.):k<4.?vec3(.35,1.,.5):k<5.?vec3(.8,.35,1.):vec3(1.,.95,.8); }
       vec3 knal(vec2 p,float i){ float duur=1.5+.5*r(i+3.), q=uT/duur+r(i), n=floor(q)*17.+i*5., u=fract(q); vec2 c=vec2((r(n)*.9-.45)*V,.02+r(n+1.)*.3); vec3 k=kleur(n+2.); float s=0.;
@@ -105,7 +105,7 @@ export function maakBordvuur({ THREE, breed, hoog, tekst }) {
         for(float j=0.;j<2.;j++){ float m=j<.5?18.:11., h=(floor(a*m)+.5)/m, z=R*(j<.5?1.:.58)*(.9+.2*r(n+h*50.+j)); vec2 e=vec2(cos((h-.5)*6.28318),sin((h-.5)*6.28318)); float langs=dot(d,e), dw=length(d-e*langs), st=smoothstep(z-.13*(1.-w*.5),z,langs)*smoothstep(z+.012,z,langs); s+=st*exp(-dw*dw*9000.)*1.2+exp(-dot(d-e*z,d-e*z)*2600.); }
         return (k*s+k*exp(-l*l*60.)*.3*(1.-w)+vec3(1.)*exp(-l*l*900.)*(1.-smoothstep(0.,.25,w)))*uit; }
       void main(){ vec2 p=vec2((vU.x-.5)*V,vU.y-.5); vec3 k=mix(vec3(.012,.018,.075),vec3(.05,.045,.2),1.-vU.y); for(float i=0.;i<7.;i++) k+=knal(p,i)*smoothstep(i-.02,i+1.,uN);
-        vec4 t=texture2D(uM,vU); k=mix(k,t.rgb/max(t.a,.001)*(1.+.35*uP),t.a); vec2 b=abs(p)-vec2(V*.5,.5)+.028; float rand=max(b.x,b.y); k=mix(k,vec3(.82,.46,.07)*(1.+.8*uP),smoothstep(-.014,-.006,rand)*smoothstep(.014,.006,rand)); gl_FragColor=vec4(k,uA);
+        vec4 t=texture2D(uM,vU); k=mix(k,t.rgb/max(t.a,.001)*(1.+.35*uP),t.a); vec2 b=abs(p)-vec2(V*.5,.5)+.028; float rand=max(b.x,b.y); k=mix(k,vec3(.82,.46,.07)*(1.+.8*uP),smoothstep(-.014,-.006,rand)*smoothstep(.014,.006,rand)); gl_FragColor=vec4(k*uD,uA);
         #include <colorspace_fragment>
       }` });
   const maak = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(breed, hoog), mat); m.visible = false; return m; };
