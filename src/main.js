@@ -3197,7 +3197,7 @@ function lanceer(vorm, p, kleur, s = 1, na = 1) { // vuurpijl: een vonkenspoor o
   const n = Math.round(24 * DICHT); for (let i = 0; i < n; i++) { const u = i / n, b = 1 - (1 - u) ** 1.8; vP.set(p.x + Math.sin(u * 9 + p.x) * .25 * (1 - u), meng(5, p.y, b), p.z); schiet(vP, willekeur(-.4, .4), willekeur(-1.4, 0), willekeur(-.4, .4), i % 3 ? '#ffd08a' : '#fff4d8', .55 + u * .3, .34, 2, na * (.05 + .93 * u)); }
   pijlen.push({ t: uTijd.value + na, p: p.clone(), vorm, kleur, s });
 }
-function knal(q) { const vol = !!kshow.S?.vol; vonk.uFijn.value = vol ? 1 : 0; vonk.oud = vol ? q.oud ?? .2 : 0; vonk.maat = vol ? klem(q.s / .95, .5, 1.15) : 1; knalOpen(q, vol); vonk.oud = 0; vonk.maat = 1; } // in de nieuwjaarsfilm opent een knal meteen als een bol van vonken: geen witte schijf in het eerste beeld
+function knal(q) { const vol = !!kshow.S?.vol; vonk.uFijn.value = vol ? 1 : 0; vonk.oud = vol ? q.oud ?? .2 : 0; vonk.maat = vol ? klem(q.s / 1.08, .5, .98) : 1; knalOpen(q, vol); vonk.oud = 0; vonk.maat = 1; } // in de nieuwjaarsfilm opent een knal meteen als een bol van vonken: geen witte schijf in het eerste beeld
 function knalOpen({ p, vorm, kleur: [k1, k2], s }, vol) {
   if (vorm !== 'spat' && vorm !== 'klein' && !vol) { schiet(p, 0, 0, 0, k1, .5, 4.5 * s, 0); schiet(p, 0, 0, 0, k2, .3, 2.6 * s, 0); } // zachte gloed in het hart van de knal
   vR.setFromMatrixColumn(camera.matrixWorld, 0); vO.setFromMatrixColumn(camera.matrixWorld, 1); const t = uTijd.value;
