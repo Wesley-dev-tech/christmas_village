@@ -19,10 +19,10 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
         if(a.z>n&&b.z>n){ gl_Position=vec4(2.,2.,2.,1.); vC=vec4(0.,0.,0.,1.); vW=vec3(0.); vD=1.; return; }
         if(a.z>n) ua=(n-a.z)/(b.z-a.z); if(b.z>n) ub=(n-a.z)/(b.z-a.z); float u=mix(ua,ub,position.y); vec3 p=mix(a,b,u), d=normalize(b-a), z=cross(d,normalize(p)); float l=length(z); z=l>1e-4?z/l:vec3(1.,0.,0.);
         float br=max(.34,2.6*-p.z/uSchaal)*uDun; p+=z*position.x*br; vU.y=u; vW=mix(van,naar,u); vD=smoothstep(3.,14.,-p.z); gl_Position=projectionMatrix*vec4(p,1.); vC=gl_Position; }`,
-    fragmentShader: `varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD; uniform float uTijd,uVakA; uniform vec4 uVak; uniform vec2 uPlaf;
+    fragmentShader: `varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD; uniform float uTijd,uVakA,uDun; uniform vec4 uVak; uniform vec2 uPlaf;
       void main(){ float x=abs(vU.x), kern=smoothstep(.2,.04,x), gloed=pow(1.-x,3.)*.34, ver=pow(1.-vU.y,1.25)*(1.+2.2*exp(-vU.y*26.))*smoothstep(1.,.72,vU.y);
         float damp=.78+.22*sin(vW.x*.33+vW.y*.27+uTijd*.55)*sin(vW.z*.29-vW.y*.19-uTijd*.4); vec2 q=(vC.xy/vC.w-uVak.xy)/uVak.zw; float vrij=mix(1.,smoothstep(.75,1.35,length(q)),uVakA);
-        vec3 k=(mix(vK.rgb,vec3(1.),.45)*kern*.85+vK.rgb*gloed)*ver*damp*vK.a*vrij*vD*mix(1.,smoothstep(uPlaf.x,uPlaf.x-.16,vC.y/vC.w),uPlaf.y); gl_FragColor=vec4(k,1.);
+        vec3 k=(mix(vK.rgb,vec3(1.),mix(.16,.45,step(.9,uDun)))*kern*.85+vK.rgb*gloed)*ver*damp*vK.a*vrij*vD*mix(1.,smoothstep(uPlaf.x,uPlaf.x-.16,vC.y/vC.w),uPlaf.y); gl_FragColor=vec4(k,1.);
         #include <colorspace_fragment>
       }` });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 5; m.visible = false; scene.add(m);
@@ -82,8 +82,10 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   // Meer waaiers tegelijk, elk op zijn eigen plaats en in zijn eigen kleur: achter een molen, achter het dorp, vanaf de poort. Binnen een waaier kruisen de stralen nooit.
   // fans = [{ n: hoeveel stralen, van, tot: het begin en het einde van de rij waar ze staan, open: hoe ver de buitenste overhellen, hoog: tot waar ze reiken, k: sterkte, a en b: de kleuren om de drie stralen, golf: een lichtgolf van binnen naar buiten }]
   function waaiers(R, sterk, rustig) {
-    L.op = sterk * (R.k ?? 1); L.puls = 0; m.visible = L.op > .004; if (!m.visible) return; let i = 0; verzet = true; kA.set(R.fans[0].a); L.kleur.copy(kA);
+    L.op = sterk * (R.k ?? 1); L.puls = 0; m.visible = L.op > .004; if (!m.visible) return; let i = 0; L.gloed = R.gloed ?? 1; verzet = true; kA.set(R.fans[0].a || '#2f7dff'); L.kleur.copy(kA);
     for (const f of R.fans) { if (f.spots) { let n = 0; for (const [a, b, c_] of f.spots) { if (i >= N) break; const j = i * 3, o = i * 4, y = hoogte(b[0], b[1]); van.set(a, j); naar.set([b[0], y + .1, b[1]], j); kA.set(c_); kA.toArray(kl, o); kl[o + 3] = L.op * f.k; i++; vlek.setMatrixAt(n, vM.makeScale(f.r, 1, f.r).setPosition(b[0], y + .13, b[1])); vlek.setColorAt(n, kB.copy(kA).multiplyScalar(f.k * L.op * .3)); n++; } vlek.count = n; vlek.visible = n > 0; vlek.instanceMatrix.needsUpdate = vlek.instanceColor.needsUpdate = true; continue; }
+      if (f.stralen) { // losse stralen, elk met zijn eigen plaats, stand, sterkte en kleur: zo komen ze er een voor een bij
+        for (const [x, y, z, dx, dz, hoek, hoog, k, kleur] of f.stralen) { if (i >= N) break; const j = i * 3, o = i * 4, zij = Math.tan(hoek) * hoog; van[j] = x; van[j + 1] = y; van[j + 2] = z; naar[j] = x + dx * zij; naar[j + 1] = y + hoog; naar[j + 2] = z + dz * zij; kA.set(kleur); kl[o] = kA.r; kl[o + 1] = kA.g; kl[o + 2] = kA.b; kl[o + 3] = L.op * k * (rustig ? .6 : 1); i++; } continue; }
       let lx = f.tot[0] - f.van[0], lz = f.tot[2] - f.van[2]; const l = Math.hypot(lx, lz) || 1; lx /= l; lz /= l; kA.set(f.a); kB.set(f.b || f.a);
       for (let q = 0; q < f.n && i < N; q++, i++) { const u = f.n > 1 ? q / (f.n - 1) * 2 - 1 : 0, w = (u + 1) / 2, j = i * 3, o = i * 4, h = u * f.open + (f.zwenk || 0), c = min(q, f.n - 1 - q) % 3 === 1 ? kB : kA, zij = Math.tan(h) * f.hoog, x = meng(f.van[0], f.tot[0], w), z = meng(f.van[2], f.tot[2], w), y = meng(f.van[1], f.tot[1], w);
         van[j] = x; van[j + 1] = y; van[j + 2] = z; naar[j] = x + lx * zij; naar[j + 1] = y + f.hoog; naar[j + 2] = z + lz * zij; kl[o] = c.r; kl[o + 1] = c.g; kl[o + 2] = c.b; kl[o + 3] = L.op * (f.k ?? 1) * (rustig ? .6 : 1) * (f.golf === undefined ? 1 : .72 + .28 * cos((abs(u) * 1.2 - f.golf) * 2 * PI)); } }
