@@ -97,17 +97,18 @@ b.groep_ = a.groep_;
     // de staafjes: feller en kleuriger naarmate nul dichterbij komt, donker in de adem voor nul, en daarna vol aan tot het einde. staf komt uit de opbouw van het licht
     tekenStaven() {
       const A = kshow.A, O = kshow.S?.opbouw?.(A), I = O?.staf ?? 1; let n = 0; uPx.value = 2 * Math.tan(camera.fov * PI / 360) / max(1, scherm.h) * 1.15; const nr = floor(A), kl = A < -10 ? 1 : A < 0 ? 1 + (nr + 10) * 5 / 9 : 6, tel = min(6, floor(kl + 1e-6)), was = A < -10 || A >= 0 ? tel : max(1, floor(1 + (nr + 9) * 5 / 9 + 1e-6)), w = glad(0, .3, A - nr);
-      for (const L of [F.menigte, F.mensen]) for (const m of L) { if (n >= NS || m.sk < 0 || !m.stafP || !m.stafD || m.randWeg || m.inWeg || m.schuil >= 1 || m.menigte && (m.zicht < .5 || VS.leeg) || abs(m.px) > 1e5 || !F.alles && !inZicht(m.px, 1.6 + grond(m), m.pz, 1)) continue;
+      for (const L of [F.menigte, F.mensen]) for (const m of L) { if (n >= NS || m.sk < 0 || !m.stafP || !m.stafD || m.randWeg || m.inWeg || m.schuil >= 1 || m.menigte && (m.zicht < .5 || VS.leeg) || abs(m.px) > 1e5 || !F.alles && !inZicht(m.px, 1.6 + grond(m), m.pz, 1) || onderRand(m)) continue;
         const i = m.groep_ % 6, l = LANG * (m.jong ? .82 : 1), P = m.stafP, D = m.stafD, o = n * 3; kS.copy(STAAF[i % was]).lerp(STAAF[i % tel], w); sA[o] = P.x - D.x * .06; sA[o + 1] = P.y - D.y * .06; sA[o + 2] = P.z - D.z * .06; sB[o] = P.x + D.x * l; sB[o + 1] = P.y + D.y * l; sB[o + 2] = P.z + D.z * l; sK.set([kS.r, kS.g, kS.b, I], n * 4); n++; }
       g_.instanceCount = n; staven.visible = n > 0; if (n) for (const q of [qA, qB, qK]) { q.clearUpdateRanges(); q.addUpdateRange(0, n * q.itemSize); q.needsUpdate = true; }
     },
     teken() {
       staven.visible = false; if (!F.aan) { glas.visible = sap.visible = vlek.visible = false; return; } F.tekenStaven(); if (camera.position.y > 40) { glas.visible = sap.visible = vlek.visible = false; return; } let n = 0, v = 0;
-      for (const L of [F.menigte, F.mensen]) for (const m of L) { if (m.gk < 0 || m.glas < 0 || !m.glasM || m.randWeg || m.inWeg || m.schuil >= 1 || m.menigte && (m.zicht < .5 || VS.leeg) || n >= N || abs(m.px) > 1e5 || !F.alles && !inZicht(m.px, 1.2 + grond(m), m.pz, 1)) continue;
+      for (const L of [F.menigte, F.mensen]) for (const m of L) { if (m.gk < 0 || m.glas < 0 || !m.glasM || m.randWeg || m.inWeg || m.schuil >= 1 || m.menigte && (m.zicht < .5 || VS.leeg) || n >= N || abs(m.px) > 1e5 || !F.alles && !inZicht(m.px, 1.2 + grond(m), m.pz, 1) || onderRand(m)) continue;
         const g = maatVan(m), w = m.menigte ? 0 : .02; P.set(0, m.menigte ? -.05 : -.07, m.menigte ? 0 : .012).applyMatrix4(m.glasM); M.compose(P, Q.setFromEuler(E.set(m.kip || 0, m.pr, 0, 'YXZ')), S.setScalar(g)).multiply(M2.makeTranslation(0, w, w)); glas.setMatrixAt(n, M); sap.setMatrixAt(n, M); sap.setColorAt(n, m.jong ? kR : kG); n++; }
       for (const m of F.mensen) if (m.soort === 'gezin' && m.F && !m.tour && !m.schaats && v < 4) { const h = (x, z) => hoogte(m.px + x, m.pz + z); vlek.setMatrixAt(v++, M.compose(P.set(m.px, h(0, 0) + .05, m.pz), Q.setFromUnitVectors(S.set(0, 1, 0), new THREE.Vector3(h(-.3, 0) - h(.3, 0), .6, h(0, -.3) - h(0, .3)).normalize()), S.setScalar(m.s))); } vlek.count = v; vlek.visible = v > 0; if (v) vlek.instanceMatrix.needsUpdate = true;
       glas.count = sap.count = n; glas.visible = sap.visible = n > 0; if (!n) return; glas.instanceMatrix.needsUpdate = sap.instanceMatrix.needsUpdate = sap.instanceColor.needsUpdate = true;
     } };
+  const onderRand = m => abs(m.px - camera.position.x) + abs(m.pz - camera.position.z) < 9 && S.set(m.px, grond(m) + 1.5 * m.s, m.pz).project(camera).y < -1.02; // wie zelf onder de rand van het beeld staat, steekt er ook geen staafje of glas in
   const maatVan = m => m.jong ? .95 : 1.15;
   return F;
 }
