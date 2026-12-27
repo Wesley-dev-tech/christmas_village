@@ -572,7 +572,7 @@ export function maakKoor(k) {
   }
   const alles = [lijfM, dassen, glas, MO.mesh, vlek, gloed];
   function beurt() { // hoeveel tijd er te tekenen valt; 0 = niet in beeld of deze beurt overgeslagen
-    const weg = k.verborgen(), d = hypot(camera.position.x - KX, camera.position.z - KZ, camera.position.y), zie = !weg && (k.inZicht(KX, 1.3, KZ, 3.6) || S.altijd); groep.visible = !weg; for (const m of alles) m.visible = zie; S.ver = d > (S.ver ? 15 : 17); if (!S.ver && !fijnAf) verfijn(); lijfM.visible = dassen.visible = MO.mesh.visible = zie && !S.ver; lijfV.visible = dassenV.visible = zie && S.ver; if (!zie) { S.dtA = min(S.dtA, .5); return 0; }
+    const weg = k.verborgen(), d = hypot(camera.position.x - KX, camera.position.z - KZ, camera.position.y), zie = !weg && (k.inZicht(KX, 1.3, KZ, 3.6) || !!S.altijd); /* altijd ja of nee: met undefined tekent Three.js het koor toch, ook als het buiten beeld staat */ groep.visible = !weg; for (const m of alles) m.visible = zie; S.ver = d > (S.ver ? 15 : 17); if (!S.ver && !fijnAf) verfijn(); lijfM.visible = dassen.visible = MO.mesh.visible = zie && !S.ver; lijfV.visible = dassenV.visible = zie && S.ver; if (!zie) { S.dtA = min(S.dtA, .5); return 0; }
     S.beeld++; if (!S.altijd && S.dtA < .1 && d > 24 && S.beeld % (d > 55 ? 3 : 2)) return 0; S.dt = S.dtA; S.dtA = 0; const nacht = k.nacht(); uKoor.value = .3 * nacht.lamp * (1 - .2 * nacht.ster); matL.color.setScalar(1.15 * nacht.lamp); return S.dt || 1e-4;
   }
   function klaar() { if (S.solo >= 0) bot.forEach((_, i) => { if (floor(i / (NB * 12 + 4)) !== S.solo) bot[i] = 0; }); /* enkel om iemand apart te bekijken */ tex.needsUpdate = true; vlek.instanceMatrix.needsUpdate = true; gP.needsUpdate = true; }
