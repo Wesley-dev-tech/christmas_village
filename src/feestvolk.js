@@ -25,7 +25,7 @@ export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, la
       #include <colorspace_fragment>
       }` })); staven.frustumCulled = false; staven.visible = false; staven.renderOrder = 3; scene.add(staven);
   const STAAF = ['#ffa51c', '#1fb8ff', '#ff3f9e', '#8f5cff', '#1fe88c', '#ff4a24'].map(c => new THREE.Color(c)), kS = new THREE.Color(), LANG = .36;
-  const veer = (A, op, uit) => { const d = A - Math.round(A); return d < 0 ? glad(-op, 0, d) : 1 - glad(uit * .15, uit, d); }; // een stoot die precies op de hele seconde bovenaan is
+  const veer = (A, op, uit) => { const d = A - Math.round(A); return d < 0 ? glad(-op, 0, d) : 1 - glad(0, uit, d); }; // een stoot die precies op de hele seconde bovenaan is
   // waar de staafjes nu mee bezig zijn. Vier manieren, telkens vier seconden lang, en altijd samen of rij na rij: pompen op elke tel, samen zwaaien, in twee groepen naar elkaar toe zwaaien, en een golf van voor naar achter
   const WIJZE = [2, 0, 1, 0, 3, 2, 1, 3, 2, 0, 3, 1, 2, 0], zwier = (wijs, A, m) => { const tel = 2 * PI * A, z = cos(tel); if (wijs === 2) return [0, .72 + .28 * (.5 + .5 * cos(2 * tel))]; if (wijs === 3) return [.35 * z, .62 + .38 * (.5 + .5 * cos(PI * A - m.rij * PI / 2)) ** 2]; return [z * (wijs === 1 && m.groep_ % 2 ? -1 : 1), .95]; };
   const F = { aan: false, alles: false, sap, glas, staven, veer,
@@ -72,7 +72,7 @@ b.groep_ = a.groep_;
     zwaait(m, A) {
       const k = m.sk, q = k ? 1 : -1, rb = richting(m), d = H.ry - rb, c = cos(d), n = sin(d); let zij, op; // zij = opzij, van -1 tot 1; op = 0 voor de borst, 1 recht boven de schouder
       if (A < -10.2) { zij = .3 * sin(PI * A / 2); op = .04 + .05 * (.5 + .5 * cos(PI * A)); H.lz += .012 * zij; } // rustig wiegen
-      else if (A < -.12) { const nr = Math.round(A), trap = klem((nr + 11) / 10, .1, 1); zij = .12 * (nr % 2 ? 1 : -1) * veer(A, .3, .9); op = .1 * glad(-10, -1, A) + (.3 + .7 * trap) * veer(A, .17, .62) * (nr > -.5 ? 0 : 1); }
+      else if (A < -.12) { const nr = Math.round(A), trap = klem((nr + 11) / 10, .1, 1); zij = .12 * (nr % 2 ? 1 : -1) * veer(A, .3, .9); op = .1 * glad(-10, -1, A) + (.48 + .52 * trap) * veer(A, .17, .62) * (nr > -.5 ? 0 : 1); }
       else { const i = max(0, floor(A / 4)), [z1, o1] = zwier(WIJZE[i % 14], A, m), [z0, o0] = i ? zwier(WIJZE[(i - 1) % 14], A, m) : [z1, o1], w = glad(0, .5, A - i * 4), in_ = glad(-.12, .02, A); zij = meng(z0, z1, w) * in_; op = meng(o0, o1, w) * in_; }
       const x = q * (meng(.2, .36, op) + .1 * sin(klem(op, 0, 1) * PI)), hx = .1 * zij * op; grijp(k, x + hx * c, meng(1.13, 1.86, op) - .02 * abs(zij) * op, meng(.29, .09, op) + hx * n, 1); m.palm[k] = 0;
       const sch = .62 * zij * glad(0, .5, op + .15), naar = meng(.34, .06, op), rx = cos(rb) * sch + cos(H.ry) * q * .16 + sin(H.ry) * naar, rz = -sin(rb) * sch - sin(H.ry) * q * .16 + cos(H.ry) * naar, l = hypot(rx, 1, rz); (m.stafD ||= new THREE.Vector3()).set(rx / l, 1 / l, rz / l); m.zwaaiNu = zij;
