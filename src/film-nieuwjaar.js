@@ -23,8 +23,8 @@ const REGIE = [
   // de fonteinen op de daken: buiten goud, midden blauw, om de beurt
   [28, 'goud', .62, .35, GOUD, 1], [29, 'chrysant', 0, .8, BLAUW, 1.1], [30, 'goud', .62, .35, GOUD, 1], [31, 'chrysant', 0, .8, BLAUW, 1.1],
   // slot: doorlopend vuurwerk in drie golven, elk groter dan de vorige. Op elke zware tel een grote knal, ertussen iets kleiners. Een zevende getal (1) is een kleine bol links en rechts naast het jaartal in de lucht
-  // een (36 tot 42): goud en blauw
-  [36, 'goud', .6, .3, GOUD, 1], [36, 'bol', 0, .7, CHAMPAGNE, .95], [36.5, 'bol', .74, 0, BLAUW, .5, 1], [37, 'chrysant', 0, .5, BLAUW, 1.1], [37, 'bol', .8, .1, GOUD, .75], [38, 'chrysant', .6, .5, BLAUW, 1], [38, 'ring', 0, .2, GOUD, .8], [38.5, 'bol', .74, 0, GOUD, .5, 1], [39, 'goud', 0, .6, GOUD, 1.2], [39, 'bol', .84, .2, BLAUW, .75], [40, 'palm', .55, .3, GOUD, 1.05], [40, 'chrysant', 0, .8, CHAMPAGNE, .8], [40.5, 'bol', .74, 0, CHAMPAGNE, .5, 1],
+  // een (36 tot 42): goud, champagne en wat blauw. De camera staat hier dicht bij de toren: alles opent links en rechts ervan, nooit erachter
+  [36, 'goud', .6, .3, GOUD, 1], [36, 'bol', .34, .8, CHAMPAGNE, .85], [36.5, 'bol', .74, 0, BLAUW, .5, 1], [37, 'chrysant', .46, .4, CHAMPAGNE, 1.15], [37.5, 'bol', .72, .3, GOUD, .9], [38, 'chrysant', .56, .4, GOUD, 1.15], [38.5, 'bol', .4, .7, BLAUW, .8], [38.5, 'bol', .74, 0, GOUD, .5, 1], [39, 'goud', .5, .4, GOUD, 1.2], [39.5, 'bol', .74, .2, CHAMPAGNE, .9], [40, 'palm', .55, .3, GOUD, 1.05], [40, 'chrysant', .36, .8, CHAMPAGNE, .85], [40.5, 'bol', .74, 0, CHAMPAGNE, .5, 1],
   // een golf van links naar rechts, met op elke hele tel een grote erachter
   [41, 'bol', -.8, .3, GOUD, .8, 0, 1], [41, 'goud', .3, .8, GOUD, 1, 0, 1], [41.5, 'bol', -.4, .5, CHAMPAGNE, .8, 0, 1], [42, 'bol', 0, .1, GOUD, .8], [42, 'chrysant', .62, .7, BLAUW, 1.05], [42.5, 'bol', .4, .5, CHAMPAGNE, .8, 0, 1], [43, 'bol', .8, .3, GOUD, .8, 0, 1], [43, 'goud', -.3, .7, GOUD, 1.15, 0, 1], [43.5, 'bol', .74, 0, ROOD, .5, 1],
   // twee (44 tot 48): blauw, goud en rood, met de fonteinen op de daken erbij
@@ -74,10 +74,10 @@ export default ({ F, k, X, VS, a: A_ }) => {
   const VX = -15, VZ = 23.5, IJSVOLK = (n, z1) => [n, [[-25, -2, 10, z1]], [VX, VZ], { ruim: .68, dicht: 3, weg: [[VX, VZ, 8]] }];
   O('ijs', -17, -15, { volk: IJSVOLK(80, 40), n: 'aftellen op het ijs', meer: { voeten: 0 }, cam: u => [[-14.3, 2.6, 21], [-27.5 + .6 * u, 11.6 - .3 * u, 42.5 - .5 * u], 73] });
   O('bord', -15, -12, { volk: [105, [[-7, 7, 10, 25]], [0, -4], { ruim: .72, poort: true }], n: 'aftellen bord', meer: TK, cam: u => [[0, 5.6, 12], [-.4 + .4 * u, 5.4 + .1 * u, 28.6 - .6 * u], 56] });
-  O('schouders', -12, -10, { volk: IJSVOLK(80, 36), n: 'aftellen, het ijs loopt vol', meer: { voeten: 0 }, cam: u => [[-14.4, 7.6, 23], [-33.6 + .7 * u, 11 - .3 * u, 34.8 - .3 * u], 76] });
+  O('schouders', -12, -10, { volk: IJSVOLK(80, 36), n: 'aftellen, het ijs loopt vol', meer: { voeten: 0 }, cam: u => [[-14.15, 7.6, 23.4], [-33.6 + .7 * u, 11 - .3 * u, 34.8 - .3 * u], 76] });
   O('tien', -10, -7, { volk: [100, [[-11, 11, 12, 32]], [0, -4], { ruim: .78 }], n: 'aftellen tien', meer: TK, cam: u => [[0, 9.5 + .2 * u, 0], [.3 - .3 * u, 4.6 - .2 * u, 34.6 - 1 * u], 56] });
   O('roep', -7, -5, { volk: [105, [[-14, 14, 17, 48]], [0, -4], { ruim: .78 }], n: 'aftellen roep', meer: { voeten: 1, tekst: 1, lamp: [0, 5, 18, 30] }, cam: u => [[.1, 5, 24], [-.5 + .7 * u, 3.8, 14.5 + .2 * u], 68] });
-  O('hoog', -5, -3, { volk: IJSVOLK(100, 36), n: 'aftellen boven het volle ijs', meer: { ...TK, voeten: 0 }, cam: u => [[-11.5, 6.2, 15], [-22.5 + .8 * u, 13 - .4 * u, 45 - .6 * u], 64] });
+  O('hoog', -5, -3, { volk: IJSVOLK(100, 36), n: 'aftellen boven het volle ijs', meer: { ...TK, voeten: 0 }, cam: u => [[-11.7, 6.2, 15], [-22.7 + .8 * u, 13 - .4 * u, 45 - .6 * u], 69] });
   O('drie', -3, 0, { volk: [105, [[-7, 7, 9, 25]], [0, -4], { ruim: .72, poort: true }], n: 'aftellen drie', meer: { ...TK, licht: .7, grond: POORT([-3, -2, -1]) }, cam: u => [[.14, 8 + .2 * u, 0], [-.06 + .16 * u, 5.4 + .1 * u, 29.4 - .5 * u], 56] });
   // ---- middernacht
   const RING = [[-7.4, 31.2], [7.4, 31.2], [-13.5, 33.4], [13.5, 33.4], [-21, 29.2], [21, 29.2], [-29, 20.5], [29, 20.5], [-34, 9], [34, 9], [-35.4, -4], [35.4, -4]];

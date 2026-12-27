@@ -81,7 +81,7 @@ b.groep_ = a.groep_;
       if (A < -10.2) { const om = sin(A * .9 + m.rij * 1.3 + m.groep_); zij = .5 * sin(PI * A / 2 + m.rij * .4); op = .06 + .6 * glad(-.1, .7, om) + .06 * cos(PI * A); H.lz += .012 * zij; } // rustig wiegen
       else if (A < -.12) { const nr = Math.round(A), trap = klem((nr + 11) / 10, .1, 1); zij = .12 * (nr % 2 ? 1 : -1) * veer(A, .3, .9); op = .1 * glad(-10, -1, A) + (.48 + .52 * trap) * veer(A, .17, .62) * (nr > -.5 ? 0 : 1); }
       else { const i = max(0, floor(A / 4)), [z1, o1] = zwier(WIJZE[i % 14], A, m), [z0, o0] = i ? zwier(WIJZE[(i - 1) % 14], A, m) : [z1, o1], w = glad(0, .5, A - i * 4), in_ = glad(-.12, .02, A); zij = meng(z0, z1, w) * in_; op = meng(o0, o1, w) * in_; }
-      const x = q * (meng(.2, .36, op) + .1 * sin(klem(op, 0, 1) * PI) + .1 * pr_), hx = .1 * zij * op; grijp(k, x + hx * c, meng(1.13, 1.84, op) - .02 * abs(zij) * op, meng(.29, .09, op) + hx * n, 1); m.palm[k] = 0;
+      const x = q * (meng(.2, .36, op) + .1 * sin(klem(op, 0, 1) * PI) ), hx = .1 * zij * op; /* tijdens het klinken wijkt de arm met het lichtje zijwaarts uit, zodat het nooit voor een gezicht hangt */ grijp(k, meng(x + hx * c, q * (.56 + .02 * zij), pr_), meng(meng(1.13, 1.84, op) - .02 * abs(zij) * op, 1.6 + .05 * op, pr_), meng(meng(.29, .09, op) + hx * n, -.04, pr_), 1); m.palm[k] = 0;
       m.zwaaiNu = zij;
     },
     // de schaatsers van oudejaarsavond: tweeentwintig wachten er aan de rand van het ijs, en vanaf twaalf voor nul rijden er elke tel twee weg. Ze schuiven elk in hun eigen vak op de buitenbaan, zodat niemand een ander raakt. Bij nul is het ijs vol
