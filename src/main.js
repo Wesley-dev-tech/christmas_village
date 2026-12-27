@@ -5947,7 +5947,7 @@ function luisterKlok(k, dt, van) { // waar zit het geluid: beeld en vuurwerk vol
 }
 let feestfilm = null; const VERHAAL = { kerst: 'film-kerst', eindejaar: 'film-eindejaar', nieuwjaar: 'film-nieuwjaar', winter: 'film-winter', rondleiding: 'film-rondleiding' }, OUDGELUID = { kerst: 'show', eindejaar: 'show-eindejaar', nieuwjaar: 'show-nieuwjaar', winter: 'show-winter' }, verhaalVan = soort => VERHAAL[soort] && (AAN[soort] || window.proefFilms) && !rustig ? soort : null, geluidVan = P => verhaalVan(P.soort) ? VERHAAL[P.soort] : OUDGELUID[P.soort]; // welke periode heeft een eigen verhaal, en met welk geluid
 function filmTik(dt) { // net voor elke tik: zet het verhaal op de juiste tijd en op de juiste opname
-  const Q = kshow.film; if (!Q || !kshow.aan) return; if (!Q.proef) { Q.A = luisterKlok(Q, dt, Q.V.van || 0); if (Q.A >= feestfilm.duur - .03) { stopShow(true); meld(kshow.P.show[1], 3000); return; } } feestfilm.naar(Q.A, dt);
+  const Q = kshow.film; if (!Q || !kshow.aan) return; if (!Q.proef) { Q.A = luisterKlok(Q, dt, Q.V.van || 0); if (Q.A >= feestfilm.duur - .03) { stopShow(true); meld(kshow.P.show[1], kshow.verhaal === 'winter' ? 3800 : 3000); /* na de overgang nog drie volle tellen leesbaar */ return; } } feestfilm.naar(Q.A, dt);
 }
 function zetKerstshow(dt) {
   const k = kshow; if (k.straks) { // wachten tot de muziek echt loopt
