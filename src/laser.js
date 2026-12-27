@@ -95,7 +95,7 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
       let lx = f.tot[0] - f.van[0], lz = f.tot[2] - f.van[2]; const l = Math.hypot(lx, lz) || 1; lx /= l; lz /= l; kA.set(f.a); kB.set(f.b || f.a);
       for (let q = 0; q < f.n && i < NT; q++, i++) { const u = f.n > 1 ? q / (f.n - 1) * 2 - 1 : 0, w = (u + 1) / 2, j = i * 3, o = i * 4, h = u * f.open + (f.zwenk || 0), c = min(q, f.n - 1 - q) % 3 === 1 ? kB : kA, zij = Math.tan(h) * f.hoog, x = meng(f.van[0], f.tot[0], w), z = meng(f.van[2], f.tot[2], w), y = meng(f.van[1], f.tot[1], w);
         van[j] = x; van[j + 1] = y; van[j + 2] = z; naar[j] = x + lx * zij; naar[j + 1] = y + f.hoog; naar[j + 2] = z + lz * zij; kl[o] = c.r; kl[o + 1] = c.g; kl[o + 2] = c.b; kl[o + 3] = L.op * (f.k ?? 1) * (rustig ? .6 : 1) * (f.golf === undefined ? 1 : .72 + .28 * cos((abs(u) * 1.2 - f.golf) * 2 * PI)); } }
-    for (; i < NT; i++) kl[i * 4 + 3] = 0; vlek.count = nv; vlek.visible = nv > 0; if (nv) vlek.instanceMatrix.needsUpdate = vlek.instanceColor.needsUpdate = true; kA.set(R.fans[0].a || '#2f7dff'); aVorm.needsUpdate = aVan.needsUpdate = aNaar.needsUpdate = aKl.needsUpdate = true; uVakA.value = 0;
+    for (; i < NT; i++) kl[i * 4 + 3] = 0; vlek.count = nv; vlek.visible = nv > 0; if (nv) vlek.instanceMatrix.needsUpdate = vlek.instanceColor.needsUpdate = true; kA.set(R.fans[0].a || '#2f7dff'); aVorm.needsUpdate = aVan.needsUpdate = aNaar.needsUpdate = aKl.needsUpdate = true; uVakA.value = R.vak ? R.vak[4] : 0; if (R.vak) uVak.value.set(R.vak[0], R.vak[1], R.vak[2], R.vak[3]); /* vak: een stuk van het beeld waar de stralen plaats maken */
   }
   return L;
 }
