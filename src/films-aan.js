@@ -15,6 +15,6 @@ export const AAN = {
   winter: true,
 
 
-  rondleiding: true,
+  rondleiding: false,
 
 };

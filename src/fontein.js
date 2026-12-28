@@ -3,14 +3,14 @@
 const NG_ = 18, N = 28, G = 9; // plaatsen (de nieuwjaarsfilm gebruikt ze alle 28, de andere shows achttien), en de zwaartekracht waarmee de vonken vallen
 export function maakFonteinen({ THREE, groep, uTijd, uSchaal, slot, mobiel, hoogte }) {
   const per = mobiel ? 260 : 400, n = N * per, r = i => ((Math.sin(i * 91.7 + 4.3) * 43758.5453) % 1 + 1) % 1;
-  const uB = { value: [...Array(N)].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uK = { value: new Float32Array(N) }, uV = { value: [...Array(N)].map(() => new THREE.Vector4(1, 1, 1, 0)) }, uH = { value: new Float32Array(N) };
+  const uB = { value: [...Array(N)].map(() => new THREE.Vector4(0, -99, 0, 0)) }, uK = { value: new Float32Array(N) }, uStil = { value: 0 }, uV = { value: [...Array(N)].map(() => new THREE.Vector4(1, 1, 1, 0)) }, uH = { value: new Float32Array(N) };
   const g = new THREE.InstancedBufferGeometry(), z = new Float32Array(n * 4), w = new Float32Array(n); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   for (let i = 0; i < n; i++) { z.set([r(i), r(i + .37), r(i + .71), i % per === 0 ? -1 : r(i + .13)], i * 4); w[i] = Math.floor(i / per); } // de eerste van elke fontein is de gloed
   g.setAttribute('z', new THREE.InstancedBufferAttribute(z, 4)); g.setAttribute('w', new THREE.InstancedBufferAttribute(w, 1)); g.instanceCount = n;
-  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTijd, uSchaal, uB, uK, uV, uH },
-    vertexShader: `attribute vec4 z; attribute float w; uniform float uTijd,uSchaal; uniform vec4 uB[${N}]; uniform float uK[${N}]; uniform vec4 uV[${N}]; uniform float uH[${N}]; varying vec2 vU; varying vec4 vK; varying float vG;
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTijd, uSchaal, uStil, uB, uK, uV, uH },
+    vertexShader: `attribute vec4 z; attribute float w; uniform float uTijd,uSchaal,uStil; uniform vec4 uB[${N}]; uniform float uK[${N}]; uniform vec4 uV[${N}]; uniform float uH[${N}]; varying vec2 vU; varying vec4 vK; varying float vG;
       vec3 baan(vec4 b,vec3 d,float v,float a){ return b.xyz+d*v*a-vec3(0.,${(G / 2).toFixed(1)}*a*a,0.); }
-      void main(){ int s=int(w+.5); vec4 b=uB[s]; float k=uK[s]; vU=position.xy; vG=0.; if(k<.03){ gl_Position=vec4(2.,2.,2.,1.); vK=vec4(0.); return; }
+      void main(){ int s=int(w+.5); vec4 b=uB[s]; float k=uK[s]; vU=position.xy; vG=0.; if(k<.03||uStil>.5){ gl_Position=vec4(2.,2.,2.,1.); vK=vec4(0.); return; }
         float h=b.w*k, dik=step(1.5,uV[s].a), kl=uV[s].a-2.*dik; vec4 mv; vec2 kant; float br; // dik: een fontein die moet opvallen tussen de lampen, met vollere vonken en een fellere kern
         if(z.w<0.){ vG=1.; mv=modelViewMatrix*vec4(b.x,b.y+h*.34,b.z,1.); mv.xy+=vec2(position.x*h*(.3+.12*dik),(position.y-.5)*h*1.05); gl_Position=projectionMatrix*mv; vK=vec4(mix(vec3(1.,.58,.2),uV[s].rgb,kl),(.17+.13*dik)*k); return; }
         float v0=sqrt(${(2 * G).toFixed(1)}*h), T=1.55*v0/${G.toFixed(1)}, a=fract(uTijd/T+z.x)*T, v=v0*(.7+.3*sqrt(z.y)), hoek=z.z*6.2832, wijd=.012+.1*z.w*z.w; vec3 d=vec3(sin(hoek)*wijd,sqrt(1.-wijd*wijd),cos(hoek)*wijd); { float c=cos(uH[s]), n=sin(uH[s]); d.xy=vec2(d.x*c+d.y*n,d.y*c-d.x*n); }
@@ -26,7 +26,7 @@ export function maakFonteinen({ THREE, groep, uTijd, uSchaal, slot, mobiel, hoog
   const c = document.createElement('canvas'); c.width = c.height = 64; { const x = c.getContext('2d'), v = x.createRadialGradient(32, 32, 0, 32, 32, 32); v.addColorStop(0, '#fff'); v.addColorStop(.3, '#777'); v.addColorStop(1, '#000'); x.fillStyle = v; x.fillRect(0, 0, 64, 64); }
   const plas = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: '#3c2611', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), N);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), nul = new THREE.Matrix4().makeScale(0, 0, 0); for (const q of [pot, rand, plas]) { q.frustumCulled = false; for (let i = 0; i < N; i++) q.setMatrixAt(i, nul); groep.add(q); } plas.renderOrder = 4;
-  const F = { N: NG_, NV: N, lijst: [], sinds: 9, G,
+  const F = { uStil, /* 1 = enkel de potjes en hun licht op de sneeuw: in de nieuwjaarsfilm tekent boogvuur.js de vonken */ N: NG_, NV: N, lijst: [], sinds: 9, G,
     zet(lijst) { F.lijst = lijst.slice(0, N); F.sinds = 0; for (let i = 0; i < N; i++) { const p = F.lijst[i], l = p?.laag; if (p) uB.value[i].set(p.x, p.y + (l ? .14 : 0), p.z, p.h); uK.value[i] = 0; uH.value[i] = p?.schuin || 0; if (l) p.vlak = [0, 1, 2, 3].every(q => Math.abs(hoogte(p.x + [1, -1, 0, 0][q] * 1.2, p.z + [0, 0, 1, -1][q] * 1.2) - hoogte(p.x, p.z)) < .07); } },
     beeld(dt, kracht, tel, dans = null) { // dans(p, i) = in de nieuwjaarsfilm: hoe hoog fontein i nu staat (0 tot 1), en haar kleur
       // zachte adem op de maat; bij een nieuw beeld schieten ze meteen omhoog
