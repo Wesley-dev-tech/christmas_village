@@ -5856,7 +5856,7 @@ function startShow(film, soort) {
   kshow.straks = performance.now(); const nr = ++voor.nr, e = voor.el, los = () => { if (nr === voor.nr && voor.naam) { voor.naam = null; hervat(); } };
   const stuk = () => { if (nr !== voor.nr) return; los(); if (kshow.straks) beginShow(); }; // geen geluid mogelijk: dan loopt de show op zijn eigen klok
   dempTrein(true); stil.muziek?.pause(); e.pause(); voor.naam = 'show'; e.onended = los; e.onerror = stuk; e.src = haalShow(kshow.P.geluid).url; if (nacht) e.currentTime = klem(-kshow.S.van - totMiddernacht(), 0, -kshow.S.van - .1); // meteen op de juiste plek in de aanloop
-  e.play().then(() => { gemeld = false; }).catch(f => { if (nr !== voor.nr || f?.name === 'AbortError') return; if (f?.name !== 'NotAllowedError') return stuk(); voor.naam = null; kshow.straks = 0; $(tour ? 'k-rond' : 'k-feest').setAttribute('aria-pressed', false); stilBeeld(false); if (tour) meld('Tik nog eens op Reportage om te starten', 5000); else toonCadeau(); });
+  e.play().then(() => { gemeld = false; }).catch(f => { if (nr !== voor.nr || f?.name === 'AbortError') return; if (f?.name !== 'NotAllowedError') return stuk(); voor.naam = null; kshow.straks = 0; $(tour ? 'k-rond' : 'k-feest').setAttribute('aria-pressed', false); stilBeeld(false); if (tour) meld('Tik nog eens op Reportage om te starten', 5000); else if (cadeau.hidden) toonCadeau(); else cadeauKlaar(); });
 }
 function beginShow(film) {
   if (!repet.nu) melding.classList.add('weg'); const van = kshow.S.van, T = film || voor.naam !== 'show' ? van && !film && kshow.nacht ? -klem(totMiddernacht(), 0, -van) : van : voor.el.currentTime + van; if (van) kshow.gezien = true;
@@ -5897,15 +5897,17 @@ function* repeteer(verhaal, soort) {
   if (kshow.aan) stopShow(); paar.naFeest = naFeest; gaNaar('dorp', true); repetVeeg(); repet.af.add(verhaal);
 }
 function repetStap() { // een stukje per beeld, zodat het cadeau blijft bewegen
-  const R = repet, t0 = performance.now(); let r = { done: true }; try { do r = R.nu.next(); while (!r.done && performance.now() - t0 < 45); } catch { try { if (kshow.aan) stopShow(); gaNaar('dorp', true); repetVeeg(); } catch { /* dan start de show zoals vroeger */ } R.af.add(R.verhaal); }
+  const R = repet, t0 = performance.now(); let r = { done: true }; try { do r = R.nu.next(); while (!r.done && performance.now() - t0 < 45); } catch { try { if (kshow.aan) stopShow(); gaNaar('dorp', true); repetVeeg(); } catch { /* dan start de show zoals vroeger */ } R.af.add(R.verhaal); r = { done: true }; }
   if (!r.done) { const p = Math.round(R.deel * 20) * 5; if (R.daarna && p !== R.pct) { R.pct = p; const tour = R.daarna.soort === 'rondleiding', tekst = `${tour ? 'De reportage' : 'De show'} wordt klaargezet: ${String(p).padStart(3, '\u2007')}%`; /* altijd drie cijferplaatsen: het kader wordt niet breder bij 10% of 100% */ if (!cadeau.hidden) cadeau.querySelector('.open').textContent = `Even geduld, ${tekst.charAt(0).toLowerCase()}${tekst.slice(1)}`; else if (melding.classList.contains('weg')) meld(tekst, 60000); else melding.textContent = tekst; } return; }
-  R.nu = null; R.pct = -1; const d = R.daarna; R.daarna = null; if (d) startShow(undefined, d.soort); /* het kader met de teller houdt zijn maat tot het cadeau opengaat: anders sprong het op 100% even groter */ else { cadeau.classList.remove('wacht'); zetWens(periode()); stilBeeld(false); }
+  R.nu = null; R.pct = -1; const d = R.daarna; R.daarna = null; if (d) { try { startShow(undefined, d.soort); } catch { kshow.straks = 0; if (!cadeau.hidden) cadeauKlaar(); } } /* het kader met de teller houdt zijn maat tot het cadeau opengaat: anders sprong het op 100% even groter */ else { cadeau.classList.remove('wacht'); zetWens(periode()); stilBeeld(false); }
 }
 /* Weigert de browser geluid voor de eerste aanraking? Dan wacht de show in een cadeau: openen start beeld en muziek samen */
 const cadeau = $('cadeau');
 function toonCadeau(soort) { if (!cadeau.hidden) return; cadeau.soort = soort; if (opwarm.af) warmOpnieuw(false); clearTimeout(cadeau.weg); cadeau.zelf = false; zetWens(periode()); cadeau.classList.remove('open', 'wacht'); cadeau.querySelectorAll('i').forEach(q => q.remove()); cadeau.hidden = false; document.body.classList.add('cadeau'); cadeau.focus({ preventScroll: true }); repetVoorCadeau(); }
 function zetWens(P) { const nacht = magAftellen() || cadeau.soort === 'nieuwjaar' && P.soort !== 'nieuwjaar'; cadeau.classList.toggle('goud', nacht || P.soort === 'nieuwjaar'); cadeau.classList.toggle('lang', nacht); cadeau.querySelector('.groet').textContent = nacht ? 'Klaar voor middernacht?' : P.groet; cadeau.querySelector('.open').textContent = 'Open je cadeau';
   cadeau.setAttribute('aria-label', nacht ? 'Klaar voor middernacht? Open je cadeau en tel mee af naar het nieuwe jaar' : `${P.groet} Open je cadeau, de ${P.naam} start met muziek`); }
+// De show staat klaar maar kon niet vanzelf beginnen (de telefoon wil eerst nog een tik voor het geluid): het cadeau vraagt die tik, en dan begint ze meteen
+function cadeauKlaar() { cadeau.classList.remove('wacht'); cadeau.querySelector('.open').textContent = 'Tik om te starten'; cadeau.setAttribute('aria-label', 'De show staat klaar. Tik om te starten'); repet.pct = -1; }
 function openCadeau() {
   if (cadeau.hidden || cadeau.classList.contains('open')) return; document.body.classList.remove('cadeau'); if (document.activeElement === cadeau) { if (cadeau.toets) $('k-feest').focus({ preventScroll: true }); else cadeau.blur(); } if (rustig) { cadeau.hidden = true; return; }
   for (let i = 0; i < 34; i++) { const q = document.createElement('i'), h = i * 2.4, v = 90 + (i * 53) % 150; q.style.cssText = `--x:${Math.round(Math.sin(h) * v)}px;--y:${Math.round(Math.cos(h) * v - 90)}px;--k:${['#ffd46a', '#fff8f2', '#d8263a', '#4aa36f'][i % 4]};--s:${8 + i % 4 * 4}px`; cadeau.querySelector('.doos').append(q); }
@@ -5952,7 +5954,7 @@ function filmTik(dt) { // net voor elke tik: zet het verhaal op de juiste tijd e
 }
 function zetKerstshow(dt) {
   const k = kshow; if (k.straks) { // wachten tot de muziek echt loopt
-    const w = performance.now() - k.straks, e = voor.el; if (!e.paused && e.currentTime > 0) beginShow(); else if (w > 12000) { voor.nr++; voor.naam = null; e.pause(); beginShow(); } else if (w > 1500 && !k.meld) { k.meld = true; meld(k.verhaal === 'rondleiding' ? 'De reportage wordt klaargezet' : 'De show wordt klaargezet', 9000); }
+    const w = performance.now() - k.straks, e = voor.el; if (!e.paused && e.currentTime > 0) beginShow(); else if (w > 12000) { voor.nr++; voor.naam = null; e.pause(); if (!cadeau.hidden && !k.stil && !(k.nacht && k.S.van)) { k.stil = true; k.straks = 0; k.meld = false; $('k-feest').setAttribute('aria-pressed', false); cadeauKlaar(); } else beginShow(); } else if (w > 1500 && !k.meld) { k.meld = true; if (!cadeau.hidden) cadeau.querySelector('.open').textContent = 'Even geduld, de muziek komt eraan'; else meld(k.verhaal === 'rondleiding' ? 'De reportage wordt klaargezet' : 'De show wordt klaargezet', 9000); }
   } else k.meld = false;
   if (k.aan) {
     const van = k.S.van, DRAAIBOEK = k.S.boek; if (k.klok !== null) k.A = k.klok; else k.A = luisterKlok(k, dt, van);
@@ -6108,7 +6110,7 @@ let laadbeeld = 1, buiten = false; function dorpKlaar() {
 } if (window.__stil) $('laden')?.remove();
 function lus(nu) {
   const echt = (nu - vorige) / 1000; vorige = nu; if (moetMeten) meet(); if (buiten) { laadTijd ||= nu; warmBeeld(nu - laadTijd); return; }
-  if (repet.nu) { repetStap(); return; } if (repet.doek && !repet.doek.hidden && !repet.doek.classList.contains('uit') && !kshow.straks && !kshow.aan) stilBeeld(false); // het stilstaand beeld blijft nooit hangen
+  if (repet.nu) { repetStap(); return; } if (!cadeau.hidden && cadeau.classList.contains('wacht') && !kshow.straks && !kshow.aan) cadeauKlaar(); /* wat er ook misging: het cadeau blijft nooit op 100% hangen */ if (repet.doek && !repet.doek.hidden && !repet.doek.classList.contains('uit') && !kshow.straks && !kshow.aan) stilBeeld(false); // het stilstaand beeld blijft nooit hangen
   { const stap = Math.min(echt, kshow.aan ? .1 : .05); /* in een show mag een traag beeld de mensen niet vertragen: zij blijven gelijk met de muziek */ filmTik(stap); werkBij(stap); } laadTijd ||= nu; if (!kshow.film) warmBeeld(nu - laadTijd); /* tijdens een verhaal wordt er niets meer gebouwd */ teken(); if (laadbeeld && ++laadbeeld === 3) dorpKlaar();
   if (nu > 5000 && echt < .3 && (opwarm.af || kshow.film)) pasKwaliteit(echt);
 }
