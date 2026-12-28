@@ -44,11 +44,11 @@ export function maakBoogvuur({ T3, scene, renderer }) {
       vec3 baan(float a){ float e=(1.-exp(-${W}*a))/${W}; return p0.xyz+v0.xyz*e-vec3(0.,e0.w*(a-e)/${W},0.); }
       void main(){ float a=uA-p0.w; vU=position.xy; vS=k0.a; if(a<0.||a>v0.w){ gl_Position=vec4(2.,2.,2.,1.); vK=vec4(0.); return; } float u=a/v0.w; vec3 p=baan(a);
         if(k0.a>.5){ vec4 q=viewMatrix*vec4(p,1.); float m=e0.x*(k0.a>1.5?.45+1.1*u:1.); vU=vec2(position.x,position.y*2.-1.); q.xy+=vU*max(m,uPx*2.*-q.z); gl_Position=projectionMatrix*q; vK=vec4(k0.rgb,uL*e0.z*(k0.a>1.5?sin(3.14159*min(1.,u*1.4+.06))*(1.-u):1.-smoothstep(.7,1.,u))); return; }
-        vec4 A=projectionMatrix*viewMatrix*vec4(p,1.), B=projectionMatrix*viewMatrix*vec4(baan(max(0.,a-.045-.05*u)),1.); if(A.w<.3||B.w<.3){ gl_Position=vec4(2.,2.,2.,1.); vK=vec4(0.); return; }
+        vec4 A=projectionMatrix*viewMatrix*vec4(p,1.), B=projectionMatrix*viewMatrix*vec4(baan(max(0.,a-.045-.05*u)),1.); if(A.w<2.6||B.w<2.6){ gl_Position=vec4(2.,2.,2.,1.); vK=vec4(0.); return; }
         float ver=projectionMatrix[1][1]/projectionMatrix[0][0]; vec2 l=(A.xy/A.w-B.xy/B.w)*vec2(ver,1.); float lang=length(l); l=lang>1e-5?l/lang:vec2(0.,1.); float br=max(e0.x*(1.-.45*u)*projectionMatrix[1][1]/A.w,uPx*uVer);
         vec4 P=mix(B,A,position.y); P.xy+=(vec2(-l.y,l.x)*position.x+l*(position.y*2.-1.))*br/vec2(ver,1.)*P.w; gl_Position=P;
         vec3 kl=mix(mix(vec3(1.,.9,.66),k0.rgb,smoothstep(.06,.34,u)),vec3(1.,.42,.1),smoothstep(.7,1.,u)); float tw=.72+.4*fract(p0.w*91.7+floor(uA*30.)*.37);
-        vK=vec4(kl,uL*e0.z*(1.-smoothstep(.55,1.,u))*mix(1.,tw,smoothstep(.3,.6,u))*smoothstep(e0.y,e0.y+.7,p.y)); }`,
+        vK=vec4(kl,uL*e0.z*(1.-smoothstep(.55,1.,u))*mix(1.,tw,smoothstep(.3,.6,u))*smoothstep(e0.y,e0.y+.7,p.y)*smoothstep(2.6,6.,A.w)); }`,
     fragmentShader: `varying vec2 vU; varying vec4 vK; varying float vS; void main(){ float a; if(vS>.5){ float l=length(vU); if(l>1.) discard; a=vS>1.5?pow(1.-l,1.6):pow(1.-l,2.4)+.9*(1.-smoothstep(.1,.26,l)); } else a=pow(1.-abs(vU.x),1.4)*smoothstep(0.,.4,vU.y); gl_FragColor=vec4(vK.rgb*a*vK.a,1.);
       #include <colorspace_fragment>
       }` });
