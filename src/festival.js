@@ -7,7 +7,7 @@ const HOUT = '#7a5236', HOUTD = '#5a3b28', PLANK = '#8f6344', ROOD = '#a81f30', 
 export const MASTEN = [ // [naam, x, z, kijkt naar x, z]. De plaatsen zijn gekozen op een plattegrond: nooit voor een bord, een wens, het koor of het ijs, en vrij van wie er loopt
   ['boogL', -4.9, 9.6, -1.5, 30], ['boogR', 4.9, 9.6, 1.5, 30], ['pleinN', 8.2, 20, 0, 34], ['pleinZ', 7.5, 30, 0, 40], ['ijsN', -20.6, 14, -15, 23.5], ['ijsO', -6, 29.5, -15, 23.5], ['markt', -6.6, -11.2, 0, -3]];
 // de vuurpotten op de grond die in een waaier schieten, links en rechts gelijk: [x, z]. Ze staan vrij van huizen, sporen en masten
-export const WAAIERPLEK = { dorp: [[11.4, 8.2], [9.9, 30.4], [10.4, -6], [6.2, 11.6], [3.4, 12.4]], plein: [[10.2, 9.5], [7.2, 11.4], [4.2, 12.6]], publiek: [[11.9, 33.9], [7.9, 35], [4.1, 35.6]] };
+export const WAAIERPLEK = { dorp: [[11.4, 8.2], [9.9, 30.4], [10.4, -6], [6.2, 11.6], [3.4, 12.4]], plein: [[10.2, 9.5], [7.2, 11.4], [4.2, 12.6]], publiek: [[15.6, 40.2], [12.6, 41.8], [9.4, 43]] }; // bij het publiek staan ze ver achteraan, aan de overkant van het spoor: nooit tussen de mensen
 export function maakFestival({ T3, scene, hoogte, HUIZEN, ijsvoeten = [], molen = [], X0 = -15, Z0 = 23.5 }) {
   const G = new T3.Group(); G.name = 'festival'; G.visible = false; scene.add(G); const V3 = T3.Vector3, M4 = T3.Matrix4, F = { groep: G, steunen: [], delen: [], punten: [], masten: [], toestellen: 0, meet: !!globalThis.__meet }, OP = new V3(0, 1, 0);
   // ---- een bouwer: alles van een soort in een keer in een vlak, met de kleur in de punten

@@ -12,19 +12,19 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   const van = new Float32Array(NT * 3), naar = new Float32Array(NT * 3), kl = new Float32Array(NT * 4), vorm = new Float32Array(NT * 2); B.forEach((b, i) => van.set([b[0], b[3] === 1 ? b[1] : hoogte(b[0], b[2]) + b[1], b[2]], i * 3));
   const A = (n, a, k) => { const q = new THREE.InstancedBufferAttribute(a, k); q.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, q); return q; }, van0 = van.slice(), aVan = A('van', van, 3), aNaar = A('naar', naar, 3), aKl = A('kl', kl, 4), aVorm = A('vorm', vorm, 2); g.instanceCount = N;
   const uDun = { value: 1 }, uLang = { value: 0 }, uLet = { value: new THREE.Vector4(0, 0, 1, 1) }, uLetA = { value: 0 }, uLetM = { value: null }, uVak = { value: new THREE.Vector4(0, 9, 1, 1) }, uVakA = { value: 0 };
-  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTijd, uSchaal, uVak, uVakA, uDun, uLang, uLet, uLetA, uLetM },
-    vertexShader: `attribute vec3 van,naar; attribute vec4 kl; attribute vec2 vorm; uniform float uSchaal,uDun; varying vec2 vS; varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD,vL;
-      void main(){ vL=length(naar-van); vU=position.xy; vK=kl; vS=vorm; if(kl.a<.004){ gl_Position=vec4(2.,2.,2.,1.); vW=vec3(0.); vC=vec4(0.,0.,0.,1.); vD=1.; return; }
+  const L_ = { value: 0 }; const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uRecht: L_, uTijd, uSchaal, uVak, uVakA, uDun, uLang, uLet, uLetA, uLetM },
+    vertexShader: `attribute vec3 van,naar; attribute vec4 kl; attribute vec2 vorm; uniform float uSchaal,uDun; varying vec2 vB; varying vec2 vS; varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD,vL;
+      void main(){ vL=length(naar-van); vB=vec2(position.x,1.); vU=position.xy; vK=kl; vS=vorm; if(kl.a<.004){ gl_Position=vec4(2.,2.,2.,1.); vW=vec3(0.); vC=vec4(0.,0.,0.,1.); vD=1.; return; }
         if(vorm.y<0.){ vec4 q=viewMatrix*vec4(van,1.); q.xyz*=1.-.5/max(1.,length(q.xyz)); q.xy+=vec2(position.x,position.y*2.-1.)*(vorm.x+.018*-q.z); vU=vec2(position.x,position.y*2.-1.); vW=van; vD=1.; gl_Position=projectionMatrix*q; vC=gl_Position; return; } // een lamp die naar het publiek kijkt: een ronde gloed
         vec3 a=(viewMatrix*vec4(van,1.)).xyz, b=(viewMatrix*vec4(naar,1.)).xyz; float n=-.4, ua=0., ub=1.; // het stuk achter de camera valt weg
         if(a.z>n&&b.z>n){ gl_Position=vec4(2.,2.,2.,1.); vC=vec4(0.,0.,0.,1.); vW=vec3(0.); vD=1.; return; }
         if(a.z>n) ua=(n-a.z)/(b.z-a.z); if(b.z>n) ub=(n-a.z)/(b.z-a.z); float u=mix(ua,ub,position.y); vec3 p=mix(a,b,u), d=normalize(b-a), z=cross(d,normalize(p)); float l=length(z); z=l>1e-4?z/l:vec3(1.,0.,0.);
-        float br=vorm.y>0.?max(mix(vorm.x,vorm.y,u),1.6*-p.z/uSchaal):max(.34,2.6*-p.z/uSchaal)*uDun; p+=z*position.x*br; vU.y=u; vW=mix(van,naar,u); vD=smoothstep(3.,14.,-p.z); gl_Position=projectionMatrix*vec4(p,1.); vC=gl_Position; }`,
-    fragmentShader: `varying vec2 vS; varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD,vL; uniform float uTijd,uVakA,uDun,uLang,uLetA; uniform vec4 uVak,uLet; uniform sampler2D uLetM;
+        float br=vorm.y>0.?max(mix(vorm.x,vorm.y,u),1.6*-p.z/uSchaal):max(.34,2.6*-p.z/uSchaal)*uDun; p+=z*position.x*br; vB=vec2(position.x*br,br); vU.y=u; vW=mix(van,naar,u); vD=smoothstep(3.,14.,-p.z); gl_Position=projectionMatrix*vec4(p,1.); vC=gl_Position; }`,
+    fragmentShader: `uniform float uRecht; varying vec2 vB; varying vec2 vS; varying vec2 vU; varying vec4 vK; varying vec3 vW; varying vec4 vC; varying float vD,vL; uniform float uTijd,uVakA,uDun,uLang,uLetA; uniform vec4 uVak,uLet; uniform sampler2D uLetM;
       void main(){ if(vS.y<0.){ float l=length(vU); if(l>1.) discard; float r=1.-l; gl_FragColor=vec4((vK.rgb*r*r*.55+mix(vK.rgb,vec3(1.),.6)*(1.-smoothstep(.12,.3,l))*.9)*vK.a,1.);
         #include <colorspace_fragment>
         return; }
-        float x=abs(vU.x), kern=smoothstep(.2,.04,x), gloed=pow(1.-x,3.)*.34, m=vU.y*vL, u=mix(vU.y,min(1.,m/62.),uLang), ver=mix(pow(1.-vU.y,1.25)*smoothstep(1.,.72,vU.y),exp(-m/52.)*smoothstep(1.,.8,vU.y),uLang)*(1.+2.2*exp(-u*26.)); if(vS.y>0.){ float q=1.-x*x; kern=0.; gloed=q*q*(.42+.8*exp(-u*9.)); } /* uLang: een straal loopt door tot ver buiten beeld en dunt enkel uit met de afstand, nergens een rand */
+        float x=abs(mix(vU.x,vB.x/max(vB.y,1e-5),uRecht)), /* recht: de plaats in de bundel per beeldpunt uitgerekend. Zonder dat smeert een bundel die sterk verbreedt scheef uit over zijn twee driehoeken, met een harde rand */ kern=smoothstep(.2,.04,x), gloed=pow(1.-x,3.)*.34, m=vU.y*vL, u=mix(vU.y,min(1.,m/62.),uLang), ver=mix(pow(1.-vU.y,1.25)*smoothstep(1.,.72,vU.y),exp(-m/52.)*smoothstep(1.,.8,vU.y),uLang)*(1.+2.2*exp(-u*26.)); if(vS.y>0.){ float q=1.-x*x; kern=0.; gloed=q*q*(.42+.8*exp(-u*9.)); } /* uLang: een straal loopt door tot ver buiten beeld en dunt enkel uit met de afstand, nergens een rand */
         float damp=.78+.22*sin(vW.x*.33+vW.y*.27+uTijd*.55)*sin(vW.z*.29-vW.y*.19-uTijd*.4); vec2 q=(vC.xy/vC.w-uVak.xy)/uVak.zw; float vrij=mix(1.,smoothstep(.75,1.35,length(q)),uVakA); if(uLetA>.01){ vec2 l=(vC.xy/vC.w-uLet.xy)/uLet.zw; if(max(abs(l.x),abs(l.y))<1.) vrij*=1.-.9*uLetA*texture2D(uLetM,l*.5+.5).r; } // achter de letters in de lucht dooft een straal zacht, precies in hun vorm
         vec3 k=(mix(vK.rgb,vec3(1.),mix(.16,.45,step(.9,uDun)))*kern*.85+vK.rgb*gloed)*ver*damp*vK.a*vrij*vD; gl_FragColor=vec4(k,1.);
         #include <colorspace_fragment>
@@ -70,7 +70,7 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
     });
     aNaar.needsUpdate = aKl.needsUpdate = true; uVakA.value = cijfers * (1 - .3 * L.groot);
   }
-  L.dun = v => { uDun.value = v; };
+  L.dun = v => { uDun.value = v; }; L.recht = v => { L_.value = v; }; // recht: enkel in de nieuwjaarsfilm
   L.letters = (tex, x, y, hb, hh, k) => { uLetA.value = tex ? k : 0; if (tex) { uLetM.value = tex; uLet.value.set(x, y, hb, hh); } }; // de letters in de lucht: hun plaats op het scherm en hun vorm
   const VER = 150, lang_ = (j, r) => { if (!L.lang) return 1; const x = naar[j] - van[j], y = naar[j + 1] - van[j + 1], z = naar[j + 2] - van[j + 2], l = Math.hypot(x, y, z); if (y < 5 || l >= VER) return 1; const f = 1 + (VER / l - 1) * r; naar[j] = van[j] + x * f; naar[j + 1] = van[j + 1] + y * f; naar[j + 2] = van[j + 2] + z * f; return f; }; // wat omhoog schijnt, loopt door tot buiten het beeld
   // de plekken waar een zoeklicht de grond raakt: een zachte lichtvlek op de sneeuw
