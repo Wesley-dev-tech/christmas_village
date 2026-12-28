@@ -274,10 +274,10 @@ function lampjes(lijst, ouder, maat = .2, kern = 1, grens = .035) {
   g.setAttribute('fase', new THREE.BufferAttribute(fase, 1)); g.setAttribute('spil', new THREE.BufferAttribute(sp, 3));
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTijd, uSchaal, uLamp, uBouw, uSlag, uStuiter, uWind, uT1, uT2, uTA, uTB, uMaat: { value: maat }, uKern: { value: kern }, uGrens: { value: grens } },
-    vertexShader: VERVORM + TOON + `attribute vec3 kleur; attribute float fase; uniform float uTijd,uSchaal,uMaat,uGrens,uKern; varying vec3 vK; varying float vF;
+    uniforms: { uTijd, uSchaal, uLamp, uBouw, uSlag, uStuiter, uWind, uT1, uT2, uTA, uTB, uMaat: { value: maat }, uKern: { value: kern }, uGrens: { value: grens }, uEigen: { value: 0 } },
+    vertexShader: VERVORM + TOON + `attribute vec3 kleur; attribute float fase; uniform float uTijd,uSchaal,uMaat,uGrens,uKern,uEigen; varying vec3 vK; varying float vF;
       void main(){ vec4 mv=modelViewMatrix*vec4(vervorm(position),1.); gl_Position=projectionMatrix*mv;
-      vec3 w=(modelMatrix*vec4(position,1.)).xyz, kl; float h=toon(w,spil.z>.5?spil.xy:floor(w.xz*.45),fase,kl); vF=clamp(uT1.x*uT2.x*1.3,0.,1.); vK=mix(kleur,kl,vF)*h*(.84+.16*sin(uTijd*1.6+fase)); gl_PointSize=clamp(uMaat*4.*(1.+vF*.7)*(uKern>.7?mix(.55,1.,smoothstep(7.,34.,-mv.z)):1.)*uSchaal/-mv.z,3.,uSchaal*uGrens*(1.+vF*.5)); }`,
+      vec3 w=(modelMatrix*vec4(position,1.)).xyz, kl; float h=toon(w,spil.z>.5?spil.xy:floor(w.xz*.45),fase,kl); vF=clamp(uT1.x*uT2.x*1.3,0.,1.); vK=mix(kleur,kl,vF*(1.-uEigen))*h*(.84+.16*sin(uTijd*1.6+fase)); gl_PointSize=clamp(uMaat*4.*(1.+vF*.7)*(uKern>.7?mix(.55,1.,smoothstep(7.,34.,-mv.z)):1.)*uSchaal/-mv.z,3.,uSchaal*uGrens*(1.+vF*.5)); }`,
     fragmentShader: `varying vec3 vK; varying float vF; uniform float uLamp,uKern; uniform vec4 uT1; void main(){ float d=length(gl_PointCoord-.5)*2.; if(d>1.) discard;
       float kern=uKern*smoothstep(.34,.2,d), gloed=pow(1.-d,2.6);
       gl_FragColor=vec4((vK*mix(kern*1.7+gloed*.4,kern*.75+gloed*.75,vF)+vec3(kern*.1*(1.-vF))*(uT1.x<0.?smoothstep(0.,.05,vK.r+vK.g+vK.b):1.))*uLamp,1.);
