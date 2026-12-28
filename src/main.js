@@ -2322,7 +2322,7 @@ function zetZicht() { // het beeld van daarnet, en bij een verhaal meteen ook he
 const inZicht = (x, y, z, r) => { zichtB.center.set(x, y, z); zichtB.radius = r; return zichtF[0].intersectsSphere(zichtB) || zichtF[1].intersectsSphere(zichtB); };
 // Het volk op en rond de schaatsvijver in het gewone dorp: zie dorpsvolk.js
 const dorpsvolk = maakDorpsvolk({ THREE, scene, camera, drukte, H, HAND, HEUP, VOET, mT, POSE, mengPose, slagen, eindHand, spinHoek, vijver: VIJVER, hoogte, huizen: HUIZEN.map(h => ({ x: h.x, z: h.z, ry: h.ry, w: h.w + .8, d: h.d + .8, h: h.h + h.g + .8 })), staat, stapt, zetBeen, rustArmen, grijp, reik, wuif, blik, lacht, wijst, gebaar, toestel, neemHouding, mengHouding, vorm: vorm_, schiet, maat: dorpsmaat, ijs: dorpsijs, IJS, vlekMat: figuur.vlek.material, popMat, inZicht,
-  bar: { x: Math.sin(BARPLEK.h) * BARPLEK.R, z: Math.cos(BARPLEK.h) * BARPLEK.R, ry: BARPLEK.h + Math.PI }, koor: () => [KOORPLEK.R * Math.sin(KOORPLEK.h), KOORPLEK.R * Math.cos(KOORPLEK.h)], feestglas: feestvolk,
+  bar: { x: Math.sin(BARPLEK.h) * BARPLEK.R, z: Math.cos(BARPLEK.h) * BARPLEK.R, ry: BARPLEK.h + Math.PI }, koor: () => [KOORPLEK.R * Math.sin(KOORPLEK.h), KOORPLEK.R * Math.cos(KOORPLEK.h)],
   tien: Object.assign(u => BANEN.map((b, i) => [kromme(b.x, u, 0), kromme(b.z, u, 0), nodig(i, u)]), { wie: () => dansers() }) });
 // Armen in de verhalen (wie op het podium luistert en wie meespeelt): nooit kaarsrecht, elleboog op zijn plaats, geen sprongen, en meeleunen naar wat te ver ligt
 const ARM_L = ARM1 + ARM2 + .04, faR = [0, 1].map(() => new Array(9)), faS = new V3(), faI = new THREE.Matrix4(), faP = new V3(), faE = new V3(), faQ = new V3(), faU = new V3(), faV = new V3(), faW = new V3(), faN = new V3();
