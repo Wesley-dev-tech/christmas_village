@@ -8,7 +8,7 @@ const M = 9, STAP = 1 / 80, W = .9, G = 9, PLAATS = 9000; // vuurpunten op de bo
 const lot = n => { const x = sin(n * 127.1 + 11.7) * 43758.5453; return x - floor(x); };
 const SNEL = (() => { const top = v => { const t = Math.log(1 + v * W / G) / W; return (v + G / W) * (1 - exp(-W * t)) / W - G * t / W; }, L = []; let v = 0; for (let h = 0; h < 15; h += .05) { while (top(v) < h) v += .02; L.push(v); } return h => L[klem(round(h * 20), 0, L.length - 1)]; })(); // welke snelheid hoort bij welke hoogte
 const trio = t => t >= 16 && t < 24, zig = (c, n) => { if (n < 1) return 0; const q = c % (2 * n); return q <= n ? q : 2 * n - q; }, NOOTH = t => klem((NP[max(0, noot(t + .01))] - 66) / 24, 0, 1);
-const ACC = [[0, 1], [32, .95], [44, .9], [48, .8], [52, 1], [60, .85], [62, .85], [63, .9], [64, 1], [64.5, .9], [65, 1], [66, 1.05], [67, 1.12], [68, 1.3]];
+const ACC = [[0, 1], [32, .95], [44, .75], [48, .8], [52, 1], [60, .85], [62, .85], [63, .9], [64, 1], [64.5, .9], [65, 1], [66, 1.05], [67, 1.12], [68, 1.3]];
 // ---- een partij voor een rij van n vuurpunten: per punt een lijst [tijd, hoogte van 0 tot 1, hoe vlug het zakt]
 const PATRONEN = ['golf', 'loop', 'schaar', 'omenom', 'vraag'];
 // de boog heeft een eigen partij, die je ook op een klein scherm leest: om de beurt springen er een paar smalle stralen op, de andere staan bijna op nul. Per zin van vier seconden een andere figuur, de tel hoog en de naslag laag
@@ -95,7 +95,7 @@ export function maakBoogvuur({ T3, scene, renderer }) {
     PUNT, uVak: u.uVak,
     // A = filmtijd, K = de vier kleuren van de zin, boog = staat de boog met de aftelklok in beeld, L = de andere vuurpunten van dit beeld { x, y, z, h, bodem, soort, idx, n }, ver = hoe ver de camera staat (meter), sl = naam van het beeld
     beeld(A, K, boog, L, ver, sl) {
-      pot.visible = boog; for (const p of PUNT) p.h = ver > 30 ? 17 : 11.5; /* van ver mogen de stralen hoger: anders zie je het verschil niet */ const P_ = boog ? PUNT.concat(L) : L; if (A < 0 || !P_.length) { mesh.visible = false; laatst = -1e9; return; } mesh.visible = true; u.uA.value = A; u.uPx.value = 1 / renderer.domElement.height; u.uVer.value = ver > 60 ? 1.5 : 1.15; dicht = ver > 60 ? .3 : ver > 34 ? .8 : 1; u.uL.value = (ver > 60 ? .5 : ver > 34 ? .8 : 1) * (A > 67.9 ? .34 : 1);
+      pot.visible = boog; for (const p of PUNT) p.h = ver > 30 ? 17 : 11.5; /* van ver mogen de stralen hoger: anders zie je het verschil niet */ const P_ = boog ? PUNT.concat(L) : L; if (A < 0 || !P_.length) { mesh.visible = false; laatst = -1e9; return; } mesh.visible = true; u.uA.value = A; u.uPx.value = 1 / renderer.domElement.height; u.uVer.value = ver > 60 ? 1.5 : 1.15; dicht = ver > 60 ? .3 : ver > 34 ? .8 : 1; u.uL.value = (ver > 60 ? .5 : ver > 34 ? .8 : 1) * (A > 67.9 ? .34 : sl === 'laan' ? .6 : 1);
       let alles = false; if (sl !== sleutel || A < laatst || A - laatst > 2) { sleutel = sl; laatst = max(-1e-6, A - 2); data.fill(-99); i_ = VAST; alles = true; } // een nieuw beeld begint met alle vonken die er op dat moment al zijn
       const n0 = floor(laatst / STAP + 1e-6) + 1, n1 = floor(A / STAP + 1e-6), start = i_; aantal = 0;
       for (let n = n0; n <= n1; n++) { const t = n * STAP; if (t > EIND) break;
