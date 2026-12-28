@@ -100,19 +100,15 @@ export function maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }) {
   return L;
 }
 
-// Het bord op de boog in de laatste tellen: vuurwerk dat erop ontploft, met de tekst of het cijfer ervoor
+// Het bord op de boog in de laatste tellen: een nachthemel met fonkelende sterren die elke tel talrijker worden, met de tekst of het cijfer ervoor
 export function maakBordvuur({ THREE, breed, hoog, tekst }) {
   const uT = { value: 0 }, uN = { value: 0 }, uP = { value: 0 }, uA = { value: 0 };
   const mat = new THREE.ShaderMaterial({ transparent: true, uniforms: { uT, uN, uP, uA, uM: { value: tekst }, uD: { value: 1 } }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `varying vec2 vU; uniform float uT,uN,uP,uA,uD; uniform sampler2D uM; const float V=${(breed / hoog).toFixed(3)};
       float r(float n){ return fract(sin(n*91.345+4.7)*43758.5453); }
-      vec3 kleur(float n){ float k=floor(r(n)*6.); return k<1.?vec3(1.,.72,.2):k<2.?vec3(1.,.25,.3):k<3.?vec3(.25,.75,1.):k<4.?vec3(.35,1.,.5):k<5.?vec3(.8,.35,1.):vec3(1.,.95,.8); }
-      vec3 knal(vec2 p,float i){ float duur=1.5+.5*r(i+3.), q=uT/duur+r(i), n=floor(q)*17.+i*5., u=fract(q); vec2 c=vec2((r(n)*.9-.45)*V,.02+r(n+1.)*.3); vec3 k=kleur(n+2.); float s=0.;
-        if(u<.22){ float w=u/.22; vec2 d=p-vec2(c.x,mix(-.55,c.y,1.-(1.-w)*(1.-w))); return vec3(1.,.8,.45)*exp(-abs(d.x)*90.)*smoothstep(-.16,0.,d.y)*smoothstep(.012,0.,d.y)*smoothstep(0.,.25,w)*.9; } // de pijl
-        float w=(u-.22)/.78, R=(.27+.24*r(n+4.))*(1.-pow(1.-w,3.)), uit=smoothstep(0.,.05,w)*(1.-smoothstep(.55,1.,w)); vec2 d=p-c+vec2(0.,.12*w*w); float l=length(d), a=atan(d.y,d.x)/6.28318+.5;
-        for(float j=0.;j<2.;j++){ float m=j<.5?18.:11., h=(floor(a*m)+.5)/m, z=R*(j<.5?1.:.58)*(.9+.2*r(n+h*50.+j)); vec2 e=vec2(cos((h-.5)*6.28318),sin((h-.5)*6.28318)); float langs=dot(d,e), dw=length(d-e*langs), st=smoothstep(z-.13*(1.-w*.5),z,langs)*smoothstep(z+.012,z,langs); s+=st*exp(-dw*dw*9000.)*1.2+exp(-dot(d-e*z,d-e*z)*2600.); }
-        return (k*s+k*exp(-l*l*60.)*.3*(1.-w)+vec3(1.)*exp(-l*l*900.)*(1.-smoothstep(0.,.25,w)))*uit; }
-      void main(){ vec2 p=vec2((vU.x-.5)*V,vU.y-.5); vec3 k=mix(vec3(.012,.018,.075),vec3(.05,.045,.2),1.-vU.y); for(float i=0.;i<7.;i++) k+=knal(p,i)*smoothstep(i-.02,i+1.,uN);
+      vec3 ster(vec2 p){ const float M=.165; vec2 c=floor(p/M); vec3 k=vec3(0.); for(float a=-1.;a<2.;a++) for(float b=-1.;b<2.;b++){ vec2 q=c+vec2(a,b); float n=q.x*7.31+q.y*41.7, aan=smoothstep(0.,.05,uN-r(n+9.)); if(aan<=0.) continue; vec2 d=p-(q+vec2(.2+.6*r(n+1.),.2+.6*r(n+2.)))*M; float g=.55+.6*r(n+3.), t=.5+.5*sin(uT*(2.2+2.6*r(n+4.))+r(n+5.)*6.28), h=(.35+.65*t*t)*aan;
+        k+=mix(vec3(1.,.8,.38),vec3(.82,.92,1.),step(.62,r(n+6.)))*h*(exp(-dot(d,d)*5200./g)+.55*exp(-abs(d.x)*150./g-abs(d.y)*26./g)+.55*exp(-abs(d.y)*150./g-abs(d.x)*26./g)); } return k; } // fonkelende sterren, elke tel meer. Geen vuurwerk: dat mag pas vanaf nul
+      void main(){ vec2 p=vec2((vU.x-.5)*V,vU.y-.5); vec3 k=mix(vec3(.012,.018,.075),vec3(.05,.045,.2),1.-vU.y); k+=ster(p);
         vec4 t=texture2D(uM,vU); k=mix(k,t.rgb/max(t.a,.001)*(1.+.35*uP),t.a); vec2 b=abs(p)-vec2(V*.5,.5)+.028; float rand=max(b.x,b.y); k=mix(k,vec3(.82,.46,.07)*(1.+.8*uP),smoothstep(-.014,-.006,rand)*smoothstep(.014,.006,rand)); gl_FragColor=vec4(k*uD,uA);
         #include <colorspace_fragment>
       }` });
