@@ -12,8 +12,8 @@ export function maakDorpsijs({ maat, IJS, KUNSTEN, H }) {
     for (const K of KUNST) for (const k of K) { const l = VLUCHT[k[0]]?.[0] || 0, a = round((k[5] + l) / S.Tu) * S.Tu - l, b = l ? a + k[4] : a + max(1, round(k[4] / S.Tu)) * S.Tu, bezig = IJS.u > min(a, k[1]) - 2.1 && IJS.u < max(b, k[2]) + 3.1; for (const [i, d] of [[1, a - k[1]], [2, b - k[2]]]) k[i] += bezig ? klem(d, -.22 * dt, .22 * dt) : d; } // bij een ander liedje schuift wat bezig is heel zacht mee
     return dt * f;
   };
-  S.fase = m => { // waar deze schaatser in zijn slag zit: een hele slag links en rechts is een hele cirkel, op een kwart en drie kwart is de afzet op zijn verst
-    const [b, o] = TRED[m.plek][S.soort], snel = b === 1 && S.soort === 0 && S.T < .47 ? 2 : b, eigen = (lot(m.plek * 3 + (m.paar || 0)) - .5) * .05 / S.T, doel = PI * ((S.y - o - eigen) / snel) + PI / 2, v = PI / (snel * S.T); const dt = S.t - (m.ijsTijd ?? -9); m.ijsTijd = S.t; if (dt > .3) return m.ijsFase = doel; // wie net in beeld komt, staat meteen goed
+  S.fase = (m, tred) => { // waar deze schaatser in zijn slag zit: een hele slag links en rechts is een hele cirkel, op een kwart en drie kwart is de afzet op zijn verst
+    const [b, o] = tred ? S.soort === 0 ? tred : S.soort === 1 ? [tred[0] === 1 ? 1 : 3, tred[1] % 3] : [tred[0] > 2 ? 2 : 1, 0] : TRED[m.plek][S.soort], snel = b === 1 && S.soort === 0 && S.T < .47 ? 2 : b, eigen = (lot(m.plek * 3 + (m.paar || 0)) - .5) * .05 / S.T, doel = PI * ((S.y - o - eigen) / snel) + PI / 2, v = PI / (snel * S.T); const dt = S.t - (m.ijsTijd ?? -9); m.ijsTijd = S.t; if (dt > .3) return m.ijsFase = doel; // wie net in beeld komt, staat meteen goed
     let e = doel - (m.ijsFase += v * dt); e -= PI * round(e / PI); m.ijsFase += klem(e, -.3 * v * dt, .3 * v * dt); return m.ijsFase; };
   // ieder zijn eigen manier van schaatsen, tussen de kunsten door
   S.stijl = (m, w, t) => {
