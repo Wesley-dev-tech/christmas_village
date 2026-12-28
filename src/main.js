@@ -19,6 +19,7 @@ import { maakWegwijzers, PALEN } from './wegwijzer.js';
 import { bouwPronkboom, maakGlans, sterVlakken, zetGlans } from './boomsier.js';
 import { elfHoogte, DORPELFEN, EG } from './elfendorp.js';
 import { maakIjsduo } from './ijsduo.js';
+import { maakIjsvolk } from './ijsvolk.js';
 import { HALTE, HALTEPAD, halteRijdt, halteWeg } from './halte.js';
 import { maakSlagbomen } from './slagboom.js';
 import { maakFonteinen } from './fontein.js';
@@ -1498,7 +1499,7 @@ for (const b of BANEN) { // afgelegde weg, omgezet in een heel aantal schaatssla
 }
 function zetShow(t) {
   if (IJS.t < 0) IJS.t = t; const dt = klem(t - IJS.t, 0, .1); IJS.t = t;
-  const A = IJSDANS.aan; if (A || kshow.aan) { IJS.pir = -99; IJS.w = 0; if (kshow.aan && kshow.t > .1 /* niet in het eerste beeld, dat heeft al werk genoeg */ && A?.soort !== 'show') { if (!A || A.t > 1.25 && A.t < A.duur - 1.25) startDans(dt); } else if (!kshow.aan && A?.soort === 'show' && A.t > A.t0 + 1.35) stopDans(); }
+  const A = IJSDANS.aan; if (A || kshow.aan) { IJS.pir = -99; IJS.w = 0; if (VS.ijsvolk) { if (kshow.aan && A?.soort !== 'show') IJSDANS.aan = { soort: 'show', P: null, t: kshow.t, t0: -9, u0: 0, van: null }; } else if (kshow.aan && kshow.t > .1 /* niet in het eerste beeld, dat heeft al werk genoeg */ && A?.soort !== 'show') { if (!A || A.t > 1.25 && A.t < A.duur - 1.25) startDans(dt); } else if (!kshow.aan && A?.soort === 'show' && A.t > A.t0 + 1.35) stopDans(); }
   if (IJSDANS.aan) { const d = IJSDANS.aan; if (d.soort === 'show') d.t = kshow.aan ? kshow.ijsT ?? kshow.ijsEigen ?? (kshow.A > TOCHT.kermis && kshow.A < TOCHT.eind ? Math.min(44.5, 12.4 + kshow.A - TOCHT.kermis) : kshow.t) : d.t + dt; else { d.t += dt; IJS.tijd = IJS.n * IJS.C + d.u1 + d.t; IJS.n = Math.floor(IJS.tijd / IJS.C); IJS.u = IJS.tijd - IJS.n * IJS.C; if (d.t >= d.duur) IJSDANS.aan = null; } return; }
   IJS.w = demp(t - IJS.pir, 0, .7, 4.1, 4.9);
   IJS.tijd += dt * (1 - IJS.w); IJS.n = Math.floor(IJS.tijd / IJS.C); IJS.u = IJS.tijd - IJS.n * IJS.C;
@@ -1661,7 +1662,6 @@ function hup(m, q, hoog = .34, L = .52) { // sprong recht omhoog, op de tel
   if (q < -.7 || q > 1.2) return; const door = demp(q, -.42, -.1, -.06, .06) + demp(q, L - .02, L + .1, L + .16, L + .5) * .9; H.b[0] = [H.b[0][0] - .62 * door, H.b[0][1] + 1.2 * door, H.b[0][2]]; H.b[1] = [H.b[1][0] - .62 * door, H.b[1][1] + 1.2 * door, H.b[1][2]]; H.buk += .24 * door; const h = klem(q / L, 0, 1); H.y += 4 * h * (1 - h) * hoog; if (q < -.4) m.land = null; if (q >= L && m.land !== 'hup') { m.land = 'hup'; spat(m, 8); }
 }
 function dansHouding(m, r, T, P) { // houding op tijd T van de show
-  if (VS.duo) { ijsduo.houding(m, r, kshow.A - 40); return; } // het lange ijsshot van de nieuwjaarsfilm heeft een eigen dans: zie ijsduo.js
   const p = baanPunt(P, r, T),v = Math.hypot(p.vx, p.vz), vooruit = p.vx * Math.sin(p.kop) + p.vz * Math.cos(p.kop), px = p.x, pz = p.z, kop = p.kop, D = DPLEK, solo = r > 5, zij = !solo && r % 2 === 1, k2 = r >> 1; let x = 0, z = 0, ry = 0, hef = 0, wals = 0;
   m.spin = m.uit = m.los = 0; slagen(Math.PI * (T - 12) + (solo && T > 17 && T < 23 ? Math.PI : 0), glad(.3, 2, v) * (vooruit < 0 ? .45 : .92), klem(p.dk / 1.2, -1, 1) * Math.sign(vooruit || 1)); mengPose(POSE.stil, 1 - glad(.1, .8, v));
   const rustig_ = 1 - glad(.1, .8, v); H.lz += Math.sin(T * 1.1 + r) * .012 * rustig_;
@@ -1691,7 +1691,7 @@ function dansHouding(m, r, T, P) { // houding op tijd T van de show
   H.lz -= Math.atan(v * p.dk / 9.8) * Math.sign(vooruit || 1) * (1 - m.spin); H.x = VIJVER.x + px; H.z = VIJVER.z + pz; H.ry = kop + ry;
 }
 const dP2 = { ...dP };
-const ijsduo = maakIjsduo({ THREE, scene, H, HAND, POSE, mengPose, slagen, armen, eindHand, spinHoek, vijver: VIJVER, HEUP });
+const ijsduo = maakIjsduo({ VDRAAI, THREE, scene, H, HAND, POSE, mengPose, slagen, armen, eindHand, spinHoek, vijver: VIJVER, HEUP });
 const glijHouding = (m, r, P, T) => { const p = baanPunt(P, r, T), v = Math.hypot(p.vx, p.vz); m.spin = m.uit = m.los = 0; slagen(Math.PI * T * 1.05 + r, glad(.3, 2, v) * .9, klem(p.dk / 1.2, -1, 1)); mengPose(POSE.stil, 1 - glad(.1, .8, v)); H.lz -= Math.atan(v * p.dk / 9.8); H.x = VIJVER.x + p.x; H.z = VIJVER.z + p.z; H.ry = p.kop; };
 const nulHouding = m => { rust(); HAND[0].w = HAND[1].w = 0; m.los = m.spin = m.uit = 0; };
 const vorm_ = () => ({ g: new Float64Array(10), a: [[0, 0, 0], [0, 0, 0]], b: [[0, 0, 0], [0, 0, 0]], h: [new V3(), new V3()], hw: [0, 0], s: [0, 0, 0], lok: [false, false] }), vA = vorm_();
@@ -1722,6 +1722,7 @@ function stopDans() { // zoek een moment in de gewone ijsshow waar iedereen dich
   IJSDANS.aan = { soort: 'uit', P: { X, n, kop: richtingen(X, n, () => null, () => false, r => baanPunt(oud.P, r, T0).kop) }, t: 0, duur, u1: best, van: { P: oud.P, t: T0, show: oud.soort === 'show' } };
 }
 function schaatsHouding(m, t) {
+  if (VS.ijsvolk) { const r = dansers().indexOf(m); if (VS.duo && (r === 8 || r === 4)) ijsduo.houding(m, r, kshow.A - 40); else ijsvolk.houding(m, 'd' + r, kshow.A); return; } // in de nieuwjaarsfilm heeft iedereen op het ijs zijn eigen weg en zijn eigen manier: ijsvolk.js, en voor het paar van 40 tot 48 ijsduo.js
   const A = IJSDANS.aan; if (!A) { schaatsLus(m, t); return; } const r = dansers().indexOf(m);
   if (A.soort === 'show') { const w = glad(A.t0, A.t0 + 1.3, A.t); if (w < 1) { if (A.van) glijHouding(m, r, A.van.P, Math.min(A.van.t + A.t, (A.van.P.n - 1) * DANS_STAP)); else { const o = IJS.u; IJS.u = (((A.u0 + A.t) % IJS.C) + IJS.C) % IJS.C; schaatsLus(m, t); IJS.u = o; } neemHouding(m, vA); vA.deel = 0; nulHouding(m); } dansHouding(m, r, A.t, A.P); if (w < 1) mengHouding(m, vA, w); return; }
   const w0 = glad(0, 1.2, A.t), w1 = glad(A.duur - 1.2, A.duur, A.t); if (w0 < 1) { if (A.van.show) dansHouding(m, r, Math.min(A.van.t + A.t, 64.4), A.van.P); else glijHouding(m, r, A.van.P, A.van.t + A.t); neemHouding(m, vA); vA.deel = 1; const o = baanPunt(A.van.P, r, Math.min(A.van.t + A.t, (A.van.P.n - 1) * DANS_STAP)), ox = (H.x - VIJVER.x - o.x) * (1 - w0), oz = (H.z - VIJVER.z - o.z) * (1 - w0); nulHouding(m); glijHouding(m, r, A.P, A.t); mengHouding(m, vA, w0); H.x += ox; H.z += oz; }
@@ -1773,9 +1774,9 @@ function zetIjslicht(dt = 0) {
     L.vlak.setMatrixAt(r, ijM.makeTranslation(m.px, .072 + r * .0004, m.pz)); L.vlak.setColorAt(r, eK.copy(ijK).multiplyScalar(w * (.34 + .2 * slag_)));
     for (const k of [0, 1]) { const h = m.staaf[k], s = w * m.staafW[k]; L.staaf.setMatrixAt(r * 2 + k, ijM.copy(h).scale(sH.setScalar(Math.max(.001, s)))); L.staaf.setColorAt(r * 2 + k, eK.copy(ijK).lerp(ijW, .55).multiplyScalar(1.6)); aD.setFromMatrixPosition(h); zet(aD.x, aD.y, aD.z, NJ ? .42 : .85, s * (.62 + .25 * slag_) * (NJ ? .6 : 1)); }
     zet(m.px, 1.0 + (m.los ? 1 : 0) * 1.1, m.pz, NJ ? 0 : 2.1, NJ ? 0 : w * .13); // gloed om het kostuum. In de nieuwjaarsfilm niet: daar staan de dansers dicht bij de camera en dicht achter elkaar, en zouden hun gezichten uitbranden
-    let ox = m.px, oz = m.pz; for (let j = 1; j <= L.n - 3; j++) { const T = A.t - j * .075, B = T >= 0 || !A.van?.P ? A.P : A.van.P, p_ = baanPunt(B, r, T >= 0 ? T : B === A.P ? 0 : A.van.t + T, dP2), p = VS.ijsIn && VS.ijsPlan ? ijsWeg(r, VS.ijsIn[r] - j * .068 / VS.ijsPlan.duur[r], p_.x, p_.z) : p_ /* het spoor volgt ook wie nog onderweg is */, x = VIJVER.x + p.x, z = VIJVER.z + p.z, d = klem(Math.hypot(x - ox, z - oz) / .13, 0, 1); ox = x; oz = z; zet(x, .1, z, .42 - j * .009, (VS.duo ? 0 : w) * d * .5 * (1 - j / (L.n - 2)) ** 1.4); } });
+    let ox = m.px, oz = m.pz; for (let j = 1; j <= L.n - 3; j++) { const T = A.t - j * .075, B = T >= 0 || !A.van?.P ? A.P : A.van.P, p_ = VS.ijsvolk ? VS.duo ? ijsvolk.plek('-', 0, dP2) : ijsvolk.plek('d' + r, kshow.A - j * .075, dP2) : baanPunt(B, r, T >= 0 ? T : B === A.P ? 0 : A.van.t + T, dP2), p = !VS.ijsvolk && VS.ijsIn && VS.ijsPlan ? ijsWeg(r, VS.ijsIn[r] - j * .068 / VS.ijsPlan.duur[r], p_.x, p_.z) : p_ /* het spoor volgt ook wie nog onderweg is */, x = VIJVER.x + p.x, z = VIJVER.z + p.z, d = klem(Math.hypot(x - ox, z - oz) / .13, 0, 1); ox = x; oz = z; zet(x, .1, z, .42 - j * .009, w * d * .5 * (1 - j / (L.n - 2)) ** 1.4); } });
   // lijnen van licht op het ijs: de ster tijdens het vuurwerk en het hart in de finale
-  const T = A.t, ster_ = A.soort === 'show' && !VS.duo ? demp(T, 29.4, 30.6, 34.2, 35) : 0, hart = A.soort === 'show' ? glad(51.8, 52.4, T) * (1 - glad(61.4, 63, T)) : 0; ijK.copy(uTA.value).multiplyScalar(1 / Math.max(uTA.value.r, uTA.value.g, uTA.value.b, .01)).lerp(ijW, .15); if (hart > 0) ijK.setRGB(1, .25, .3);
+  const T = A.t, ster_ = A.soort === 'show' && !VS.ijsvolk ? demp(T, 29.4, 30.6, 34.2, 35) : 0, hart = A.soort === 'show' && !VS.ijsvolk ? glad(51.8, 52.4, T) * (1 - glad(61.4, 63, T)) : 0; ijK.copy(uTA.value).multiplyScalar(1 / Math.max(uTA.value.r, uTA.value.g, uTA.value.b, .01)).lerp(ijW, .15); if (hart > 0) ijK.setRGB(1, .25, .3);
   for (let j = 0; j < 150; j++) { if (ster_ > 0) { const u = j / 15, q = Math.floor(u), f = u - q, a = DPLEK.sterH + q * Math.PI / 5, b = a + Math.PI / 5, R0 = q % 2 ? 2.15 : 4.75, R1 = q % 2 ? 4.75 : 2.15; zet(VIJVER.x + meng(Math.sin(a) * R0, Math.sin(b) * R1, f), .1, VIJVER.z + meng(Math.cos(a) * R0, Math.cos(b) * R1, f), .5, w * ster_ * glad(29.4 + (1 - Math.abs(f - (q % 2))) * .9, 30 + (1 - Math.abs(f - (q % 2))) * .9, T) * (.4 + .25 * slag_)); }
     else if (hart > 0) { const s = hartLijn.kerf + (hartLijn.L - hartLijn.kerf) * (j >> 1) / 74.5, [hx, hy] = opHart(s), [x, z] = draai2(j % 2 ? hx : -hx, -hy, NAAR_ZAAL), kop = hartKop(T); zet(VIJVER.x + x, .1, VIJVER.z + z, .55, w * hart * glad(0, .8, kop - s) * (.5 + .28 * slag_)); } else zet(0, -5, 0, 0, 0); }
   for (const k in P) P[k].needsUpdate = true; L.staaf.instanceMatrix.needsUpdate = L.staaf.instanceColor.needsUpdate = L.vlak.instanceMatrix.needsUpdate = L.vlak.instanceColor.needsUpdate = true;
@@ -2296,7 +2297,7 @@ function menigteHouding(m, i, t) {
   const o = (m.nr * 38 + 36) * 4, d = drukte.bot; if (feestvolk.aan) kracht = 0; /* elk een glas en een staafje, geen kaars erbij */ d[o] = m.zicht; d[o + 1] = 4 + lh; d[o + 2] = VS.staafjes ? 3 : Math.max(0, m.licht); d[o + 3] = kracht; d[o + 4] = m.f;
 }
 
-const feestvolk = maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, lacht, stapt, staat: (...a) => staat(...a), slagen: (...a) => slagen(...a), vijver: VIJVER, uSchaal, kshow, rand: () => RAND, raakvlakken, figuren: () => figuren(), inZicht: (...a) => inZicht(...a), camera, scherm, schiet: (...a) => schiet(...a), klem, glad, meng, hoogte, vlekMat: figuur.vlek.material, zetBeen, VOET, kantZ, kantY, ruis1, wijst, gebaar, wuif }); // glazen, lichtstaafjes en klinken op oudejaarsnacht
+const feestvolk = maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, lacht, stapt, staat: (...a) => staat(...a), slagen: (...a) => slagen(...a), vijver: VIJVER, uSchaal, kshow, rand: () => RAND, raakvlakken, figuren: () => figuren(), inZicht: (...a) => inZicht(...a), camera, scherm, schiet: (...a) => schiet(...a), klem, glad, meng, hoogte, vlekMat: figuur.vlek.material, zetBeen, VOET, kantZ, kantY, ruis1, wijst, gebaar, wuif }); const ijsvolk = feestvolk.ijs = maakIjsvolk({ THREE, H, HAND, POSE, mengPose, slagen, eindHand, spinHoek, vijver: VIJVER, HEUP, naar: (...a) => feestvolk.naar(...a), grijp, schiet: (...a) => schiet(...a), camera, lacht }); // glazen, lichtstaafjes en klinken op oudejaarsnacht
 // op een beeldwissel: wie is er in het nieuwe beeld te zien, in het begin of op het einde
 const randF = (() => { const F = [new THREE.Frustum(), new THREE.Frustum()], B = new THREE.Sphere(); return C => { F[0].setFromProjectionMatrix(C[0][0]); F[1].setFromProjectionMatrix(C[C.length - 1][0]); return (x, y, z, r) => { B.center.set(x, y, z); B.radius = r; return F[0].intersectsSphere(B) || F[1].intersectsSphere(B); }; }; })();
 // Enkel wie in beeld is, wordt elk beeldje berekend. Wie erbuiten staat komt af en toe aan de beurt, zodat hij klaarstaat als de camera draait

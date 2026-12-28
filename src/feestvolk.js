@@ -23,7 +23,7 @@ export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, la
       #include <colorspace_fragment>
       }` })); staven.frustumCulled = false; staven.visible = false; staven.renderOrder = 3; scene.add(staven);
   const STAAF = ['#ff9d1c', '#1fb8ff', '#ff3f9e', '#8f5cff', '#1fe88c', '#ff4a24'].map(c => new THREE.Color(c)), kS = new THREE.Color();
-  const VERTREK = [-5, -11, -13, -47, -10, -4, -15, -12, -8, -14, -45, -6, -35, -17, -12, -9, -4, -34, -48, -16, -42, -11]; // wanneer elk van de 22 baanschaatsers van de rand wegrijdt. Zes rijden al voor het eerste ijsbeeld. Zo gekozen dat ze allemaal op een eigen plaats in de rij zitten: niemand haalt iemand in
+  const hier = {};
   const veer = (A, op, uit) => { const d = A - Math.round(A); return d < 0 ? glad(-op, 0, d) : 1 - glad(0, uit, d); }; // een stoot die precies op de hele seconde bovenaan is
   // de puls van de lichtjes: na nul op elke tel van een halve seconde, met het zware accent op de eerste tel van de maat (twee seconden), en ervoor op elke tel van het aftellen
   const SLAG = [1, .42, .7, .42], pulsOp = A => { if (A < -10.3) return .25 * (.5 + .5 * cos(PI * A)); if (A < 0) return veer(A, .1, .75); const n = floor(A * 2 + .12), d = A - n / 2; return SLAG[((n % 4) + 4) % 4] * glad(-.06, .02, d) * exp(-max(0, d - .02) * 6.5); };
@@ -84,7 +84,7 @@ b.groep_ = a.groep_;
       if (m.fm?.baas && u >= 0 && u < .2 && !T.klaar) { T.klaar = 1; P.set(mx + sin(naarCam) * .3, Y + .2, mz + cos(naarCam) * .3); for (let i = 0; i < 6; i++) schiet(P, sin(i * 1.05) * .5, .5 + .3 * cos(i * 2.2), cos(i * 1.05) * .5, i % 2 ? '#fff6dc' : '#ffd77a', .4, .05, 0); }
     },
     los(m) { if (m.fm) m.fm.maat.fm = null; m.fm = null; m.toost = null; m.rol = 0; },
-    stop() { F.aan = false; F.spel = null; F.zetContact(); glas.visible = sap.visible = vlek.visible = staven.visible = false; for (const L of [F.menigte, F.mensen]) for (const m of L || []) { m.fm = null; m.gk = m.sk = -1; m.fp = null; } F.zetGasten([]); F.zetRijders(false); F.hinder = null; },
+    stop() { F.aan = false; F.ijs.lens = null; F.zetContact(); glas.visible = sap.visible = vlek.visible = staven.visible = false; for (const L of [F.menigte, F.mensen]) for (const m of L || []) { m.fm = null; m.gk = m.sk = -1; m.fp = null; } F.zetGasten([]); F.zetRijders(false); F.hinder = null; },
     // waar het paar in zijn ronde zit
     tel(m) { const f = m.fm; return ((kshow.A + f.van) % RONDE + RONDE) % RONDE; },
     // hoeveel van de houding voor het paar is (0 = juicht en danst gewoon mee)
@@ -121,22 +121,10 @@ b.groep_ = a.groep_;
       const x = q * (meng(.2, .36, op) + .1 * sin(klem(op, 0, 1) * PI) ), hx = (A < 0 ? .16 : .13) * zij * op; /* tijdens het klinken wijkt de arm met het lichtje zijwaarts uit, zodat het nooit voor een gezicht hangt */ grijp(k, meng(x + (A < 0 ? q * .15 * op : 0) /* voor nul naast het hoofd: zo zie je de lichtjes ook van achteren */ + hx * c, q * (.56 + .02 * zij), pr_), meng(meng(1.13, 1.84, op) - .02 * abs(zij) * op, 1.6 + .05 * op, pr_), meng(meng(.29, .09, op) + hx * n, -.04, pr_), 1); m.palm[k] = 0; if (A < 0 && A > -10.2 && e.h(36) < .17) { const w = glad(-10 + 6 * e.h(40), -9.4 + 6 * e.h(40), A) * (1 - glad(-1.3, -.7, A)) * (1 - pr_); grijp(k, q * .2, 1.66 + .02 * sin(A * 3 + e.h(35) * 9), .44, w); H.hx -= .12 * w; } /* enkelen wijzen naar het cijfer in de lucht */
       m.zwaaiNu = zij;
     },
-    // de schaatsers van oudejaarsavond: tweeentwintig wachten er aan de rand van het ijs, en vanaf twaalf voor nul rijden er elke tel twee weg. Ze schuiven elk in hun eigen vak op de buitenbaan, zodat niemand een ander raakt. Bij nul is het ijs vol
-    baan(i, A) { const N_ = 22, om = 2 * PI / N_, van = VERTREK[i], d = A - van, psi = i * om, u = klem(d / 1.8, 0, 1); return { van, d, psi, a: psi + (d <= 0 ? 0 : d < 1.6 ? om * d * d / 3.2 : om * (d - .8)), R: meng(6.85, 6.25, u * u * (3 - 2 * u)), v: d <= 0 ? 0 : 6.25 * om * klem(d / 1.6, 0, 1) }; },
+    // de schaatsers van oudejaarsavond: wie ze zijn en hoe ze rijden, staat in ijsrollen.js en ijsvolk.js
     schaatst(m, t) {
-      const A = kshow.A, B = F.baan(m.baan - 1, A), rijdt = glad(.05, 1.1, B.v), s = m.s, fase = B.d * PI * (1.05 + .4 * (m.baan * .618 % 1)) + m.baan * 2.4; /* elke schaatser heeft zijn eigen tempo van slaan: van been op been, met de armen mee */ m.glas = -1; m.d = 0; const SP = F.spel?.[m.baan]; if (F.ijsLeeg || SP === 0) { m.zicht = 0; m.schuil = 1; m.sk = -1; H.x = H.z = 1e6; return; } m.zicht = 1; m.schuil = 0; m.sk = m.baan & 1; if (SP) { F.rijdtVrij(m, t, A, SP); return; }
-      staat(m, t); H.x = vijver.x + sin(B.a) * B.R; H.z = vijver.z + cos(B.a) * B.R; H.y = .055; m.vloer = 0; m.hoogte0 = 0; const wacht = B.psi + PI, rij = B.a + PI / 2; H.ry = wacht + rond(rij - wacht) * glad(-.35, .5, B.d);
-      if (rijdt > 0) { for (const n of ['lz', 'romp', 'buk', 'hx', 'hy', 'hz']) H[n] *= 1 - rijdt; slagen(fase, 1.05 * rijdt, .12); H.zij = (-.05 + .15 * sin(fase)) * rijdt; H.ry += .2 * sin(fase) * rijdt; H.hy -= .16 * sin(fase) * rijdt; H.y += .02 * cos(2 * fase) * rijdt; H.x += sin(B.a) * .1 * sin(fase) * rijdt; H.z += cos(B.a) * .1 * sin(fase) * rijdt; for (const n of [0, 1]) H.a[n][0] *= 1.7; }
-      const k = m.sk, q = k ? 1 : -1, zw = (k ? -1 : 1) * sin(fase) * rijdt, pl = pulsOp(A), op = A < 0 ? .3 + .35 * glad(-20, -2, A) * (1 + sin(PI * A * .5 + m.baan * 1.7)) : .7 + .3 * sin(PI * A + m.baan * 1.7); grijp(k, q * meng(.24, .42, op) + q * .05 * zw, meng(1.12, 1.72, op) + .04 * pl - .1 * abs(zw), meng(.28, .08, op) + .2 * zw, 1); if (rijdt < .9) grijp(1 - k, -q * .2, 1.1, .26, 1 - rijdt); m.palm[k] = 0;
-    },
-    // een schaatser met een eigen weg over het ijs (het lage ijsbeeld): W.weg(A) geeft zijn plaats, W.achter rijdt hij achteruit
-    rijdtVrij(m, t, A, W) {
-      const p = W.weg(A), a = W.weg(A - .06), b = W.weg(A + .06), vx = (b[0] - a[0]) / .12, vz = (b[1] - a[1]) / .12, v = hypot(vx, vz), a2 = W.weg(A + .2), ax = (a2[0] - 2 * p[0] + W.weg(A - .2)[0]) / .04, az = (a2[1] - 2 * p[1] + W.weg(A - .2)[1]) / .04, kr = rond(atan2(vx, vz) + (W.achter ? PI : 0)), fase = A * PI * (W.tempo || 1.25) + m.baan;
-      staat(m, t); m.vloer = 0; m.hoogte0 = 0; H.x = p[0]; H.z = p[1]; H.y = .055; let ry = kr; if (W.achter) { const d = rond(atan2(camera.position.x - p[0], camera.position.z - p[1]) - kr); ry = kr + d * .5; } H.ry = ry; for (const n of ['lz', 'romp', 'buk', 'hx', 'hy', 'hz']) H[n] = 0;
-      const zij = klem((ax * cos(ry) - az * sin(ry)) / 9.8, -.32, .32), kracht = (W.kracht ?? .8) * glad(.3, 1.6, v); slagen(fase, kracht, klem(-zij * 3, -1, 1) * .4); if (W.achter) H.buk = .1; H.lz -= zij * .8; H.zij += .1 * sin(fase) * kracht; H.y += .015 * cos(2 * fase) * kracht; for (const n of [0, 1]) H.a[n][0] *= 1.3;
-      const k = m.sk, q = k ? 1 : -1; grijp(k, q * .34, 1.24 + .04 * sin(fase), .2, 1); m.palm[k] = 0;
-    },
-    zetRijders(aan) { F.ijsLeeg = !aan; for (const m of F.rijders || []) { m.schuil = aan ? 0 : 1; m.randN = -1; m.isWeg = false; const B = F.baan(m.baan - 1, kshow.A); m.x = vijver.x + sin(B.a) * B.R; m.z = vijver.z + cos(B.a) * B.R; if (!aan) { m.x = m.z = 1e6; m.px = m.pz = undefined; } } },
+      const A = kshow.A; m.glas = -1; m.d = 0; if (F.ijsLeeg) { m.zicht = 0; m.schuil = 1; m.sk = -1; H.x = H.z = 1e6; return; } m.zicht = 1; m.schuil = 0; m.vloer = 0; m.hoogte0 = 0; if (!F.ijs.houding(m, 'b' + m.baan, A)) { m.zicht = 0; m.schuil = 1; m.sk = -1; H.x = H.z = 1e6; } },
+    zetRijders(aan) { F.ijsLeeg = !aan; for (const m of F.rijders || []) { m.schuil = aan ? 0 : 1; m.randN = -1; m.isWeg = false; const p = F.ijs.plek('b' + m.baan, kshow.A, hier); m.x = vijver.x + p.x; m.z = vijver.z + p.z; if (!aan) { m.x = m.z = 1e6; m.px = m.pz = undefined; } } },
     // alles wat een paar samen doet: naar elkaar draaien, klinken op de tel, een slok, en weer terug naar het feest
     klinkt(m, t, p) {
       const A = kshow.A, k = m.gk, q = k ? 1 : -1, s = m.s, f = m.fm, w = f.maat, a = plek(m), b = plek(w); if (!a || !b) return; const u = F.tel(m), dx = b[0] - a[0], dz = b[1] - a[1], D0 = hypot(dx, dz) || 1, ux = dx / D0, uz = dz / D0, th = atan2(dx, dz), gem = (s + w.s) / 2, kind = m.jong !== w.jong;
