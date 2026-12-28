@@ -36,7 +36,7 @@ export const PALET = [
   ['#ffae2e', '#ff3a4a', '#ffd890', '#ff6a1c'], ['#19c4ff', '#ff3fa8', '#2f62ff', '#b04bff'], ['#ff3fa8', '#ffae2e', '#b04bff', '#ff5a4a'], ['#ffae2e', '#8a4dff', '#ff3f6a', '#22d8ff'],
   ['#19c4ff', '#8a4dff', '#7fd0ff', '#4a7dff'], ['#ff8fc0', '#19c4ff', '#ffc27a', '#a98aff'], ['#ff3fa8', '#19c4ff', '#ffb52e', '#8a4dff'], ['#8a4dff', '#22e8c0', '#ff3fa8', '#ffd23a'], ['#22f090', '#19c4ff', '#d8ff4a', '#2f7dff'], ['#ffae2e', '#ff3fa8', '#ff5a24', '#ffd23a'],
   ['#8a4dff', '#19c4ff', '#ff3fa8', '#22e8c0'], ['#ffae2e', '#19c4ff', '#ff3a4a', '#22e88a'], ['#ff3fa8', '#8a4dff', '#19c4ff', '#ffae2e'], ['#19c4ff', '#22f090', '#ff3fa8', '#ffc23a'],
-  ['#ff4a24', '#ffae2e', '#ff3fa8', '#8a4dff'], ['#ffae2e', '#19c4ff', '#ff3fa8', '#22e88a'], ['#ffb52e', '#ff3fa8', '#19c4ff', '#ffd890'], ['#ffb52e', '#ff3fa8', '#19c4ff', '#ffd890']];
+  ['#ff4a24', '#ffae2e', '#ff3fa8', '#8a4dff'], ['#ffae2e', '#19c4ff', '#ff3fa8', '#22e88a'], ['#ffae2e', '#ff3fa8', '#19c4ff', '#8a4dff'], ['#ffae2e', '#ff3fa8', '#19c4ff', '#8a4dff']];
 export const VOORPALET = [['#2f7dff', '#19c4ff', '#5a6aff', '#7fd0ff'], ['#19c4ff', '#8a4dff', '#2f7dff', '#22d8ff'], ['#8a4dff', '#ff3fa8', '#19c4ff', '#5a6aff'], ['#ff3fa8', '#ffae2e', '#8a4dff', '#19c4ff'], ['#ffae2e', '#ff3a4a', '#ff3fa8', '#ffd23a']];
 export const zinNr = A => A < 0 ? klem(floor((A + 20) / 4 + 1e-6), 0, 4) : klem(floor(A / 4 + 1e-6), 0, 17), paletVan = A => (A < 0 ? VOORPALET : PALET)[zinNr(A)];
 // welke kleur lamp i nu heeft, en welke ze had: elke zin en elke halve zin loopt de nieuwe kleur van links naar rechts door de rij. Geeft [oud, nieuw, hoe ver]

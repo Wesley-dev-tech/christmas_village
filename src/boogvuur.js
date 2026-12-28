@@ -39,16 +39,16 @@ const WATERVAL = [[0, 2], [32, 34.6], [52, 55.4], [60, 69.2]], ZON = [[4, 8], [4
 export function maakBoogvuur({ T3, scene, renderer }) {
   const S = 16, data = new Float32Array(PLAATS * S).fill(-99), buf = new T3.InstancedInterleavedBuffer(data, S, 1); buf.setUsage(T3.DynamicDrawUsage); const g = new T3.InstancedBufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = PLAATS;
   [['p0', 0], ['v0', 4], ['k0', 8], ['e0', 12]].forEach(([n, o]) => g.setAttribute(n, new T3.InterleavedBufferAttribute(buf, 4, o))); // p0 = plaats en geboorte, v0 = snelheid en duur, k0 = kleur en soort, e0 = maat, bodem, helderheid, zwaartekracht
-  const u = { uA: { value: 0 }, uPx: { value: .002 }, uVer: { value: 1 } }, mat = new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, blending: T3.AdditiveBlending, uniforms: u,
-    vertexShader: `attribute vec4 p0,v0,k0,e0; uniform float uA,uPx,uVer; varying vec2 vU; varying vec4 vK; varying float vS;
+  const u = { uA: { value: 0 }, uPx: { value: .002 }, uVer: { value: 1 }, uL: { value: 1 } }, mat = new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, blending: T3.AdditiveBlending, uniforms: u,
+    vertexShader: `attribute vec4 p0,v0,k0,e0; uniform float uA,uPx,uVer,uL; varying vec2 vU; varying vec4 vK; varying float vS;
       vec3 baan(float a){ float e=(1.-exp(-${W}*a))/${W}; return p0.xyz+v0.xyz*e-vec3(0.,e0.w*(a-e)/${W},0.); }
       void main(){ float a=uA-p0.w; vU=position.xy; vS=k0.a; if(a<0.||a>v0.w){ gl_Position=vec4(2.,2.,2.,1.); vK=vec4(0.); return; } float u=a/v0.w; vec3 p=baan(a);
-        if(k0.a>.5){ vec4 q=viewMatrix*vec4(p,1.); float m=e0.x*(k0.a>1.5?.45+1.1*u:1.); vU=vec2(position.x,position.y*2.-1.); q.xy+=vU*max(m,uPx*2.*-q.z); gl_Position=projectionMatrix*q; vK=vec4(k0.rgb,e0.z*(k0.a>1.5?sin(3.14159*min(1.,u*1.4+.06))*(1.-u):1.-smoothstep(.7,1.,u))); return; }
+        if(k0.a>.5){ vec4 q=viewMatrix*vec4(p,1.); float m=e0.x*(k0.a>1.5?.45+1.1*u:1.); vU=vec2(position.x,position.y*2.-1.); q.xy+=vU*max(m,uPx*2.*-q.z); gl_Position=projectionMatrix*q; vK=vec4(k0.rgb,uL*e0.z*(k0.a>1.5?sin(3.14159*min(1.,u*1.4+.06))*(1.-u):1.-smoothstep(.7,1.,u))); return; }
         vec4 A=projectionMatrix*viewMatrix*vec4(p,1.), B=projectionMatrix*viewMatrix*vec4(baan(max(0.,a-.045-.05*u)),1.); if(A.w<.3||B.w<.3){ gl_Position=vec4(2.,2.,2.,1.); vK=vec4(0.); return; }
         float ver=projectionMatrix[1][1]/projectionMatrix[0][0]; vec2 l=(A.xy/A.w-B.xy/B.w)*vec2(ver,1.); float lang=length(l); l=lang>1e-5?l/lang:vec2(0.,1.); float br=max(e0.x*(1.-.45*u)*projectionMatrix[1][1]/A.w,uPx*uVer);
         vec4 P=mix(B,A,position.y); P.xy+=(vec2(-l.y,l.x)*position.x+l*(position.y*2.-1.))*br/vec2(ver,1.)*P.w; gl_Position=P;
         vec3 kl=mix(mix(vec3(1.,.9,.66),k0.rgb,smoothstep(.06,.34,u)),vec3(1.,.42,.1),smoothstep(.7,1.,u)); float tw=.72+.4*fract(p0.w*91.7+floor(uA*30.)*.37);
-        vK=vec4(kl,e0.z*(1.-smoothstep(.55,1.,u))*mix(1.,tw,smoothstep(.3,.6,u))*smoothstep(e0.y,e0.y+.7,p.y)); }`,
+        vK=vec4(kl,uL*e0.z*(1.-smoothstep(.55,1.,u))*mix(1.,tw,smoothstep(.3,.6,u))*smoothstep(e0.y,e0.y+.7,p.y)); }`,
     fragmentShader: `varying vec2 vU; varying vec4 vK; varying float vS; void main(){ float a; if(vS>.5){ float l=length(vU); if(l>1.) discard; a=vS>1.5?pow(1.-l,1.6):pow(1.-l,2.4)+.9*(1.-smoothstep(.1,.26,l)); } else a=pow(1.-abs(vU.x),1.4)*smoothstep(0.,.4,vU.y); gl_FragColor=vec4(vK.rgb*a*vK.a,1.);
       #include <colorspace_fragment>
       }` });
@@ -67,7 +67,7 @@ export function maakBoogvuur({ T3, scene, renderer }) {
     PUNT,
     // A = filmtijd, K = de vier kleuren van de zin, boog = staat de boog met de aftelklok in beeld, L = de andere vuurpunten van dit beeld { x, y, z, h, bodem, soort, idx, n }, ver = hoe ver de camera staat (meter), sl = naam van het beeld
     beeld(A, K, boog, L, ver, sl) {
-      pot.visible = boog; const P_ = boog ? PUNT.concat(L) : L; if (A < 0 || !P_.length) { mesh.visible = false; laatst = -1e9; return; } mesh.visible = true; u.uA.value = A; u.uPx.value = 1 / renderer.domElement.height; u.uVer.value = ver > 60 ? 1.5 : 1.15; dicht = ver > 60 ? .4 : 1;
+      pot.visible = boog; const P_ = boog ? PUNT.concat(L) : L; if (A < 0 || !P_.length) { mesh.visible = false; laatst = -1e9; return; } mesh.visible = true; u.uA.value = A; u.uPx.value = 1 / renderer.domElement.height; u.uVer.value = ver > 60 ? 1.5 : 1.15; dicht = ver > 60 ? .3 : ver > 34 ? .8 : 1; u.uL.value = ver > 60 ? .5 : ver > 34 ? .8 : 1;
       let alles = false; if (sl !== sleutel || A < laatst || A - laatst > 2) { sleutel = sl; laatst = max(-1e-6, A - 2); data.fill(-99); i_ = VAST; alles = true; } // een nieuw beeld begint met alle vonken die er op dat moment al zijn
       const n0 = floor(laatst / STAP + 1e-6) + 1, n1 = floor(A / STAP + 1e-6), start = i_; aantal = 0;
       for (let n = n0; n <= n1; n++) { const t = n * STAP; if (t > EIND) break;
