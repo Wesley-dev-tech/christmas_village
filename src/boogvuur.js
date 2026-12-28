@@ -14,19 +14,19 @@ const PATRONEN = ['golf', 'loop', 'schaar', 'omenom', 'vraag'];
 function partij(n, rol, sch) {
   const P = [...Array(n)].map(() => []), bij = (t, i, h, uit = 4.4) => { if (i >= 0 && i < n) P[i].push([t, h, uit]); }, L = []; // de tijden waarop deze rij speelt
   if (rol === 'melodie') { for (const t of NT) if (t >= 0 && t < 64) L.push(t); } else for (let q = 0; q < 256; q++) { const t = q / 4; if (rol === 'loop' || rol === 'tel' && q % 2 === 0 || rol === 'naslag' && q % 2 === 1 || rol === 'accent' && q % 4 === 0) L.push(t); }
-  let zin = -1, c = 0; for (const t of L) { const z = floor(t / 4), pt = PATRONEN[(z * 3 + sch + floor(z / 5)) % 5], p = NOOTH(t), k = trio(t) ? .46 : t >= 52 ? 1 : .9, h = (.36 + .58 * p) * k; if (z !== zin) { zin = z; c = 0; }
+  let zin = -1, c = 0; for (const t of L) { const z = floor(t / 4), pt = PATRONEN[(z * 3 + sch + floor(z / 5)) % 5], p = NOOTH(t), k = trio(t) ? .66 : t >= 52 ? 1 : .9, h = (.36 + .58 * p) * k; if (z !== zin) { zin = z; c = 0; }
     if (pt === 'loop' || n < 3) bij(t, zig(c, n - 1), h);
     else if (pt === 'schaar') { const m = floor((n - 1) / 2), i = zig(c, m); bij(t, i, h); if (n - 1 - i !== i) bij(t + .03, n - 1 - i, h * .7); }
     else if (pt === 'golf') { const i = round(p * (n - 1)); bij(t, i, h * 1.05); bij(t + .08, i - 2, h * .6); bij(t + .08, i + 2, h * .5); }
     else if (pt === 'omenom') { const e = (n + 1) >> 1, i = (c * 3 % e) * 2 + (c & 1); bij(t, i, h); if (n > 6) bij(t, ((c * 3 + 2) % e) * 2 + (c & 1), h * .64); }
     else { const m = n >> 1, i = round(p * (m - 1)); bij(t, t % 2 < 1 ? i : n - 1 - i, h); if (m > 3) bij(t + .06, t % 2 < 1 ? (i + 2) % m : n - 1 - (i + 2) % m, h * .55); }
     c++; }
-  if (sch < 9) for (let s = 0; s < 64; s++) for (let i = 0; i < n; i++) bij(s + (.7 * (s & 1 ? i : n - 1 - i) + .08 * lot(i + s)) / n, i, (.4 + .2 * lot(i * 3.7 + s)) * (trio(s) ? .5 : 1), 5.5); // daaronder loopt op elke hele seconde een lage golf door de rij, de ene keer naar links en de andere naar rechts
+  if (sch < 9) for (let s = 0; s < 64; s++) for (let i = 0; i < n; i++) bij(s + (.7 * (s & 1 ? i : n - 1 - i) + .08 * lot(i + s)) / n, i, (.4 + .2 * lot(i * 3.7 + s)) * (trio(s) ? .34 : 1), 5.5); // daaronder loopt op elke hele seconde een lage golf door de rij, de ene keer naar links en de andere naar rechts
   for (const [t, kr] of ACC) for (let i = 0; i < n; i++) if (t < 60 || t >= 66 || (i * 7 + round(t * 2)) % 4 !== 0) bij(t + abs(i - (n - 1) / 2) * .04, i, kr * (.78 + .22 * lot(i * 3.1 + t + sch)), t === 68 ? 1.1 : t >= 66 ? 1.6 : t === 52 ? 1.5 : t < 60 ? 2.4 : 3);
   for (const l of P) l.sort((a, b) => a[0] - b[0]); return P;
 }
 // hoe hoog een punt nu staat, van 0 tot 1. Tussen de noten rust het op een lage, levende straal
-const hoogte_ = (l, i, A) => { let a = 0, b = l.length; while (a < b) { const m = (a + b) >> 1; l[m][0] <= A ? a = m + 1 : b = m; } let h = 0; for (let q = max(0, a - 7); q < a; q++) { const [t, v, uit] = l[q], d = A - t; if (d < 3) h = max(h, v * glad(0, .035, d) * exp(-max(0, d - .07) * uit)); } return max(h, (trio(A) ? .12 : .2) + .035 * sin(A * (2.1 + .37 * i) + i * 2.4) + .02 * sin(A * 7.3 + i * 1.9)) * (1 - glad(68.9, 69.7, A)); };
+const hoogte_ = (l, i, A) => { let a = 0, b = l.length; while (a < b) { const m = (a + b) >> 1; l[m][0] <= A ? a = m + 1 : b = m; } let h = 0; for (let q = max(0, a - 7); q < a; q++) { const [t, v, uit] = l[q], d = A - t; if (d < 3) h = max(h, v * glad(0, .035, d) * exp(-max(0, d - .07) * uit)); } return max(h, (trio(A) ? .08 : .2) + .035 * sin(A * (2.1 + .37 * i) + i * 2.4) + .02 * sin(A * 7.3 + i * 1.9)) * (1 - glad(68.9, 69.7, A)); };
 const ROL = { boog: ['melodie', 0], dak: ['melodie', 2], laan: ['loop', 1], kraam: ['naslag', 3], toren: ['accent', 4], molen: ['tel', 1], ring: ['tel', 3], muur: ['naslag', 0], voet: ['tel', 4], rand: ['naslag', 2], waaier: ['tel', 9] }, KLAAR = new Map(), van = (soort, n) => { const s = soort + n; let q = KLAAR.get(s); if (!q) KLAAR.set(s, q = partij(n, ...(ROL[soort] || ROL.ring))); return q; };
 export const vuurHoogte = (soort, i, n, A) => A < 0 ? 0 : hoogte_(van(soort, n)[i], i, A);
 // ---- wat er op de boog nog bij komt
