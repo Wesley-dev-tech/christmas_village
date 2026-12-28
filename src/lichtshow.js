@@ -10,8 +10,11 @@ const tik = (d, uit = 3.4) => d < 0 ? 0 : glad(0, .05, d) * exp(-d * uit); // ee
 const TREDEN = [.06, .2, .38, .57, .75, 1];
 export const trede = A => { if (A >= 0) return 1; const x = klem((A + 20) / 4, 0, 4.99999), p = floor(x), s = (x - p) * 4, q = p < 4 ? 1 : .5, n = floor(s / q), u = n ? n - 1 + glad(0, .3, s - n * q) : 0, v = TREDEN[p] + (TREDEN[p + 1] - TREDEN[p]) * (p < 4 ? .4 * u / 3 : u / 7); return p ? meng(TREDEN[p - 1] + (TREDEN[p] - TREDEN[p - 1]) * .4, v, glad(0, .25, s)) : v; };
 // hoe hard de muziek speelt na nul: het trio (16 tot 24) is licht, dan de zin bij het ijs (dansend, en van 28 tot 32 steeds voller), het grote thema op 32, de fanfare op 48, de laatste zin op 52, de coda die van 60 tot 64 groeit, de vier akkoorden vanaf 64 en de drie slotslagen op 66, 67 en 68
-const SLAG_ = A => A < 67 ? 66 : A < 68 ? 67 : 68;
-export const KRACHT = A => A < 16 ? 1 : A < 24 ? .62 + .16 * glad(23, 24, A) : A < 28 ? .84 : A < 30 ? .94 : A < 32 ? .94 + .06 * (A - 30) : A < 48 ? 1.06 : A < 52 ? 1.1 : A < 60 ? 1.15 : A < 64 ? 1.12 + .13 * (A - 60) / 4 : A < 66 ? .95 + .1 * floor((A - 64) * 2) : (1.1 + .55 * exp(-(A - SLAG_(A)) * 2.2)) * (1 - .55 * glad(68.7, 70, A));
+// de adem voor de slotknal: vanaf 67,25 zakt alles in drie tienden weg, op 68 barst het in een tiende los. Geeft hoeveel er weg is, van 0 tot 1
+export const adem = A => A < 67.25 || A > 68.1 ? 0 : glad(67.25, 67.55, A) * (1 - glad(67.97, 68.07, A));
+// en de gloed van de slotknal zelf: een keer omhoog, en dan vloeiend uit
+export const slotgloed = A => A < 67.97 ? 0 : glad(67.97, 68.07, A) * exp(-max(0, A - 68.07) * 1.9);
+export const KRACHT = A => A < 16 ? 1 : A < 24 ? .62 + .16 * glad(23, 24, A) : A < 28 ? .84 : A < 30 ? .94 : A < 32 ? .94 + .06 * (A - 30) : A < 48 ? 1.06 : A < 52 ? 1.1 : A < 60 ? 1.15 : A < 64 ? 1.12 + .13 * (A - 60) / 4 : A < 65 ? .95 + .1 * floor((A - 64) * 2) : A < 67.97 ? (1 + .08 * (floor(A) - 65) + .4 * exp(-(A - floor(A)) * 2.2)) * (1 - .66 * adem(A)) : meng(.4, 1.05 + .8 * slotgloed(A), glad(67.97, 68.07, A)) * (1 - .5 * glad(68.9, 70, A));
 const slagKracht = A => A >= 0 ? A >= 16 && A < 24 ? .55 : 1 : A < -16.001 ? .25 : A < -10.001 ? .2 + .02 * (floor(A + 1e-6) + 16) : .3 + .07 * (floor(A + 1e-6) + 10);
 // [hoe fel de stoot is (0 tot 1), waar de lamp heen zwaait (-1 tot 1)] van lamp i met rol r. w = plaats in de rij, van 0 tot 1
 export function rol(r, i, A, w = .5) {
@@ -27,7 +30,7 @@ const PATROON = {
   waaier: u => u * .78, recht: u => u * .16, golf: (u, i, A) => u * .34 + .3 * sin(PI * A - u * 3.4), kruis: (u, i, A) => (i & 1 ? 1 : -1) * (.4 + .07 * sin(PI * A / 2)) + u * .12,
   schaar: (u, i, A) => u * (.5 + .38 * cos(PI * A)), samen: u => -u * .3, trap: (u, i, A) => u * (.15 + .2 * (floor((A - 64) * 2) + glad(0, .4, (A - 64) * 2 % 1))) };
 const NA = ['waaier', 'golf', 'schaar', 'kruis', 'recht', 'golf', 'schaar', 'waaier', 'kruis', 'schaar', 'golf', 'waaier', 'schaar', 'golf', 'kruis', 'schaar', 'trap', 'waaier'], VOOR = ['recht', 'golf', 'schaar', 'kruis', 'samen'];
-export const stand = (u, i, A) => { const L = A < 0 ? VOOR : NA, z = A < 0 ? A + 20 : A, n = klem(floor(z / 4 + 1e-6), 0, L.length - 1), w = glad(0, .5, z - n * 4), P = (q, B = A) => PATROON[q](u, i, B); if (A >= 66) return P('waaier') * (1 + .15 * glad(66, 66.5, A) + .06 * sin(PI * (A - 66) * .5)); if (A >= 0 && A < .6) return meng(P('samen'), P('waaier'), glad(-.1, .5, A)); return w >= 1 || !n ? P(L[n]) : meng(P(L[n - 1]), P(L[n]), w); };
+export const stand = (u, i, A) => { const L = A < 0 ? VOOR : NA, z = A < 0 ? A + 20 : A, n = klem(floor(z / 4 + 1e-6), 0, L.length - 1), w = glad(0, .5, z - n * 4), P = (q, B = A) => PATROON[q](u, i, B); if (A >= 65) return P('waaier') * (1 + .15 * glad(65, 65.5, A) + .06 * sin(PI * (A - 66) * .5) + .12 * glad(67.97, 68.1, A)); if (A >= 0 && A < .6) return meng(P('samen'), P('waaier'), glad(-.1, .5, A)); return w >= 1 || !n ? P(L[n]) : meng(P(L[n - 1]), P(L[n]), w); };
 export const uitslag = (r, i, A, w) => { const [p, z] = rol(r, i, A, w); return [p, z * MAAT[r] * (A < 0 ? .4 + .6 * trede(A) : 1)]; };
 const ROLLEN = [0, 3, 2, 1, 4], SPOTROL = [2, 0, 3, 1, 0, 2, 4, 3, 1];
 export const rolVan = i => ROLLEN[i % 5], spotRol = i => SPOTROL[i % 9];
@@ -36,13 +39,13 @@ export const PALET = [
   ['#ffae2e', '#ff3a4a', '#ffd890', '#ff6a1c'], ['#19c4ff', '#ff3fa8', '#2f62ff', '#b04bff'], ['#ff3fa8', '#ffae2e', '#b04bff', '#ff5a4a'], ['#ffae2e', '#8a4dff', '#ff3f6a', '#22d8ff'],
   ['#19c4ff', '#8a4dff', '#7fd0ff', '#4a7dff'], ['#ff8fc0', '#19c4ff', '#ffc27a', '#a98aff'], ['#ff3fa8', '#19c4ff', '#ffb52e', '#8a4dff'], ['#8a4dff', '#22e8c0', '#ff3fa8', '#ffd23a'], ['#22f090', '#19c4ff', '#d8ff4a', '#2f7dff'], ['#ffae2e', '#ff3fa8', '#ff5a24', '#ffd23a'],
   ['#8a4dff', '#19c4ff', '#ff3fa8', '#22e8c0'], ['#ffae2e', '#19c4ff', '#ff3a4a', '#22e88a'], ['#ff3fa8', '#8a4dff', '#19c4ff', '#ffae2e'], ['#19c4ff', '#22f090', '#ff3fa8', '#ffc23a'],
-  ['#ff4a24', '#ffae2e', '#ff3fa8', '#8a4dff'], ['#ffae2e', '#19c4ff', '#ff3fa8', '#22e88a'], ['#ffae2e', '#ff3fa8', '#19c4ff', '#8a4dff'], ['#ffae2e', '#ff3fa8', '#19c4ff', '#8a4dff']];
+  ['#ff4a24', '#ffae2e', '#ff3fa8', '#8a4dff'], ['#ffae2e', '#19c4ff', '#ff3fa8', '#22e88a'], ['#ffae2e', '#ff3fa8', '#19c4ff', '#8a4dff'], ['#ffb52e', '#ffd890', '#ff9a3c', '#ffc75a'] /* de laatste klap: alles kleurt naar warm goud */];
 export const VOORPALET = [['#2f7dff', '#19c4ff', '#5a6aff', '#7fd0ff'], ['#19c4ff', '#8a4dff', '#2f7dff', '#22d8ff'], ['#8a4dff', '#ff3fa8', '#19c4ff', '#5a6aff'], ['#ff3fa8', '#ffae2e', '#8a4dff', '#19c4ff'], ['#ffae2e', '#ff3a4a', '#ff3fa8', '#ffd23a']];
 export const zinNr = A => A < 0 ? klem(floor((A + 20) / 4 + 1e-6), 0, 4) : klem(floor(A / 4 + 1e-6), 0, 17), paletVan = A => (A < 0 ? VOORPALET : PALET)[zinNr(A)];
 // welke kleur lamp i nu heeft, en welke ze had: elke zin en elke halve zin loopt de nieuwe kleur van links naar rechts door de rij. Geeft [oud, nieuw, hoe ver]
 export const kleurVan = (i, w, A) => { const T = 2, n = floor(A / T + 1e-6), u = A - n * T, B = n * T, k = q => paletVan(q)[(((i + floor(q / T + 1e-6)) % 4) + 4) % 4]; return [k(B - (B === 0 || A < -18 ? 0 : T) + .01), k(B + .01), glad(w * .6, w * .6 + .16, u)]; };
 // de warmwitte lampen naar het publiek: een stoot op de zware accenten, en op de roffels korte tikken om de beurt. Elke lamp tikt hooguit een keer per seconde
-const ACCENT = [0, 24, 32, 52, 64, 66, 67, 68], ROFFEL = [[-2, 0], [30.5, 32], [51, 52], [62.5, 64]];
-export const blinder = (i, n, A) => { let k = 0; for (const t of ACCENT) if (A >= t && A < t + 1.6) k = max(k, (t === 24 ? .55 : 1) * exp(-(A - t) * 2.6)); for (const [a, b] of ROFFEL) if (A >= a && A < b) { const s = 1 / n, x = (A - a) / s, q = floor(x), j = (q * 5) % n, d = A - a; if (j === i % n) k = max(k, (.25 + .3 * d / (b - a)) * sin(PI * (x - q))); } return k; };
+const ACCENT = [0, 24, 32, 52, 64, 65, 66, 67, 68], ROFFEL = [[-2, 0], [30.5, 32], [51, 52], [62.5, 64]];
+export const blinder = (i, n, A) => { let k = 0; for (const t of ACCENT) if (A >= t && A < t + 1.6) k = max(k, t === 68 ? glad(t, t + .1, A) * exp(-max(0, A - t - .1) * 2) : (t === 24 ? .3 : .5) * (1 - adem(A)) * glad(t, t + .24, A) * exp(-max(0, A - t - .24) * 2.6)); for (const [a, b] of ROFFEL) if (A >= a && A < b) { const s = 1 / n, x = (A - a) / s, q = floor(x), j = (q * 5) % n, d = A - a; if (j === i % n) k = max(k, (.25 + .3 * d / (b - a)) * sin(PI * (x - q))); } return k; };
 // de discobal: voor nul een schemer die met de trappen groeit, vanaf nul voluit en dan mee met de muziek
 export const discoKracht = A => A < 0 ? .22 * trede(A) * trede(A) : KRACHT(A) * (.72 + .28 * tik(A - floor(A + 1e-6), 3)) * glad(-.02, .06, A + .06);
