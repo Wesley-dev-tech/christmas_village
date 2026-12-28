@@ -22,7 +22,7 @@ export const GROEPEN = [
 export const OPIJS = { dag: 2, schemer: 6, avond: 12, nacht: 2 };
 export const ruimte = vorm => vorm === 'alleen' ? [[0, .5]] : vorm === 'naast' ? [[0, .82]] : vorm === 'dans' ? [[0, .72]] : vorm === 'voor' ? [[0, .86]] : [[0, .5], [.78, .5], [1.56, .5]]; // [meter achter de eerste, straal]
 // Wie er rond het ijs staat. rij W = de westkant (tussen de vijver en het spoor), rij Z = de smalle strook aan de zuidkant. Ze komen in deze volgorde toe en vertrekken in de omgekeerde: zo loopt er nooit iemand door een ander.
-// az = plek in graden rond de vijver, r = afstand tot het midden, wie = m, v, k (kind) of d (een ouder met een kind op de schouders), hond = er loopt een hond mee, bank = ze zitten. doet = wat ze graag doen, elk iets anders
+// az = plek in graden rond de vijver, r = afstand tot het midden, wie = m, v of k (kind), hond = er loopt een hond mee, bank = ze zitten. doet = wat ze graag doen, elk iets anders
 const P = (rij, az, r, wie, doet, o = {}) => ({ rij, az, r, wie, doet, ...o });
 export const PUBLIEK = [
   P('W', 287, 9.45, 'vm', ['choco kijk klets', 'choco wijs klets'], { bank: 1, oud: 1 }),
@@ -34,13 +34,13 @@ export const PUBLIEK = [
   P('W', 239, 10.4, 'vm', ['choco dein klets', 'koud klap klets'], {}),
   P('W', 276, 10.4, 'mvm', ['klets klap dein', 'film dein klets', 'choco klets wijs'], {}),
   P('Z', 2, 9, 'mv', ['koud klap wijs', 'dein klap choco'], {}),
-  P('W', 266.5, 10.35, 'd', ['kijk dein wijs'], {}),
+  P('W', 266.5, 10.35, 'kv', ['kijk spring wijs', 'kijk dein wijs'], {}),
   P('W', 257, 10.4, 'vkm', ['kijk klap wijs', 'wijs spring zwaai', 'choco kijk klets'], {}),
   P('W', 248, 10.4, 'vm', ['klap dein zwaai', 'choco klets kijk'], {}),
   P('Z', 12, 9.1, 'm', ['kijk klap koud'], { hond: 1 }),
   P('W', 272, 11.5, 'mv', ['film klap kijk', 'dein klets zwaai'], {}),
   P('W', 262.5, 11.5, 'vmv', ['dein klap klets', 'dein choco klets', 'film klets klap'], {}),
-  P('W', 252, 11.5, 'dv', ['dein wijs kijk', 'klap zwaai dein'], {}),
+  P('W', 252, 11.5, 'mkv', ['dein wijs kijk', 'zwaai spring klap', 'klap zwaai dein'], {}),
   P('W', 243, 11.6, 'mm', ['choco klets koud', 'klap klets dein'], {}),
 ];
 export const RONDOM = { dag: { W: 4, Z: 2 }, schemer: { W: 7, Z: 3 }, avond: { W: 13, Z: 4 }, nacht: { W: 3, Z: 1 } }; // hoeveel groepjes per rij
