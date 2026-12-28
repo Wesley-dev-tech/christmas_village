@@ -1751,12 +1751,8 @@ function walsHouding(m, n, zij, T, y0 = 0, AF = .215) { // zij = 0 de heer, 1 de
   else { H.hx = -.16 * los; const y = 1.03 + op; punt(0, l(-.17, -.17), l(1.2, y), l(.29, .19)); punt(1, l(.55, .12), l(1.37, y), l(-.02, .19)); }
 }
 function schaatsHouding(m, t) {
-<<<<<<< ours
   m.wals = 0; if (VS.geenIjs) { m.spin = m.uit = m.los = 0; H.x = H.z = 900; H.y = -40; return; } /* de baan is nog leeg */ if (VS.wals) { const r = dansers().indexOf(m), S = VS.wals.solo ||= { [[6, 7, 8, 9].find(i => !dansers()[i].vrouw)]: [5, 0], [[6, 7, 8, 9].find(i => dansers()[i].vrouw)]: [5, 1] }; if (r > 5 && !S[r]) { m.spin = m.uit = m.los = 0; H.x = H.z = 900; H.y = -40; return; } /* bij de solisten is er een heer: hij danst met een van de dames, de andere twee rusten even */ const [n, zij] = r < 6 ? [[0, 1, 3][r >> 1], r % 2] : S[r]; m.spin = m.uit = m.los = 0; walsHouding(m, n, zij, VS.wals.t); return; }
-||||||| base
-=======
   if (VS.ijsvolk) { const r = dansers().indexOf(m); if (VS.duo && (r === 8 || r === 4)) ijsduo.houding(m, r, kshow.A - 40); else ijsvolk.houding(m, 'd' + r, kshow.A); return; } // in de nieuwjaarsfilm heeft iedereen op het ijs zijn eigen weg en zijn eigen manier: ijsvolk.js, en voor het paar van 40 tot 48 ijsduo.js
->>>>>>> theirs
   const A = IJSDANS.aan; if (!A) { schaatsLus(m, t); return; } const r = dansers().indexOf(m);
   if (A.soort === 'show') { const w = glad(A.t0, A.t0 + 1.3, A.t); if (w < 1) { if (A.van) glijHouding(m, r, A.van.P, Math.min(A.van.t + A.t, (A.van.P.n - 1) * DANS_STAP)); else { const o = IJS.u; IJS.u = (((A.u0 + A.t) % IJS.C) + IJS.C) % IJS.C; schaatsLus(m, t); IJS.u = o; } neemHouding(m, vA); vA.deel = 0; nulHouding(m); } dansHouding(m, r, A.t, A.P); if (w < 1) mengHouding(m, vA, w); return; }
   const w0 = glad(0, 1.2, A.t), w1 = glad(A.duur - 1.2, A.duur, A.t); if (w0 < 1) { if (A.van.show) dansHouding(m, r, Math.min(A.van.t + A.t, 64.4), A.van.P); else glijHouding(m, r, A.van.P, A.van.t + A.t); neemHouding(m, vA); vA.deel = 1; const o = baanPunt(A.van.P, r, Math.min(A.van.t + A.t, (A.van.P.n - 1) * DANS_STAP)), ox = (H.x - VIJVER.x - o.x) * (1 - w0), oz = (H.z - VIJVER.z - o.z) * (1 - w0); nulHouding(m); glijHouding(m, r, A.P, A.t); mengHouding(m, vA, w0); H.x += ox; H.z += oz; }
