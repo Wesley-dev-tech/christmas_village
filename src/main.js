@@ -2353,8 +2353,8 @@ const kK = new THREE.Color(), kWit_ = new THREE.Color('#ffffff');
 const verStaat = { aan: false, naalden: null, grof: null };
 function maakVerBeeld() { const V = verStaat; if (V.grof) return; V.grof = []; for (const m of alleMensen) if (m.maakGrof) { const g = m.maakGrof(); m.grofG = g; V.grof.push(m); } } // eenmalig, bij het klaarzetten van de film
 function zetVerBeeld() {
-  const V = verStaat, aan = kshow.aan && !!kshow.film && !!kshow.S?.vol && camera.position.y > 40; feestvolk.uVer.value = aan ? .62 : 1; /* van ver kleinere lichtjes: zo zie je de mensen zelf, en geen vlek confetti */ if (aan) { koor.groep.visible = false; } if (aan === V.aan) return; V.aan = aan;
-  if (!V.naalden) { V.naalden = []; scene.traverse(o => { if (o.isMesh && o.name === 'naalden') V.naalden.push(o); }); } for (const o of V.naalden) o.visible = !aan; drukte.lijf.geometry.setDrawRange(0, aan ? drukte.lijst[1] : Infinity);
+  const V = verStaat, aan = kshow.aan && !!kshow.film && !!kshow.S?.vol && camera.position.y > 40, slot = kshow.aan && !!kshow.S?.vol && kshow.A >= 64, kaal = aan || slot; /* in het slot staat de grote boom altijd ver genoeg: zonder losse naalden, en zonder het koor erachter, blijft er tijd over voor de slotknal */ feestvolk.uVer.value = aan ? .62 : 1; /* van ver kleinere lichtjes: zo zie je de mensen zelf, en geen vlek confetti */ if (kaal) { koor.groep.visible = false; } if (V.kaal !== kaal) { V.kaal = kaal; if (!V.naalden) { V.naalden = []; scene.traverse(o => { if (o.isMesh && o.name === 'naalden') V.naalden.push(o); }); } for (const o of V.naalden) o.visible = !kaal; } if (aan === V.aan) return; V.aan = aan;
+  drukte.lijf.geometry.setDrawRange(0, aan ? drukte.lijst[1] : Infinity);
 }
 function zetMensen(t) {
   zetShow(t); zetRand(); if (VS.snel) return; /* op een beeldwissel van de nieuwjaarsfilm: eerst enkel het nieuwe kader, het volk volgt zodra het geplaatst is */ const dtn = klem(t - mensTijd, 0, .1); let dtm = dtn, volg = 1 - Math.exp(-dtm * 11); mensTijd = t;

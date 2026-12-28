@@ -110,7 +110,7 @@ b.groep_ = a.groep_;
       if (A > 67.6 && (e.h(30) < .76 || m.toost)) F.applaus(m, A, e);
     },
     // het applaus na de slotknal: drie op de vier klappen, elk op zijn eigen tempo van drie tot bijna vijf slagen per seconde, de ene boven het hoofd en de andere voor de borst. De rest juicht met de armen in de lucht. De handen raken elkaar echt
-    applaus(m, A, e) { m.glas = -1; if (A < 68) return; m.sk = -1; const van = 68.12 + .3 * e.h(31), w = glad(van, van + .25, A), o = .5 + .5 * cos(A * 2 * PI * (3.1 + 1.6 * e.h(32)) + 6.28 * e.h(33)), hoog = e.h(34) < .6, zakt = .05 * sin(A * 2.3 + e.h(35) * 9); for (const k of [0, 1]) { grijp(k, (k ? 1 : -1) * (.03 + .13 * o), (hoog ? 1.84 : 1.4) + zakt, hoog ? .15 : .37, w); m.palm[k] = 0; } m.klapt = w > .4 ? 1 : 0; lacht(A, m, .9 * w); },
+    applaus(m, A, e) { m.glas = -1; if (A < 68) return; m.sk = -1; const van = 68.2 + .3 * e.h(31), w = glad(van, van + .22, A), o = .5 + .5 * cos(A * 2 * PI * (3.1 + 1.6 * e.h(32)) + 6.28 * e.h(33)), hoog = e.h(34) < .6, zakt = .05 * sin(A * 2.3 + e.h(35) * 9); for (const k of [0, 1]) { grijp(k, (k ? 1 : -1) * (.03 + .13 * o), (hoog ? 1.84 : 1.4) + zakt, hoog ? .15 : .37, w); m.palm[k] = 0; } m.klapt = w > .4 ? 1 : 0; lacht(A, m, .9 * w); },
     // het lichtje: hoe hoog, hoe schuin, en waarheen. De zwaai gaat voor iedereen langs dezelfde lijn, ook voor wie zich net naar zijn maat draait
     zwaait(m, A) {
       const k = m.sk, q = k ? 1 : -1, rb = richting(m), pr_ = F.deel(m), d = (H.ry - rb) * (1 - pr_), c = cos(d), n = sin(d); let zij, op; // zij = opzij, van -1 tot 1; op = 0 voor de borst, 1 recht boven de schouder
