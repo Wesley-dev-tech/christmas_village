@@ -499,7 +499,7 @@ export default ({ F, k, X, VS, a: A_ }) => {
   // ==== DE REPORTAGE ZOALS ZE GESPEELD WORDT: een montage van 75 maten van 1,05 s (78,75 s). Elk beeld is een stuk uit een scene hierboven:
   // [scene, opname, begin in de scene (s), aantal maten, tempo, kader]. kader = het beeld dichter (f), hoger (t, graden) of gedraaid (r). Elke beeldwissel valt op een maatstreep van de muziek (film_reportage_kort.py).
   // tempo .96/1.05 in het slot: het vuurwerk knalt daar om de .96 s van de scene, en dus precies op elke maat van de film
-  const KMAAT = 1.05, KVW = .96 / 1.05, KLIPS = [['trein', 0, 0, 3], ['trein', 1, 3.15, 2], ['station', 0, 0, 2], ['station', 1, 2.1, 2], ['poort', 0, 0, 2, 1, { f: .96, t: 4 }], ['poort', 1, 2.1, 3], ['foto', 1, 2.1, 4, 1, { f: .88, t: 3 }],
+  const KMAAT = 1.05, KVW = .96 / 1.05, KLIPS = [['trein', 0, 0, 3], ['trein', 1, 3.15, 2], ['station', 0, 0, 2], ['station', 1, 2.1, 2, 1, { f: 1.16 }], ['poort', 0, 0, 2, 1, { f: .96, t: 4 }], ['poort', 1, 2.1, 3], ['foto', 1, 2.1, 4, 1, { f: .88, t: 3 }],
     ['heuvel', 0, 0, 2], ['heuvel', 1, 2.1, 2, 1, { f: .78, t: 2 }], ['heuvel', 2, 4.2, 3, 1, { f: .8, t: 2 }], ['heuvel', 3, 7.35, 2], ['glij', 0, 0, 1, 1, { f: .85, t: 7 }], ['glij', 1, 1.05, 2, 1, { f: .85, t: 7 }], ['rad', 0, 0, 3], ['zweef', 0, 0, 3], ['draaimolen', 1, .1, 3],
     ['vijver', 0, 0, 3, 1, { f: .7, t: 4 }], ['vijver', 1, 3.15, 2], ['vijver', 2, 5.25, 4], ['vuur', 0, 0, 2], ['vuur', 1, 2.1, 3], ['plein', 0, 0, 2], ['plein', 1, 2.1, 2], ['slot', 0, 0, 4, KVW], ['slot', 2, 5.76, 3, KVW], ['slot', 4, 10.56, 8, KVW], ['slot', 7, 23.04, 3, KVW]];
   const kort = KLIPS.map(([naam, i, a, n, r = 1, kader], j) => { const o = F[naam + i], b = a - o.s0, L = n * KMAAT, nm = 'k' + String(j).padStart(2, '0');
