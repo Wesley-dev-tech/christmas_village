@@ -18,6 +18,7 @@ import { rekT, rekA, maat, TOCHT, tochtT, knalA } from './showklok.js';
 import { maakWegwijzers, PALEN } from './wegwijzer.js';
 import { bouwPronkboom, maakGlans, sterVlakken, zetGlans } from './boomsier.js';
 import { elfHoogte, DORPELFEN, EG } from './elfendorp.js';
+import { maakIjsduo } from './ijsduo.js';
 import { HALTE, HALTEPAD, halteRijdt, halteWeg } from './halte.js';
 import { maakSlagbomen } from './slagboom.js';
 import { maakFonteinen } from './fontein.js';
@@ -1660,8 +1661,8 @@ function hup(m, q, hoog = .34, L = .52) { // sprong recht omhoog, op de tel
   if (q < -.7 || q > 1.2) return; const door = demp(q, -.42, -.1, -.06, .06) + demp(q, L - .02, L + .1, L + .16, L + .5) * .9; H.b[0] = [H.b[0][0] - .62 * door, H.b[0][1] + 1.2 * door, H.b[0][2]]; H.b[1] = [H.b[1][0] - .62 * door, H.b[1][1] + 1.2 * door, H.b[1][2]]; H.buk += .24 * door; const h = klem(q / L, 0, 1); H.y += 4 * h * (1 - h) * hoog; if (q < -.4) m.land = null; if (q >= L && m.land !== 'hup') { m.land = 'hup'; spat(m, 8); }
 }
 function dansHouding(m, r, T, P) { // houding op tijd T van de show
-  const duo = kshow.S?.vol && kshow.A >= 40 && kshow.A < 48 && T > 28 && T < 38 ? r === 8 ? -1 : r === 4 ? 1 : 0 : 0, p = baanPunt(P, duo ? 8 : r, T), // in het lange ijsshot van de nieuwjaarsfilm schaatsen er twee als duo vooraan: zij en hij, zij aan zij, precies gelijk
-    v = Math.hypot(p.vx, p.vz), vooruit = p.vx * Math.sin(p.kop) + p.vz * Math.cos(p.kop), px = p.x, pz = p.z, kop = p.kop, D = DPLEK, solo = r > 5, zij = !solo && r % 2 === 1, k2 = r >> 1; let x = 0, z = 0, ry = 0, hef = 0, wals = 0;
+  if (VS.duo) { ijsduo.houding(m, r, kshow.A - 40); return; } // het lange ijsshot van de nieuwjaarsfilm heeft een eigen dans: zie ijsduo.js
+  const p = baanPunt(P, r, T),v = Math.hypot(p.vx, p.vz), vooruit = p.vx * Math.sin(p.kop) + p.vz * Math.cos(p.kop), px = p.x, pz = p.z, kop = p.kop, D = DPLEK, solo = r > 5, zij = !solo && r % 2 === 1, k2 = r >> 1; let x = 0, z = 0, ry = 0, hef = 0, wals = 0;
   m.spin = m.uit = m.los = 0; slagen(Math.PI * (T - 12) + (solo && T > 17 && T < 23 ? Math.PI : 0), glad(.3, 2, v) * (vooruit < 0 ? .45 : .92), klem(p.dk / 1.2, -1, 1) * Math.sign(vooruit || 1)); mengPose(POSE.stil, 1 - glad(.1, .8, v));
   const rustig_ = 1 - glad(.1, .8, v); H.lz += Math.sin(T * 1.1 + r) * .012 * rustig_;
   // aftellen, meeglijden met het licht in de boom, en samen de lucht in als de ster aangaat
@@ -1671,9 +1672,8 @@ function dansHouding(m, r, T, P) { // houding op tijd T van de show
   if (T > 17.5 && T < 24) { if (solo) { const w = demp(T, 17.9, 18.6, 21.9, 22.4); armen(w, WIJD); eindHand(0, 0, 1.22, 0, w); } else { armen(demp(T, 17.8, 18.4, 22, 22.8), WIJD); ry += sprong(m, T - 18.98 - D.buiten[r] * .5, 'spreid'); } }
   if (T > 23 && T < 30.5) { const w = demp(T, 23.7, 24.3, 27.2, 27.65), n = D.wiel[r]; armen(w, WIJD); for (const [k, s] of [[1, -1], [0, 1]]) { const m2 = n % 5 + s, ander = m2 < 0 ? D.wiel.indexOf(n > 4 ? 0 : 5) : m2 > 4 ? -1 : D.wiel.indexOf(n + s); if (ander < 0) armen(0, WIJD); else { const q = baanPunt(P, ander, T, dP2); eindHand(k, (px + q.x) / 2, 1.08, (pz + q.z) / 2, w); } } armen(demp(T, 27.65, 28, 28.5, 29.3), HOOG); armen(demp(T, 28.9, 29.6, 30.6, 31), WIJD); }
   // vuurwerk: ster open, samen tollen, ster dicht
-  if (T > 30 && T < 37.8) { const q = T - 30.9, L = 3.2, buiten = D.ster[r] < 5, w = demp(q, .1, .7, L - .45, L + .05), v1 = (q - .25) / (L - .5); if (w > 0 && duo) { mengPose(POSE.schroef, w); mengPose(POSE.schroefHoog, glad(.34, .56, v1) * w); m.spin = Math.min(1, .35 + klem(v1, 0, 1)) * w; } else if (w > 0) { mengPose(buiten ? POSE.camel : POSE.zit, w); mengPose(buiten ? POSE.zit : POSE.camel, demp(v1, .32, .42, 1, 1.1) * w); mengPose(m.vrouw ? POSE.schroefHoog : POSE.schroef, glad(.62, .74, v1) * w); m.spin = Math.min(1, .35 + klem(v1, 0, 1)) * w; } ry += spinHoek(v1) * TAU * 6; armen(demp(T, 33.75, 34.05, 34.4, 35), HOOG); armen(demp(T, 34.5, 35.2, 35.8, 36.4), [-1.15, .3, -.35]); armen(demp(T, 36.6, 37, 37.4, 38), HOOG); }
+  if (T > 30 && T < 37.8) { const q = T - 30.9, L = 3.2, buiten = D.ster[r] < 5, w = demp(q, .1, .7, L - .45, L + .05), v1 = (q - .25) / (L - .5); if (w > 0) { mengPose(buiten ? POSE.camel : POSE.zit, w); mengPose(buiten ? POSE.zit : POSE.camel, demp(v1, .32, .42, 1, 1.1) * w); mengPose(m.vrouw ? POSE.schroefHoog : POSE.schroef, glad(.62, .74, v1) * w); m.spin = Math.min(1, .35 + klem(v1, 0, 1)) * w; } ry += spinHoek(v1) * TAU * 6; armen(demp(T, 33.75, 34.05, 34.4, 35), HOOG); armen(demp(T, 34.5, 35.2, 35.8, 36.4), [-1.15, .3, -.35]); armen(demp(T, 36.6, 37, 37.4, 38), HOOG); }
   if (solo && T > 37.8 && T < 46) { mengPose(POSE.spiraal, demp(T, 38.5, 39.2, 40, 40.5)); ry += sprong(m, T - [41, 41.5, 42, 43][r - 6], 'axel'); }
-  if (duo) ry += sprong(m, T - 34.85, 'axel'); // na de pirouette springt het duo samen
   if (T > 43.2 && T < 46) armen(demp(T, 43.7, 44, 44.6, 45.4), HOOG);
   // kalme sliert en hart: armen als vleugels die door de rij golven
   if (T > 45 && T < 58.6) { const j = HARTNR[r], w = demp(T, 45.4, 46.4, 57, 58.2), s = Math.sin(Math.PI * (T - 46) / 2 - j * .55); armen(w, [-.12 - .1 * s, 1.42 + .42 * s, -.16], [-.12 - .1 * s, 1.42 + .42 * s, -.16]); H.buk *= 1 - w * .35; mengPose(POSE.spiraal, demp(T, 53.6 + j * .12, 54.4 + j * .12, 55.4 + j * .1, 56 + j * .1) * glad(.8, 1.3, v)); }
@@ -1688,9 +1688,10 @@ function dansHouding(m, r, T, P) { // houding op tijd T van de show
       else { const hx = meng(.25, 0, hef); punt(0, hx - .03, hy - .1, .12, hef); punt(1, hx - .03, hy - .1, -.12, hef); HAND[0].p.y = meng(HAND[0].p.y, hy - .1, hef); HAND[1].p.y = meng(HAND[1].p.y, hy - .1, hef); H.hx = meng(H.hx, -.35, hef); H.buk *= 1 - hef; } }
     H.x = VIJVER.x + mx + x * c; H.z = VIJVER.z + mz - x * sn; H.ry = kop + ry; return; }
   mengPose(POSE.slot, demp(T, 62.6, 62.9, 64.2, 64.6) * .8); mengPose(POSE.buiging, demp(T, 62.8, 63.15, 63.45, 63.85));
-  H.lz -= Math.atan(v * p.dk / 9.8) * Math.sign(vooruit || 1) * (1 - m.spin); H.x = VIJVER.x + px; H.z = VIJVER.z + pz; H.ry = kop + ry; if (duo) { const h = 1.3 - .015 * (kshow.A - 40), c = Math.cos(h), s = Math.sin(h), op = duo * .68 - (px * c - pz * s); H.x += op * c; H.z -= op * s; } /* het duo blijft in het midden van het beeld */
+  H.lz -= Math.atan(v * p.dk / 9.8) * Math.sign(vooruit || 1) * (1 - m.spin); H.x = VIJVER.x + px; H.z = VIJVER.z + pz; H.ry = kop + ry;
 }
 const dP2 = { ...dP };
+const ijsduo = maakIjsduo({ THREE, scene, H, HAND, POSE, mengPose, slagen, armen, eindHand, spinHoek, vijver: VIJVER, HEUP });
 const glijHouding = (m, r, P, T) => { const p = baanPunt(P, r, T), v = Math.hypot(p.vx, p.vz); m.spin = m.uit = m.los = 0; slagen(Math.PI * T * 1.05 + r, glad(.3, 2, v) * .9, klem(p.dk / 1.2, -1, 1)); mengPose(POSE.stil, 1 - glad(.1, .8, v)); H.lz -= Math.atan(v * p.dk / 9.8); H.x = VIJVER.x + p.x; H.z = VIJVER.z + p.z; H.ry = p.kop; };
 const nulHouding = m => { rust(); HAND[0].w = HAND[1].w = 0; m.los = m.spin = m.uit = 0; };
 const vorm_ = () => ({ g: new Float64Array(10), a: [[0, 0, 0], [0, 0, 0]], b: [[0, 0, 0], [0, 0, 0]], h: [new V3(), new V3()], hw: [0, 0], s: [0, 0, 0], lok: [false, false] }), vA = vorm_();
@@ -1772,9 +1773,9 @@ function zetIjslicht(dt = 0) {
     L.vlak.setMatrixAt(r, ijM.makeTranslation(m.px, .072 + r * .0004, m.pz)); L.vlak.setColorAt(r, eK.copy(ijK).multiplyScalar(w * (.34 + .2 * slag_)));
     for (const k of [0, 1]) { const h = m.staaf[k], s = w * m.staafW[k]; L.staaf.setMatrixAt(r * 2 + k, ijM.copy(h).scale(sH.setScalar(Math.max(.001, s)))); L.staaf.setColorAt(r * 2 + k, eK.copy(ijK).lerp(ijW, .55).multiplyScalar(1.6)); aD.setFromMatrixPosition(h); zet(aD.x, aD.y, aD.z, NJ ? .42 : .85, s * (.62 + .25 * slag_) * (NJ ? .6 : 1)); }
     zet(m.px, 1.0 + (m.los ? 1 : 0) * 1.1, m.pz, NJ ? 0 : 2.1, NJ ? 0 : w * .13); // gloed om het kostuum. In de nieuwjaarsfilm niet: daar staan de dansers dicht bij de camera en dicht achter elkaar, en zouden hun gezichten uitbranden
-    let ox = m.px, oz = m.pz; for (let j = 1; j <= L.n - 3; j++) { const T = A.t - j * .075, B = T >= 0 || !A.van?.P ? A.P : A.van.P, p_ = baanPunt(B, r, T >= 0 ? T : B === A.P ? 0 : A.van.t + T, dP2), p = VS.ijsIn && VS.ijsPlan ? ijsWeg(r, VS.ijsIn[r] - j * .068 / VS.ijsPlan.duur[r], p_.x, p_.z) : p_ /* het spoor volgt ook wie nog onderweg is */, x = VIJVER.x + p.x, z = VIJVER.z + p.z, d = klem(Math.hypot(x - ox, z - oz) / .13, 0, 1); ox = x; oz = z; zet(x, .1, z, .42 - j * .009, w * d * .5 * (1 - j / (L.n - 2)) ** 1.4); } });
+    let ox = m.px, oz = m.pz; for (let j = 1; j <= L.n - 3; j++) { const T = A.t - j * .075, B = T >= 0 || !A.van?.P ? A.P : A.van.P, p_ = baanPunt(B, r, T >= 0 ? T : B === A.P ? 0 : A.van.t + T, dP2), p = VS.ijsIn && VS.ijsPlan ? ijsWeg(r, VS.ijsIn[r] - j * .068 / VS.ijsPlan.duur[r], p_.x, p_.z) : p_ /* het spoor volgt ook wie nog onderweg is */, x = VIJVER.x + p.x, z = VIJVER.z + p.z, d = klem(Math.hypot(x - ox, z - oz) / .13, 0, 1); ox = x; oz = z; zet(x, .1, z, .42 - j * .009, (VS.duo ? 0 : w) * d * .5 * (1 - j / (L.n - 2)) ** 1.4); } });
   // lijnen van licht op het ijs: de ster tijdens het vuurwerk en het hart in de finale
-  const T = A.t, ster_ = A.soort === 'show' ? demp(T, 29.4, 30.6, 34.2, 35) : 0, hart = A.soort === 'show' ? glad(51.8, 52.4, T) * (1 - glad(61.4, 63, T)) : 0; ijK.copy(uTA.value).multiplyScalar(1 / Math.max(uTA.value.r, uTA.value.g, uTA.value.b, .01)).lerp(ijW, .15); if (hart > 0) ijK.setRGB(1, .25, .3);
+  const T = A.t, ster_ = A.soort === 'show' && !VS.duo ? demp(T, 29.4, 30.6, 34.2, 35) : 0, hart = A.soort === 'show' ? glad(51.8, 52.4, T) * (1 - glad(61.4, 63, T)) : 0; ijK.copy(uTA.value).multiplyScalar(1 / Math.max(uTA.value.r, uTA.value.g, uTA.value.b, .01)).lerp(ijW, .15); if (hart > 0) ijK.setRGB(1, .25, .3);
   for (let j = 0; j < 150; j++) { if (ster_ > 0) { const u = j / 15, q = Math.floor(u), f = u - q, a = DPLEK.sterH + q * Math.PI / 5, b = a + Math.PI / 5, R0 = q % 2 ? 2.15 : 4.75, R1 = q % 2 ? 4.75 : 2.15; zet(VIJVER.x + meng(Math.sin(a) * R0, Math.sin(b) * R1, f), .1, VIJVER.z + meng(Math.cos(a) * R0, Math.cos(b) * R1, f), .5, w * ster_ * glad(29.4 + (1 - Math.abs(f - (q % 2))) * .9, 30 + (1 - Math.abs(f - (q % 2))) * .9, T) * (.4 + .25 * slag_)); }
     else if (hart > 0) { const s = hartLijn.kerf + (hartLijn.L - hartLijn.kerf) * (j >> 1) / 74.5, [hx, hy] = opHart(s), [x, z] = draai2(j % 2 ? hx : -hx, -hy, NAAR_ZAAL), kop = hartKop(T); zet(VIJVER.x + x, .1, VIJVER.z + z, .55, w * hart * glad(0, .8, kop - s) * (.5 + .28 * slag_)); } else zet(0, -5, 0, 0, 0); }
   for (const k in P) P[k].needsUpdate = true; L.staaf.instanceMatrix.needsUpdate = L.staaf.instanceColor.needsUpdate = L.vlak.instanceMatrix.needsUpdate = L.vlak.instanceColor.needsUpdate = true;
@@ -2358,6 +2359,7 @@ function zetVerBeeld() {
   const V = verStaat, aan = kshow.aan && !!kshow.film && !!kshow.S?.vol && camera.position.y > 40, slot = kshow.aan && !!kshow.S?.vol && kshow.A >= 56, kaal = aan || slot; /* in het slot staat de grote boom altijd ver genoeg: zonder losse naalden, en zonder het koor erachter, blijft er tijd over voor de slotknal */ feestvolk.uVer.value = aan ? .62 : 1; /* van ver kleinere lichtjes: zo zie je de mensen zelf, en geen vlek confetti */ if (kaal) { koor.groep.visible = false; } if (V.kaal !== kaal) { V.kaal = kaal; if (!V.naalden) { V.naalden = []; scene.traverse(o => { if (o.isMesh && o.name === 'naalden') V.naalden.push(o); }); } for (const o of V.naalden) o.visible = !kaal; } { const grof = aan || slot && kshow.A >= 61.5 && camera.position.y > 10; if (grof !== V.volkGrof) { V.volkGrof = grof; drukte.lijf.geometry.setDrawRange(0, grof ? drukte.lijst[1] : Infinity); } } /* ook in de tweede helft van het slot staat iedereen ver: ogen en mond zijn daar kleiner dan een beeldpunt */ if (aan === V.aan) return; V.aan = aan;
 }
 function zetMensen(t) {
+  if (ijsduo.mesh.visible && !VS.duo) ijsduo.mesh.visible = false;
   zetShow(t); zetRand(); if (VS.snel) return; /* op een beeldwissel van de nieuwjaarsfilm: eerst enkel het nieuwe kader, het volk volgt zodra het geplaatst is */ const dtn = klem(t - mensTijd, 0, .1); let dtm = dtn, volg = 1 - Math.exp(-dtm * 11); mensTijd = t;
   const teken = (m, i) => {
     if (m.tour && m.isWeg && !m.F) return; // de familie Mertens is er enkel tijdens de rondleiding
