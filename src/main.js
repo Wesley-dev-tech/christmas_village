@@ -5921,7 +5921,7 @@ function* repeteer(verhaal, soort) {
   if (kshow.aan) stopShow(); paar.naFeest = naFeest; gaNaar('dorp', true); repetVeeg(); repet.af.add(verhaal);
 }
 function repetStap() { // een stukje per beeld, zodat het cadeau blijft bewegen
-  const R = repet, t0 = performance.now(); let r = { done: true }; try { do r = R.nu.next(); while (!r.done && performance.now() - t0 < 45); } catch { try { if (kshow.aan) stopShow(); gaNaar('dorp', true); repetVeeg(); } catch { /* dan start de show zoals vroeger */ } R.af.add(R.verhaal); }
+  const R = repet, t0 = performance.now(); let r = { done: true }; try { do r = R.nu.next(); while (!r.done && performance.now() - t0 < 45); } catch (fout) { console.error('generale repetitie afgebroken:', fout); try { if (kshow.aan) stopShow(); gaNaar('dorp', true); repetVeeg(); } catch { /* dan start de show zoals vroeger */ } R.af.add(R.verhaal); }
   if (!r.done) { const p = Math.round(R.deel * 20) * 5; if (R.daarna && p !== R.pct) { R.pct = p; const tour = R.daarna.soort === 'rondleiding', tekst = `${tour ? 'De reportage' : 'De show'} wordt klaargezet: ${String(p).padStart(3, '\u2007')}%`; /* altijd drie cijferplaatsen: het kader wordt niet breder bij 10% of 100% */ if (!cadeau.hidden) cadeau.querySelector('.open').textContent = `Even geduld, ${tekst.charAt(0).toLowerCase()}${tekst.slice(1)}`; else if (melding.classList.contains('weg')) meld(tekst, 60000); else melding.textContent = tekst; } return; }
   R.nu = null; R.pct = -1; const d = R.daarna; R.daarna = null; if (d) startShow(undefined, d.soort); /* het kader met de teller houdt zijn maat tot het cadeau opengaat: anders sprong het op 100% even groter */ else { cadeau.classList.remove('wacht'); zetWens(periode()); stilBeeld(false); }
 }
