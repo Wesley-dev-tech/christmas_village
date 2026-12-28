@@ -5492,7 +5492,7 @@ const dronen = { n: 960, groep: new THREE.Group(), m: 1, duur: 1, a: 0, doel: 0,
   dronen.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTijd, uSchaal, uM: { value: 1 }, uA: { value: 0 }, uG: { value: .6 }, uMaatje: { value: 1 }, uW: { value: 0 }, uK1: { value: new THREE.Color('#ffd27a') }, uK2: { value: new THREE.Color('#fff6e0') } },
     vertexShader: `attribute vec4 van,naar; attribute float zaad; uniform float uTijd,uSchaal,uM,uA,uG,uMaatje,uW; uniform vec3 uK1,uK2; varying vec3 vK; varying float vA;
       void main(){ float m=smoothstep(zaad*.35,.65+zaad*.35,uM), b=sin(m*3.1416)*min(1.,length(van.xyz-naar.xyz)); vec3 p=mix(van.xyz,naar.xyz,m)+b*vec3(sin(zaad*40.)*3.,cos(zaad*57.)*2.+1.2,sin(zaad*91.)*4.); p.y+=sin(uTijd*1.3+zaad*20.)*.06;
-      vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(uG*uMaatje*length(modelMatrix[0].xyz)*uSchaal/-mv.z,2.,uSchaal*.05); vA=uA*mix(van.w,naar.w,m)*(.82+.18*sin(uTijd*2.2+zaad*30.))*(1.-uW*.62*sin(uM*3.1416)); vK=mix(uK1,uK2,.3+.3*sin(zaad*9.+p.x*.12)); }`,
+      vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(uG*uMaatje*length(modelMatrix[0].xyz)*uSchaal/-mv.z,2.,uSchaal*.05); vA=uA*mix(van.w,naar.w,m)*(.82+.18*sin(uTijd*2.2+zaad*30.))*(1.-uW*.3*sin(uM*3.1416)); vK=mix(uK1,uK2,.3+.3*sin(zaad*9.+p.x*.12)); }`,
     fragmentShader: `varying vec3 vK; varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; if(d>1.||vA<.004) discard; gl_FragColor=vec4((vK*(smoothstep(.75,.45,d)*1.15+pow(1.-d,2.4)*.3)+vec3(smoothstep(.3,.1,d)*.1))*vA,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
