@@ -31,6 +31,8 @@ import filmNieuwjaar from './film-nieuwjaar.js';
 import filmWinter from './film-winter.js';
 import filmRondleiding from './film-rondleiding.js';
 import { maakLasers, maakBordvuur } from './laser.js';
+import { maakLedbord } from './ledbord.js';
+import { paletVan } from './lichtshow.js';
 import { maakFeestvolk } from './feestvolk.js';
 import { FONTEIN } from './elfenfeest.js';
 import { maakKermis, kermisHoogte, KG, KERMISVOLK, kermisGeluid } from './kermis.js';
@@ -3326,8 +3328,9 @@ const bord = { c: document.createElement('canvas'), oud: '' };
   g.position.set(0, 5, 14.2); scene.add(g); bord.groep = g;
 }
 // Oudejaarsavond: op het bord staat eerst de vraag, en dan telt het mee met de cijfers in de lucht, met fonkelende sterren op de achtergrond. Zonder show telt het gewoon verder op de klok
-const BORDVAN = -20.6, bordStand = () => kshow.aan && kshow.S?.van && kshow.T > BORDVAN && kshow.T < .8 ? kshow.T < -10.1 ? 'Tellen jullie mee?' : Math.max(kshow.film && kshow.T < 0 ? 1 : 0, Math.ceil(-kshow.T - .1)) : null; // de 0 komt nooit voor nul
+const BORDVAN = -20.6, ledAan = () => kshow.aan && !!kshow.S?.vol, bordStand = () => !ledAan() && kshow.aan && kshow.S?.van && kshow.T > BORDVAN && kshow.T < .8 ? kshow.T < -10.1 ? 'Tellen jullie mee?' : Math.max(kshow.film && kshow.T < 0 ? 1 : 0, Math.ceil(-kshow.T - .1)) : null; // de 0 komt nooit voor nul
 function bordTelt() {
+  if (ledAan()) { if (!bord.led) { bord.led = maakLedbord({ THREE }); bord.groep.add(bord.led.groep); } bord.led.beeld(kshow.A, paletVan(kshow.A)); bord.groep.scale.setScalar(1); bord.ledWas = true; return true; } if (bord.ledWas) { bord.ledWas = false; bord.led.uit(); bord.oud = ''; } // in de nieuwjaarsfilm is het bord een ledscherm: ledbord.js
   const n = bordStand(), V = bord.vuur; if (n === null) { if (V?.aan) { V.aan = false; for (const m of V.m) m.visible = false; bord.groep.scale.setScalar(1); bord.oud = ''; } return false; }
   if (!V) { const c = document.createElement('canvas'); c.width = 1024; c.height = 288; const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.colorSpace = THREE.SRGBColorSpace; const F = maakBordvuur({ THREE, breed: 4.7, hoog: 1.32, tekst: t }); bord.vuur = { ...F, g: c.getContext('2d'), t, oud: null, m: [0, Math.PI].map(s => { const m = F.maak(); m.rotation.y = s; m.position.set(0, 0, s ? -.18 : .18); bord.groep.add(m); return m; }) }; return bordTelt(); }
   if (!V.aan) { V.aan = true; for (const m of V.m) m.visible = true; } const T = kshow.T;
@@ -5997,7 +6000,7 @@ function werkBij(dt) {
     vonk.vers = false; vonk.van = -1; vonk.aantal = 0;
   }
   zetZegger(t); zetKman(dt); wegwijzers.kermis = kermis.groep; wegwijzers.beurt(); zetKerk(dt); zetCamera(dt); kerk.na(dt); if (kshow.aan && zicht === 'show' && opnameNu?.lamp?.[0] === 'mee') { const l = puntLichten[4]; l.position.copy(camera.position); l.position.y += .5; } zetDronen(dt); station.licht(); filmNa(); zetWaar(dt); zetLees(dt); zetWolk();
-  if ((klokTik -= dt) < 0) { klokTik = .25; zetKlok(); zetUurwerk(); station.klok(klokUur()); zetBord(); zetFeestdag(); } else if (bordStand() !== null || bord.vuur?.aan) zetBord();
+  if ((klokTik -= dt) < 0) { klokTik = .25; zetKlok(); zetUurwerk(); station.klok(klokUur()); zetBord(); zetFeestdag(); } else if (ledAan() || bord.ledWas || bordStand() !== null || bord.vuur?.aan) zetBord();
 }
 await adem(29);
 /* ---------- Opwarmen: wat pas later in beeld komt, ligt vooraf al klaar op de grafische kaart ---------- */
