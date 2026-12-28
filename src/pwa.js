@@ -1,7 +1,8 @@
 // Werken zonder internet, en altijd vanzelf de nieuwste versie
 // Bij elke publicatie krijgt index.html een nieuwe datum van de server. Bij het openen, en telkens als de app
 // terug op het scherm komt, vergelijken we die datum. Is ze veranderd, dan haalt de service worker alles
-// op de achtergrond binnen. Zit je nog niet in het dorp rond te kijken, dan toont de app meteen de nieuwe versie. Ben je al bezig,
+// op de achtergrond binnen. Open je het dorp en staat er een nieuwe versie klaar, dan wacht de app daar even op (scherm 'Het dorp wordt bijgewerkt')
+// en toont ze meteen de nieuwe versie: je ziet dus nooit eerst nog de oude. Ben je al bezig in het dorp,
 // dan wacht ze tot je terugkomt of het dorp opnieuw opent. Opnieuw installeren is dus nooit nodig.
 const SLEUTEL = 'kerstdorp-versie';
 const registratie = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null) : Promise.resolve(null);
@@ -16,10 +17,21 @@ async function haalNieuw() {
   return new Promise(klaar => { const t = setTimeout(() => klaar(false), 120000), kijk = () => { if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); klaar(w.state === 'activated'); } }; w.addEventListener('statechange', kijk); kijk(); });
 }
 let bezocht = false, terug = false; for (const n of ['pointerdown', 'keydown', 'wheel']) addEventListener(n, () => { bezocht = true; terug = false; }, { passive: true }); document.addEventListener('visibilitychange', () => { if (!document.hidden) terug = true; });
+// Bij het openen: staat er een nieuwe versie online, dan houdt dit scherm het dorp even dicht tot ze binnen is. Zo begint niemand nog in de oude versie.
+// Enkel in de eerste seconden na het openen, nooit tijdens een show, en hoogstens 45 seconden (traag of geen internet: dan gewoon verder met wat er is)
+const START = performance.now(); let scherm = null, schermKlok = 0;
+function toonBijwerken() {
+  if (scherm || performance.now() - START > 8000 || window.kerstdorp?.show.stand.aan || window.kerstdorp?.show.stand.straks) return;
+  scherm = document.createElement('div'); scherm.id = 'bijwerken'; scherm.setAttribute('role', 'status'); scherm.textContent = 'Het dorp wordt bijgewerkt. Even geduld';
+  scherm.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:2rem;text-align:center;background:#0b1a33;color:#fff;font:600 1.35rem/1.4 "Alegreya Sans",system-ui,sans-serif';
+  for (const n of ['pointerdown', 'pointerup', 'click', 'touchstart', 'keydown', 'wheel']) scherm.addEventListener(n, e => { e.stopPropagation(); if (e.cancelable && n !== 'touchstart' && n !== 'wheel') e.preventDefault(); });
+  document.body.append(scherm); schermKlok = setTimeout(sluitBijwerken, 45000);
+}
+function sluitBijwerken() { clearTimeout(schermKlok); scherm?.remove(); scherm = null; }
 // De kerstshow, een verhaal, een foto of een brief nooit onderbreken: eerst uitspelen, dan herladen. Wie ze net zag, krijgt ze na het herladen niet opnieuw
 async function herlaad() {
-  const stand = () => window.kerstdorp?.show.stand; while (bezocht && !terug || stand()?.aan || stand()?.straks || window.kerstdorp?.kman?.soort || document.querySelector('dialog[open]')) await new Promise(k => setTimeout(k, 1000));
-  try { const vorige = +sessionStorage.getItem('kerstdorp-herladen'); if (vorige && Date.now() - vorige < 18e5) return; sessionStorage.setItem('kerstdorp-herladen', Date.now()); } catch { return; } // nooit twee keer kort na elkaar
+  const stand = () => window.kerstdorp?.show.stand; while (!scherm && (bezocht && !terug) || stand()?.aan || stand()?.straks || window.kerstdorp?.kman?.soort || document.querySelector('dialog[open]')) await new Promise(k => setTimeout(k, 1000));
+  try { const vorige = +sessionStorage.getItem('kerstdorp-herladen'); if (vorige && Date.now() - vorige < 18e5) return sluitBijwerken(); sessionStorage.setItem('kerstdorp-herladen', Date.now()); } catch { return sluitBijwerken(); } // nooit twee keer kort na elkaar
   try { if (stand()?.gezien) sessionStorage.setItem('kerstdorp-gezien', '1'); } catch { /* opslag niet beschikbaar */ }
   location.reload();
 }
@@ -34,9 +46,9 @@ async function controleer() {
     if (nu) {
       const vorige = localStorage.getItem(SLEUTEL);
       if (!vorige) localStorage.setItem(SLEUTEL, nu);
-      else if (vorige !== nu && await haalNieuw()) { localStorage.setItem(SLEUTEL, nu); if (localStorage.getItem(SLEUTEL) === nu) await herlaad(); }
+      else if (vorige !== nu) { toonBijwerken(); if (await haalNieuw()) { localStorage.setItem(SLEUTEL, nu); if (localStorage.getItem(SLEUTEL) === nu) await herlaad(); } sluitBijwerken(); }
     }
-  } catch { /* geen internet: we blijven bij de bewaarde versie */ }
+  } catch { sluitBijwerken(); /* geen internet: we blijven bij de bewaarde versie */ }
   bezig = false;
 }
 controleer();
