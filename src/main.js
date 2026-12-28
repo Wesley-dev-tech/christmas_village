@@ -24,6 +24,7 @@ import { maakMaat } from './dorpsmaat.js';
 import { maakDorpsijs, VLUCHT as IJSVLUCHT } from './dorpsijs.js';
 import { maakDorpsboog } from './dorpsboog.js';
 import { maakDorpsvolk } from './dorpsvolk.js';
+import { BARPLEK } from './dorpsbar.js';
 import { nodig } from './dorpsrollen.js';
 import { HALTE, HALTEPAD, halteRijdt, halteWeg } from './halte.js';
 import { maakSlagbomen } from './slagboom.js';
@@ -796,6 +797,7 @@ function ton(b, x, z, r, h, sneeuw = 0) { // houten ton met ijzeren hoepels
 [[52, KERSTROOD, 'bal'], [88, '#2c6b49', 'beker'], [124, '#c77f22', 'brood'], [-52, '#2f5f8f', 'worst'], [-88, KERSTROOD, 'snoep'], [-124, '#2c6b49', 'hout']].forEach(([a, k, w]) => {
   a *= Math.PI / 180; kraam(dorp, Math.sin(a) * 9.4, Math.cos(a) * 9.4, a + Math.PI, k, w);
 });
+raakvlak('kraam', 3.1, 3, 2.1, Math.sin(BARPLEK.h) * BARPLEK.R, 0, Math.cos(BARPLEK.h) * BARPLEK.R, BARPLEK.h + Math.PI, { n: 99, waar: 'bar' }); // de champagnebar
 for (const g of [70, 106, -70, -106]) { // statafels tussen de kramen, met een versierd sparretje erachter
   const a = g * Math.PI / 180, b = dorp;
   b.met(Math.sin(a) * 8.3, 0, Math.cos(a) * 8.3, a, () => {
@@ -2320,6 +2322,7 @@ function zetZicht() { // het beeld van daarnet, en bij een verhaal meteen ook he
 const inZicht = (x, y, z, r) => { zichtB.center.set(x, y, z); zichtB.radius = r; return zichtF[0].intersectsSphere(zichtB) || zichtF[1].intersectsSphere(zichtB); };
 // Het volk op en rond de schaatsvijver in het gewone dorp: zie dorpsvolk.js
 const dorpsvolk = maakDorpsvolk({ THREE, scene, camera, drukte, H, HAND, HEUP, VOET, mT, POSE, mengPose, slagen, eindHand, spinHoek, vijver: VIJVER, hoogte, huizen: HUIZEN.map(h => ({ x: h.x, z: h.z, ry: h.ry, w: h.w + .8, d: h.d + .8, h: h.h + h.g + .8 })), staat, stapt, zetBeen, rustArmen, grijp, reik, wuif, blik, lacht, wijst, gebaar, toestel, neemHouding, mengHouding, vorm: vorm_, schiet, maat: dorpsmaat, ijs: dorpsijs, IJS, vlekMat: figuur.vlek.material, popMat, inZicht,
+  bar: { x: Math.sin(BARPLEK.h) * BARPLEK.R, z: Math.cos(BARPLEK.h) * BARPLEK.R, ry: BARPLEK.h + Math.PI }, koor: () => [KOORPLEK.R * Math.sin(KOORPLEK.h), KOORPLEK.R * Math.cos(KOORPLEK.h)], feestglas: feestvolk,
   tien: Object.assign(u => BANEN.map((b, i) => [kromme(b.x, u, 0), kromme(b.z, u, 0), nodig(i, u)]), { wie: () => dansers() }) });
 // Armen in de verhalen (wie op het podium luistert en wie meespeelt): nooit kaarsrecht, elleboog op zijn plaats, geen sprongen, en meeleunen naar wat te ver ligt
 const ARM_L = ARM1 + ARM2 + .04, faR = [0, 1].map(() => new Array(9)), faS = new V3(), faI = new THREE.Matrix4(), faP = new V3(), faE = new V3(), faQ = new V3(), faU = new V3(), faV = new V3(), faW = new V3(), faN = new V3();
@@ -4154,7 +4157,7 @@ function standpunt(naam) {
   return [d, d.clone().add(p.sub(d).multiplyScalar(f))];
 }
 /* ---------- Wandelen over de kerstmarkt: vegen of de pijltjes brengen je van kraam naar kraam ---------- */
-const WANDEL_R = 5, KRAMEN = [[88, 'beker'], [52, 'bal'], [-52, 'worst'], [-88, 'snoep'], [-124, 'hout'], [KOORPLEK.h * 180 / Math.PI, 'koor'], [-236, 'brood']].map(([g, w]) => ({ h: g * Math.PI / 180, naam: BORD[w] || 'Kerstkoor' })), NK = KRAMEN.length; // in de volgorde waarin je naar rechts wandelt
+const WANDEL_R = 5, KRAMEN = [[88, 'beker'], [52, 'bal'], [-52, 'worst'], [-88, 'snoep'], [-124, 'hout'], [KOORPLEK.h * 180 / Math.PI, 'koor'], [BARPLEK.h * 180 / Math.PI, 'bar'], [-236, 'brood']].map(([g, w]) => ({ h: g * Math.PI / 180, naam: BORD[w] || { koor: 'Kerstkoor', bar: 'Champagne' }[w] })), NK = KRAMEN.length; // in de volgorde waarin je naar rechts wandelt
 const wandel = { h: KRAMEN[0].h, doel: KRAMEN[0].h, v: 0, nr: 0, sleep: null, zoom: 1, knijp: 0 };
 const kraamHoek = nr => KRAMEN[(nr % NK + NK) % NK].h - Math.floor(nr / NK) * TAU;
 function naarKraam(nr) { wandel.nr = nr; wandel.doel = kraamHoek(nr); }
@@ -4222,7 +4225,7 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
     zet(1, [-.4, 2.7, -5.9], [-.1, 4.6, -17.5], .9); zet(.9, P.buiten.p, P.buiten.d, 1, 'kerkIn'); zet(.9, P.portaal.p, P.portaal.d, 1); zet(.9, P.gang.p, P.gang.d, 1, 'gang'); zet(.8, P.stal.p, P.stal.d, 1, 'stal'); // de deuren gaan open: binnen naar de kerststal
     zet(.9, [0, 2.25, -23], [0, 1.9, -30.5], 1); zet(.9, [0, 2.1, -15.4], [0, 2.2, -26], 1); zet(.9, [0, 2.4, -8.6], [0, 3.6, -17.5], 1, 'kerkUit'); } // rustig achteruit weer naar buiten, met de blik op de stal
   zet(.55, [-1.2, 2.6, -9.6], [6.4, 2.9, -10.1], .8); /* tussen twee palen van de lichtslingers door */ zet(.9, [-.9, 2.75, -10.4], [5, 2.7, -1.6], .4, 'markt2'); // buiten draai je je om: de andere helft van de markt, met de boom ernaast
-  halte(1.1, -236); halte(.9, -272); halte(.9, -308); // wafels, glühwein, kerstballen
+  halte(1.2, BARPLEK.h * 180 / Math.PI); halte(.8, -236); halte(.9, -272); halte(.9, -308); // champagne, wafels, glühwein, kerstballen
   kring(.8, -350, [0, 1.6, 13]); zet(.8, [.6, 3.3, 12], [1.2, 1.6, 24], .3, 'terug'); // terug naar de poort
   zet(.9, [.2, 4.6, 22.2], [7, 1.4, 27], .3); zet(1, [4.2, 4.4, 27.6], [13, 1.9, 24], .2); zet(1, [8.2, 3.6, 26.2], [6.4, 1.4, 18], .5); zet(1.1, [8.4, 5.2, 34], [14.5, 1.6, 23.5], .3); zet(1, [15.6, 5.4, 34.4], [14.5, 1.6, 23.4], .4); // sneeuwman en draaimolen
   zet(.8, [14.6, 6.4, 37.4], [26, 3.2, 46], .3); zet(.8, [10.5, 8.4, 43.5], [22, 3.4, 53], .4); zet(1, [1.6, 8, 54], [13, 3, 56.5], .4); zet(.9, [-2.6, 5, 63], [8, 2.8, 57.5], .7); // over het spoor naar de winterkermis
@@ -4625,6 +4628,7 @@ function tik(o, punt) {
   else if (n === 'molen') { extra.molenTot = uTijd.value + 5; geluid('wind'); meld('De wind steekt op', 1600); }
   else if (n === 'draaimolen') { if (voor.naam === 'draai') { meld('De draaimolen draait al', 1600); return; } geluid('draai'); meld('Alles instappen voor een ritje!', 2000); }
   else if (n === 'sneeuwman') { extra.sprong = 0; geluid('boing'); reageert(sneeuwman.position, ['joepie', 'sneeuwbal', 'gezien']); /* de sneeuwman springt, de kinderen roepen */ }
+  else if (n === 'kraam' && o.userData.waar === 'bar') { const p = dorpsvolk.bar.tik(uTijd.value); geluid('pling'); regenVonken(p, rustig ? 6 : 22, ['#ffd98c', '#fff3cf', '#ffffff'], 3); if (magSpreken()) { speelVoor('volk-santeM', volkUrl.santeM || 'stem/volk/santeM.mp3'); zeg(VOLK.santeM.tekst, dorpsvolk.bar.kop, 2.6); } } // de schenker en wie er staat te drinken, heffen het glas
   else if (n === 'kraam') { const p = o.position.clone().setY(3.3); /* het kraam blijft staan: wie er staat, spreekt */ spreekt({ bal: ['kerstbal', 'balV2'], beker: ['gluhwein', 'gluhM2'], brood: ['wafelsM', 'wafelM2'], worst: ['braadworst', 'worstM2'], snoep: ['zuurstok', 'snoepV2'], hout: ['handgemaakt', 'houtM2'] }[o.userData.waar], () => p.clone()); }
   else if (n === 'vijver') { if (uTijd.value - IJS.pir > 5) IJS.pir = uTijd.value; geluid('tover'); meld('Pirouette!', 1600); }
 }
