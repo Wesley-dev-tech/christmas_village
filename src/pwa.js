@@ -8,7 +8,7 @@ const SLEUTEL = 'kerstdorp-versie';
 const registratie = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => null) : Promise.resolve(null);
 const vernieuw = async () => {
   const sw = (await registratie) && navigator.serviceWorker.controller; if (!sw) return true;
-  return new Promise(klaar => { const k = new MessageChannel(); k.port1.onmessage = e => klaar(e.data === 'klaar'); setTimeout(() => klaar(true), 20000); sw.postMessage('vernieuw', [k.port2]); });
+  return new Promise(klaar => { const k = new MessageChannel(); k.port1.onmessage = e => klaar(e.data === 'klaar'); setTimeout(() => klaar(false), 120000); sw.postMessage('vernieuw', [k.port2]); });
 };
 // Is de service worker zelf vernieuwd, dan heeft hij alles al bij: niet nog eens ophalen
 let gewisseld = false; if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => { gewisseld = true; });
@@ -18,12 +18,15 @@ async function haalNieuw() {
 }
 let bezocht = false, terug = false; for (const n of ['pointerdown', 'keydown', 'wheel']) addEventListener(n, () => { bezocht = true; terug = false; }, { passive: true }); document.addEventListener('visibilitychange', () => { if (!document.hidden) terug = true; });
 // Bij het openen: staat er een nieuwe versie online, dan houdt dit scherm het dorp even dicht tot ze binnen is. Zo begint niemand nog in de oude versie.
-// Enkel in de eerste seconden na het openen, nooit tijdens een show, en hoogstens 45 seconden (traag of geen internet: dan gewoon verder met wat er is)
-const START = performance.now(); let scherm = null, schermKlok = 0;
+// Enkel in de eerste seconden na het openen, nooit tijdens een show. Komt er 45 seconden niets meer binnen (traag of geen internet), dan gewoon verder met wat er is
+// Het ziet eruit als het startscherm: dezelfde achtergrond en sneeuwbol, en de lichtjes gaan aan naarmate de nieuwe versie binnenkomt. De service worker meldt hoever hij is (zie vul in sw.js)
+const START = performance.now(), BOL = document.querySelector('#laden .bol')?.cloneNode(true); let scherm = null, schermKlok = 0, deel = 0;
+BOL?.querySelectorAll('script').forEach(q => q.remove()); { const q = BOL?.querySelector('img'); if (q) { q.decoding = 'sync'; q.src = window.bolBeeld || document.getElementById('bol')?.src || q.src; } } BOL?.querySelectorAll('[id]').forEach(q => q.removeAttribute('id')); BOL?.querySelectorAll('.aan').forEach(q => q.classList.remove('aan'));
+function zetDeel(d) { deel = Math.max(deel, Math.min(1, d)); if (!scherm) return; const L = scherm.querySelectorAll('.licht i'); for (let i = 0; i < Math.floor(deel * L.length + 1e-6); i++) L[i].classList.add('aan'); scherm.querySelector('b.teller').textContent = `${Math.round(deel * 100)}%`; }
+if ('serviceWorker' in navigator) { navigator.serviceWorker.addEventListener('message', e => { if (typeof e.data?.bijwerk !== 'number') return; zetDeel(e.data.bijwerk); if (scherm) { clearTimeout(schermKlok); schermKlok = setTimeout(sluitBijwerken, 45000); } }); navigator.serviceWorker.startMessages?.(); }
 function toonBijwerken() {
   if (scherm || performance.now() - START > 8000 || window.kerstdorp?.show.stand.aan || window.kerstdorp?.show.stand.straks) return;
-  scherm = document.createElement('div'); scherm.id = 'bijwerken'; scherm.setAttribute('role', 'status'); scherm.textContent = 'Het dorp wordt bijgewerkt. Even geduld';
-  scherm.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:2rem;text-align:center;background:#0b1a33;color:#fff;font:600 1.35rem/1.4 "Alegreya Sans",system-ui,sans-serif';
+  scherm = document.createElement('div'); scherm.id = 'bijwerken'; scherm.setAttribute('role', 'status'); const p = document.createElement('p'), t = document.createElement('span'), b = document.createElement('b'); b.className = 'teller'; t.textContent = 'Het dorp wordt bijgewerkt'; p.append(t, b); if (BOL) scherm.append(BOL); scherm.append(p); zetDeel(0);
   for (const n of ['pointerdown', 'pointerup', 'click', 'touchstart', 'keydown', 'wheel']) scherm.addEventListener(n, e => { e.stopPropagation(); if (e.cancelable && n !== 'touchstart' && n !== 'wheel') e.preventDefault(); });
   document.body.append(scherm); schermKlok = setTimeout(sluitBijwerken, 45000);
 }

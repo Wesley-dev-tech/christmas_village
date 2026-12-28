@@ -1,7 +1,7 @@
 // Service worker: het dorp werkt ook zonder internet.
 // Alles komt meteen uit de cache, dus het dorp opent zonder op het netwerk te wachten. Een nieuwe versie haalt src/pwa.js op de achtergrond binnen, altijd als een geheel.
 importScripts('src/aftelklok.js'); // de kalender: welke showmuziek hoort bij vandaag
-const CACHE = 'kerstdorp-30';
+const CACHE = 'kerstdorp-31';
 const BESTANDEN = [
   './',
   'index.html',
@@ -136,7 +136,10 @@ const BESTANDEN = [
 const SHOW = /\/stem\/(show-[a-z-]+|film-[a-z-]+|roep(-\d+)?)\.mp3$/;
 async function vul(c) {
   const oud = (await c.keys()).map(v => v.url), nu = new URL(`stem/${self.periode().geluid}.mp3`, self.registration.scope).href;
-  await c.addAll(BESTANDEN.map(b => new Request(b, { cache: 'reload' })));
+  // eerst alles ophalen, dan pas bewaren: mislukt er een bestand, dan blijft de vorige versie heel. Onderweg hoort de app hoever het staat
+  let af = 0, wacht = 0; const N = BESTANDEN.length, binnen = [], meld = async nu_ => { const t = Date.now(); if (!nu_ && t - wacht < 90) return; wacht = t; for (const k of await self.clients.matchAll({ includeUncontrolled: true, type: 'window' })) k.postMessage({ bijwerk: af / N }); };
+  const rij = BESTANDEN.slice(), haal = async () => { for (let b; (b = rij.shift());) { const v = new Request(b, { cache: 'reload' }), a = await fetch(v); if (!a.ok) throw new Error(b); binnen.push([v, new Response(await a.blob(), { status: a.status, statusText: a.statusText, headers: a.headers })]); af++; meld(); } };
+  await Promise.all(Array.from({ length: 6 }, haal)); for (const [v, a] of binnen) await c.put(v, a); await meld(true);
   await Promise.all([...new Set([nu, ...oud])].filter(u => SHOW.test(u)).map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
 }
 // De liedjes (samen zo'n 4 MB) horen niet bij de installatie: src/pwa.js laat ze nadien in alle rust ophalen, een voor een.
