@@ -116,6 +116,6 @@ export function maakDorpsboog({ T3, scene, camera, hoogte, vijver, huizen, uScha
     return !was;
   };
   // vrij bewegen: de camera gaat nooit door de truss, ze glijdt er zacht over of onderdoor. Geeft hoeveel ze moet zakken of stijgen
-  let duw = 0; D_.opzij = (dt, p) => { let wil = 0; if (g.visible) for (const n of [0, 1]) { const x = p.x - X0, z = p.z - Z0, l = x * richt[n].e[0] + z * richt[n].e[1], naast = abs(x * richt[n].p[0] + z * richt[n].p[1]); if (naast > 2 || abs(l) > R + 1.4) continue; const top = abs(l) < R ? .05 + max(0, 1 - (l / R) ** 2) ** .4 * TOP : 0; if (abs(p.y - top) < 1.7) wil = (p.y + duw * .5 >= top || top < 3.4 ? max(0, top + 1.6 - p.y) : min(0, top - 1.8 - p.y)) * (1 - glad(1, 2, naast)); } duw += (wil - duw) * (1 - exp(-dt * 5)); return duw; };
+  let duw = 0; D_.opzij = (dt, p) => { let wil = 0; if (g.visible) for (const n of [0, 1]) { const x = p.x - X0, z = p.z - Z0, l = x * richt[n].e[0] + z * richt[n].e[1], naast = abs(x * richt[n].p[0] + z * richt[n].p[1]); if (naast > 2 || abs(l) > R + 1.4) continue; const top = abs(l) < R ? .05 + max(0, 1 - (l / R) ** 2) ** .4 * TOP : 0; if (abs(p.y - top) < 1.7) wil = (p.y + duw * .5 >= top || top < 3.4 ? max(0, top + 1.6 - p.y) : min(0, top - 1.8 - p.y)) * (1 - glad(1, 2, naast)); } duw += klem((wil - duw) * (1 - exp(-dt * 3.5)), -4.5 * dt, 4.5 * dt); return duw; };
   return D_;
 }

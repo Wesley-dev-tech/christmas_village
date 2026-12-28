@@ -3,7 +3,7 @@
 // wie = [lichaam, muts, jas, broek, muts- of sjaalkleur, huid, haar]: lichaam m, v of k (kind), muts 0 = geen, 1 = met pompon, 2 = punt. stil = [begin, duur]: dan staan ze stil of draaien ze op hun plaats, sprong = tijden waarop ze loskomen
 export const STIL = [32.2, 39.8]; // de kür van de kunstschaatsers: iedereen kijkt en klapt mee
 const G = (naam, vorm, v, weg, tred, plek, wie, o = {}) => ({ naam, vorm, v, weg, tred, plek, wie, ...o });
-export const POORT = { az: 211.5, r: 6.15 }; // hier stappen ze het ijs op en af, via het plankje over de sneeuwrand tussen de twee banken: die plek blijft vrij
+export const POORT = { az: 211.5, r: 6.6 }; // hier stappen ze het ijs op en af, via het plankje over de sneeuwrand tussen de twee banken: die plek blijft vrij
 export const GROEPEN = [
   G('opa', 'alleen', .75, 'acht', [4, 0], 236, [['m', 0, '#6b4a30', '#3a3f52', '#c23a52', '#f1c9a5', '#d8d6d2']]),
   G('beginner', 'alleen', .35, 'rand', [2, 1], 90, [['v', 1, '#e0a63c', '#4c4a55', '#f4efe6', '#f7d8be', '#9a4a26']], { rand: .02 }),
