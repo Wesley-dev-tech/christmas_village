@@ -2237,7 +2237,7 @@ const menigte = [], drukte = { aan: false, weg: 9, teller: 0, krans: { value: ne
     q.uniforms.uBot = { value: D.tex }; q.uniforms.uKrans = D.krans;
     q.vertexShader = q.vertexShader.replace('#include <common>', `#include <common>\nattribute float aNr;\n${BOT.replaceAll('gl_InstanceID', 'int(aNr+.5)')}attribute vec4 aD; attribute vec3 aK1,aK2; attribute float aM; varying vec3 vKl; varying float vZ; vec3 kl(float c){ return pow(vec3(floor(c/65536.),mod(floor(c/256.),256.),mod(c,256.))/255.,vec3(2.2)); }`)
       .replace('#include <beginnormal_vertex>', `mat4 bM=bot(int(aD.x+.5)); vec3 objectNormal=mat3(bM)*normal; int sl=int(aD.y+.5); vKl=(sl==0?kl(aK1.x):sl==1?kl(aK1.y):sl==2?kl(aK1.z):sl==3?kl(aK2.x):sl==4?kl(aK2.y):sl==5?kl(aK2.z):sl==6?vec3(.92,.9,.86):sl==8?vec3(.09,.009,.012):sl==9?kl(aK2.x)*mix(vec3(1.),vec3(1.06,.66,.6),aD.z):vec3(.035,.03,.032))*(sl==9?1.:aD.z); if(sl==7&&aD.x>7.5&&aM>63.5) vKl=vec3(.9,.86,.8); /* wie op de schouders zit, heeft witte laarsjes */ vZ=texelFetch(uBot,ivec2(36,int(aNr+.5)),0).x; float zie=aD.w<.5?1.:mod(floor(aM/exp2(aD.w-1.)+.01),2.); if(vZ<.01) zie=0.;`)
-      .replace('#include <begin_vertex>', 'vec3 plek=position; if(aD.x>.5&&aD.x<1.5&&(sl==7||sl==6&&position.y>.165&&position.y<.2&&position.z>.08)){ vec2 kijkt=texelFetch(uBot,ivec2(37,int(aNr+.5)),0).yz; plek.xy+=kijkt; plek.z-=abs(kijkt.x)*sign(kijkt.x*position.x)*.35; } /* de ogen kunnen opzij en omhoog kijken */ vec3 transformed=(bM*vec4(plek*zie,1.)).xyz;');
+      .replace('#include <begin_vertex>', 'vec3 plek=position; if(aD.x>.5&&aD.x<1.5&&(sl==7||sl==6&&position.y>.165&&position.y<.2&&position.z>.08)){ vec2 kijkt=texelFetch(uBot,ivec2(37,int(aNr+.5)),0).yz; plek.xy+=kijkt; plek.z-=abs(kijkt.x)*sign(kijkt.x*position.x)*.35; } /* de ogen kunnen opzij en omhoog kijken */ if(aD.x>.5&&aD.x<1.5&&(sl==8||sl==6&&position.y<.13&&position.z>.08)&&texelFetch(uBot,ivec2(37,int(aNr+.5)),0).w>.5) zie=0.; /* wie spreekt, heeft een echte mond: zie zetZegger */ vec3 transformed=(bM*vec4(plek*zie,1.)).xyz;');
     q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKl; varying float vZ; uniform vec3 uKrans;').replace('#include <color_fragment>', 'if(vZ<.99&&fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))>vZ) discard; diffuseColor.rgb*=vKl;')
       .replace('#include <opaque_fragment>', 'float ra=1.-abs(dot(normalize(normal),normalize(vViewPosition))); outgoingLight+=uKrans*(vKl*.62+(vKl+.12)*ra*ra*.75);\n#include <opaque_fragment>');
   };
@@ -4553,11 +4553,12 @@ function spreekt(ids, plek, naam, fig) { // iemand zegt een ingesproken zin: ids
 const stemVan = m => m.rol ? 'e' : m.kind || m.soort === 'kind' ? 'k' : m.vrouw ? 'v' : 'm', past_ = (id, m) => stemVan(m) === 'e' ? isElfZin(id) : STEMSOORT[stemVan(m)].includes(id);
 const KRAAMHOEK = [[88, 'beker'], [52, 'bal'], [-52, 'worst'], [-88, 'snoep'], [-124, 'hout'], [124, 'brood']]; // waar elk kraam rond de boom staat
 function plaatsVan(m) { // waar iemand staat en wat hij nu net doet, zodat zijn zin klopt
+  if (m.dv) return dorpsvolk.waar(m);
   const o = { stem: stemVan(m) }, x = m.p ? m.p.x : m.px, z = m.p ? m.p.z : m.pz; o.vijver = Math.hypot(x + 15, z - 23.5) < 12; if (m.soort === 'koopt') { const g = Math.atan2(x, z) * 180 / Math.PI; o.kraam = KRAAMHOEK.reduce((a, b) => Math.abs(b[0] - g) < Math.abs(a[0] - g) ? b : a)[1]; }
   if (m.taak === 'rad') o.hoog = bovenKop(m)().y > 4.2; if (m.taak === 'slee') o.snel = kermis.zegt(m).includes('joehoe'); if (m.taak === 'edslier') o.snel = !!kermis.elfdorp.buurt?.glijdt?.(m.nr); return sleutel(m, o);
 }
 const mag = (m, ids = []) => { const s = plaatsVan(m), P = L => (L || []).filter(n => VOLK[n] && past_(n, m) && zinNu(n)), alles = P(PAST[s]), extra_ = P(SOMS[s]).filter(n => ids.includes(n)), eigen = ids.length ? [...extra_, ...alles.filter(n => ids.includes(n))] : []; return [eigen, alles]; }; // eerst wat bij deze tik past, dan al wat bij hem past
-const zinNu = id => /^kerst[MVE]$/.test(id) ? periode().soort === 'kerst' : /^nieuw[MV]$/.test(id) ? periode().soort === 'nieuwjaar' : true; // een wens enkel in zijn eigen tijd
+const zinNu = id => /^kerst[MVE]$/.test(id) ? periode().soort === 'kerst' : /^nieuw[MV]$/.test(id) ? periode().soort === 'nieuwjaar' : id === 'champNM' ? /jaar$/.test(periode().soort) : true; // een wens enkel in zijn eigen tijd
 const bovenKop = m => () => { const q = m.opKop?.[0]; if (!q) return new V3(m.px, m.py ? m.py + 1.1 : (m.vloer || 0) + 2.3 * m.s, m.pz); q[0].getMatrixAt(q[1], ELFKOP); return new V3(0, .4, 0).applyMatrix4(ELFKOP); }; // vlak boven muts of haar, ook bij wie zit, bukt of klein is
 const ELFZINNEN = new Set(['pakjes', 'rendieren', ...WIE.e]), isElfZin = id => ELFZINNEN.has(id) || /E$/.test(id);
 function laatZeggen(ids, P) { // tik je op een huis of een werkbank, dan spreekt wie daar staat: de ballon komt boven zijn eigen hoofd, nooit boven het dak
@@ -4588,14 +4589,14 @@ function bijPlek(ids, p) { // tik je op een kraam in plaats van op iemand, dan s
 // Wie je aantikt, praat met een echte mond: lippen, tanden en tong volgen de klanken van zijn eigen zin, precies gelijk met het geluid. De getekende glimlach verdwijnt zolang
 const zegger = { fig: null, st: [0, 1, .6, 0], D: [0, 0, 0, 0], k: [0, 0, 0], M: new THREE.Matrix4(), nul: new THREE.Matrix4().makeScale(0, 0, 0), tot: 0, t0: 0 }, ZM = maakMonden(THREE, [{ x: 0, y: .098, z: .1072, W: .0265, H: .04, bocht: 7.5, dik: .0042, lip: '#c8605c', onder: '#d0716c' }, { x: 0, y: .098, z: .1072, W: .0265, H: .04, bocht: 7.5, dik: .0042, lip: '#8e3f3a', onder: '#a04c46' }, { x: 0, y: .0975, z: .1062, W: .0275, H: .042, bocht: 8, dik: .0044, lip: '#c4575a', onder: '#d0686a' }], popMat); scene.add(ZM.mesh);
 function wieZegt(f) { // begint er iemand anders, dan krijgt de vorige meteen zijn eigen glimlach terug
-  const v = zegger.fig; if (v && v !== f) { const elf = !!v.kopM || !v.soort, L = v.opKop.find(q => q[0].deel === (elf ? 'lippen' : 'glimlach')); if (L) { if (v.kopM) zegger.M.copy(v.kopM); else v.opKop[0][0].getMatrixAt(v.opKop[0][1], zegger.M); L[0].setMatrixAt(L[1], zegger.M); L[0].instanceMatrix.needsUpdate = true; } } if (v !== f) { zegger.st[0] = 0; zegger.tot = uTijd.value + .45; } zegger.fig = f; if (!f) for (let i = 0; i < 3; i++) ZM.zet(i, zegger.nul, 0, 1, .6, 0);
+  const v = zegger.fig; if (v && v !== f) { const elf = !!v.kopM || !v.soort, L = v.opKop.find(q => q[0].deel === (elf ? 'lippen' : 'glimlach')); if (L) { if (v.kopM) zegger.M.copy(v.kopM); else v.opKop[0][0].getMatrixAt(v.opKop[0][1], zegger.M); L[0].setMatrixAt(L[1], zegger.M); L[0].instanceMatrix.needsUpdate = true; } } if (v?.dv && v !== f) dorpsvolk.mond(v, false); if (v !== f) { zegger.st[0] = 0; zegger.tot = uTijd.value + .45; } zegger.fig = f; if (!f) for (let i = 0; i < 3; i++) ZM.zet(i, zegger.nul, 0, 1, .6, 0);
 }
 function zetZegger(t) {
   const V_ = VS.spel ? VS.zegt : null; if (V_ && zegger.fig !== V_.fig) wieZegt(V_.fig); const Z = zegger, f = Z.fig; if (!f) return; const dt = klem(t - Z.t0, 0, .1); Z.t0 = t; const praat = !!V_ || voor.naam === Z.id, s = voor.el.currentTime; if (praat) Z.tot = t + .45; /* V_ = een elf die in de reportage spreekt */
   if (V_) { Z.k[0] = .45; Z.k[1] = .3; Z.k[2] = .2; PRAAT(V_.open, Z.k, .6, Z.D); }
   else if (praat && s > 0) { const u = klem(s * 15, 0, Z.z.mond.length - 1.001), i = Math.floor(u), o = meng(+Z.z.mond[i], +(Z.z.mond[i + 1] ?? 0), u - i) / 9; PRAAT(o, klankOp(Z.K, s, Z.k), .6, Z.D); } else MONDDICHT(.7, Z.D);
   volgMond(Z.st, Z.D, dt, praat); const elf = !!f.kopM || !f.soort, L = f.opKop.find(q => q[0].deel === (elf ? 'lippen' : 'glimlach')), klaar = t > Z.tot;
-  if (f.kopM) Z.M.copy(f.kopM); else f.opKop[0][0].getMatrixAt(f.opKop[0][1], Z.M); if (L) { if (klaar) L[0].setMatrixAt(L[1], Z.M); else L[0].setMatrixAt(L[1], Z.nul); L[0].instanceMatrix.needsUpdate = true; }
+  if (f.kopM) Z.M.copy(f.kopM); else f.opKop[0][0].getMatrixAt(f.opKop[0][1], Z.M); if (L) { if (klaar) L[0].setMatrixAt(L[1], Z.M); else L[0].setMatrixAt(L[1], Z.nul); L[0].instanceMatrix.needsUpdate = true; } if (f.dv) dorpsvolk.mond(f, !klaar && f.er);
   const nr = elf ? 2 : /^#[0-9a]/.test(f.huid || '#f') ? 1 : 0; for (let i = 0; i < 3; i++) ZM.zet(i, i === nr && !klaar ? Z.M : Z.nul, Z.st[0], Z.st[1], Z.st[2], Z.st[3]); if (klaar) Z.fig = null;
 }
 function kiesZin(m, ids = []) { // enkel zinnen die passen bij wie hij is, waar hij staat en wat hij doet. Nooit twee keer dezelfde na elkaar, en altijd eerst wat het langst geleden gezegd is. Past er niets, dan zwijgt hij
@@ -4628,7 +4629,7 @@ function tik(o, punt) {
   else if (n === 'molen') { extra.molenTot = uTijd.value + 5; geluid('wind'); meld('De wind steekt op', 1600); }
   else if (n === 'draaimolen') { if (voor.naam === 'draai') { meld('De draaimolen draait al', 1600); return; } geluid('draai'); meld('Alles instappen voor een ritje!', 2000); }
   else if (n === 'sneeuwman') { extra.sprong = 0; geluid('boing'); reageert(sneeuwman.position, ['joepie', 'sneeuwbal', 'gezien']); /* de sneeuwman springt, de kinderen roepen */ }
-  else if (n === 'kraam' && o.userData.waar === 'bar') { const p = dorpsvolk.bar.tik(uTijd.value); geluid('pling'); regenVonken(p, rustig ? 6 : 22, ['#ffd98c', '#fff3cf', '#ffffff'], 3); if (magSpreken()) { speelVoor('volk-santeM', volkUrl.santeM || 'stem/volk/santeM.mp3'); zeg(VOLK.santeM.tekst, dorpsvolk.bar.kop, 2.6); } } // de schenker en wie er staat te drinken, heffen het glas
+  else if (n === 'kraam' && o.userData.waar === 'bar') { const B = dorpsvolk.bar, p = B.tik(uTijd.value), wie = B.beurt(); geluid('pling'); regenVonken(p, rustig ? 6 : 22, ['#ffd98c', '#fff3cf', '#ffffff'], 3); dorpsvolk.zegt(wie, spreekt(B.zin(wie), null, null, wie), uTijd.value); } // de schenker en wie er staat te drinken, heffen het glas, en om de beurt zegt er iemand iets
   else if (n === 'kraam') { const p = o.position.clone().setY(3.3); /* het kraam blijft staan: wie er staat, spreekt */ spreekt({ bal: ['kerstbal', 'balV2'], beker: ['gluhwein', 'gluhM2'], brood: ['wafelsM', 'wafelM2'], worst: ['braadworst', 'worstM2'], snoep: ['zuurstok', 'snoepV2'], hout: ['handgemaakt', 'houtM2'] }[o.userData.waar], () => p.clone()); }
   else if (n === 'vijver') { if (uTijd.value - IJS.pir > 5) IJS.pir = uTijd.value; geluid('tover'); meld('Pirouette!', 1600); }
 }
@@ -4659,11 +4660,12 @@ function tikOp(e) {
     elf.actie = t; const p = bovenElf(elf); if (elf.rol === 'kiekt') { const n = vorigeZin === 'rij1' ? 'rij2' : 'rij1'; spreekt(n, p, n, elf); return; }
     if (/^(meet|naai|kiek)$/.test(elf.taak) && elf.rol === 'dorp') { via(elf, { meet: 'mutslat', naai: 'mutstafel', kiek: 'mutsspiegel' }[elf.taak]); return; } if (elf.rol === 'dorp' && /^koek\w+$/.test(elf.taak) && !kermis.elfdorp.regie) { via(elf, elf.taak); return; } if (elf.rol === 'dorp' && /^(haard\w+|was)$/.test(elf.taak) && !kermis.elfdorp.regie) { via(elf, elf.taak === 'was' ? 'haardsok' : elf.taak); return; } if (/^(opa|luister)$/.test(elf.taak)) { kermis.tik('lees'); return; } spreekt([], null, null, elf); return;
   }
-  const m = dichtbij(kermis.zichtbaar ? [...mensen, ...kermis.inZicht] : mensen, (o, v) => v.set(o.px, o.py || (o.vloer || 0) + .95 * o.s, o.pz), .55, ver + ruim);
+  const m = dichtbij([...mensen, ...(kermis.zichtbaar ? kermis.inZicht : []), ...(dorpsvolk.groep.visible ? dorpsvolk.mensen.filter(m => m.er && m.was) : [])], (o, v) => v.set(o.px, o.py || (o.vloer || 0) + .95 * o.s, o.pz), .55, ver + ruim);
   if (m?.taak?.startsWith('kv')) { via(m, m.taak, m); return; } // rond het kampvuur heeft iedereen een eigen antwoord
   if (m?.taak === 'edkoek') { kermis.tik(`koekvolk${m.nr}`); return; } if (m?.taak === 'edvuur') { via(m, `haardvolk${m.nr}`); return; } // op de bank bij de haard
   if (m?.taak === 'edmuts' && m.kind) { via(m, `mutskind${m.nr}`); return; } // wie in het atelier een elfje wordt
   if (m && /^ed(lees|konijn)$/.test(m.taak)) { via(m, m.taak === 'edlees' ? 'lees' : 'dier'); return; } // wie bij de voorleesbank of de konijnen zit
+  if (m?.dv) { m.actie = { t }; dorpsvolk.zegt(m, spreekt(dorpsvolk.zin(m), null, null, m), t); return; } // het volk op en rond de vijver en aan de champagnebar
   if (m) {
     m.actie = { soort: 'groet', t, ry: Math.atan2(camera.position.x - m.px, camera.position.z - m.pz) };
     spreekt([], null, null, m); return;
