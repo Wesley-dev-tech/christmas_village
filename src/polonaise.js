@@ -11,18 +11,21 @@ export function weg(P) {
 }
 // S = { weg, n, v: snelheid, s0: waar de eerste staat bij het begin, van: begin van het beeld, bij: [wanneer er iemand aansluit, plaats waar hij stond] }
 export const plek = (S, j, A) => S.s0 + S.v * (A - S.van) - j * PAS;
-export function maakPolonaise({ H, stapt, staat, grijp, naar, wuif, lacht, wijst, blik, kshow, hoogte, camera, glad: g_ }) {
-  void g_; return (m, t) => {
-    const { S, j } = m.pol, A = kshow.A, n = S.n, laatste = j === n - 1, na = j * .045, s = plek(S, j, A), kind = m.kind, sl = m.s, W = S.weg; let [x, z] = W.op(s), ry = W.kop(s), los = 0;
-    if (S.bij && j === n) { const u = glad(S.bij[0], S.bij[0] + 1.5, A), [bx, bz] = S.bij[1], k0 = atan2(x - bx, z - bz); los = 1 - u; ry = meng(k0, k0 + atan2(sin(ry - k0), cos(ry - k0)), glad(.6, 1, u)); x = meng(bx, x, u); z = meng(bz, z, u); }
+// een polonaise maken: P = de weg, begin = hoe ver de eerste op die weg staat bij het begin van het beeld, bij = [wanneer er iemand aansluit, hoeveel meter hij naast de weg staat te klappen]
+export function slinger({ P, n, v, van, begin, bij = null, wenkt = null }) { const w = weg(P), S = { weg: w, n, v, van, s0: begin * w.lang, bij, wenkt }, laan = []; for (let s = max(0, S.s0 - n * PAS - .5); s < w.lang; s += .5) laan.push([...w.op(s), .98]); S.laan = laan; return S; }
+export function maakPolonaise({ H, stapt, staat, grijp, naar, lacht, kshow, hoogte, camera }) {
+  return (m, t) => {
+    const { S, j } = m.pol, A = kshow.A, n = S.n, na = j * .045, s = plek(S, j, A), kind = m.kind, sl = m.s, W = S.weg; let [x, z] = W.op(s), ry = W.kop(s), los = 0;
+    if (S.bij && j === n) { const u = glad(S.bij[0], S.bij[0] + 1.5, A), [bx, bz] = S.bijPlek, k0 = atan2(x - bx, z - bz); los = 1 - u; ry = meng(k0, k0 + atan2(sin(ry - k0), cos(ry - k0)), glad(.6, 1, u)); x = meng(bx, x, u); z = meng(bz, z, u); }
     const tel = A - na, c = cos(ry), q = sin(ry), wieg = sin(PI * 2 * tel) , maat = ((tel % 2) + 2) % 2, zwaai = demp(maat, 1.42, 1.62, 1.72, 1.98), kant = floor(tel / 2) & 1;
     staat(m, t); for (const n_ of ['lz', 'romp', 'buk', 'hx', 'hy', 'hz', 'zij']) H[n_] = 0; m.glas = -1; m.sk = -1; m.d = 0; m.hoogte0 = 0; H.x = x + c * .05 * wieg; H.z = z - q * .05 * wieg; H.ry = ry;
     const ren = kind && !m.op ? 2 : 1; m.gang.fase = -na; stapt(m, S.v * A / sl, S.v / ren / sl, 1, 0); // de voet komt neer op de tel
-    H.zij += .11 * wieg; H.lz += .035 * wieg; H.hz -= .08 * wieg; H.y = hoogte(x, z) + .025 * abs(wieg);
+    H.zij += .11 * wieg; H.lz += .035 * wieg; H.hz -= .08 * wieg; H.y = hoogte(x, z); m.vloer = H.y;
     if (zwaai > 0 && !m.draagt) { const b = H.b[kant]; b[0] = meng(b[0], -.75, zwaai); b[1] = meng(b[1], .25, zwaai); b[2] = meng(b[2], .3, zwaai); H.buk -= .06 * zwaai; } // om de vier tellen een been opzij de lucht in, de ene keer links en de andere rechts
     H.hy = .45 * sin(A * .9 + j * 1.9) * (j ? 1 : .3); H.hx = -.06;
     if (!j) { grijp(1, .3, 1.86 + .07 * wieg, .05, 1); m.palm[1] = 0; if (S.wenkt) { const w = demp(A, ...S.wenkt), h = atan2(camera.position.x - x, camera.position.z - z) - ry, d = atan2(sin(h), cos(h)); H.romp += klem(d * .4, -.5, .5) * w; H.hy = meng(H.hy, klem(d - H.romp, -1.1, 1.1), w); H.hx = meng(H.hx, -.38, w); const zw = .5 - .5 * cos(2 * PI * A * 1), r = klem(d, -1, 1); grijp(0, -.34 * cos(r) + sin(r) * .4, meng(1.15, 1.62, zw), .4 * cos(r) + .2 * sin(r), w); } else grijp(0, -.36, 1.05, .16, 1); }
     else if (los < .4) { const [vx, vz] = W.op(s + PAS), vk = W.kop(s + PAS), v = S.leden[j - 1], hv = (v ? v.s : 1) * 1.4 + hoogte(vx, vz), laag = kind ? .72 : 1; for (const k of [0, 1]) { if (m.draagt) break; const zij = (k ? 1 : -1) * .17 * (v ? v.s : 1); if (k === 1 && !kind && j % 4 === 2 && zwaai > 0) { grijp(1, meng(.2, .5, zwaai), meng(1.4, 1.85, zwaai), .1, 1); continue; } naar(m, k, vx + cos(vk) * zij - sin(vk) * .05, hv * laag + (kind ? 0 : .02), vz - sin(vk) * zij - cos(vk) * .05, 1 - los); } }
-    lacht(t, m, .5);
+    if (los > .02 && A < S.bij[0] + .4) { const o = .5 + .5 * cos(4 * PI * A); for (const k of [0, 1]) grijp(k, (k ? 1 : -1) * (.03 + .13 * o), 1.4, .34, los); } // wie straks aansluit, klapt eerst mee
+    lacht(t, m, .7);
   };
 }
