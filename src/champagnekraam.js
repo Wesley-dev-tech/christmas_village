@@ -3,7 +3,7 @@
 // main.js geeft zijn bouwstenen door (k). Alle maten in de kraam: x = opzij, z = naar het volk toe, vanaf het midden van de vloer.
 const R = Math.PI / 180, H = 162, STRAAL = 10.4, DRAAI = -15;
 // hoek = graden op de ring rond de boom (0 = vooraan), h = hetzelfde in radialen, ry = waar de voorkant naar kijkt. toog = hoogte van het blad. verkoper = zijn plaats achter de toog, klant = waar het volk staat (in de maat van de kraam)
-export const CHAMPAGNEPLEK = { hoek: H, h: H * R, R: STRAAL, x: Math.sin(H * R) * STRAAL, z: Math.cos(H * R) * STRAAL, ry: (H + 180 + DRAAI) * R, toog: 1.05, verkoper: [-.3, .08], klant: 1.5, breed: 3.7, diep: 3.5, hoog: 3.6, naam: 'Champagne' };
+export const CHAMPAGNEPLEK = { hoek: H, h: H * R, R: STRAAL, x: Math.sin(H * R) * STRAAL, z: Math.cos(H * R) * STRAAL, ry: (H + 180 + DRAAI) * R, toog: 1.05, verkoper: [-.3, .16], klant: 1.5, breed: 3.7, diep: 3.5, hoog: 3.6, naam: 'Champagne' };
 // van de maat van de kraam naar het dorp
 export const bijBar = (a, d) => { const p = CHAMPAGNEPLEK, c = Math.cos(p.ry), s = Math.sin(p.ry); return [p.x + a * c + d * s, p.z - a * s + d * c]; };
 export function maakChampagnekraam(k) {
