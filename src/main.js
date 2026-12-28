@@ -1673,7 +1673,7 @@ function dansHouding(m, r, T, P) { // houding op tijd T van de show
   // vuurwerk: ster open, samen tollen, ster dicht
   if (T > 30 && T < 37.8) { const q = T - 30.9, L = 3.2, buiten = D.ster[r] < 5, w = demp(q, .1, .7, L - .45, L + .05), v1 = (q - .25) / (L - .5); if (w > 0 && duo) { mengPose(POSE.schroef, w); mengPose(POSE.schroefHoog, glad(.34, .56, v1) * w); m.spin = Math.min(1, .35 + klem(v1, 0, 1)) * w; } else if (w > 0) { mengPose(buiten ? POSE.camel : POSE.zit, w); mengPose(buiten ? POSE.zit : POSE.camel, demp(v1, .32, .42, 1, 1.1) * w); mengPose(m.vrouw ? POSE.schroefHoog : POSE.schroef, glad(.62, .74, v1) * w); m.spin = Math.min(1, .35 + klem(v1, 0, 1)) * w; } ry += spinHoek(v1) * TAU * 6; armen(demp(T, 33.75, 34.05, 34.4, 35), HOOG); armen(demp(T, 34.5, 35.2, 35.8, 36.4), [-1.15, .3, -.35]); armen(demp(T, 36.6, 37, 37.4, 38), HOOG); }
   if (solo && T > 37.8 && T < 46) { mengPose(POSE.spiraal, demp(T, 38.5, 39.2, 40, 40.5)); ry += sprong(m, T - [41, 41.5, 42, 43][r - 6], 'axel'); }
-  if (duo) ry += sprong(m, T - 35.05, 'axel'); // na de pirouette springt het duo samen
+  if (duo) ry += sprong(m, T - 34.85, 'axel'); // na de pirouette springt het duo samen
   if (T > 43.2 && T < 46) armen(demp(T, 43.7, 44, 44.6, 45.4), HOOG);
   // kalme sliert en hart: armen als vleugels die door de rij golven
   if (T > 45 && T < 58.6) { const j = HARTNR[r], w = demp(T, 45.4, 46.4, 57, 58.2), s = Math.sin(Math.PI * (T - 46) / 2 - j * .55); armen(w, [-.12 - .1 * s, 1.42 + .42 * s, -.16], [-.12 - .1 * s, 1.42 + .42 * s, -.16]); H.buk *= 1 - w * .35; mengPose(POSE.spiraal, demp(T, 53.6 + j * .12, 54.4 + j * .12, 55.4 + j * .1, 56 + j * .1) * glad(.8, 1.3, v)); }
