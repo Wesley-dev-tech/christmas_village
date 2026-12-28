@@ -4,7 +4,7 @@
 import { adem } from './lichtshow.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const { sin, cos, PI, atan2, hypot, abs, floor, exp, max, min } = Math, RONDE = 8; // een ronde duurt acht seconden: klinken, een slok, en dan samen feesten
-export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, lacht, stapt, staat, slagen, vijver, uSchaal, kshow, rand, raakvlakken, figuren, inZicht, camera, scherm, schiet, klem, glad, meng, hoogte, vlekMat, zetBeen, VOET, kantZ, kantY, ruis1, wijst, gebaar }) {
+export function maakFeestvolk({ THREE, scene, VS, H, HAND, HEUP, grijp, blik, lacht, stapt, staat, slagen, vijver, uSchaal, kshow, rand, raakvlakken, figuren, inZicht, camera, scherm, schiet, klem, glad, meng, hoogte, vlekMat, zetBeen, VOET, kantZ, kantY, ruis1, wijst, gebaar, wuif }) {
   // ---- het glas: zelfde maten als de champagneglazen in de reportage, met weinig vlakken. De oorsprong is waar de hand het vasthoudt
   const N = 460, draai = (P, n = 10) => { const g = new THREE.LatheGeometry(P.map(([x, y]) => new THREE.Vector2(x * 1.2, y * 1.2)), n); g.deleteAttribute('uv'); return g; };
   const glas = new THREE.InstancedMesh(mergeGeometries([draai([[.0001, -.072], [.038, -.077], [.0062, -.07], [.0055, .018], [.018, .036], [.026, .066], [.0295, .11], [.0295, .15], [.027, .19]])]), new THREE.MeshBasicMaterial({ color: '#e4eeff', transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide }), N);
@@ -84,7 +84,7 @@ b.groep_ = a.groep_;
       if (m.fm?.baas && u >= 0 && u < .2 && !T.klaar) { T.klaar = 1; P.set(mx + sin(naarCam) * .3, Y + .2, mz + cos(naarCam) * .3); for (let i = 0; i < 6; i++) schiet(P, sin(i * 1.05) * .5, .5 + .3 * cos(i * 2.2), cos(i * 1.05) * .5, i % 2 ? '#fff6dc' : '#ffd77a', .4, .05, 0); }
     },
     los(m) { if (m.fm) m.fm.maat.fm = null; m.fm = null; m.toost = null; m.rol = 0; },
-    stop() { F.aan = false; glas.visible = sap.visible = vlek.visible = staven.visible = false; for (const L of [F.menigte, F.mensen]) for (const m of L || []) { m.fm = null; m.gk = m.sk = -1; m.fp = null; } F.zetGasten([]); F.zetRijders(false); F.hinder = null; },
+    stop() { F.aan = false; F.spel = null; F.zetContact(); glas.visible = sap.visible = vlek.visible = staven.visible = false; for (const L of [F.menigte, F.mensen]) for (const m of L || []) { m.fm = null; m.gk = m.sk = -1; m.fp = null; } F.zetGasten([]); F.zetRijders(false); F.hinder = null; },
     // waar het paar in zijn ronde zit
     tel(m) { const f = m.fm; return ((kshow.A + f.van) % RONDE + RONDE) % RONDE; },
     // hoeveel van de houding voor het paar is (0 = juicht en danst gewoon mee)
@@ -124,10 +124,17 @@ b.groep_ = a.groep_;
     // de schaatsers van oudejaarsavond: tweeentwintig wachten er aan de rand van het ijs, en vanaf twaalf voor nul rijden er elke tel twee weg. Ze schuiven elk in hun eigen vak op de buitenbaan, zodat niemand een ander raakt. Bij nul is het ijs vol
     baan(i, A) { const N_ = 22, om = 2 * PI / N_, van = VERTREK[i], d = A - van, psi = i * om, u = klem(d / 1.8, 0, 1); return { van, d, psi, a: psi + (d <= 0 ? 0 : d < 1.6 ? om * d * d / 3.2 : om * (d - .8)), R: meng(6.85, 6.25, u * u * (3 - 2 * u)), v: d <= 0 ? 0 : 6.25 * om * klem(d / 1.6, 0, 1) }; },
     schaatst(m, t) {
-      const A = kshow.A, B = F.baan(m.baan - 1, A), rijdt = glad(.05, 1.1, B.v), s = m.s, fase = B.d * PI * (1.05 + .4 * (m.baan * .618 % 1)) + m.baan * 2.4; /* elke schaatser heeft zijn eigen tempo van slaan: van been op been, met de armen mee */ m.glas = -1; m.d = 0; if (F.ijsLeeg) { m.zicht = 0; m.schuil = 1; m.sk = -1; H.x = H.z = 1e6; return; } m.zicht = 1; m.schuil = 0; m.sk = m.baan & 1;
+      const A = kshow.A, B = F.baan(m.baan - 1, A), rijdt = glad(.05, 1.1, B.v), s = m.s, fase = B.d * PI * (1.05 + .4 * (m.baan * .618 % 1)) + m.baan * 2.4; /* elke schaatser heeft zijn eigen tempo van slaan: van been op been, met de armen mee */ m.glas = -1; m.d = 0; const SP = F.spel?.[m.baan]; if (F.ijsLeeg || SP === 0) { m.zicht = 0; m.schuil = 1; m.sk = -1; H.x = H.z = 1e6; return; } m.zicht = 1; m.schuil = 0; m.sk = m.baan & 1; if (SP) { F.rijdtVrij(m, t, A, SP); return; }
       staat(m, t); H.x = vijver.x + sin(B.a) * B.R; H.z = vijver.z + cos(B.a) * B.R; H.y = .055; m.vloer = 0; m.hoogte0 = 0; const wacht = B.psi + PI, rij = B.a + PI / 2; H.ry = wacht + rond(rij - wacht) * glad(-.35, .5, B.d);
       if (rijdt > 0) { for (const n of ['lz', 'romp', 'buk', 'hx', 'hy', 'hz']) H[n] *= 1 - rijdt; slagen(fase, 1.05 * rijdt, .12); H.zij = (-.05 + .15 * sin(fase)) * rijdt; H.ry += .2 * sin(fase) * rijdt; H.hy -= .16 * sin(fase) * rijdt; H.y += .02 * cos(2 * fase) * rijdt; H.x += sin(B.a) * .1 * sin(fase) * rijdt; H.z += cos(B.a) * .1 * sin(fase) * rijdt; for (const n of [0, 1]) H.a[n][0] *= 1.7; }
       const k = m.sk, q = k ? 1 : -1, zw = (k ? -1 : 1) * sin(fase) * rijdt, pl = pulsOp(A), op = A < 0 ? .3 + .35 * glad(-20, -2, A) * (1 + sin(PI * A * .5 + m.baan * 1.7)) : .7 + .3 * sin(PI * A + m.baan * 1.7); grijp(k, q * meng(.24, .42, op) + q * .05 * zw, meng(1.12, 1.72, op) + .04 * pl - .1 * abs(zw), meng(.28, .08, op) + .2 * zw, 1); if (rijdt < .9) grijp(1 - k, -q * .2, 1.1, .26, 1 - rijdt); m.palm[k] = 0;
+    },
+    // een schaatser met een eigen weg over het ijs (het lage ijsbeeld): W.weg(A) geeft zijn plaats, W.achter rijdt hij achteruit
+    rijdtVrij(m, t, A, W) {
+      const p = W.weg(A), a = W.weg(A - .06), b = W.weg(A + .06), vx = (b[0] - a[0]) / .12, vz = (b[1] - a[1]) / .12, v = hypot(vx, vz), a2 = W.weg(A + .2), ax = (a2[0] - 2 * p[0] + W.weg(A - .2)[0]) / .04, az = (a2[1] - 2 * p[1] + W.weg(A - .2)[1]) / .04, kr = rond(atan2(vx, vz) + (W.achter ? PI : 0)), fase = A * PI * (W.tempo || 1.25) + m.baan;
+      staat(m, t); m.vloer = 0; m.hoogte0 = 0; H.x = p[0]; H.z = p[1]; H.y = .055; let ry = kr; if (W.achter) { const d = rond(atan2(camera.position.x - p[0], camera.position.z - p[1]) - kr); ry = kr + d * .5; } H.ry = ry; for (const n of ['lz', 'romp', 'buk', 'hx', 'hy', 'hz']) H[n] = 0;
+      const zij = klem((ax * cos(ry) - az * sin(ry)) / 9.8, -.32, .32), kracht = (W.kracht ?? .8) * glad(.3, 1.6, v); slagen(fase, kracht, klem(-zij * 3, -1, 1) * .4); if (W.achter) H.buk = .1; H.lz -= zij * .8; H.zij += .1 * sin(fase) * kracht; H.y += .015 * cos(2 * fase) * kracht; for (const n of [0, 1]) H.a[n][0] *= 1.3;
+      const k = m.sk, q = k ? 1 : -1; grijp(k, q * .34, 1.24 + .04 * sin(fase), .2, 1); m.palm[k] = 0;
     },
     zetRijders(aan) { F.ijsLeeg = !aan; for (const m of F.rijders || []) { m.schuil = aan ? 0 : 1; m.randN = -1; m.isWeg = false; const B = F.baan(m.baan - 1, kshow.A); m.x = vijver.x + sin(B.a) * B.R; m.z = vijver.z + cos(B.a) * B.R; if (!aan) { m.x = m.z = 1e6; m.px = m.pz = undefined; } } },
     // alles wat een paar samen doet: naar elkaar draaien, klinken op de tel, een slok, en weer terug naar het feest
@@ -161,6 +168,42 @@ b.groep_ = a.groep_;
       for (const m of F.mensen) if (m.soort === 'gezin' && m.F && !m.tour && !m.schaats && v < 4) { const h = (x, z) => hoogte(m.px + x, m.pz + z); vlek.setMatrixAt(v++, M.compose(P.set(m.px, h(0, 0) + .05, m.pz), Q.setFromUnitVectors(S.set(0, 1, 0), new THREE.Vector3(h(-.3, 0) - h(.3, 0), .6, h(0, -.3) - h(0, .3)).normalize()), S.setScalar(m.s))); } vlek.count = v; vlek.visible = v > 0; if (v) vlek.instanceMatrix.needsUpdate = true;
       glas.count = sap.count = n; glas.visible = sap.visible = n > 0; if (!n) return; glas.instanceMatrix.needsUpdate = sap.instanceMatrix.needsUpdate = sap.instanceColor.needsUpdate = true;
     } };
+  // ---- contact met de kijker: een enkeling ontdekt de camera. Eerst gaan de ogen, dan het hoofd en dan pas de schouders, en zo ook weer terug. Hoofd en ogen blijven op de lens, ook als de camera beweegt
+  // L = [{ bij: [x, y] in beeld (-1 tot 1) bij vast, d: [dichtst, verst], soort: 'kind' | 'groot' | 'drager', wat, van, hand, tot }]. Wie het wordt, hangt af van wie daar vrij en van kop tot voet in beeld staat
+  const cP = new THREE.Vector3(), cC = new THREE.PerspectiveCamera(), bult = (A, a, d) => { const u = (A - a) / d; return u <= 0 || u >= 1 ? 0 : sin(PI * u) ** 2; };
+  F.zetContact = (L = [], beeld = null, van = 0, tot = 1) => {
+    for (const m of F.contacten || []) { m.ct = null; m.oogX = m.oogY = 0; } F.contacten = []; if (!L.length) return; const G = (F.menigte || []).filter(m => m.gast && !m.schuil && !m.op && !m.baan), ER = [...F.menigte, ...F.mensen].filter(m => !m.op && !m.baan && !(m.schuil >= 1)).map(m => [m, ...(plek(m) || [1e6, 1e6])]).filter(q => abs(q[1]) < 1e5);
+    for (const c of L) {
+      if (c.baan || c.wie) { const m = c.wie ? c.wie() : F.rijders.find(q => q.baan === c.baan); if (m) { m.ct = { ...c }; F.contacten.push(m); } continue; }
+      const zet = A => { const [d, p, f] = beeld(klem((A - van) / (tot - van), 0, 1)); cC.fov = f; cC.aspect = camera.aspect; cC.position.set(...p); cC.lookAt(...d); cC.updateProjectionMatrix(); cC.updateMatrixWorld(); return p; }, T = [c.van, c.hand, min(c.tot, tot - .05)]; let best = null, laag = 1e9; const oog = zet(c.vast ?? c.van);
+      for (const m of G) { if (m.ct || c.soort === 'drager' !== !!m.draagt || c.soort === 'kind' && !m.kind || c.soort === 'groot' && m.kind) continue; const top = m.draagt ? 2.35 : 1.85, d = hypot(m.x - oog[0], m.z - oog[2]); if (d < c.d[0] || d > c.d[1]) continue; const q = abs(rond(atan2(oog[0] - m.x, oog[2] - m.z) - m.ry)); if (c.gekeerd !== undefined && (q < 1) !== c.gekeerd) continue;
+        cP.set(m.x, m.hoogte0 + top, m.z).project(cC); let sc = hypot(cP.x - c.bij[0], cP.y - c.bij[1]); for (const A of T) { zet(A); for (const [dx, y] of [[-.55, 0], [.55, 0], [0, top + .1]]) { cP.set(m.x + dx, m.hoogte0 + y, m.z).project(cC); if (abs(cP.x) > .99 || abs(cP.y) > .99) sc += 3; } } zet(c.vast ?? c.van);
+        const ax = oog[0] - m.x, az = oog[2] - m.z, l = hypot(ax, az); for (const [w, wx, wz] of ER) if (w !== m) { const dx = wx - m.x, dz = wz - m.z, s = (dx * ax + dz * az) / l, z = abs(dx * az - dz * ax) / l; if (s > .15 && s < l - .5 && z < .6) sc += 2.2 * (1 - z / .6) * (m.draagt ? .5 : 1); } if (sc < laag) { laag = sc; best = m; } }
+      if (!best) continue; const m = best; if (m.toost) { m.toost.maat.toost = null; m.toost = null; } if (m.fm) { m.fm.maat.fm = null; m.fm = null; } m.ct = { ...c, sc: laag }; F.contacten.push(m); if (m.draagt) { m.draagt.ct = { ...c, kind: 1 }; F.contacten.push(m.draagt); }
+    } };
+  F.contact = (m, t) => {
+    const c = m.ct, A = kshow.A; if (A < c.van - .02 || A > c.tot + 1.3) { m.oogX = m.oogY = 0; return; } const C = camera.position, s = m.s, f = m.f || 0, ouder = m.draagt && c.wat === 'schouder', van = c.van + (ouder ? 1.5 : 0), W = (na, duur) => glad(van + na, van + na + duur, A) * (1 - glad(c.tot + .5 - na, c.tot + 1 - na * .6, A)), oog = W(0, .16), kop = W(.14, .46), schouders = W(.36, c.draait || .95);
+    const h = glad(c.hand, c.hand + .42, A) * (1 - glad(c.tot - .05, c.tot + .45, A)), k = c.k ?? (m.sk >= 0 && c.wat !== 'toost' ? m.sk : m.gk >= 0 ? m.gk : 1), q = k ? 1 : -1; if (c.wat === 'buigt') H.buk += .42 * bult(A, c.hand + .1, .95);
+    // ---- draaien
+    let d = rond(atan2(C.x - H.x, C.z - H.z) - H.ry); if (abs(d) > 2) { c.kant ??= Math.sign(d); if (Math.sign(d) !== c.kant) d += 2 * PI * c.kant; } const deel = m.op ? 0 : c.lijf ?? .92 * glad(.35, 1.7, abs(d)), draai = d * deel; H.ry += draai * schouders;
+    if (!m.baan && !m.schaats && m.soort !== 'schaats' && !m.op && abs(draai) > .45 && schouders > 0 && schouders < 1) stapt(m, schouders * abs(draai) * .3, .32, .55 * sin(PI * schouders), 0); // kleine pasjes op de plaats
+    const rest = d - draai * schouders; H.romp = meng(H.romp, klem(rest * .34, -.5, .5), schouders); const pitch = klem(-atan2(C.y - H.y - (m.op ? 1.5 : 1.62) * s, hypot(C.x - H.x, C.z - H.z)) - H.buk, -.8, .6), ky = klem(rest - H.romp, -1.2, 1.2); H.hy = meng(H.hy, ky, kop); H.hx = meng(H.hx, pitch, kop); H.hz *= 1 - .7 * kop;
+    { const w = oog * glad(1.9, 1.3, abs(rest - H.romp)); m.oogX = .0088 * klem((rest - H.romp - H.hy) / .5, -1, 1) * w; m.oogY = .0065 * klem((H.hx - pitch) / .4, -1, 1) * w; }
+    // ---- wat hij doet
+    const wijd = (kk, reik_, hoog, zij, w) => { const r = klem(rest, -1, 1), q_ = kk ? 1 : -1; grijp(kk, q_ * zij + sin(r) * reik_, hoog, cos(r) * reik_, w); m.palm[kk] = 0; };
+    if (c.wat === 'juicht') { for (const n of [0, 1]) grijp(n, (n ? 1 : -1) * (.36 + .05 * sin(A * 4.1 + f + n)), 1.86 + .06 * sin(A * 9 + f + n * 1.1), .05, h); m.palm[0] = m.palm[1] = 0; lacht(t, m, h); }
+    else if (c.wat === 'zwaait') { wuif(m, A, k, h, .5); lacht(t, m, .6 * h); }
+    else if (c.wat === 'toost') { wijd(k, .3 + .05 * bult(A, c.hand + .35, .5), 1.6 + .05 * bult(A, c.hand + .35, .5), .22, h); H.hx += .24 * bult(A, c.hand + .3, .55) * kop + .12 * bult(A, c.hand + .85, .45) * kop; m.kip = 0; lacht(t, m, .4 * h); }
+    else if (c.wat === 'wenkt') { const u = (A - c.hand) / .85, z = .5 - .5 * cos(2 * PI * max(0, u - .35)); wijd(k, meng(.5, .16, z), meng(1.34, 1.5, z), .3, h); H.hz += .1 * sin(A * 3.7) * h; H.hx -= .1 * z * h; lacht(t, m, .5 * h); }
+    else if (c.wat === 'wiebelt') { const e = bult(A, c.hand + .55, 1.15), z = sin((A - c.hand) * 8.5); wuif(m, A, k, h * (1 - .5 * e), .6); H.lz += .2 * z * e; H.buk += .16 * e; H.zij -= .1 * z * e; grijp(1 - k, -q * (.52 + .06 * z), 1.2 + .22 * z, .12, max(e, .6 * h)); H.b[1 - k][2] += .3 * e * max(0, z); H.b[1 - k][1] += .35 * e; }
+    else if (c.wat === 'buigt') { const o = glad(c.hand + .45, c.hand + 1, A); wijd(k, .16, meng(1.05, 1.5, o), meng(.2, .5, o), h); grijp(1 - k, -q * .06, 1.12, .24, h * (1 - o)); }
+    else if (c.wat === 'open') wijd(k, .2, 1.52, .52, h);
+    else if (c.wat === 'schouder') { // het kind ziet ons, klopt op het hoofd eronder, wijst, en dan zwaaien ze samen
+      const u = A - c.van, uit = 1 - glad(c.tot - .05, c.tot + .45, A); if (m.op) { const tik_ = glad(.5, .8, u) * (1 - glad(1.4, 1.65, u)), wijs = glad(1.45, 1.8, u) * (1 - glad(2.45, 2.75, u)), zw = glad(2.5, 2.85, u) * uit, a = 1, b = 0; H.hx = meng(H.hx, .5, tik_ * .8 * glad(.65, .85, u) * (1 - glad(1.15, 1.45, u))); grijp(b, -.07, 1.23, .27, glad(.4, .7, u) * (1 - zw)); grijp(a, .07, 1.25 + .12 * Math.abs(sin(u * 11)), .27, tik_); if (wijs > 0) wijst(m, a, C.x, C.y, C.z, wijs); if (zw > 0) for (const n of [0, 1]) grijp(n, (n ? 1 : -1) * (.36 + .1 * sin(A * 8.2 + f + n * .5)), 1.76 + .03 * n, .06, zw * (n === a ? 1 : .9)); }
+      else { const op_ = glad(1.0, 1.3, u) * (1 - glad(1.65, 2.0, u)); H.hx -= .5 * op_; H.hz += .12 * op_; wuif(m, A, k, glad(2.7, 3.1, u) * uit, .3); }
+    } else if (c.wat === 'uitzwaai') { // klappend omdraaien, en dan zwaaien ze ons uit
+      const zw = glad(c.hand + .9, c.hand + 1.35, A), o = .5 + .5 * cos(A * 2 * PI * 3.4 + f); if (m.op) { m.klapt = 0; for (const n of [0, 1]) { grijp(n, (n ? 1 : -1) * (.035 + .14 * o), 1.42, .33, h * (1 - zw)); grijp(n, (n ? 1 : -1) * (.36 + .11 * sin(A * 7.6 + n * .6)), 1.78, .05, h * zw); } } else wuif(m, A, k, h * zw, .5); }
+  };
   const onderRand = m => abs(m.px - camera.position.x) + abs(m.pz - camera.position.z) < 9 && S.set(m.px, grond(m) + 1.5 * m.s, m.pz).project(camera).y < -1.02; // wie zelf onder de rand van het beeld staat, steekt er ook geen staafje of glas in
   const maatVan = m => m.jong ? .95 : 1.15;
   return F;

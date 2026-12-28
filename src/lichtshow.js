@@ -13,12 +13,14 @@ const TREDEN = [.06, .2, .38, .57, .75, 1];
 export const trede = A => { if (A >= 0) return 1; const x = klem((A + 20) / 4, 0, 4.99999), p = floor(x), s = (x - p) * 4, q = p < 4 ? 1 : .5, n = floor(s / q), u = n ? n - 1 + glad(0, .3, s - n * q) : 0, v = TREDEN[p] + (TREDEN[p + 1] - TREDEN[p]) * (p < 4 ? .4 * u / 3 : u / 7); return p ? meng(TREDEN[p - 1] + (TREDEN[p] - TREDEN[p - 1]) * .4, v, glad(0, .25, s)) : v; };
 // hoe hard de muziek speelt na nul: het trio (16 tot 24) is licht, dan de zin bij het ijs (dansend, en van 28 tot 32 steeds voller), het grote thema op 32, de fanfare op 48, de coda die van 52 tot 56 groeit, de drie knallen op 56, 58 en 60, en de reuzenknal op 64
 // de spanning voor de reuzenknal: vanaf 60,5 zakt alles traag weg, tot het donkerst op 63,9, en op 64 barst het in een tiende los. Geeft hoeveel er weg is, van 0 tot 1
-export const adem = A => A < 60.5 || A > 64.1 ? 0 : glad(60.5, 63.8, A) * (1 - glad(64, 64.08, A));
+export const adem = A => A < 60.6 || A > 64.1 ? 0 : (klem((A - 60.6) / 3.25, 0, 1) - .16 * klop(A)) * (1 - glad(64, 64.08, A)); // de spanning loopt in een rechte lijn van 60,6 tot 63,85
+// de hartslag van de pauk: vanaf 61 op elke tel een zachte klop in al het licht
+export function klop(A) { if (A < 60.98 || A > 63.9) return 0; const d = A - floor(A + .02); return glad(-.02, .05, d) * exp(-max(0, d - .05) * 5); }
 // de laatste van de drie opbouwende knallen
 export const KNAL_ = A => A < 58 ? 56 : A < 60 ? 58 : 60;
 // en de gloed van de slotknal zelf: een keer omhoog, en dan vloeiend uit
 export const slotgloed = A => A < 64 ? 0 : glad(64, 64.08, A) * exp(-max(0, A - 64.08) * 1.1);
-export const KRACHT = A => A < 16 ? 1 : A < 24 ? .62 + .16 * glad(23, 24, A) : A < 28 ? .84 : A < 30 ? .94 : A < 32 ? .94 + .06 * (A - 30) : A < 48 ? 1.06 : A < 52 ? 1.1 : A < 56 ? 1.12 + .13 * (A - 52) / 4 : A < 64 ? (.94 + .04 * (KNAL_(A) - 56) + .4 * exp(-(A - KNAL_(A)) * 1.8)) * (1 - .7 * adem(A)) : meng(.3, 1 + .4 * slotgloed(A), glad(64, 64.08, A)) * (1 - .5 * glad(68.5, 70, A));
+export const KRACHT = A => A < 16 ? 1 : A < 24 ? .62 + .16 * glad(23, 24, A) : A < 28 ? .84 : A < 30 ? .94 : A < 32 ? .94 + .06 * (A - 30) : A < 48 ? 1.06 : A < 52 ? 1.1 : A < 56 ? 1.12 + .13 * (A - 52) / 4 : A < 64 ? (.94 + .04 * (KNAL_(A) - 56) + .4 * exp(-(A - KNAL_(A)) * 1.8)) * (1 - .7 * adem(A)) : meng(.3, 1 + .4 * slotgloed(A), glad(64, 64.08, A)) * (1 - .15 * glad(68.5, 70, A));
 const slagKracht = A => A >= 0 ? A >= 16 && A < 24 ? .55 : 1 : A < -16.001 ? .25 : A < -10.001 ? .2 + .02 * (floor(A + 1e-6) + 16) : .3 + .07 * (floor(A + 1e-6) + 10);
 // [hoe fel de stoot is (0 tot 1), waar de lamp heen zwaait (-1 tot 1)] van lamp i met rol r. w = plaats in de rij, van 0 tot 1
 export function rol(r, i, A, w = .5) {
