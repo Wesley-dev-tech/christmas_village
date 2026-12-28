@@ -22,14 +22,14 @@ const FIGUUR = [
 function boogPartij() {
   const P = [...Array(M)].map(() => []), Z = [1, 4, 0, 3, 1, 4, 1, 0, 2, 3, 1, 2, 3, 2, 1, 2]; let zin = -1, c = 0;
   for (const t of NT) { if (t < 0 || t >= 64) continue; const z = floor(t / 4); if (z !== zin) { zin = z; c = 0; } const p = klem((NP[max(0, noot(t + .01))] - 64) / 20, 0, 1), w = t % 1 < .01 ? 1 : t % .5 < .01 ? (z === 8 || z > 14 ? 1 : .84) : t >= 60 ? .72 : .55, h = klem((.44 + .5 * p) * w * (trio(t) ? .5 : 1), .15, .92); for (const [i, v] of FIGUUR[Z[z]](c)) P[i]?.push([t, max(.15, h * v), .1, .2]); c++; }
-  for (const [t, kr] of ACC) for (let i = 0; i < M; i++) { const m = abs(i - 4) / 4, vol = t === 0 || t === 32 || t === 52 || t === 60 || t >= 65; if (!vol && (i + round(t * 2)) & 1) continue; P[i].push([t + (vol ? m * .06 : 0), min(1, kr * (t % 8 < 4 ? 1 - .42 * m : .6 + .4 * m)), vol ? .22 : .12, t === 68 ? 1.3 : t >= 65 ? .36 : vol ? .42 : .24]); } // op de zware accenten allemaal samen, in een punt of in een kom
+  for (const [t, kr] of ACC) for (let i = 0; i < M; i++) { const m = abs(i - 4) / 4, vol = t === 0 || t === 32 || t === 52 || t === 60 || t >= 65; if (!vol && (i + round(t * 2)) & 1) continue; P[i].push([t + (t >= 65 ? m * .02 - .03 : vol ? m * .06 : 0), min(1, kr * (t % 8 < 4 ? 1 - .42 * m : .6 + .4 * m)), vol ? .22 : .12, t === 68 ? 1.3 : t >= 65 ? .36 : vol ? .42 : .24]); } // op de zware accenten allemaal samen, in een punt of in een kom
   for (const l of P) l.sort((a, b) => a[0] - b[0]); return P;
 }
 // een rij die in twee gelijke helften staat, links en rechts van de toren, de molen of tussen twee daken: links en rechts springt altijd dezelfde straal, op elke noot de volgende
 function spiegelPartij(n, sch) {
   const P = [...Array(n)].map(() => []), m = n >> 1; let c = sch, zin = -1; const bij = (t, i, h, vast, uit) => { if (i >= 0 && i < m) { P[i].push([t, h, vast, uit]); P[n - 1 - i].push([t, h, vast, uit]); } };
   for (const t of NT) { if (t < 0 || t >= 64) continue; const z = floor(t / 4); if (z !== zin) { zin = z; c = sch; } const p = klem((NP[max(0, noot(t + .01))] - 64) / 20, 0, 1), w = t % 1 < .01 ? 1 : t % .5 < .01 ? .85 : .62, h = (.45 + .45 * p) * w * (trio(t) ? .8 : 1), i = z & 1 ? zig(c, m - 1) : c % m; bij(t, i, h, .1, .22); bij(t, i + (c & 1 ? 1 : -1), h * .5, .08, .18); c++; }
-  for (const [t, kr] of ACC) for (let i = 0; i < m; i++) bij(t + i * .04, i, min(1, kr * (.8 + .06 * i)), t >= 65 || t === 0 || t === 32 || t === 52 || t === 60 ? .22 : .12, t === 68 ? 1.3 : .36);
+  for (const [t, kr] of ACC) for (let i = 0; i < m; i++) bij(t + i * (t >= 65 ? .01 : .04), i, min(1, kr * (.8 + .06 * i)), t >= 65 || t === 0 || t === 32 || t === 52 || t === 60 ? .22 : .12, t === 68 ? 1.3 : .36);
   for (const l of P) l.sort((a, b) => a[0] - b[0]); return P;
 }
 function partij(n, rol, sch) {
@@ -43,7 +43,7 @@ function partij(n, rol, sch) {
     else { const m = n >> 1, i = round(p * (m - 1)); bij(t, t % 2 < 1 ? i : n - 1 - i, h); if (m > 3) bij(t + .06, t % 2 < 1 ? (i + 2) % m : n - 1 - (i + 2) % m, h * .55); }
     c++; }
   if (sch < 9 && sch % 1 === 0) for (let s = 0; s < 64; s++) for (let i = 0; i < n; i++) bij(s + (.7 * (s & 1 ? i : n - 1 - i) + .08 * lot(i + s)) / n, i, (.4 + .2 * lot(i * 3.7 + s)) * (trio(s) ? .34 : 1), 5.5); // daaronder loopt op elke hele seconde een lage golf door de rij, de ene keer naar links en de andere naar rechts
-  for (const [t, kr] of ACC) for (let i = 0; i < n; i++) if (t < 60 || t >= 65 || (i * 7 + round(t * 2)) % 4 !== 0) bij(t + abs(i - (n - 1) / 2) * .04, i, kr * (.78 + .22 * lot(i * 3.1 + t + sch)), t === 68 ? 1.1 : t >= 66 ? 1.6 : t === 52 ? 1.5 : t < 60 ? 2.4 : 3);
+  for (const [t, kr] of ACC) for (let i = 0; i < n; i++) if (t < 60 || t >= 65 || (i * 7 + round(t * 2)) % 4 !== 0) bij(t + abs(i - (n - 1) / 2) * (t >= 65 ? .008 : .04), i, kr * (.78 + .22 * lot(i * 3.1 + t + sch)), t === 68 ? 1.1 : t >= 66 ? 1.6 : t === 52 ? 1.5 : t < 60 ? 2.4 : 3);
   for (const l of P) l.sort((a, b) => a[0] - b[0]); return P;
 }
 // hoe hoog een punt nu staat, van 0 tot 1. Tussen de noten rust het op een lage, levende straal

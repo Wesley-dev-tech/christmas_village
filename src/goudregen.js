@@ -3,7 +3,7 @@
 const { sin, cos, PI, sqrt, floor, acos } = Math, lot = n => { const x = sin(n * 127.1 + 11.7) * 43758.5453; return x - floor(x); };
 const REM = 5.2; // luchtweerstand: een knal springt vlug open en hangt dan stil
 export function maakGoudregen({ T3, scene, renderer, hoogte }) {
-  const N = 1700, KOP = 3, SEG = 14, g = new T3.InstancedBufferGeometry(), P = [], I = []; for (let i = 0; i <= SEG; i++) P.push(-1, i / SEG, 0, 1, i / SEG, 0); for (let i = 0; i < SEG; i++) { const a = i * 2; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setIndex(I);
+  const N = 1900, KOP = 3, SEG = 14, g = new T3.InstancedBufferGeometry(), P = [], I = []; for (let i = 0; i <= SEG; i++) P.push(-1, i / SEG, 0, 1, i / SEG, 0); for (let i = 0; i < SEG; i++) { const a = i * 2; I.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); g.setIndex(I);
   const maak = d => new T3.InstancedBufferAttribute(new Float32Array(N * d), d), aP = maak(4), aV = maak(4), aK = maak(4), aE = maak(4); g.setAttribute('p0', aP); g.setAttribute('v0', aV); g.setAttribute('k0', aK); g.setAttribute('e0', aE); g.instanceCount = 0; // p0 = midden en geboorte, v0 = snelheid en duur, k0 = kleur en helderheid, e0 = zwaartekracht, lengte van de staart, dikte, zaad
   const u = { uA: { value: -9 }, uPx: { value: .002 }, uVak: { value: new T3.Vector4(9, 9, .1, .1) }, uK: { value: 1 } }, mat = new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, blending: T3.AdditiveBlending, uniforms: u,
     vertexShader: `attribute vec4 p0,v0,k0,e0; uniform float uA,uPx,uK; uniform vec4 uVak; varying vec4 vK; varying vec3 vU;
