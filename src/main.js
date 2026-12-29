@@ -537,7 +537,7 @@ HUIZEN.forEach(h => huis(dorp, h));
 
 /* ---------- Kerk ---------- */
 const boogVorm = (w, h) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, 0, Math.PI); s.lineTo(-w / 2, 0); return new THREE.ShapeGeometry(s, 10); };
-const klokken = [], wijzers = [], torenkruis = new THREE.Group(); // het kruis staat apart: tijdens de nieuwjaarsfilm is het even weg, anders staat het voor de cijfers en het vuurwerk
+const klokken = [], wijzers = [];
 {
   const b = dorp, steen = '#c4b8b0', donker = '#9b9099', lei = '#4b5568';
   b.spil = [0, -17.5, 15];
@@ -564,7 +564,7 @@ const klokken = [], wijzers = [], torenkruis = new THREE.Group(); // het kruis s
     for (const x of [-1, 1]) for (const z of [-1, 1]) { b.doos(.8, 13.8, .8, x * 2.35, 0, z * 2.35, donker, { voet: .8 }); b.cil(0, .55, 1.6, x * 2.35, 14, z * 2.35, lei, 4, { ry: Math.PI / 4 }); b.bol(.16, x * 2.35, 15.7, z * 2.35, WIT); }
     b.cil(.05, 3.3, 9.5, 0, 14.1, 0, lei, 8, { ry: Math.PI / 8 });
     for (let i = 0; i < 4; i++) b.cil(3.16 - i * .72, 3.36 - i * .72, .5, 0, 14.12 + i * 2.1, 0, WIT, 8, { ry: Math.PI / 8 });
-    { const q = new Bouw(); q.spil = [...b.spil]; q.m = b.m.clone(); q.doos(.12, 1.7, .12, 0, 23.4, 0, GOUD); q.doos(.9, .12, .12, 0, 24.4, 0, GOUD); q.klaar(torenkruis); scene.add(torenkruis); }
+    b.doos(.12, 1.7, .12, 0, 23.4, 0, GOUD); b.doos(.9, .12, .12, 0, 24.4, 0, GOUD);
     for (let i = 0; i < 4; i++) b.met(0, 0, 0, i * Math.PI / 2, () => {
       b.geo(new THREE.CircleGeometry(1.35, 32), '#e7c471', 0, 8, 2.53);
       b.geo(new THREE.CircleGeometry(1.2, 32), '#d9b27a', 0, 8, 2.55, {}, 'licht');
@@ -6125,7 +6125,7 @@ function werkBij(dt) {
   // De trein rijdt om 22,7 s door het beeld, maakt een ronde en komt dan het station binnen. Hij stopt nergens anders dan juist aan het perron, zie station.js
   const treinHalt = kshow.aan && !!kshow.film && !!feestvolk?.aan; /* de nieuwjaarsfilm: het station is de eindhalte, de trein staat er heel de film stil aan het perron. Na de film gaan de deuren open, zoals na de show */
   const over = !treinHalt && kshow.aan && kshow.t > .3 && kshow.t < 22.2 ? 22.7 - kshow.t : 0;
-  torenkruis.visible = !treinHalt; uKerm.value = treinHalt && kshow.A > 55.98 ? .3 : 1;
+  uKerm.value = treinHalt && kshow.A > 55.98 ? .3 : 1;
   if (feest.glit) feest.glit.visible = !treinHalt; /* in de nieuwjaarsfilm geen losse kruisjes in de sneeuw tussen het volk */
   if (treinHalt) { trein.voor = null; if (station.T.fase !== 'rijdt') station.spoed(); trein.hoek = station.stopHoek; extra.trein = 0; station.halt = 9; }
   else if (over) { if (trein.voor !== -.12) { trein.voor = -.12; let d = (((-.12 - trein.hoek) % TAU) + TAU) % TAU; while (d / over < .15) d += TAU; trein.doel = trein.hoek + d; } extra.trein = naarDoel(extra.trein, klem((trein.doel - trein.hoek) / over / trein.snelheid, 0, 5.4), dt * 1.8); }
