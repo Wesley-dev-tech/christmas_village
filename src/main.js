@@ -260,7 +260,7 @@ const WIT = '#f2f6ff', HOUT = '#6b4630', GOUD = '#e8b54a', DENGROEN = '#1f5a3c',
 const WARM = ['#ffb04e', '#ffbd63', '#ffa443', '#ffc672'];
 
 /* ---------- Lampjes, rook en sneeuw: puntenwolken met eigen shader ---------- */
-const uTijd = { value: 0 }, uSchaal = { value: 800 }, uLamp = { value: 1 };
+const uTijd = { value: 0 }, uSchaal = { value: 800 }, uLamp = { value: 1 }, uKerm = { value: 1 }; // uKerm: in het slot van de nieuwjaarsfilm staat de poort van de winterkermis vlak voor de lens, daar branden de lampjes zachter
 function lampjes(lijst, ouder, maat = .2, kern = 1, grens = .035) {
   const g = new THREE.BufferGeometry(), n = lijst.length, kl = new Float32Array(n * 3), fase = new Float32Array(n), c = new THREE.Color();
   g.setFromPoints(lijst.map(l => l.p));
@@ -270,10 +270,10 @@ function lampjes(lijst, ouder, maat = .2, kern = 1, grens = .035) {
   g.setAttribute('fase', new THREE.BufferAttribute(fase, 1)); g.setAttribute('spil', new THREE.BufferAttribute(sp, 3));
   const m = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTijd, uSchaal, uLamp, uBouw, uSlag, uStuiter, uWind, uT1, uT2, uTA, uTB, uMaat: { value: maat }, uKern: { value: kern }, uGrens: { value: grens }, uEigen: { value: 0 } },
-    vertexShader: VERVORM + TOON + `attribute vec3 kleur; attribute float fase; uniform float uTijd,uSchaal,uMaat,uGrens,uKern,uEigen; varying vec3 vK; varying float vF;
+    uniforms: { uKerm, uTijd, uSchaal, uLamp, uBouw, uSlag, uStuiter, uWind, uT1, uT2, uTA, uTB, uMaat: { value: maat }, uKern: { value: kern }, uGrens: { value: grens }, uEigen: { value: 0 } },
+    vertexShader: VERVORM + TOON + `attribute vec3 kleur; attribute float fase; uniform float uKerm,uTijd,uSchaal,uMaat,uGrens,uKern,uEigen; varying vec3 vK; varying float vF;
       void main(){ vec4 mv=modelViewMatrix*vec4(vervorm(position),1.); gl_Position=projectionMatrix*mv;
-      vec3 w=(modelMatrix*vec4(position,1.)).xyz, kl; float h=toon(w,spil.z>.5?spil.xy:floor(w.xz*.45),fase,kl); vF=clamp(uT1.x*uT2.x*1.3,0.,1.); vK=mix(kleur,kl,vF*(1.-uEigen))*h*(.84+.16*sin(uTijd*1.6+fase)); gl_PointSize=clamp(uMaat*4.*(1.+vF*.7)*(uKern>.7?mix(.55,1.,smoothstep(7.,34.,-mv.z)):1.)*uSchaal/-mv.z,3.,uSchaal*uGrens*(1.+vF*.5)); }`,
+      vec3 w=(modelMatrix*vec4(position,1.)).xyz, kl; float h=toon(w,spil.z>.5?spil.xy:floor(w.xz*.45),fase,kl); vF=clamp(uT1.x*uT2.x*1.3,0.,1.); vK=mix(kleur,kl,vF*(1.-uEigen))*h*(.84+.16*sin(uTijd*1.6+fase))*(w.z>44.?uKerm:1.); gl_PointSize=clamp(uMaat*4.*(1.+vF*.7)*(uKern>.7?mix(.55,1.,smoothstep(7.,34.,-mv.z)):1.)*uSchaal/-mv.z,3.,uSchaal*uGrens*(1.+vF*.5)); }`,
     fragmentShader: `varying vec3 vK; varying float vF; uniform float uLamp,uKern; uniform vec4 uT1; void main(){ float d=length(gl_PointCoord-.5)*2.; if(d>1.) discard;
       float kern=uKern*smoothstep(.34,.2,d), gloed=pow(1.-d,2.6);
       gl_FragColor=vec4((vK*mix(kern*1.7+gloed*.4,kern*.75+gloed*.75,vF)+vec3(kern*.1*(1.-vF))*(uT1.x<0.?smoothstep(0.,.05,vK.r+vK.g+vK.b):1.))*uLamp,1.);
@@ -1338,12 +1338,12 @@ const koorVolk = [], koorDelen = []; // het kerstkoor: kleren uit dezelfde kast,
   // sierlijke schaatskledij
   maak('jurk', wie(p => p.romp === 'jurk'), 1, b => { lathe(b, [[.0, .82], [.12, .84], [.142, .91], [.108, 1.06], [.13, 1.2], [.138, 1.28], [.118, 1.36], [.05, 1.41]], '#fff', .74); for (const q of [-1, 1]) { b.bol(.055, q * .048, 1.232, .058, '#fff', { schaal: [1, 1, .72] }); b.bol(.05, q * .135, 1.35, 0, '#fff'); } b.eigen(() => { // bont langs de hals, gouden riem met gesp en pailletten in sneeuwvlokvorm
       b.geo(new THREE.TorusGeometry(.098, .021, 6, 16), BONTWIT, 0, 1.372, .006, { rx: Math.PI / 2 + .2, schaal: [1.16, .92, 1] }); lathe(b, [[.11, 1.032], [.119, 1.036], [.119, 1.068], [.11, 1.074]], GOUDKL, .77); b.geo(new THREE.TorusGeometry(.02, .006, 5, 8), '#fff2c4', 0, 1.052, .094);
-      for (let k = 0; k < 3; k++) for (let i = -2; i < 3; i++) { const h = k * Math.PI / 3; b.geo(new THREE.OctahedronGeometry(i ? .0065 : .011), i % 2 ? '#fff6d8' : GOUDKL, Math.cos(h) * i * .021, 1.165 + Math.sin(h) * i * .021, .107 + (Math.sin(h) * i > 0 ? .008 : 0)); }
+      for (let k = 0; k < 3; k++) for (let i = -2; i < 3; i++) { const h = k * Math.PI / 3; b.geo(new THREE.CircleGeometry(i ? .0072 : .012, 6), i % 2 ? '#fff6d8' : GOUDKL, Math.cos(h) * i * .021, 1.165 + Math.sin(h) * i * .021, .113 + Math.max(0, Math.sin(h) * i) * .006); }
       for (let i = 0; i < 16; i++) { const a = .8 + i * 2.4, y = 1.1 + (i % 6) * .034; if (Math.cos(a) > .6) continue; b.geo(new THREE.OctahedronGeometry(.0065), '#fff0c0', Math.sin(a) * (.112 + (y - 1.06) * .17), y, Math.cos(a) * (.112 + (y - 1.06) * .17) * .76); }
     }); }, p => p.jas, 'opRomp');
-  maak('pak', wie(p => p.romp === 'pak'), 1, b => { lathe(b, [[.0, .82], [.135, .83], [.142, .9], [.135, 1.03], [.165, 1.2], [.178, 1.3], [.15, 1.38], [.06, 1.43]], '#fff', .7); for (const q of [-1, 1]) { b.bol(.066, q * .158, 1.352, 0, '#fff'); } b.geo(new THREE.TorusGeometry(.058, .02, 5, 9), '#e8e8e8', 0, 1.42, .004, { rx: Math.PI / 2 - .1 }); b.eigen(() => { // jasje met bontrand, gouden knopen en riem
-      b.geo(new THREE.TorusGeometry(.066, .024, 6, 12), BONTWIT, 0, 1.408, .006, { rx: Math.PI / 2 - .15 }); lathe(b, [[.128, .825], [.151, .828], [.153, .86], [.142, .87]], BONTWIT, .74); b.geo(new THREE.CapsuleGeometry(.014, .2, 2, 6), BONTWIT, 0, 1.265, .118, { rx: -.12 }); b.geo(new THREE.CapsuleGeometry(.014, .12, 2, 6), BONTWIT, 0, 1.08, .105, { rx: -.16 });
-      lathe(b, [[.135, .955], [.146, .96], [.146, .995], [.136, 1.0]], '#17171c', .74); b.doos(.05, .042, .012, 0, .956, .103, GOUDKL); for (const q of [-1, 1]) for (const y of [1.08, 1.17, 1.26]) b.bol(.0105, q * .04, y, .1 + (y - 1.08) * .1, GOUDKL);
+  maak('pak', wie(p => p.romp === 'pak'), 1, b => { lathe(b, [[.0, .79], [.172, .795], [.17, .88], [.143, 1.03], [.165, 1.2], [.178, 1.3], [.15, 1.38], [.06, 1.43]], '#fff', .7); lathe(b, [[.0, .789], [.1725, .794], [.1715, .87], [.148, .95], [.12, .99]], '#fff', .9); /* het pand valt ruim over de heup: een dij prikt er nooit door */ for (const q of [-1, 1]) { b.bol(.066, q * .158, 1.352, 0, '#fff'); } b.geo(new THREE.TorusGeometry(.058, .02, 5, 9), '#e8e8e8', 0, 1.42, .004, { rx: Math.PI / 2 - .1 }); b.eigen(() => { // jasje met bontrand, gouden knopen en riem
+      b.geo(new THREE.TorusGeometry(.066, .024, 6, 12), BONTWIT, 0, 1.408, .006, { rx: Math.PI / 2 - .15 }); lathe(b, [[.158, .79], [.183, .793], [.185, .828], [.171, .838]], BONTWIT, .92); b.geo(new THREE.CapsuleGeometry(.014, .2, 2, 6), BONTWIT, 0, 1.265, .118, { rx: -.12 }); b.geo(new THREE.CapsuleGeometry(.014, .12, 2, 6), BONTWIT, 0, 1.08, .105, { rx: -.16 });
+      lathe(b, [[.145, .955], [.16, .96], [.159, .995], [.142, 1.0]], '#17171c', .74); b.doos(.05, .042, .012, 0, .956, .118, GOUDKL); for (const q of [-1, 1]) for (const y of [1.08, 1.17, 1.26]) b.bol(.0105, q * .04, y, .1 + (y - 1.08) * .1, GOUDKL);
     }); }, p => p.jas, 'opRomp');
   maak('rok', wie(p => p.romp === 'jurk'), 1, b => { const g = new THREE.LatheGeometry([[.108, .0], [.15, -.035], [.205, -.1], [.262, -.19]].map(([r, y]) => new THREE.Vector2(r, y)), 27), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getX(i), p.getZ(i)), d = -p.getY(i) / .19, f = 1 + Math.sin(a * 9) * .09 * d; p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); p.setY(i, p.getY(i) + Math.sin(a * 9) * .018 * d); } g.computeVertexNormals(); b.geo(g, '#fff'); const h = g.clone(); h.scale(-1, 1, 1); h.computeVertexNormals(); b.geo(h, '#cfcfcf', 0, -.004, 0, { schaal: [.985, 1, .985] });
     const z = new THREE.TorusGeometry(.262, .02, 5, 54).rotateX(Math.PI / 2), zp = z.attributes.position; for (let i = 0; i < zp.count; i++) { const a = Math.atan2(zp.getX(i), zp.getZ(i)), f = 1 + Math.sin(a * 9) * .09; zp.setXYZ(i, zp.getX(i) * f, zp.getY(i) - .19 + Math.sin(a * 9) * .018, zp.getZ(i) * f); } z.computeVertexNormals(); b.eigen(() => { b.geo(z, BONTWIT); }); }, p => p.jas, 'opRok');
@@ -5577,6 +5577,7 @@ const feest = { groep: new THREE.Group(), uF: { value: new THREE.Vector4() } }; 
   punten(glit, [['f', 1]], { uTijd, uSchaal, uF, uTA, uTB }, `attribute float f; uniform float uTijd,uSchaal; uniform vec4 uF; uniform vec3 uTA,uTB; varying vec3 vK;
     void main(){ vec4 mv=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*mv; float s=pow(.5+.5*sin(uTijd*(1.4+f*2.2)+f*90.),14.); vK=mix(vec3(1.),mix(uTA,uTB,step(.5,fract(f*7.))),.55)*s*uF.x; gl_PointSize=s<.02?0.:clamp(.3*uSchaal/-mv.z,2.,7.); }`,
     `varying vec3 vK; void main(){ vec2 q=abs(gl_PointCoord-.5)*2.; float k=max(0.,1.-q.x*q.y*14.-max(q.x,q.y)); gl_FragColor=vec4(vK*k*1.5,1.);${slot} }`);
+  feest.glit = feest.groep.children.at(-1);
   // ---- feestende silhouetten achter de ramen
   const pos = [], uv = [], zaadjes = [], v = new V3(); raamLijst.forEach(({ m, x, y, z, w, h }, i) => { if (tv(i * 3.7) > .74 && Math.hypot(m.elements[12] - 17.5, m.elements[14] + 6) > 3 || y > 12) return; const hoek = (a, b) => { v.set(x + a * w / 2, y + b * h, z + .086).applyMatrix4(m); pos.push(v.x, v.y, v.z); uv.push(a * .5 * w / h, b); zaadjes.push(tv(i * 1.9) * 10, w / h); }; for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]) hoek(a, b); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('q', new THREE.Float32BufferAttribute(zaadjes, 2));
@@ -5989,6 +5990,8 @@ function werkBij(dt) {
   // De trein rijdt om 22,7 s door het beeld, maakt een ronde en komt dan het station binnen. Hij stopt nergens anders dan juist aan het perron, zie station.js
   const treinHalt = kshow.aan && !!kshow.film && !!feestvolk?.aan; /* de nieuwjaarsfilm: het station is de eindhalte, de trein staat er heel de film stil aan het perron. Na de film gaan de deuren open, zoals na de show */
   const over = !treinHalt && kshow.aan && kshow.t > .3 && kshow.t < 22.2 ? 22.7 - kshow.t : 0;
+  uKerm.value = treinHalt && kshow.A > 55.98 ? .3 : 1;
+  if (feest.glit) feest.glit.visible = !treinHalt; /* in de nieuwjaarsfilm geen losse kruisjes in de sneeuw tussen het volk */
   if (treinHalt) { trein.voor = null; if (station.T.fase !== 'rijdt') station.spoed(); trein.hoek = station.stopHoek; extra.trein = 0; station.halt = 9; }
   else if (over) { if (trein.voor !== -.12) { trein.voor = -.12; let d = (((-.12 - trein.hoek) % TAU) + TAU) % TAU; while (d / over < .15) d += TAU; trein.doel = trein.hoek + d; } extra.trein = naarDoel(extra.trein, klem((trein.doel - trein.hoek) / over / trein.snelheid, 0, 5.4), dt * 1.8); }
   else { trein.voor = null; extra.trein = kshow.aan && kshow.t >= 22.2 ? showHalte(dt) ?? station.showtrein(dt) : (station.T.fase === 'rijdt' && EG.aan && (HALTE.fase || !station.T.roep) ? halteRijdt(dt, 1 + extra.feest * 1.3, trein, extra, HALTE.A + (trein.delen.at(-2).achter + trein.delen.at(-1).achter) / 2 / SPOOR, n => { if (!treinStil() && (zicht === 'trein' || zicht === 'halte' || Math.hypot(camera.position.x - Math.sin(HALTE.A) * 40, camera.position.z - Math.cos(HALTE.A) * 40) < 26)) geluid(n); }) : null) ?? station.rijdt(dt, (1 + extra.feest * 1.3) * haltHaast(dt)); }
