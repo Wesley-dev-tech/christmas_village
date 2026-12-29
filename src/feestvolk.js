@@ -122,7 +122,7 @@ b.groep_ = a.groep_;
     deel(m) { const f = m.fm; if (m.toost) return 1; if (!F.aan || !f || F.kijkt /* ze kijken naar het spektakel, niet naar elkaar */ || kshow.A < 0 || m.randWeg || f.maat.randWeg || m.inWeg || f.maat.inWeg) return 0; const u = F.tel(m); return (u > 6 ? (f.klaar ? 1 : glad(7.2, 8.6, u)) : (f.klaar ? 1 : glad(-.8, .6, u)) * (1 - glad(2.5, 3.4, u))) * glad(0, .4, kshow.A); /* de draai naar elkaar begint al voor de ronde rond is, en loopt vloeiend over de naad */ },
     // na de gewone houding: het glas in de hand, en alles wat een paar samen doet
     houding(m, t) {
-      m.klapt = 0; m.glas = m.sk = -1; if (F.aan && m.bar) { F.bar.houding(m, t); return; } if (F.aan && (m.samen || m.vanOuder)) { F.gezin(m, t); return; }
+      m.klapt = 0; m.glas = m.sk = -1; if (F.aan && m.bar) { F.bar.houding(m, t); return; } if (F.aan && (m.samen || m.vanOuder)) { F.gezin(m, t); return; } if (F.aan && F.kijkt && m.menigte && !m.gast && !m.op && !m.baan) { const p = plek(m), d = F.kijkt(p[0], p[1])[3]; if (d !== undefined) H.ry = d + (eigen(m).h(55) - .5) * .3; } /* ook de dorpelingen draaien zich naar het spektakel */
       if (!F.aan || m.gk < 0 || m.soort === 'gezin' && !m.F) return; const k = m.gk, q = k ? 1 : -1, A = kshow.A, s = m.s, p = F.deel(m); m.glas = A < 0 ? -1 : k; /* voor nul heeft niemand een glas vast */ m.kip = 0; if (vrij(m, 1 - k)) m.sk = 1 - k; if (m.toost && A > 0) { F.toost(m, t); return; }
       const e = eigen(m), [kz, kw] = keus(m, A);
       // het glas: voor de borst, en af en toe de lucht in om op iemand te toosten. Na nul gaat het vaker omhoog
