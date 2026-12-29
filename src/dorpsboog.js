@@ -81,6 +81,7 @@ export function maakDorpsboog({ T3, scene, camera, hoogte, vijver, huizen, uScha
     if (r === 2) { const q = floor(n), k = q - (((q - i) % 4) + 4) % 4; return [tik((n - k) * T, 2.2), sin(PI * n / h / 2 + i)]; }
     if (r === 3) return [.35 + .3 * sin(PI * n / h - w * 3 + i), sin(PI * n / h / 2 + i * .9)];
     const u = n / (h * 2), d = (u - floor(u)) * 1.7 - .35 - w; return [exp(-d * d * 30) * .95, .5 * sin(PI * n / h - w * 5)]; };
+  bal.castShadow = true; // ook de spiegelbol geeft een schaduw op het ijs
   const kijkt = new T3.Frustum(), kMat = new T3.Matrix4(), bolVak = new T3.Sphere(new V3(X0, 5, Z0), 11), hoogVak = new T3.Sphere(new V3(X0, 24, Z0), 28); let A = 0, bs = 0, flA = 0, tot = 0, klaar = false;
   const D_ = { g, licht, KOP, STAND, VOET, kracht: { led: 0, stip: 0, bundel: 0, laser: 0 }, aantal: () => ns };
   // avond = 0 overdag, .35 in de schemer, 1 in het donker. weg = een show of een verhaal heeft het beeld: dan staat de boog er niet. Geeft of de boog er net bij komt of net weg is (dan moet de schaduw opnieuw)

@@ -18,8 +18,8 @@ export const GROEPEN = [
   G('zwaan', 'alleen', 1.8, 'acht', [2, 0], 288, [['v', 0, '#d9d2c2', '#5a6be0', '#f4efe6', '#f7d8be', '#4a2f1d']]),
   G('remt', 'alleen', 2.1, 'oversteken', [1, 0], 336, [['k', 1, '#e8323f', '#2a3a66', '#ffd23a', '#8f5c3c', '#231c1a']], { stil: [[7.4, 1.8], [20.2, 1.8], [29, 1.6]] }),
 ];
-// hoeveel groepjes er op het ijs staan: overdag, in de schemer, 's avonds en diep in de nacht. Met de tien kunstschaatsers erbij zijn dat 12, 18, 27 en 12 mensen
-export const OPIJS = { dag: 2, schemer: 6, avond: 12, nacht: 2 };
+// hoeveel groepjes er op het ijs staan: overdag, in de schemer en in het donker. Met de tien kunstschaatsers erbij zijn dat 12, 18 en 27 mensen
+export const OPIJS = { dag: 2, schemer: 6, avond: 12 };
 export const ruimte = vorm => vorm === 'alleen' ? [[0, .5]] : vorm === 'naast' ? [[0, .82]] : vorm === 'dans' ? [[0, .72]] : vorm === 'voor' ? [[0, .86]] : [[0, .5], [.78, .5], [1.56, .5]]; // [meter achter de eerste, straal]
 // Wie er rond het ijs staat. rij W = de westkant (tussen de vijver en het spoor), rij Z = de smalle strook aan de zuidkant, rij R = rechts vooraan. Ze komen in deze volgorde toe en vertrekken in de omgekeerde: zo loopt er nooit iemand door een ander.
 // az = plek in graden rond de vijver, r = afstand tot het midden, wie = m, v of k (kind), hond = er loopt een hond mee, bank = ze zitten. vorm = waar elk staat in het groepje: [opzij, naar achter, gedraaid]. doet = wat ze graag doen, elk iets anders
@@ -46,8 +46,12 @@ export const PUBLIEK = [
   P('R', 50, 9.3, 'mv', ['choco klets wijs', 'zwaai klap om armen'], { vorm: [[-.36, .1, -.8], [.34, -.04, .55]] }),
   P('R', 26.5, 9.1, 'kvm', ['huppel tenen zwaai huppel', 'klets klap wijs dein', 'dein klets film'], { vorm: [[.76, .1, 0], [-.06, -.06, -.45], [-.68, .22, -1]], huppel: [.32, .8] }),
   P('R', 40, 9.15, 'vk', ['armen choco klap', 'spring om huppel'], { vorm: [[.34, 0, .3], [-.38, .05, -.3]], huppel: [.3, .8] }),
+  // enkel in het donker, als het echt druk wordt: een tweede rij rechts vooraan en een koppel naast de voet van de boog
+  P('R', 58, 9.25, 'vm', ['klets choco wijs', 'dein klap armen'], { vorm: [[-.32, .05, -.5], [.32, 0, .4]] }),
+  P('R', 32.5, 10.35, 'mv', ['film dein klets', 'choco zwaai klap'], { vorm: [[-.34, 0, -.45], [.33, .08, .35]] }),
+  P('R', 22, 10.3, 'vkm', ['klets wijs dein', 'tenen spring zwaai', 'klap armen klets'], { vorm: [[-.62, .04, -.35], [.02, -.1, .1], [.64, .02, .6]] }),
 ];
-export const RONDOM = { dag: { W: 4, Z: 2, R: 1 }, schemer: { W: 7, Z: 3, R: 2 }, avond: { W: 13, Z: 4, R: 3 }, nacht: { W: 3, Z: 1, R: 1 } }; // hoeveel groepjes per rij
+export const RONDOM = { dag: { W: 4, Z: 2, R: 1 }, schemer: { W: 7, Z: 3, R: 2 }, avond: { W: 13, Z: 4, R: 6 } }; // hoeveel groepjes per rij
 // hoeveel plaats de tien kunstschaatsers rond het midden van hun groepje nodig hebben op tijd u: een koppel in de dodenspiraal of bij een worp maakt een veel grotere cirkel
 const GROOT = [[1, 18.2, 24.2, 2.4], [1, 27.6, 31.4, 1.95], [4, 5.6, 9.4, 1.95], [6, 13.4, 17.2, 1.95]];
 export const nodig = (i, u) => { let r = i === 1 || i === 4 || i === 6 ? .92 : .6; for (const [j, a, b, R] of GROOT) if (i === j && u > a && u < b) r = Math.max(r, r + (R - r) * Math.min(1, (u - a) / .6, (b - u) / .6)); return r; };

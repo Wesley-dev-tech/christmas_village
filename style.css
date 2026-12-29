@@ -40,6 +40,7 @@ html[data-deel=dag] :is(#laden,#bijwerken) p{color:#fff;text-shadow:0 1px 3px #0
 @media (max-height:480px){:is(#laden,#bijwerken){--w:58vh;gap:3vh}}
 @media (prefers-reduced-motion:reduce){:is(#laden,#bijwerken) .vlok b{animation:none}:is(#laden,#bijwerken) .licht .aan{animation:aan .5s forwards}}
 canvas{background:#8d7bb0;position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+canvas.overvloei{pointer-events:none;background:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -2546,7 +2546,7 @@ function zetMensen(t) {
       const zi = inZicht(m.px < 1e5 ? m.px : m.x, 1, m.pz < 1e5 ? m.pz : m.z, 2.2) || m.soort === 'rij' || m.soort === 'schaats' && !film_; if (zi) m.groep ? pub = true : dorp = true; { const glijdt = ver3 && feestvolk.aan && (m.soort === 'schaats' || m.baan); /* wie schaatst, glijdt elk beeld door, ook van heel ver */ if (ver3 && !RAND.wissel && !glijdt && (beeldNr + i) % (feestvolk.aan ? 2 : 3)) return; if (ver3) { dtm = glijdt ? dt0 : Math.min(.1, dtn * (feestvolk.aan ? 2 : 3)); volg = 1 - Math.exp(-dtm * 11); } } /* van heel ver: iedereen om de drie beelden */ if (kshow.film && !ver3 && !RAND.wissel && !(VS.vlot && (m.soort === 'schaats' || m.soort === 'gezin')) && !(feestvolk.aan && m.soort === 'schaats') /* ook de dansers op het ijs elk beeld */) { const dx = (m.px < 1e5 ? m.px : m.x) - camera.position.x, dz = (m.pz < 1e5 ? m.pz : m.z) - camera.position.z; if (dx * dx + dz * dz > (feestvolk.aan ? (18 / Math.tan(camera.fov * Math.PI / 360) * .65) ** 2 : VS.stil ? 676 : 196)) { if ((beeldNr + i) % 2) return; dtm = Math.min(.1, dtn * 2); volg = 1 - Math.exp(-dtm * 11); } else { dtm = dt0; volg = v0_; } } else if (!ver3) { dtm = dt0; volg = v0_; } /* in een film: wie verder dan 14 meter van de camera staat (in de winterfilm 26), om de beurt */ if (zi || RAND.wissel || !film_ && (beeldNr + i) % 4 === 0 || (beeldNr + i) % 16 === 0) { teken(m, i); m.groep ? gedaanP = true : gedaanD = true; } });
     dtm = dt0; volg = v0_; zichtbaar.dorp = dorp; zichtbaar.publiek = pub; for (const m of alleMensen) if (m !== figuur.vlek) { m.visible = m.publiek ? pub && m.count > 0 : dorp && (!m.tour || VS.spel); if (m.publiek ? gedaanP : gedaanD) m.instanceMatrix.needsUpdate = true; } figuur.vlek.instanceMatrix.needsUpdate = true; }
   { const d = kermis.beurt(dtn); if (d) { const v0 = volg; dtm = d; volg = 1 - Math.exp(-dtm * 11); for (const m of kermis.inZicht) { teken(m, m.stijl); kermis.na(m); } kermis.klaar(); dtm = dtn; volg = v0; } } // enkel als de kermis in beeld is
-  { const L = dorpsvolk.beurt(dtn, t, { avond: sfeer.ster, laat: diepeNacht(), weg_: kshow.aan || kman.soort === 'verhaal' }); if (L) { const v0 = volg; for (const m of L) { dtm = m.dt1; volg = 1 - Math.exp(-dtm * 11); teken(m, m.nr); } dorpsvolk.klaar(t, dtn); dtm = dtn; volg = v0; } } // het volk op en rond de vijver
+  { const L = dorpsvolk.beurt(dtn, t, { avond: sfeer.ster, weg_: kshow.aan || kman.soort === 'verhaal' }); if (L) { const v0 = volg; for (const m of L) { dtm = m.dt1; volg = 1 - Math.exp(-dtm * 11); teken(m, m.nr); } dorpsvolk.klaar(t, dtn); dtm = dtn; volg = v0; } } // het volk op en rond de vijver
   { const d = koor.beurt(); if (d) { const v0 = volg; dtm = Math.min(d, .1); volg = 1 - Math.exp(-dtm * 11); for (const m of koor.volk) { teken(m, m.nr); koor.na(m); } koor.klaar(); dtm = dtn; volg = v0; } } // idem voor het koor
   if (gezin.some(m => !m.tour && m.F?.als)) { for (const m of gezin) if (!m.tour && m.F?.als) teken(m, mensen.indexOf(m)); for (const m of alleMensen) if (m.visible) m.instanceMatrix.needsUpdate = true; } // het gezin uit de winterfilm op de plaats van een bezoeker: pas na de kermis, anders loopt het een beeld achter op de slee
   if (VS.spel) { mensen.forEach((m, i) => { if (m.tour) teken(m, i); }); if (VS.als.size) kermis.nadien(m => gezin.find(g => g.F?.als === m)); /* wat iemand van de kermis vasthield, ligt nu in de hand van wie zijn plaats innam */ for (const m of figuur.tour) m.instanceMatrix.needsUpdate = true; figuur.vlek.instanceMatrix.needsUpdate = true; }
@@ -4111,7 +4111,7 @@ function muziekNu() {
 await adem(27);
 /* ---------- Sferen ---------- */
 const SFEREN = {
-  dag: { naam: 'Dag', boven: '#3f86c6', midden: '#9cc8e6', horizon: '#f3e4d8', hs: '#c3dcff', hg: '#a9a2b0', hi: .82, zon: '#ffe6c2', zi: 1.55, zp: [-39, 68, 33], licht: .75, lamp: .4, gloed: 0, punt: 0, ster: 0, maan: 0, vlok: '#ffffff', rook: '#f2f4fa', belicht: 1.3 },
+  dag: { naam: 'Dag', boven: '#3f86c6', midden: '#9cc8e6', horizon: '#f3e4d8', hs: '#c3dcff', hg: '#a9a2b0', hi: .82, zon: '#ffe6c2', zi: 1.75, zp: [-48, 58, 40], licht: .75, lamp: .4, gloed: 0, punt: 0, ster: 0, maan: 0, vlok: '#ffffff', rook: '#f2f4fa', belicht: 1.3 },
   dageraad: { naam: 'Dageraad', boven: '#0c1738', midden: '#2b3a74', horizon: '#54548c', hs: '#5674c8', hg: '#2c3358', hi: .74, zon: '#8fa4f0', zi: .8, zp: [-60, 40, 30], licht: 1.7, lamp: .5, gloed: .24, punt: .3, ster: .45, maan: .4, vlok: '#cfd8ff', rook: '#8d92c0', belicht: 1.0 }, // enkel in de winterfilm: vlak voor zonsopgang, zonder noorderlicht
   ochtend: { naam: 'Ochtend', boven: '#4c74ba', midden: '#c98cae', horizon: '#ffbd9a', hs: '#a9a0e6', hg: '#7a6684', hi: .84, zon: '#ffab88', zi: 1.3, zp: [-60, 40, 36], licht: 1.45, lamp: .5, gloed: .16, punt: .25, ster: .05, maan: .2, vlok: '#fff2f0', rook: '#efd3dc', belicht: 1.0 },
   schemer: { naam: 'Schemer', boven: '#223c78', midden: '#8b6cab', horizon: '#f2a58e', hs: '#8fa0ea', hg: '#6a5680', hi: .92, zon: '#ffa283', zi: 1.4, zp: [-68, 32, 36], licht: 1.45, lamp: 1, gloed: .42, punt: .8, ster: .35, maan: .55, vlok: '#f4ecff', rook: '#c9b6d6', belicht: 1 },
@@ -4123,11 +4123,17 @@ const laadbeeldOpen = () => !!$('laden') && !$('laden').classList.contains('weg'
 const SNEEUWKLEUR = { dageraad: '#7f88ba', ochtend: '#d9bfcf', dag: '#dfdfe0', schemer: '#a893bb', nacht: '#6f83bd' };
 let sfeerNaam = 'nacht', sfeer = alsSfeer(SFEREN.nacht), van = null, naar = null, sfeerT = 1;
 const film_lampen = { aan: false }; // het aantal lampen zit in elke shader: tijdens een verhaal blijven ze allemaal aan, desnoods op nul
+// In het dorp staat het licht altijd midden tussen de twee bogen van de ijsbaan, en nooit te laag: zo valt van allebei een even mooie gebogen schaduw op het ijs, overdag, in de schemer en in het donker. De films houden hun eigen licht
+const ZONKANT = 288.25 * Math.PI / 180, inFilm = () => kshow.aan || kshow.straks || !!repet.nu; let zonFilm = false;
+function zetZon() {
+  const q = sfeer.zp, plat = Math.hypot(q.x, q.z), l = q.length(); zonFilm = inFilm(); if (zonFilm) { zon.intensity = sfeer.zi * 1.5; zon.position.copy(q).multiplyScalar(1.3); return; }
+  const r = klem(.72 + (plat / q.y - 1.077) * .5, .72, .98), y = l / Math.hypot(1, r); zon.position.set(Math.sin(ZONKANT) * r * y, y, Math.cos(ZONKANT) * r * y).multiplyScalar(1.3); zon.intensity = sfeer.zi * 1.5 * Math.pow(q.y / y, .7); // hoger licht valt harder op de sneeuw: iets minder sterk
+}
 function pasSfeerToe(schaduw = true) {
   hemel.boven.value.copy(sfeer.boven); hemel.midden.value.copy(sfeer.midden); hemel.horizon.value.copy(sfeer.horizon);
   scene.fog.color.copy(sfeer.horizon).lerp(sfeer.midden, .35);
   hemi.color.copy(sfeer.hs); hemi.groundColor.copy(sfeer.hg); hemi.intensity = sfeer.hi * 1.6;
-  zon.color.copy(sfeer.zon); zon.intensity = sfeer.zi * 1.5; zon.position.copy(sfeer.zp).multiplyScalar(1.3);
+  zon.color.copy(sfeer.zon); zetZon();
   lichtMat.color.setScalar(sfeer.licht); uLamp.value = sfeer.lamp; gloedMat.color.set('#ff9a45').multiplyScalar(sfeer.gloed); randGloed.mesh?.material.color.setScalar(sfeer.gloed * 1.6);
   puntLichten.forEach(l => { if (l.userData.k) l.color.copy(l.userData.k); l.intensity = l.userData.i * sfeer.punt; l.visible = (sfeer.punt > .01 || film_lampen.aan) && (!VS.lampen || VS.lampen.includes(puntLichten.indexOf(l))); }); // VS.lampen = welke lampen dit beeld nodig heeft: elke lamp kost rekenwerk op elk beeldpunt
   sterMat.opacity = sfeer.ster; maanMat.opacity = sfeer.maan; uVlok.value.copy(sfeer.vlok); uRook.value.copy(sfeer.rook); renderer.toneMappingExposure = sfeer.belicht;
@@ -4150,6 +4156,7 @@ function volgTijd(direct, nu = new Date()) {
   if (dagritme.loopt && sfeerNaam === D.naam && getalSleutels.every(k => Math.abs(doel[k] - sfeer[k]) < .004)) return; kiesSfeer(D.naam, direct); naar = doel; dagritme.loopt = true;
 }
 function zetSfeer(dt) {
+  if (zonFilm !== inFilm()) pasSfeerToe();
   if (sfeerT >= 1) return;
   sfeerT = Math.min(1, sfeerT + dt / sfeerDuur); const u = glad(0, 1, sfeerT);
   kleurSleutels.forEach(k => sfeer[k].copy(van[k]).lerp(naar[k], u)); getalSleutels.forEach(k => sfeer[k] = van[k] + (naar[k] - van[k]) * u); sfeer.zp.copy(van.zp).lerp(naar.zp, u); pasSfeerToe(!kshow.aan || sfeerT >= 1 || (schaduwBeurt = (schaduwBeurt + 1) % (sfeerDuur > 2 ? 3 : 2)) === 1); // bij de start van de show schuift de schaduw om het andere beeld op, dat scheelt een kwart van het tekenwerk
@@ -4312,7 +4319,7 @@ const stapVerder = n => zicht === 'binnen' ? kerk.stap(n) : RONDES[zicht] ? naar
 let basisHoek = 40; const wijdeHoek = () => klem(2 * Math.atan(2 / 4.1 / camera.aspect) * 180 / Math.PI, 50, 80);
 function zetHoek(dt) {
   if (zicht === 'show' && !vlucht) { uSchaal.value = scherm.h * pr / (2 * Math.tan(camera.fov * Math.PI / 360)); return; } // elke opname heeft haar eigen beeldhoek
-  const wijd = wijdeHoek(), wil = zicht === 'kman' && kman.fov ? kman.fov : zicht === 'markt' ? wijd * wandel.zoom : zicht === 'binnen' ? wijd * kerk.loop.zoom : loop.aan ? meng(basisHoek, wijd, loop.breed) * loop.zoom : zicht === 'kerstman' && !kaart.aan ? meng(basisHoek, wijd, paarBreed()) : RONDES[zicht] && !kaart.aan ? wijd * kw.zoom : zicht === 'kerk' && !kaart.aan ? Math.max(wijd, 64) : zicht === 'halte' && !kaart.aan ? meng(basisHoek, wijd, .8) : zicht === 'dorp' && !kaart.aan ? dorpHoek() : basisHoek;
+  const wijd = wijdeHoek(), wil = zicht === 'kman' && kman.fov ? kman.fov : zicht === 'markt' ? wijd * wandel.zoom : zicht === 'binnen' ? wijd * kerk.loop.zoom : loop.aan ? meng(basisHoek, wijd, loop.breed) * loop.zoom : zicht === 'kerstman' && !kaart.aan ? meng(basisHoek, wijd, paarBreed()) : RONDES[zicht] && !kaart.aan ? wijd * kw.zoom : zicht === 'kerk' && !kaart.aan ? Math.max(wijd, 64) : zicht === 'halte' && !kaart.aan ? meng(basisHoek, wijd, .8) : zicht === 'dorp' && !kaart.aan ? dorpHoek() : zicht === 'vijver' && !kaart.aan ? baanHoek() : basisHoek;
   if (Math.abs(camera.fov - wil) < .02) return; camera.fov += (wil - camera.fov) * (dt > 0 ? 1 - Math.exp(-dt * 4) : 1); if (Math.abs(camera.fov - wil) < .05) camera.fov = wil;
   uSchaal.value = scherm.h * pr / (2 * Math.tan(camera.fov * Math.PI / 360));
 }
@@ -4367,9 +4374,10 @@ function heleVijver(h, breed) { // zo ver weg dat de vijver in de breedte op elk
   const f = meng(basisHoek, wijdeHoek(), breed) * Math.PI / 360, zij = 1.1 * (1 - glad(.8, 1.3, camera.aspect)), ver = klem(9.7 / (Math.tan(f) * Math.min(camera.aspect, 1.15)), 15, 46), op = .6;
   const x = VIJVER.x - Math.cos(h) * zij, z = VIJVER.z + Math.sin(h) * zij; return [new V3(x, .4, z), new V3(x + Math.sin(h) * Math.cos(op) * ver, .4 + Math.sin(op) * ver, z + Math.cos(h) * Math.cos(op) * ver)]; // een tikje opzij: links van de vijver staan de meeste toeschouwers, en die horen er helemaal bij
 }
-function baanBeeld() { // de knop IJsbaan: tussen twee voeten van de boog door, met beide bogen, de spiegelbol, het hele ijs en daarachter het podium en de toegangspoort
-  const f = basisHoek * Math.PI / 360, h = 300 * Math.PI / 180, op = .45, ver = klem(7.7 / (Math.tan(f) * Math.min(camera.aspect, 1.1)), 24.5, 48), y = meng(3, 2.4, 1 - glad(.8, 1.3, camera.aspect));
-  const x = VIJVER.x - Math.cos(h) * .7, z = VIJVER.z + Math.sin(h) * .7; return [new V3(x, y, z), new V3(x + Math.sin(h) * Math.cos(op) * ver, y + Math.sin(op) * ver, z + Math.cos(h) * Math.cos(op) * ver)];
+const baanHoek = () => meng(basisHoek, wijdeHoek(), .6 * (1 - glad(.7, 1.1, camera.aspect)));
+function baanBeeld() { // de knop IJsbaan: recht vooraan tussen twee voeten van de boog, zodat beide bogen gelijk in beeld staan, met de spiegelbol in het midden en het hele ijs eronder
+  const f = baanHoek() * Math.PI / 360, h = 18.25 * Math.PI / 180, op = .4, ver = klem(8.9 / (Math.tan(f) * Math.min(camera.aspect, 1.15)), 21, 40), y = meng(3.2, 5, 1 - glad(.7, 1.1, camera.aspect));
+  return [new V3(VIJVER.x, y, VIJVER.z), new V3(VIJVER.x + Math.sin(h) * Math.cos(op) * ver, y + Math.sin(op) * ver, VIJVER.z + Math.cos(h) * Math.cos(op) * ver)];
 }
 function routePunt(u, uitP, uitD) { // vloeiende kromme door alle punten, geeft de beeldbreedte terug
   const n = ROUTE.length; u = ((u % RONDE) + RONDE) % RONDE; let i = n - 1; while (ROUTE[i].u > u) i--;
@@ -5503,7 +5511,13 @@ Object.assign(ACTIES, {
 
 await adem(28);
 /* ---------- Knoppen ---------- */
-$('k-sfeer').onclick = () => { const r = ['nacht', 'dag', 'schemer']; kiesSfeer(r[(r.indexOf(sfeerNaam) + 1) % 3], rustig); dagritme.zelf = dagdeel().naam; geluid('plop'); };
+// Wie een ander tijdstip kiest, ziet het ene beeld zacht overvloeien in het andere: met ander licht, en meteen ook met meer of minder volk
+function overvloei() {
+  if (rustig || document.hidden || kshow.aan) return; const c = document.createElement('canvas'), k = Math.min(1, 1400 / Math.max(doek.width, doek.height)); c.width = Math.round(doek.width * k); c.height = Math.round(doek.height * k);
+  try { teken(); c.getContext('2d').drawImage(doek, 0, 0, c.width, c.height); } catch { return; }
+  document.querySelectorAll('.overvloei').forEach(q => q.remove()); c.className = 'overvloei'; c.setAttribute('aria-hidden', 'true'); doek.after(c); c.animate([{ opacity: 1 }, { opacity: 1, offset: .15 }, { opacity: 0 }], { duration: 1500, easing: 'ease-in-out' }).onfinish = () => c.remove();
+}
+$('k-sfeer').onclick = () => { const r = ['nacht', 'dag', 'schemer']; overvloei(); kiesSfeer(r[(r.indexOf(sfeerNaam) + 1) % 3], true); dorpsvolk.verspring(); dagritme.zelf = dagdeel().naam; geluid('plop'); };
 let sneeuwStand = 1; // 0 = droog, 1 = sneeuw, 2 = storm
 $('k-sneeuw').onclick = () => { sneeuwStand = (sneeuwStand + 1) % 3; $('k-sneeuw').setAttribute('aria-pressed', sneeuwStand > 0); if (sneeuwStand === 2) geluid('wind'); else geluid('plop'); meld(['Geen sneeuw', 'Het sneeuwt', 'Sneeuwstorm!'][sneeuwStand], 1500); };
 $('k-kerstman').onclick = () => keuze.hidden ? openKerstman() : sluitKeuze();
@@ -6135,7 +6149,6 @@ leefStation(station, { uur: () => VS.uur, springt, kant, tint: () => [uTA.value,
 /* ---------- Tijd ---------- */
 let klokTik = 0, wasPeriode = periode().soort + periode().feest + magAftellen(); zetWens(periode());
 const dorpsboog = maakDorpsboog({ T3: THREE, scene, camera, hoogte, vijver: VIJVER, huizen: HUIZEN.map(h => ({ x: h.x, z: h.z, ry: h.ry, w: h.w + .8, d: h.d + .8, h: h.h + h.g + .8 })), uSchaal, rustig }), IJSKIJK = () => { const L = []; for (const m of mensen) if ((m.soort === 'schaats' || m.soort === 'foto') && m.px < 1e4 && Math.hypot(m.px - VIJVER.x, m.pz - VIJVER.z) < 10) L.push([m.px, 1.15 * m.s, m.pz]); for (const m of dorpsvolk.mensen) if (m.er && Math.hypot(m.X - VIJVER.x, m.Z - VIJVER.z) < 7) L.push([m.X, 1.15 * m.s, m.Z]); return L; };
-const diepeNacht = () => { const u = new Date().getHours() + new Date().getMinutes() / 60; return (u >= 23.5 || u < 6.5) && !dagritme.zelf && !dagritme.uit; }; // na half twaalf 's nachts wordt het stiller op het ijs, tenzij iemand zelf het donker kiest
 const basisSter = new V3(0, 12.5, 0), naarDoel = (nu, doel, v) => nu + (doel - nu) * Math.min(1, v);
 function werkBij(dt) {
   uTijd.value += dt; const t = uTijd.value, m = stil.muziek; dorpsmaat.stap(dt, kshow.aan ? null : muziekNu());
