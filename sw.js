@@ -1,7 +1,7 @@
 // Service worker: het dorp werkt ook zonder internet.
 // Alles komt meteen uit de cache, dus het dorp opent zonder op het netwerk te wachten. Een nieuwe versie haalt src/pwa.js op de achtergrond binnen, altijd als een geheel.
 importScripts('src/aftelklok.js'); // de kalender: welke showmuziek hoort bij vandaag
-const CACHE = 'kerstdorp-32';
+const CACHE = 'kerstdorp-33';
 const BESTANDEN = [
   './',
   'index.html',
@@ -130,6 +130,22 @@ const BESTANDEN = [
   'stem/volk/konijnK.mp3',
   'stem/volk/verhaalK.mp3',
   'stem/volk/zie.mp3',
+  'stem/volk/champM.mp3',
+  'stem/volk/champM2.mp3',
+  'stem/volk/champM3.mp3',
+  'stem/volk/champM4.mp3',
+  'stem/volk/champNM.mp3',
+  'stem/volk/kchaK.mp3',
+  'stem/volk/kchaM.mp3',
+  'stem/volk/kchaM2.mp3',
+  'stem/volk/kchaM3.mp3',
+  'stem/volk/kchaV.mp3',
+  'stem/volk/kchaV2.mp3',
+  'stem/volk/klinkK.mp3',
+  'stem/volk/klinkM.mp3',
+  'stem/volk/klinkV.mp3',
+  'stem/volk/neusV.mp3',
+  'stem/volk/rozeK.mp3',
   'stem/volk/zuurstok.mp3'
 ];
 // De muziek van de show verschilt per periode: enkel die van nu en wat al eens gebruikt is, wordt bewaard. Zonder internet is show.mp3 de reserve

@@ -317,6 +317,23 @@ export const VOLK = {
   ovenE: { tekst: 'Pas op, de bakplaat is heet!', duur: 1.59, mond: '969512283943964758752410' },
   ovenE2: { tekst: 'Goudbruin, precies goed!', duur: 1.67, mond: '3698749977426666776393310' },
   glazE: { tekst: 'Een toefje glazuur, en smullen maar!', duur: 2.1, mond: '7396584956865200555559987753210' },
+  // de champagnebar op de kerstmarkt
+  champM: { tekst: 'Een glaasje champagne?', duur: 1.66, mond: '4589845683974521111636420' },
+  champM2: { tekst: 'Voorzichtig, hij bruist nog!', duur: 2.15, mond: '524288559326421223857967345532000' },
+  champM3: { tekst: 'En voor de kinderen: kinderchampagne!', duur: 2.35, mond: '118546644297996210009769475354421000' },
+  champM4: { tekst: 'Vers uit de ijsemmer!', duur: 1.57, mond: '111993326846554223321100' },
+  champNM: { tekst: 'Op een schitterend nieuwjaar!', duur: 1.7, mond: '84434653395998456564211100' },
+  kchaV: { tekst: 'Twee glaasjes champagne, graag!', duur: 1.77, mond: '368769856468579654253212100' },
+  kchaV2: { tekst: 'Kijk eens hoe mooi dat bruist!', duur: 2.23, mond: '2455155599985545785456764634333100' },
+  klinkV: { tekst: 'Kom, we klinken op ons!', duur: 2.07, mond: '23109974323456188739934643221000' },
+  neusV: { tekst: 'Oei, de bubbels kriebelen in mijn neus!', duur: 2.66, mond: '4889631168635447441987479897855655333100' },
+  kchaM: { tekst: 'Mmm, lekker fris!', duur: 1.98, mond: '375389964434543852269855542100' },
+  klinkM: { tekst: 'Schol, op de vriendschap!', duur: 1.74, mond: '246987421109748597337311000' },
+  kchaM2: { tekst: 'Doe mij er ook maar eentje!', duur: 1.32, mond: '23568997278753332100' },
+  kchaM3: { tekst: 'En een roze voor onze kleine!', duur: 1.96, mond: '796525654798875798563653221000' },
+  rozeK: { tekst: 'Mijn bubbels zijn roze!', duur: 1.73, mond: '255428566487899879769751000' },
+  klinkK: { tekst: 'Mag ik ook klinken?', duur: 1.3, mond: '62284927843963463000' },
+  kchaK: { tekst: 'Kinderchampagne, joepie!', duur: 1.99, mond: '784977873695457422561679642100' },
 };
 // De kerstman leest de brief voor: stukken (stem/brief/<naam>.mp3) die je achter elkaar plakt, zoals open + lieve + wensen + antwoord. duur = precies zo lang als het stuk na het plakken telt
 export const BRIEF = {

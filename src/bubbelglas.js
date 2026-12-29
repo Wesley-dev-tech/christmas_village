@@ -1,0 +1,18 @@
+// De champagneglazen van de bar op de kerstmarkt, dezelfde als in de nieuwjaarsfilm. Volwassenen: een hoge flute met goudgele champagne, met belletjes die opstijgen en een schuimrandje. Kinderen: een korter, ronder glas met kinderchampagne, helder framboosroze.
+// Beide vormen zitten in een vlak: elk glas kiest zelf welke het toont (aJ), zo blijft het bij twee tekenopdrachten. De oorsprong is waar de hand het vasthoudt
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+export function maakGlazen(THREE, N) {
+  const draai = (P, soort, n = 8, m = 1.2) => { const g = new THREE.LatheGeometry(P.map(([x, y]) => new THREE.Vector2(x * m, y * m)), n); g.deleteAttribute('uv'); g.setAttribute('aV', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(soort), 1)); return g; };
+  const jong_ = new THREE.InstancedBufferAttribute(new Float32Array(N), 1), KIES = 'attribute float aV,aJ;', kiest = 'if(abs(aV-aJ)>.5) transformed=vec3(0.);';
+  const glasM = new THREE.MeshBasicMaterial({ color: '#e4eeff', transparent: true, opacity: .3, depthWrite: false, side: THREE.DoubleSide }); glasM.customProgramCacheKey = () => 'feestglas'; glasM.onBeforeCompile = q => { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\n' + KIES).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + kiest); };
+  const glas = new THREE.InstancedMesh(mergeGeometries([draai([[.0001, -.072], [.038, -.077], [.0062, -.07], [.0055, .012], [.017, .03], [.0255, .066], [.0295, .115], [.0295, .16], [.0268, .2]], 0), draai([[.0001, -.05], [.036, -.054], [.0075, -.047], [.007, -.004], [.026, .01], [.041, .04], [.0425, .066], [.036, .1], [.0335, .108]], 1)]), glasM, N);
+  const sapT = { value: 0 }, sap = new THREE.InstancedMesh(mergeGeometries([draai([[.0001, .02], [.0135, .031], [.022, .066], [.0258, .115], [.0261, .162], [.0001, .1625]], 0), draai([[.0001, .003], [.0235, .014], [.0375, .042], [.0388, .066], [.0355, .084], [.0001, .0845]], 1)]), new THREE.ShaderMaterial({ uniforms: { uT: sapT },
+    vertexShader: `${KIES} varying vec3 vP; varying float vJ,vZ,vD; uniform float uT; void main(){ vec3 transformed=position; ${kiest} vJ=aJ; vP=position/1.2; vZ=fract(instanceMatrix[3].x*3.1+instanceMatrix[3].z*1.7); vec4 q=modelViewMatrix*instanceMatrix*vec4(transformed,1.); vD=-q.z; gl_Position=projectionMatrix*q; }`,
+    fragmentShader: `varying vec3 vP; varying float vJ,vZ,vD; uniform float uT; float lt(vec2 q){ return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453); }
+      void main(){ float top=mix(.1615,.084,vJ), y=clamp(vP.y/top,0.,1.), a=atan(vP.x,vP.z)/6.2832+.5; vec3 k=mix(mix(vec3(.88,.27,.01),vec3(1.,.5,.07),y),mix(vec3(.85,.02,.12),vec3(1.,.09,.26),y),vJ);
+        float b=0.; for(int i=0;i<2;i++){ float f=float(i), n=mix(9.,11.,vJ)+f*4., x=a*n+f*.37, c=floor(x), h=lt(vec2(c,f+vZ)), z=vP.y*mix(46.,52.,vJ)-uT*(1.6+1.3*h)+h*13., r=lt(vec2(c,floor(z)+f*9.)); vec2 q=vec2(fract(x)-.5-.24*(r-.5),(fract(z)-.5)*.62); b+=smoothstep(.2,.07,length(q))*step(.34,r); } // belletjes die in rijtjes opstijgen
+        k=mix(k,mix(vec3(1.,.93,.66),vec3(1.,.72,.8),vJ),min(1.,b)*.85*smoothstep(9.,4.,vD)); k=mix(k,mix(vec3(1.,.95,.8),vec3(1.,.82,.88),vJ),smoothstep(top-mix(.01,.006,vJ),top-.002,vP.y)*.85); /* het schuimrandje */ gl_FragColor=vec4(k*(1.+.12*vJ),1.);
+      #include <colorspace_fragment>
+      }` }), N); for (const m of [sap, glas]) m.geometry.setAttribute('aJ', jong_); jong_.setUsage(THREE.DynamicDrawUsage);
+  for (const m of [sap, glas]) { m.frustumCulled = false; m.visible = false; m.count = 0; } glas.renderOrder = 2; return { sap, glas, jong: jong_, tijd: sapT };
+}
