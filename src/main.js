@@ -5965,7 +5965,7 @@ const lasers = maakLasers({ THREE, scene, uTijd, uSchaal, hoogte }); // enkel vo
 const kGoud = new THREE.Color('#ffd877'), KMOLEN0 = [new THREE.Color('#5fe0ff'), new THREE.Color('#ff5ad0')];
 
 /* ---------- Reizigers en dienstregeling, zie station.js ---------- */
-const slagbomen = maakSlagbomen({ Bouw, mergeGeometries, scene, dorp: overwegBouw, SPOOR, trein, extra, strik, popMat, camera, geluid, hoorbaar: () => !treinStil() && !kshow.aan && !kman.soort, oversteken: [ // de hoofdweg, en het voetpad naast het station
+const slagbomen = maakSlagbomen({ Bouw, mergeGeometries, scene, dorp: overwegBouw, SPOOR, trein, extra, strik, popMat, camera, geluid, hoorbaar: () => !treinStil() && !kshow.aan && !kman.soort, open: () => kshow.aan && !!kshow.film && !!feestvolk?.aan, oversteken: [ // de hoofdweg, en het voetpad naast het station
   { a: 0, kruis: true, planken: 2.05, bomen: [[2.5, 2.25, 2.35], [-2.5, 2.25, 2.35], [2.5, -2.0, 2.35], [-2.5, -2.0, 2.35]] }, { a: STATION + 14.1 / SPOOR, kruis: true, bomen: [[1.65, 2.25, 1.5], [-1.65, 2.25, 1.5], [1.65, -2.0, 1.5], [-1.65, -2.0, 1.5]] }] });
 slagbomen.oversteken.forEach((o, nr) => { for (const [q, w] of o.bomen) { const h = o.a + q / SPOOR; raakvlak('slagboom', .9, 2.6, .9, Math.sin(h) * (SPOOR + w), 0, Math.cos(h) * (SPOOR + w), o.a, { laag: 1, nr }); } });
 overwegBouw.klaar(scene, true, vastMat);
@@ -5985,8 +5985,10 @@ function werkBij(dt) {
   extra.storm = naarDoel(extra.storm, sneeuwStand === 2 ? 1 : 0, dt * 1.2); uWind.value += dt * (1 + extra.storm * 2.5);
   uDrift.value.y += dt * (1 + extra.storm * 2.2); uDrift.value.x += dt * (.55 + extra.storm * 13);
   // De trein rijdt om 22,7 s door het beeld, maakt een ronde en komt dan het station binnen. Hij stopt nergens anders dan juist aan het perron, zie station.js
-  const over = kshow.aan && kshow.t > .3 && kshow.t < 22.2 ? 22.7 - kshow.t : 0;
-  if (over) { if (trein.voor !== -.12) { trein.voor = -.12; let d = (((-.12 - trein.hoek) % TAU) + TAU) % TAU; while (d / over < .15) d += TAU; trein.doel = trein.hoek + d; } extra.trein = naarDoel(extra.trein, klem((trein.doel - trein.hoek) / over / trein.snelheid, 0, 5.4), dt * 1.8); }
+  const treinHalt = kshow.aan && !!kshow.film && !!feestvolk?.aan; /* de nieuwjaarsfilm: het station is de eindhalte, de trein staat er heel de film stil aan het perron. Na de film gaan de deuren open, zoals na de show */
+  const over = !treinHalt && kshow.aan && kshow.t > .3 && kshow.t < 22.2 ? 22.7 - kshow.t : 0;
+  if (treinHalt) { trein.voor = null; if (station.T.fase !== 'rijdt') station.spoed(); trein.hoek = station.stopHoek; extra.trein = 0; station.halt = 9; }
+  else if (over) { if (trein.voor !== -.12) { trein.voor = -.12; let d = (((-.12 - trein.hoek) % TAU) + TAU) % TAU; while (d / over < .15) d += TAU; trein.doel = trein.hoek + d; } extra.trein = naarDoel(extra.trein, klem((trein.doel - trein.hoek) / over / trein.snelheid, 0, 5.4), dt * 1.8); }
   else { trein.voor = null; extra.trein = kshow.aan && kshow.t >= 22.2 ? showHalte(dt) ?? station.showtrein(dt) : (station.T.fase === 'rijdt' && EG.aan && (HALTE.fase || !station.T.roep) ? halteRijdt(dt, 1 + extra.feest * 1.3, trein, extra, HALTE.A + (trein.delen.at(-2).achter + trein.delen.at(-1).achter) / 2 / SPOOR, n => { if (!treinStil() && (zicht === 'trein' || zicht === 'halte' || Math.hypot(camera.position.x - Math.sin(HALTE.A) * 40, camera.position.z - Math.cos(HALTE.A) * 40) < 26)) geluid(n); }) : null) ?? station.rijdt(dt, (1 + extra.feest * 1.3) * haltHaast(dt)); }
   if (over || kman.soort === 'verhaal' && film.F.trein) station.spoed(); if (HALTE.fase && (kshow.aan && !(kshow.A > 40 && kshow.A < 62) || kman.soort === 'verhaal' && film.F.trein)) halteWeg();
   if (kman.soort === 'verhaal' && film.F.trein) { trein.thuis ??= trein.hoek; trein.hoek = film.F.trein.a; extra.trein = film.F.trein.v; } else { if (trein.thuis !== undefined) { trein.hoek = trein.thuis; trein.thuis = undefined; extra.trein = 1; } trein.hoek += trein.snelheid * extra.trein * dt; } zetTrein(); slagbomen.zet(dt); uTrein.value.set(trein.hoek, trein.snelheid * extra.trein, SPOOR);
