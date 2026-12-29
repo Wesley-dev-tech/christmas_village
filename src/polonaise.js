@@ -13,7 +13,7 @@ export function weg(P) {
 export const plek = (S, j, A) => S.s0 + S.v * (A - S.van) - j * PAS;
 // een polonaise maken: P = de weg, begin = hoe ver de eerste op die weg staat bij het begin van het beeld. laan = de strook die vrij blijft: het publiek staat overal minstens 1,3 meter van de rij
 export const VRIJ = 1.42;
-export function slinger({ P, n, v, van, begin, wenkt = null }) { const w = weg(P), S = { weg: w, n, v, van, s0: begin * w.lang, wenkt }, laan = []; for (let s = max(0, S.s0 - n * PAS - .5); s < w.lang; s += .4) laan.push([...w.op(s), VRIJ]); S.laan = laan; return S; }
+export function slinger({ P, n, v, van, begin, wenkt = null, reserve = 20 }) { const w = weg(P), S = { weg: w, n, v, van, s0: begin * w.lang, wenkt, reserve }, laan = []; for (let s = max(0, S.s0 - n * PAS - .5); s < w.lang; s += .4) laan.push([...w.op(s), VRIJ]); S.laan = laan; return S; }
 export function maakPolonaise({ H, stapt, staat, grijp, naar, lacht, kshow, hoogte, camera }) {
   return (m, t) => {
     const { S, j } = m.pol, A = kshow.A, na = j * .045, s = plek(S, j, A), kind = m.kind, sl = m.s, W = S.weg, [x, z] = W.op(s), ry = W.kop(s), voor = S.leden[j - 1], achterKind = !!voor?.kind, volgt = !kind && !achterKind && !!S.leden[j - 2]?.kind;
