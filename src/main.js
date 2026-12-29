@@ -6021,7 +6021,7 @@ function feestGehad(dag = dagNu()) { if (window.__stil || feestDag === dag) retu
 let feestWacht = false, laatsteTik = -1e9; for (const n of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(n, e => { if (n !== 'pointermove' || e.buttons) laatsteTik = performance.now(); }, { passive: true });
 const showDag = (P = periode()) => P.feest || P.soort === 'eindejaar'; // op deze dagen komt het cadeau een keer per dag vanzelf
 try { if (sessionStorage.getItem('kerstdorp-gezien') && showDag()) feestGehad(); sessionStorage.removeItem('kerstdorp-gezien'); } catch { /* opslag niet beschikbaar */ }
-const magVanzelf = () => showDag() && feestDag !== dagNu() && !window.__stil && !(periode().soort === 'eindejaar' && totMiddernacht() < 180); /* vlak voor middernacht begint de eindejaarsshow niet meer vanzelf: dan is het wachten op het nieuwe jaar */ feestWacht = magVanzelf();
+const magVanzelf = () => showDag() && feestDag !== dagNu() && !window.__stil; /* tot middernacht is dat de eindejaarsshow, daarna de nieuwjaarsfilm */ feestWacht = magVanzelf();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && magVanzelf()) feestWacht = true; }); // de app bleef open staan en het is een nieuwe feestdag
 const bezet = () => kshow.aan || kshow.straks || !!repet.nu || !cadeau.hidden || slee.t >= 0 || ['markt', 'slee', 'kerstman', 'kman', 'binnen'].includes(zicht) || !keuze.hidden || !!voor.naam && voor.naam !== 'klok' /* de twaalf slagen van middernacht luiden gewoon door terwijl het cadeau klaarligt */ || vingers.size > 0 || performance.now() - laatsteTik < 2500;
 function zetFeestdag() {
