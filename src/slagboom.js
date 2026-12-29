@@ -4,7 +4,7 @@ const { sin, cos, PI, abs, atan2 } = Math, TAU = PI * 2, RODE = '#c4263a', CREME
 const TREIN = 26.6, NEUS = 2.7; // lengte van de trein, en hoever de neus voor trein.hoek uitsteekt
 
 // een oversteek: a = hoek op het spoor, bomen = [meter naast het midden, meter van het spoor (plus = buiten), lengte van de arm]
-export function maakSlagbomen({ Bouw, mergeGeometries, scene, dorp: b, SPOOR, trein, extra, strik, groen, popMat, oversteken, geluid, hoorbaar, camera }) {
+export function maakSlagbomen({ Bouw, mergeGeometries, scene, dorp: b, SPOOR, trein, extra, strik, groen, popMat, oversteken, geluid, hoorbaar, open = () => false, camera }) {
   const armen = [], om = d => atan2(sin(d), cos(d));
   for (const o of oversteken) { o.dicht = 0; if (o.planken) for (const q of [-1.35, -.95, -.35, 0, .35, .95, 1.35]) { const n = 5, d = o.planken * 2 / n; for (let i = 0; i < n; i++) { const h = o.a + (-o.planken + (i + .5) * d) / SPOOR; b.doos(d * (1 + q / SPOOR) + .012, .17, .32, sin(h) * (SPOOR + q), 0, cos(h) * (SPOOR + q), q % .7 ? '#8a5f44' : '#7b5238', { ry: h }); } } // houten vloer tussen de sporen
     for (const [s, q, l, lamp = true] of o.bomen) {
@@ -29,7 +29,7 @@ export function maakSlagbomen({ Bouw, mergeGeometries, scene, dorp: b, SPOOR, tr
   function zet(dt) {
     t += dt; const vaart = abs(trein.snelheid * extra.trein) * SPOOR; let sleutel = '';
     for (const o of oversteken) {
-      const neus = om(trein.hoek - o.a) * SPOOR + NEUS, staart = neus - TREIN; o.wil = neus > -(3.5 + vaart * 5.2) && staart < 1.6 || t < (o.tot || 0) ? 1 : 0; // al dicht voor de trein er is
+      const neus = om(trein.hoek - o.a) * SPOOR + NEUS, staart = neus - TREIN; o.wil = neus > -(3.5 + vaart * 5.2) && staart < 1.6 || t < (o.tot || 0) ? 1 : 0; if (open()) o.wil = 0; /* in de nieuwjaarsfilm staan ze heel de tijd open: de trein staat dan ver weg, en het volk feest over de overweg */ // al dicht voor de trein er is
       o.dicht = Math.max(0, Math.min(1, o.dicht + (o.wil ? dt / 1.9 : -dt / 2.3))); sleutel += o.dicht.toFixed(3) + (o.wil || o.dicht > 0 ? Math.floor(t * 2.4) % 2 : 'w' + Math.floor(t * .75) % 2);
     }
     if (sleutel === vorig) return; vorig = sleutel;
