@@ -2396,7 +2396,7 @@ function zetMensen(t) {
         zetIn(m.opDij, k, bot(mP, aS, aE, 1, s)); zetIn(m.opScheen, k, bot(mP, aE, aT, 1, s)); zetIn(m.opVoet, k, maakM(mO, q * .515, HEUP - .45, .09, -.12, q * .22, 0).premultiply(mB));
       } else {
       // been, met een enkel die vlak staat of de tenen strekt
-      maakM(mO, q * .088 * (schaats ? .8 : 1), HEUP, 0, b[0], 0, q * b[2]).premultiply(mB); zetIn(m.opDij, k, mP.copy(mO).scale(sH.set(dik, 1, dik)));
+      const pak_ = VS.duo && m.romp === 'pak'; /* wie voorover leunt in een kort jasje: de dij zit iets naar voor en is iets smaller, anders steekt de broek achteraan door de stof */ maakM(mO, q * .088 * (schaats ? .8 : 1), HEUP - (pak_ ? .012 : 0), pak_ ? .034 * klem((H.buk - .1) / .25, 0, 1) : 0, b[0], 0, q * b[2]).premultiply(mB); zetIn(m.opDij, k, mP.copy(mO).scale(sH.set(dik * (pak_ ? .84 : 1), 1, dik * (pak_ ? .74 : 1))));
       maakM(mD, 0, -DIJ, 0, b[1], 0, 0); mO.multiply(mD); zetIn(m.opScheen, k, mP.copy(mO).scale(sH.set(dik, 1, dik)));
       const vlak = (1 - glad(.05, .3, rm - (k ? r1 : r0))) * (1 - m.los) * (H.y > .05 && schaats ? 0 : 1); maakM(mD, 0, -SCHEEN, 0, VOET[k] !== null ? VOET[k] - b[0] - b[1] : meng(schaats ? .62 : .12, -(b[0] + b[1]), vlak), (m.uit || 0) * q + VDRAAI[k] + (m.vry ? m.vry[k] : 0), -q * b[2] * vlak * .8); mO.multiply(mD); zetIn(m.opVoet, k, mO);
       }
