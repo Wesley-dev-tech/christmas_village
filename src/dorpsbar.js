@@ -7,7 +7,7 @@ import { CHAMPAGNEPLEK } from './champagnekraam.js';
 export const BARPLEK = { ...CHAMPAGNEPLEK, h: CHAMPAGNEPLEK.h - TAU }; // aan de andere kant van de kerkdeur dan het koor. h loopt mee in de wandelvolgorde van de markt
 export const BARGAST = ['vm', 'mvk', 'vv', 'mvkk', 'mm', 'vkm', 'vm']; // wie er langskomt
 export const BARDRUK = { dag: 2, schemer: 2, avond: 2, nacht: 1 }; // hoeveel groepjes er tegelijk staan te drinken
-const STA = [[.98, 1.92], [-.8, 1.92]], OPST = [, [[0, 0]], [[-.36, -.2], [.36, -.2]], [[-.36, -.2], [0, .36], [.36, -.2]], [[-.46, -.15], [-.2, .3], [.2, .33], [.46, -.15]]], RONDE = 11; // twee vaste plaatsen aan de toog, rechts en links (hoogstens drie) van de schenker: zo zie je hem altijd vrij staan. Grote mensen aan de buitenkant, kinderen ertussen en ervoor. Om de elf seconden klinken ze
+const STA = [[.93, 1.92], [-.8, 1.92]], OPST = [, [[0, 0]], [[-.36, -.2], [.36, -.2]], [[-.36, -.2], [0, .36], [.36, -.2]], [[-.46, -.15], [-.2, .3], [.2, .33], [.46, -.15]]], RONDE = 11; // twee vaste plaatsen aan de toog, rechts en links (hoogstens drie) van de schenker: zo zie je hem altijd vrij staan. Grote mensen aan de buitenkant, kinderen ertussen en ervoor. Om de elf seconden klinken ze
 const AANLOOP = [[15.5, -20.3], [10.6, -20.2], [7.7, -17.9], [6.4, -14.7], [6.3, -12.2], [6.25, -10.1]]; // tussen twee huizen door, in de wereld
 // achter de toog om: waar elk staat om te bestellen, en waar zijn glas op het blad komt. Voor de emmer met ijs en het dienblad langs, zie champagnekraam.js
 const RIJ = [[, [.7], [.62, 1.24], [.52, .92, 1.34], [.42, .76, 1.08, 1.42]], [, [-.6], [-1.12, -.5], [-1.16, -.8, -.44]]], BLAD = [[, [.4], [.38, .95], [.36, .9, 1.25], [.36, .88, 1.13, 1.38]], [, [-.6], [-.72, -.42], [-.74, -.54, -.34]]];
