@@ -37,7 +37,7 @@ export function maakIjsduo({ VDRAAI,  THREE, scene, H, HAND, POSE, mengPose, sla
     const wie = r === 8 ? 0 : 1; m.spin = m.uit = m.los = 0; t = klem(t, -.75, 8.4);
     const q = stand(wie, t), o = stand(1 - wie, t), hef = HEF(t), hand = 1 - glad(2.0, 2.3, t); let ry = q.r;
     // ---- de basis: lange slagen, elk in zijn eigen ritme, en leunen in de bocht
-    const vaart = glad(.5, 2, q.v), fase = wie ? q.s * TAU / 4.7 + 2.5 : q.s * TAU / 4.1 + .4; slagen(fase, .95 * vaart * (1 - .75 * glad(6.2, 6.8, t)), klem(-q.dr / 2.2, -1, 1) * .7); mengPose(POSE.stil, (1 - vaart) * (t > 5 ? 1 : 0)); H.buk *= .8;
+    const vaart = glad(.5, 2, q.v), fase = wie ? q.s * TAU / 4.7 + 2.5 : q.s * TAU / 4.1 + .4; slagen(fase, .95 * vaart * (1 - .75 * glad(6.2, 6.8, t)) * (wie ? 1 : 1 - .85 * demp(t, 5.2, 5.5, 6.3, 6.9)) /* na de lift glijdt ze op twee voeten verder: zo komt haar schaats niet tegen zijn schoen */, klem(-q.dr / 2.2, -1, 1) * .7); mengPose(POSE.stil, (1 - vaart) * (t > 5 ? 1 : 0)); H.buk *= .8;
     H.lz -= klem(atan(q.v * q.dr / 9.8), -.5, .5) * .85 * (1 - hef * .5) * (wie ? 1 : 1 - glad(4.4, 4.7, t) * (1 - glad(6.3, 6.6, t)));
     if (wie === 0) {
       mengPose(ZWEEF, demp(t, .75, 1.2, 1.75, 2.15)); // een lange zweefstand in de grote bocht
