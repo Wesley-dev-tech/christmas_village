@@ -5,7 +5,7 @@ export const STIL = [32.2, 39.8]; // de kür van de kunstschaatsers: iedereen ki
 const G = (naam, vorm, v, weg, tred, plek, wie, o = {}) => ({ naam, vorm, v, weg, tred, plek, wie, ...o });
 export const POORT = { az: 211.5, r: 6.6 }; // hier stappen ze het ijs op en af, via het plankje over de sneeuwrand tussen de twee banken: die plek blijft vrij
 export const GROEPEN = [
-  G('opa', 'alleen', .75, 'acht', [4, 0], 236, [['m', 0, '#6b4a30', '#3a3f52', '#c23a52', '#f1c9a5', '#d8d6d2']]),
+  G('opa', 'alleen', .75, 'acht', [4, 0], 236, [['m', 1, '#6b4a30', '#3a3f52', '#c23a52', '#f1c9a5', '#b9b4ae']]),
   G('beginner', 'alleen', .35, 'rand', [2, 1], 90, [['v', 1, '#e0a63c', '#4c4a55', '#f4efe6', '#f7d8be', '#9a4a26']], { rand: .02 }),
   G('trekt', 'voor', .85, 'zwerf', [2, 0], 262, [['m', 1, '#27496d', '#3a4468', '#d8293c', '#eebd9c', '#3a261b'], ['k', 1, '#ff7a26', '#39507a', '#5fd0ff', '#f5cfb2', '#a8713a']]),
   G('leunt', 'alleen', 1.9, 'slinger', [2, 1], 312, [['v', 0, '#2f8f92', '#26324a', '#f4efe6', '#d99f78', '#231c1a']]),
