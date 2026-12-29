@@ -84,7 +84,7 @@ document.body.prepend(renderer.domElement);
 renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.material.id - b.material.id || a.materialVariant - b.materialVariant || !!a.object.instanceColor - !!b.object.instanceColor || a.z - b.z || a.id - b.id);
 const doek = renderer.domElement, scherm = { w: innerWidth, h: innerHeight, kop: 152, kopB: 270, knop: 330 };
 doek.setAttribute('role', 'img');
-doek.setAttribute('aria-label', 'Draaibaar 3D-kerstdorp met kerstboom, kerk, markt, vijver en trein');
+doek.setAttribute('aria-label', 'Draaibaar 3D-kerstdorp met kerstboom, kerk, markt, ijsbaan en trein');
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog('#c9a0a8', 80, 220);
@@ -4111,7 +4111,7 @@ function muziekNu() {
 await adem(27);
 /* ---------- Sferen ---------- */
 const SFEREN = {
-  dag: { naam: 'Dag', boven: '#3f86c6', midden: '#9cc8e6', horizon: '#f3e4d8', hs: '#c3dcff', hg: '#a9a2b0', hi: .82, zon: '#ffe6c2', zi: 1.75, zp: [-48, 58, 40], licht: .75, lamp: .4, gloed: 0, punt: 0, ster: 0, maan: 0, vlok: '#ffffff', rook: '#f2f4fa', belicht: 1.3 },
+  dag: { naam: 'Dag', boven: '#3f86c6', midden: '#9cc8e6', horizon: '#f3e4d8', hs: '#c3dcff', hg: '#a9a2b0', hi: .82, zon: '#ffe6c2', zi: 1.55, zp: [-39, 68, 33], licht: .75, lamp: .4, gloed: 0, punt: 0, ster: 0, maan: 0, vlok: '#ffffff', rook: '#f2f4fa', belicht: 1.3 },
   dageraad: { naam: 'Dageraad', boven: '#0c1738', midden: '#2b3a74', horizon: '#54548c', hs: '#5674c8', hg: '#2c3358', hi: .74, zon: '#8fa4f0', zi: .8, zp: [-60, 40, 30], licht: 1.7, lamp: .5, gloed: .24, punt: .3, ster: .45, maan: .4, vlok: '#cfd8ff', rook: '#8d92c0', belicht: 1.0 }, // enkel in de winterfilm: vlak voor zonsopgang, zonder noorderlicht
   ochtend: { naam: 'Ochtend', boven: '#4c74ba', midden: '#c98cae', horizon: '#ffbd9a', hs: '#a9a0e6', hg: '#7a6684', hi: .84, zon: '#ffab88', zi: 1.3, zp: [-60, 40, 36], licht: 1.45, lamp: .5, gloed: .16, punt: .25, ster: .05, maan: .2, vlok: '#fff2f0', rook: '#efd3dc', belicht: 1.0 },
   schemer: { naam: 'Schemer', boven: '#223c78', midden: '#8b6cab', horizon: '#f2a58e', hs: '#8fa0ea', hg: '#6a5680', hi: .92, zon: '#ffa283', zi: 1.4, zp: [-68, 32, 36], licht: 1.45, lamp: 1, gloed: .42, punt: .8, ster: .35, maan: .55, vlok: '#f4ecff', rook: '#c9b6d6', belicht: 1 },
@@ -4268,7 +4268,7 @@ function standpunt(naam) {
   if (naam === 'kerstman') return paarBeeld(camera.aspect < 1 ? .1 : .3); if (naam === 'binnen') return kerk.plek();
   const smal = klem(1.15 / camera.aspect, 1, 2.1);
   if (naam === 'show') return showBeeld(); if (naam === 'kman') return kmanBeeld();
-  if (naam === 'vijver') return heleVijver(.34, 0); if (RONDES[naam]) return kermisPlek(RONDES[naam].u, RONDES[naam]);
+  if (naam === 'vijver') return baanBeeld(); if (RONDES[naam]) return kermisPlek(RONDES[naam].u, RONDES[naam]);
   if (naam === 'markt') { const s = Math.sin(wandel.h), c = Math.cos(wandel.h), q = barKijk(wandel.h); const k = Math.max(0, 1 - Math.acos(klem(Math.cos(wandel.h - KOORPLEK.h), -1, 1)) / .4), D = new V3(s * 9.3, camera.aspect > 1 ? 1.8 : 1.32, c * 9.3), P = new V3(s * (WANDEL_R - .4 * k), 2.25 + 1.3 * k, c * (WANDEL_R - .4 * k)); if (q) { const [x, z] = bijBar(0, .2), [X, Z] = bijBar(0, 5.2); D.x = meng(D.x, x, q); D.z = meng(D.z, z, q); P.x = meng(P.x, X, q); P.z = meng(P.z, Z, q); } return [D, P]; } // op ooghoogte, zodat je onder het dak in het kraam kijkt
   if (naam === 'trein' && treinPerron) return station.standpunt(camera.aspect);
   if (naam === 'trein') { const a = trein.hoek - .08, doel = treinPunt(), k = Math.min(smal, 1.45); return [doel, doel.clone().add(new V3(Math.sin(a) * 9 - Math.cos(a) * 9, 6, Math.cos(a) * 9 + Math.sin(a) * 9).multiplyScalar(k))]; }
@@ -4339,7 +4339,7 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
   const zet = (stap, p, d, breed = 0, naam) => { const k = { stap, p, d, breed }; if (naam) ROUTE[naam] = k; ROUTE.push(k); }, kring = (stap, g, d, breed = 1, R = 5, y = 2.25) => { const h = g * Math.PI / 180; zet(stap, [Math.sin(h) * R, y, Math.cos(h) * R], d || [Math.sin(h) * 9.3, 1.5, Math.cos(h) * 9.3], breed); };
   zet(0, null, null); // overzicht: heel het dorp, hangt af van het scherm
   zet(1.5, [1.4, 14, 63], [-6, 2, 41]); zet(.7, [0, 7.2, 52.4], [-7, 1.6, 41.8]); zet(.6, [-3.4, 5.5, 49.8], [-7.6, 1.2, 41.6]); zet(.7, [-8.8, 5, 49.8], [-10.4, 1, 41.4]); zet(.7, [-14.4, 3.8, 49.5], [-15, 1.35, 40.8], 0, 'slee'); zet(.7, [-13.4, 6.4, 49.6], [-14.6, 1.3, 34]); // over de weg naar beneden, langs de rendieren tot bij de slee, en erover naar de vijver
-  zet(1.1, null, null, .6); ROUTE.vijver = [ROUTE.length - 1, ROUTE.length]; zet(1, null, null, .6); zet(1.1, [-8.7, 4, 33.3], [-14.6, 2.3, 24], .5, 'wegVijver'); zet(.7, [-7, 7.7, 32.6], [-7.8, 1.8, 20.5], .2); // over het spoor, met de hele vijver en de lichtboog in beeld, dan dichterbij tussen de voeten van de boog, en met een boogje over de lantaarn naar het podium
+  zet(1.1, null, null, .6); ROUTE.vijver = [ROUTE.length - 1, ROUTE.length]; zet(1, null, null, .6); zet(1.1, [-8.7, 4, 33.3], [-14.6, 2.3, 24], .5, 'wegVijver'); zet(.85, [-5, 9.6, 39.4], [-8.6, 1.4, 21.5], .4); zet(.85, [-4.2, 5.4, 32.6], [-5.5, 1.9, 18.2], .1); // over het spoor, met de hele vijver en de lichtboog in beeld, dan dichterbij tussen de voeten van de boog, en ruim om de boog en tussen de lantaarns door naar het podium
   zet(.8, [-5, 2.55, 23.9], [-6.4, 1.85, 17.1], 0, 'podium1'); zet(.7, [-4.2, 2.7, 23.6], [-5.4, 2, 17], 0, 'podium2'); // kerstman en kerstvrouw
   zet(.8, [-5.4, 3.9, 27.2], [-2.2, 1.2, 22], .3); zet(.9, [-1.5, 4.7, 30.1], [-1.9, 2, 21.4], .4); // de wachtrij voor de foto: van opzij, en dan recht op het poortje
   zet(1, [1, 4.9, 30], [4.4, 1, 21.4], .2); zet(.8, [.6, 4.1, 27.4], [5.1, 1, 21]); // de kerstpost, met het schrijfhoekje
@@ -4349,7 +4349,7 @@ const ROUTE = []; { // stap = hoeveel je veegt tot hier (1 is een veeg), plaats 
   { const K = koor.camera, P = kerk.plekken; zet(.9, K.breed.p.map((q, i) => meng(q, K.dicht.p[i], .56) + (i === 1 ? .8 : 0)), K.breed.d, 1, 'koor'); /* buiten de takken van de kerstboom */ zet(.8, K.dicht.p, K.dicht.d, .6); // het kerstkoor en de muzikanten
     zet(1, [-.4, 2.7, -5.9], [-.1, 4.6, -17.5], .9); zet(.9, P.buiten.p, P.buiten.d, 1, 'kerkIn'); zet(.9, P.portaal.p, P.portaal.d, 1); zet(.9, P.gang.p, P.gang.d, 1, 'gang'); zet(.8, P.stal.p, P.stal.d, 1, 'stal'); // de deuren gaan open: binnen naar de kerststal
     zet(.9, [0, 2.25, -23], [0, 1.9, -30.5], 1); zet(.9, [0, 2.1, -15.4], [0, 2.2, -26], 1); zet(.9, [0, 2.4, -8.6], [0, 3.6, -17.5], 1, 'kerkUit'); } // rustig achteruit weer naar buiten, met de blik op de stal
-  zet(.55, [-1.2, 2.6, -9.6], [6.4, 2.9, -10.1], .8); /* tussen twee palen van de lichtslingers door */ zet(.9, [-.9, 2.75, -10.4], [5, 2.7, -1.6], .4, 'markt2'); // buiten draai je je om: de andere helft van de markt, met de boom ernaast
+  zet(.8, [-.1, 2.4, -6], [.5, 3.1, -16], 1, 'markt2'); // je wandelt achteruit tot bij de kerstboom en draait daar rustig naar rechts: de champagnebar staat er recht voor je
   for (const [stap, a] of [[1.2, 0], [.55, .16]]) { const [x, z] = bijBar(a, 5.25), [X, Z] = bijBar(.24, 0); zet(stap, [x, 2.25, z], [X, 1.5, Z], 1); } halte(.8, -236); halte(.9, -272); halte(.9, -308); // champagne, wafels, glühwein, kerstballen
   kring(.8, -350, [0, 1.6, 13]); zet(.8, [.6, 3.3, 12], [1.2, 1.6, 24], .3, 'terug'); // terug naar de poort
   zet(.9, [.2, 4.6, 22.2], [7, 1.4, 27], .3); zet(1, [4.2, 4.4, 27.6], [13, 1.9, 24], .2); zet(1, [8.2, 3.6, 26.2], [6.4, 1.4, 18], .5); zet(1.1, [8.4, 5.2, 34], [14.5, 1.6, 23.5], .3); zet(1, [15.6, 5.4, 34.4], [14.5, 1.6, 23.4], .4); // sneeuwman en draaimolen
@@ -4366,6 +4366,10 @@ const kV2 = new V3(), rP = new V3(), rD = new V3(), rT = new V3(), rE = new V3()
 function heleVijver(h, breed) { // zo ver weg dat de vijver in de breedte op elk scherm past
   const f = meng(basisHoek, wijdeHoek(), breed) * Math.PI / 360, zij = 1.1 * (1 - glad(.8, 1.3, camera.aspect)), ver = klem(9.7 / (Math.tan(f) * Math.min(camera.aspect, 1.15)), 15, 46), op = .6;
   const x = VIJVER.x - Math.cos(h) * zij, z = VIJVER.z + Math.sin(h) * zij; return [new V3(x, .4, z), new V3(x + Math.sin(h) * Math.cos(op) * ver, .4 + Math.sin(op) * ver, z + Math.cos(h) * Math.cos(op) * ver)]; // een tikje opzij: links van de vijver staan de meeste toeschouwers, en die horen er helemaal bij
+}
+function baanBeeld() { // de knop IJsbaan: tussen twee voeten van de boog door, met beide bogen, de spiegelbol, het hele ijs en daarachter het podium en de toegangspoort
+  const f = basisHoek * Math.PI / 360, h = 300 * Math.PI / 180, op = .45, ver = klem(7.7 / (Math.tan(f) * Math.min(camera.aspect, 1.1)), 24.5, 48), y = meng(3, 2.4, 1 - glad(.8, 1.3, camera.aspect));
+  const x = VIJVER.x - Math.cos(h) * .7, z = VIJVER.z + Math.sin(h) * .7; return [new V3(x, y, z), new V3(x + Math.sin(h) * Math.cos(op) * ver, y + Math.sin(op) * ver, z + Math.cos(h) * Math.cos(op) * ver)];
 }
 function routePunt(u, uitP, uitD) { // vloeiende kromme door alle punten, geeft de beeldbreedte terug
   const n = ROUTE.length; u = ((u % RONDE) + RONDE) % RONDE; let i = n - 1; while (ROUTE[i].u > u) i--;

@@ -2,18 +2,18 @@
 import { maakWarm } from './boomsier.js';
 const { sin, cos, PI, min, max, atan2, floor } = Math, TAU = PI * 2, HP = PI / 2;
 // dezelfde plekken en dezelfde namen als op de knoppen onderaan: [x, z van de plek, knop]
-const DOEL = { Markt: [0, 0, 'markt'], Kerk: [0, -17, 'kerk'], Vijver: [-15, 23.5, 'vijver'], Kermis: [16, 57, 'kermis'], Elfendorp: [-12, 60, 'elfen'], Halte: [-32, 24.5, 'halte'], Station: [42, 4, 'station'] };
+const DOEL = { Markt: [0, 0, 'markt'], Kerk: [0, -17, 'kerk'], IJsbaan: [-15, 23.5, 'vijver'], Kermis: [16, 57, 'kermis'], Elfendorp: [-12, 60, 'elfen'], Halte: [-32, 24.5, 'halte'], Station: [42, 4, 'station'] };
 // [x, z, draai van de voet, pijlen van boven naar onder]: op vrije plekken naast de weg, buiten het beeld van de rondgang en weg van waar mensen wandelen
 export const PALEN = [
   [2.6, 52.4, .3, ['Markt', 'Kermis', 'Elfendorp', 'Halte']], // het kruispunt tussen de kermis en het elfendorp
-  [5.1, 33.9, 1.1, ['Markt', 'Vijver', 'Station', 'Kermis']], // het plein
-  [6.4, 12.2, 2.2, ['Kerk', 'Station', 'Vijver', 'Kermis']], // aan de markt
+  [5.1, 33.9, 1.1, ['Markt', 'IJsbaan', 'Station', 'Kermis']], // het plein
+  [6.4, 12.2, 2.2, ['Kerk', 'Station', 'IJsbaan', 'Kermis']], // aan de markt
   [27.9, -9.5, .7, ['Station', 'Markt', 'Kermis', 'Kerk']], // op weg naar het station
-  [-28.4, 32.9, 1.9, ['Halte', 'Vijver', 'Markt', 'Elfendorp']], // op weg naar de halte
+  [-28.4, 32.9, 1.9, ['Halte', 'IJsbaan', 'Markt', 'Elfendorp']], // op weg naar de halte
   [2.6, 75, 2.6, ['Markt', 'Elfendorp', 'Kermis', 'Halte']] // de weg naar het dorp
 ];
 const TOP = 2.58, STAP = .34, LANG = 1.56, STAART = -.115, H = .27, hoogteVan = i => TOP - i * STAP; // hart van de pijlen
-const KLEUR = { Markt: '#a01c2c', Kerk: '#1f4a78', Vijver: '#1f4a78', Kermis: '#a01c2c', Elfendorp: '#1d5a3a', Halte: '#1d5a3a', Station: '#a01c2c' };
+const KLEUR = { Markt: '#a01c2c', Kerk: '#1f4a78', IJsbaan: '#1f4a78', Kermis: '#a01c2c', Elfendorp: '#1d5a3a', Halte: '#1d5a3a', Station: '#a01c2c' };
 
 export function maakWegwijzers({ THREE, Bouw, scene, hoogte, vastMat, raakvlak, lampjes, gloedPlekken, mergeGeometries, volg }) {
   let b, lampen, vlakken; const namen = Object.keys(DOEL), RIJ = 128, B = 768, KOL = 2, RIJEN = Math.ceil(namen.length / KOL) * 2, toeval = n => { const q = sin(n * 91.7 + 4.1) * 43758.5453; return q - floor(q); };
