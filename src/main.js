@@ -5503,7 +5503,7 @@ $('k-sfeer').onclick = () => { const r = ['nacht', 'dag', 'schemer']; kiesSfeer(
 let sneeuwStand = 1; // 0 = droog, 1 = sneeuw, 2 = storm
 $('k-sneeuw').onclick = () => { sneeuwStand = (sneeuwStand + 1) % 3; $('k-sneeuw').setAttribute('aria-pressed', sneeuwStand > 0); if (sneeuwStand === 2) geluid('wind'); else geluid('plop'); meld(['Geen sneeuw', 'Het sneeuwt', 'Sneeuwstorm!'][sneeuwStand], 1500); };
 $('k-kerstman').onclick = () => keuze.hidden ? openKerstman() : sluitKeuze();
-$('k-feest').onclick = () => { if (kshow.aan) gaNaar('show'); else if (kshow.straks) return; else if (window.proefAftellen) { controls.autoRotate = false; sluitKeuze(); toonCadeau('nieuwjaar'); } /* enkel in het testvoorbeeld: zelf het aftellen starten */ else if (totMiddernacht() < 75 && totMiddernacht() > NACHTVAN) meld('Nog even geduld: tik hier opnieuw in de laatste 20 seconden en tel mee af', 5000); else if (magAftellen()) { controls.autoRotate = false; sluitKeuze(); startShow(); } /* de laatste seconden van het jaar: meteen aftellen, gelijk met de klok */ else { controls.autoRotate = false; sluitKeuze(); toonCadeau(); } }; // eerst het cadeau, openen start de show
+$('k-feest').onclick = () => { if (kshow.aan) gaNaar('show'); else if (kshow.straks) return; else { controls.autoRotate = false; sluitKeuze(); toonCadeau(); } }; // eerst het cadeau, openen start de show
 $('k-wijze').onclick = () => { controls.autoRotate = false; geluid('plop'); kiesWijze(kaart.modus ? 'route' : 'vrij'); };
 function gaBinnen() { controls.autoRotate = false; sluitKeuze(); kerk.ga(); meld('De deuren gaan open. Kom binnen', 2600); }
 $('k-binnen').onclick = gaBinnen; $('k-luid').onclick = () => { const k = raakvlakken.find(q => q.userData.naam === 'kerk'); tik(k, new V3(0, 9, -17.5)); };
@@ -5876,7 +5876,7 @@ const KOORBEELD = O(43.5, 'het koor juicht', koorBoog(56), koorBoog(86, 1.2), { 
 SCRIPT.gewoon = { ...SCRIPT.kerst, rad: true, opnames: metRad(OPNAMES) };
 const AANLOOP = 22; // Op oudejaarsavond loopt het aftellen vanaf 23.59.38 gelijk met de echte klok. Lukt het geluid niet, dan begint de show gewoon na middernacht
 const NACHTFILM = !rustig && (AAN.nieuwjaar || window.proefFilms), NACHTKLANK = NACHTFILM ? 'film-nieuwjaar' : 'show-middernacht', NACHTVAN = NACHTFILM ? 20 : AANLOOP; // het verhaal van middernacht begint twintig tellen voor nul
-const magAftellen = (rest = totMiddernacht()) => rest <= NACHTVAN && rest > .3 && !!showGeluid[NACHTKLANK]?.klaar && !showGeluid[NACHTKLANK].nood;
+const magAftellen = () => false; // de nieuwjaarsfilm start nooit voor middernacht: pas in het nieuwe jaar ligt het cadeau klaar, en dan elke dag tot en met 6 januari
 function gelijkMetKlok(e, van) { // de muziek volgt de klok: een groot verschil springt ze over, een klein verschil haalt ze ongemerkt in
   const wil = (Date.now() - kshow.nul) / 1000, mis = e.currentTime + van - wil; if (Math.abs(mis) > .5 && (wil < -1.5 || wil > .5) && !e.seeking) e.currentTime = klem(wil - van, 0, SHOW.eind - van);
   e.playbackRate = Math.abs(mis) > .015 && wil < -.6 ? klem(1 - mis * .6, .9, 1.1) : 1; return Math.min(wil, SHOW.eind);
@@ -6041,17 +6041,17 @@ function feestGehad(dag = dagNu()) { if (window.__stil || feestDag === dag) retu
 let feestWacht = false, laatsteTik = -1e9; for (const n of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(n, e => { if (n !== 'pointermove' || e.buttons) laatsteTik = performance.now(); }, { passive: true });
 const showDag = (P = periode()) => P.feest || P.soort === 'eindejaar'; // op deze dagen komt het cadeau een keer per dag vanzelf
 try { if (sessionStorage.getItem('kerstdorp-gezien') && showDag()) feestGehad(); sessionStorage.removeItem('kerstdorp-gezien'); } catch { /* opslag niet beschikbaar */ }
-const magVanzelf = () => showDag() && feestDag !== dagNu() && !window.__stil && !(periode().soort === 'eindejaar' && totMiddernacht() < 180); /* vlak voor middernacht komt het aftellen, niet meer de eindejaarsshow */ feestWacht = magVanzelf();
+const magVanzelf = () => showDag() && feestDag !== dagNu() && !window.__stil && !(periode().soort === 'eindejaar' && totMiddernacht() < 180); /* vlak voor middernacht begint de eindejaarsshow niet meer vanzelf: dan is het wachten op het nieuwe jaar */ feestWacht = magVanzelf();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && magVanzelf()) feestWacht = true; }); // de app bleef open staan en het is een nieuwe feestdag
 const bezet = () => kshow.aan || kshow.straks || !!repet.nu || !cadeau.hidden || slee.t >= 0 || ['markt', 'slee', 'kerstman', 'kman', 'binnen'].includes(zicht) || !keuze.hidden || !!voor.naam || vingers.size > 0 || performance.now() - laatsteTik < 2500;
 function zetFeestdag() {
   const P = periode(), rest = totMiddernacht(), nacht = magAftellen(rest), nu = P.soort + P.feest + nacht; STEM.show = haalShow(geluidVan(P)); haalShow(geluidVan(periode(new Date(Date.now() + 6e5)))); if (rest < 600) { haalShow(NACHTKLANK); maakScript('middernacht'); } else if (P.soort === 'nieuwjaar') maakScript(rustig ? 'nieuwjaar' : 'middernacht'); // wat straks nodig is, ligt tien minuten vooraf klaar
   if (nu !== wasPeriode) { // middernacht: een andere wens, en op een feestdag de show
     wasPeriode = nu; zetWens(P); const loopt = kshow.S?.van && (kshow.aan || kshow.straks); // wie al mee aftelt, zit goed
-    if (nacht) { if (bezet() && cadeau.hidden) meld('Bijna middernacht! Tik in het dorp op de feestknop en tel mee af', 6000); } else if (!loopt) { feestWacht = magVanzelf() && cadeau.hidden; if (feestWacht && bezet()) meld(`${P.groet} De ${P.naam} begint zo meteen`, 6000); }
+    if (!loopt) { feestWacht = magVanzelf() && cadeau.hidden; if (feestWacht && bezet()) meld(`${P.groet} Je cadeau ligt zo meteen klaar`, 6000); }
     if (!showDag(P) && cadeau.zelf && !cadeau.hidden) { cadeau.hidden = true; document.body.classList.remove('cadeau'); }
   }
-  // het aftellen start niet meer vanzelf: enkel wie in de laatste seconden zelf op de feestknop tikt, telt mee af, gelijk met de klok
+  // om middernacht verschijnt het cadeau, en pas een tik daarop start de nieuwjaarsfilm. Wie nog bezig is, krijgt het zodra hij klaar is
   if (feestWacht && STEM.show.klaar && !document.hidden && !bezet()) { feestWacht = false; kshow.gezien = true; toonCadeau(); cadeau.zelf = true; }
   if (showDag(P) && !repet.nu && (kshow.aan || cadeau.zelf && !cadeau.hidden && !laadbeeld && !buiten)) feestGehad(); // wie het cadeau of de show vandaag al zag, krijgt ze niet nog eens vanzelf. Op het startscherm telt het nog niet
 }
