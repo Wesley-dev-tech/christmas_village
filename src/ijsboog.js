@@ -43,6 +43,8 @@ export function maakIjsboog({ T3, scene, hoogte, X0, Z0 }) {
   const flik = new T3.InstancedMesh(new T3.PlaneGeometry(1, 1), new T3.MeshBasicMaterial({ ...add, map: sterT }), 5); flik.frustumCulled = false; flik.renderOrder = 8; flik.setColorAt(0, wit); g.add(flik); const va = new V3(), vb = new V3(), vc = new V3(), q4 = new T3.Quaternion(), O = new V3(0, 1, 0), gx = q => q - floor(q);
   return {
     g, KOP, RICHT, KRUIS: [X0, TOP - .1, Z0], VOET: [0, 1].flatMap(n => [0, PI].map(a => { const q = op(n, a); return [X0 + q[0], Z0 + q[2]]; })), BAL: [X0, BY, Z0],
+    // de vonkenpotten staan boven op de boog, minstens 4,8 meter hoog: op het ijs en op de rand is er altijd iemand vlakbij. [x, y, z, helling in x, helling in z, richting van de boog]
+    POT: Object.fromEntries([['voet', [.2, .8]], ['rand', [.28, .37, .63, .72]]].map(([s, L]) => [s, [0, 1].flatMap(n => L.map(a => { const q = op(n, PI * a, .15), h = HOEK + n * PI / 2, uit = .3 * cos(PI * a); return [X0 + q[0], q[1], Z0 + q[2], uit * cos(h), -uit * sin(h), h]; }))])),
     // A = tijd na nul, K = de vier kleuren van deze zin, trap = hoe ver de opbouw staat (0 tot 1), bal = kracht van de discobal, naar = waar elke kop heen wijst (wereldpunten of null)
     // kop = per kop hoe fel en welke kleur, volk = waar de mensen rond en op het ijs staan [x, y, z], schermH = halve hoogte van het beeld in punten
     beeld(A, camera, K, trap, bal, naar, kop, volk, schermH) {
