@@ -1,0 +1,11 @@
+// Het lage ijsbeeld (28 tot 32): de camera rijdt langs de rand mee, en drie schaatsers zoeken om de beurt de lens op.
+// Alles in meters vanaf het midden van de vijver. De drie wegen staan in het beeld van de camera: [tijd, zij (rechts is plus), diepte]
+const { sin, cos, hypot, max, min } = Math, klem = (x, a, b) => min(b, max(a, x));
+export const LENSR = 8.9, LENSY = 2.05;
+export const lenscam = A => { const u = (A - 28) / 4, h = -.62 + .74 * u, v = h - .12, c = [sin(h) * LENSR, cos(h) * LENSR], k = [-sin(v) * 2.5, -cos(v) * 2.5], dx = k[0] - c[0], dz = k[1] - c[1], n = hypot(dx, dz); return [c[0], c[1], dx / n, dz / n, k]; };
+const weg = P => { const W = P.map(([A, l, d]) => { const [cx, cz, dx, dz] = lenscam(A); return [A, cx + dx * d - dz * l, cz + dz * d + dx * l]; }); return A => { let i = 1; while (i < W.length - 3 && W[i + 1][0] < A) i++; const [a, b, c, d] = [W[i - 1], W[i], W[i + 1], W[i + 2]], h = c[0] - b[0], u = klem((A - b[0]) / h, 0, 1), uit = []; for (const n of [1, 2]) { const m0 = (c[n] - a[n]) / (c[0] - a[0]) * h, m1 = (d[n] - b[n]) / (d[0] - b[0]) * h; uit.push(b[n] * (2 * u ** 3 - 3 * u * u + 1) + m0 * (u ** 3 - 2 * u * u + u) + c[n] * (3 * u * u - 2 * u ** 3) + m1 * (u ** 3 - u * u)); } return uit; }; };
+export const LENS = [
+  { baan: 5, wat: 'wiebelt', van: 28.05, hand: 28.25, tot: 29.7, weg: weg([[26.6, -2.6, 3.3], [27.3, -1.75, 3], [28, -.85, 2.9], [28.6, -.3, 2.88], [29.2, .4, 2.88], [29.7, 1.35, 2.95], [30.2, 2.6, 3.2], [30.8, 4.3, 4.2], [31.6, 6, 5.5], [32.6, 7, 6.5], [33.4, 7.6, 7.4]]) },
+  { baan: 2, wat: 'zwaait', van: 28.8, hand: 29.1, tot: 30.75, lijf: .1, weg: weg([[26.6, 1.2, 11.5], [27.5, 1, 10.2], [28.2, .92, 8.5], [28.6, .85, 7.1], [29, .8, 5.7], [29.35, .75, 4.7], [29.7, .68, 3.9], [30.1, .56, 3.2], [30.6, .58, 3], [31, 1.15, 3.15], [31.4, 2.3, 3.7], [31.9, 4, 4.8], [32.6, 6, 6.4], [33.4, 7, 7.6]]) },
+  { baan: 3, wat: 'wenkt', van: 29.9, hand: 30.25, tot: 33, lijf: .15, achter: 1, weg: weg([[26.6, -4.6, 8], [27.3, -4.2, 7.3], [28, -3.8, 6.4], [28.6, -3.2, 5.5], [29.1, -2.4, 4.7], [29.5, -1.4, 4.1], [29.9, -.95, 3.75], [30.4, -.72, 3.4], [31, -.5, 3.2], [31.6, -.25, 3.1], [32.2, -.05, 3.1], [32.8, .1, 3.2], [33.4, .2, 3.3]]) },
+];

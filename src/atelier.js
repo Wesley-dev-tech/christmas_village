@@ -162,7 +162,7 @@ export function leefAtelier({ k, h, D, los, maakM, uTijd, volkVan, zit, keert, d
     for (const m of volkVan('edmuts')) {
       if (!m.kind || !m.opKop) continue; const i = m.nr, o = kinderen[i], aan = m.beeld_ === A.beeld && m.elf; A.maat[i] = m.s; if (m.beeld_ === A.beeld && m.muts_) muts.setMatrixAt(i, pak(m.opKop[0], 0)); else muts.setMatrixAt(i, NUL);
       jasje.setMatrixAt(i, aan ? pak(m.opRomp[0], 0) : NUL); for (const j of [0, 1]) { mouw.setMatrixAt(i * 2 + j, aan ? pak(m.opArm[0], j) : NUL); schoen.setMatrixAt(i * 2 + j, aan ? pak(m.opVoet[0], j) : NUL); }
-      if (m.beeld_ === A.beeld && o.u > 38.75 && o.u < 47.7) { pak(m.opHand[0], 1); v.set(0, -.085, .02).applyMatrix4(M1); bel.setMatrixAt(0, maakM(M2, v.x, v.y, v.z, 0, o.ry, .35 * sin(uTijd.value * 13) * (o.u < 44 ? 1 : .2), 1)); belOp = true; }
+      if (m.beeld_ === A.beeld && !(m.inWeg || m.randWeg) && o.u > 38.75 && o.u < 47.7) { pak(m.opHand[0], 1); v.set(0, -.085, .02).applyMatrix4(M1); bel.setMatrixAt(0, maakM(M2, v.x, v.y, v.z, 0, o.ry, .35 * sin(uTijd.value * 13) * (o.u < 44 ? 1 : .2), 1)); belOp = true; }
     }
     const f = fase(); if (!belOp) { if (f > 8.55 && f < 10.8) bel.setMatrixAt(0, maakM(M2, A.hand.x, A.hand.y - .02, A.hand.z, 0, 0, 0, 1)); else bel.setMatrixAt(0, NUL); }
   }

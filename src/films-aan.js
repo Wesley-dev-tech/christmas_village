@@ -9,7 +9,7 @@ export const AAN = {
   eindejaar: true,
 
 
-  nieuwjaar: false,
+  nieuwjaar: true,
 
 
   winter: true,
