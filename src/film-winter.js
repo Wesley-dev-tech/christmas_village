@@ -1,6 +1,5 @@
 // Winter: een dag in het dorp. Het dorp ontwaakt, de trein brengt een gezin, zij sleeen, kijken naar het ijs en gaan naar de kermis, en 's avonds zitten ze samen bij het vuur onder de sterren.
 // Loopt van 7 januari tot 6 december: geen feestdag, geen datum, geen vuurwerk en geen tekst in de lucht. Elke plaats komt een keer voor. Een nieuwe plaats begint op een blok van vier maten, een tweede kijkhoek op dezelfde plaats op een maat.
-import { maakSpul } from './rondleiding-spul.js';
 import { VLOER, PERRON } from './station.js';
 import { ONZICHTBAAR } from './film-winter-zicht.js';
 export default ({ F, k, X, VS, a: A_ }) => {
@@ -22,7 +21,7 @@ export default ({ F, k, X, VS, a: A_ }) => {
   // ---- extra sterren laag boven de bergen: van zo hoog kijk je naar de lucht rond de einder, en daar staan de gewone sterren niet
   const sterren = [[230, 1.8, .75], [60, 2.8, 1]].map(([n, maat, op], w) => { const P = []; let z = 11 + w * 97; const v = () => (z = z * 16807 % 2147483647) / 2147483647; for (let i = 0; i < n; i++) { const a = (v() - .5) * .9, h = -.13 + .22 * Math.sqrt(v()); P.push(-Math.sin(a) * Math.cos(h) * 540, Math.sin(h) * 540, -Math.cos(a) * Math.cos(h) * 540); } const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(P, 3)); const m = new T3.Points(g, new T3.PointsMaterial({ color: w ? '#ffffff' : '#dfe8ff', size: maat, sizeAttenuation: false, transparent: true, opacity: op, fog: false, depthWrite: false })); m.frustumCulled = false; m.visible = false; k.scene.add(m); return m; });
   // ---- de sneeuwballen
-  const S = maakSpul(T3), ballen = [0, 1, 2, 3].map(() => { const g = S.sneeuwbal(.06); g.visible = false; k.scene.add(g); return g; });
+  const balVorm = new T3.SphereGeometry(.06, 12, 9), balStof = new T3.MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#c9d6ee', emissiveIntensity: .25 }), ballen = [0, 1, 2, 3].map(() => { const g = new T3.Mesh(balVorm, balStof); g.castShadow = true; g.visible = false; k.scene.add(g); return g; });
   let licht = null; // het licht dat er nu is. Blijft het bij een wissel hetzelfde, dan wordt het niet opnieuw gezet: dat zou bij elke knip heel de schaduw opnieuw tekenen. In de generale repetitie wel: daar springt de film van moment naar moment, en moet elk shot al eens in zijn echte licht getekend zijn
   // ---- het volk: de lichte figuren van de grote menigte staan in elk shot waar de camera kijkt. Ze kosten samen een tekenopdracht
   const toeval = n => { const x = Math.sin(n * 91.7 + 13.1) * 43758.5; return x - Math.floor(x); }, MG = X.menigte, KIND = MG.filter(m => m.kind && !m.op).map(m => m.nr), GROOT = MG.filter(m => !m.kind && !m.draagt).map(m => m.nr);
