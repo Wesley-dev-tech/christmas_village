@@ -6,7 +6,7 @@ An interactive 3D Christmas village as an installable web app (PWA). It runs str
 
 **[Open the live demo](https://wesley-dev-tech.github.io/christmas_village/)**
 
-![The whole Christmas village at dusk: the tree and the church inside the railway loop, with the elf village and the winter fair in front](docs/screenshot.webp)
+![The whole Christmas village at night: the tree and the church inside the railway loop, with the elf village and the winter fair in front](docs/screenshot.webp)
 
 ## What's in the village
 
